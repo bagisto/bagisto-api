@@ -61,6 +61,26 @@ class StoreConfigTest extends GraphQLTestCase
     GQL;
 
     /**
+     * The catalog query constant.
+     */
+    private const CATALOG_QUERY = <<<'GQL'
+        query {
+          storeConfig {
+            productsPerPage
+            weightUnit
+            addressStreetLines
+            taxCalculationBasedOn
+            returnWindowDays
+            returnAllowedFileTypes
+            returnAfterDeclinedAllowed
+            richSnippets
+            storeInformation
+            cookieConsentCategories
+          }
+        }
+    GQL;
+
+    /**
      * Test returns the settings of the current channel.
      */
     public function test_returns_the_settings_of_the_current_channel(): void
@@ -176,6 +196,38 @@ class StoreConfigTest extends GraphQLTestCase
         expect($data['headerOfferTitle'])->toBe('Free shipping');
         expect($data['orderNumberLength'])->toBe(8);
         expect($data['loginRedirectTo'])->toBeString();
+    }
+
+    /**
+     * Test catalog, tax, compliance and return settings are returned.
+     */
+    public function test_catalog_tax_compliance_and_return_settings_are_returned(): void
+    {
+        $this->seedRequiredData();
+
+        $this->storeSetting('general.general.locale_options.weight_unit', 'lbs');
+        $this->storeSetting('customer.address.information.street_lines', '3');
+        $this->storeSetting('sales.taxes.calculation.based_on', 'billing_address');
+        $this->storeSetting('sales.rma.setting.default_allow_days', '14');
+        $this->storeSetting('sales.rma.setting.allowed_file_extension', 'png,jpg');
+        $this->storeSetting('sales.rma.setting.allowed_new_rma_request_for_declined_request', 'yes');
+
+        $response = $this->graphQL(self::CATALOG_QUERY);
+
+        expect($response->json('errors'))->toBeNull();
+
+        $data = $response->json('data.storeConfig');
+
+        expect($data['weightUnit'])->toBe('lbs');
+        expect($data['addressStreetLines'])->toBe(3);
+        expect($data['taxCalculationBasedOn'])->toBe('billing_address');
+        expect($data['returnWindowDays'])->toBe(14);
+        expect($data['returnAllowedFileTypes'])->toBe(['png', 'jpg']);
+        expect($data['returnAfterDeclinedAllowed'])->toBeTrue();
+        expect($data['productsPerPage'])->toBeInt();
+        expect($data['richSnippets'])->toBeArray();
+        expect($data['storeInformation'])->toBeArray();
+        expect($data['cookieConsentCategories'])->toBeArray();
     }
 
     /**

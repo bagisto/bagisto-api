@@ -1878,6 +1878,7 @@ type ProductReview implements Node {
   attachments: String
   comment: String
   createdAt: String
+  customerImageUrl: String
   id: ID!
   name: String!
   rating: Int!
@@ -2545,6 +2546,7 @@ type Customer implements Node {
   channelId: Int
   customerGroupId: Int
   dateOfBirth: String
+  deviceToken: String
   email: String
   expiresIn: Int
   firstName: String!
@@ -3612,6 +3614,7 @@ type CustomerSession implements Node {
   message: String
   name: String
   refreshExpiresAt: String
+  source: String
   userAgent: String
 }
 
@@ -4224,42 +4227,109 @@ type ShippingRates implements Node {
 "The non-secret store settings a storefront or app needs before the customer logs in, for the current channel and locale (send `X-Channel` and `X-Locale` to read others). Takes no arguments. Needs the X-STOREFRONT-KEY header."
 type StoreConfig implements Node {
   _id: String
+  addressCountryRequired: Boolean
+  addressPostcodeRequired: Boolean
+  addressStateRequired: Boolean
+  addressStreetLines: Int
+  adminReorderEnabled: Boolean
+  aiCheckoutMessageEnabled: Boolean
+  aiImageSearchEnabled: Boolean
+  aiReviewTranslationEnabled: Boolean
+  backordersEnabled: Boolean
+  breadcrumbsEnabled: Boolean
+  buyNowButtonEnabled: Boolean
   buyNowEnabled: Boolean
   captchaEnabled: Boolean
+  captchaSiteKey: String
   cartCrossSellEnabled: Boolean
+  cartPageEnabled: Boolean
+  cartSummary: String
+  categoryView: String
   channel: String
   compareEnabled: Boolean
+  contactEmail: String
+  contactName: String
+  cookieConsentCategories: Iterable!
+  cookieConsentDescription: String
+  cookieConsentEnabled: Boolean
+  cookieConsentPosition: String
+  cookieConsentStaticBlockIdentifier: String
+  crossSellProductsLimit: Int
+  customCss: String
+  customJavascript: String
   customerReviewEnabled: Boolean
   defaultSortBy: String
   emailVerificationRequired: Boolean
   estimateShippingEnabled: Boolean
   euWithdrawalEnabled: Boolean
+  footerCopyright: String
+  gdprAgreementContent: String
+  gdprAgreementEnabled: Boolean
+  gdprAgreementLabel: String
   gdprEnabled: Boolean
   guestCheckoutEnabled: Boolean
   guestReviewEnabled: Boolean
+  headerOfferLink: String
+  headerOfferLinkTitle: String
+  headerOfferTitle: String
   id: ID!
   imageSearchEnabled: Boolean
   listingMode: String
   locale: String
+  loginRedirectTo: String
+  miniCartEnabled: Boolean
+  miniCartOfferInfo: String
   minimumOrderAmount: Float
   minimumOrderEnabled: Boolean
   minimumOrderIncludesDiscount: Boolean
   minimumOrderIncludesTax: Boolean
   minimumOrderMessage: String
   newsletterEnabled: Boolean
+  orderMaxRetryAttempts: Int
+  orderNumberGenerator: String
+  orderNumberLength: Int
+  orderNumberPrefix: String
+  orderNumberSuffix: String
   productsPerPage: Int
+  relatedProductsLimit: Int
   reorderEnabled: Boolean
+  returnAfterCancelledAllowed: Boolean
+  returnAfterDeclinedAllowed: Boolean
+  returnAllowedFileTypes: Iterable!
+  returnAllowedProductTypes: Iterable!
+  returnPolicy: String
+  returnWindowDays: Int
   reviewSummary: String
   reviewerNameCensored: Boolean
+  richSnippets: Iterable!
+  searchMaxQueryLength: Int
+  searchMinQueryLength: Int
+  signupNewsletterEnabled: Boolean
+  sitemapEnabled: Boolean
   socialLoginProviders: Iterable!
   socialShareEnabled: Boolean
+  socialShareMessage: String
+  socialShareProviders: Iterable!
+  speculationRules: Iterable
+  storeInformation: Iterable!
+  taxApplyOn: String
+  taxCalculationBasedOn: String
   taxCartDisplayPrices: String
   taxCartDisplayShipping: String
   taxCartDisplaySubtotal: String
   taxCartShowBreakdown: Boolean
+  taxDefaultCountry: String
+  taxDefaultPostcode: String
+  taxDefaultState: String
   taxOrderDisplayPrices: String
   taxOrderDisplayShipping: String
   taxOrderDisplaySubtotal: String
+  taxProductCategoryId: Int
+  taxProductPrices: String
+  taxShippingCategoryId: Int
+  taxShippingPrices: String
+  upSellProductsLimit: Int
+  weightUnit: String
   wishlistEnabled: Boolean
 }
 
@@ -5739,6 +5809,7 @@ type createCustomerNestedPayload implements Node {
   channelId: Int
   customerGroupId: Int
   dateOfBirth: String
+  deviceToken: String
   email: String
   expiresIn: Int
   firstName: String!
@@ -5798,6 +5869,7 @@ input createCustomerInput {
   clientMutationId: String
   confirmPassword: String
   dateOfBirth: String
+  deviceToken: String
   email: String
   firstName: String!
   gender: String
@@ -7868,6 +7940,7 @@ type createProductReviewPayloadData implements Node {
   attachments: String
   comment: String
   createdAt: String
+  customerImageUrl: String
   id: ID!
   name: String!
   rating: Int!
@@ -7902,6 +7975,7 @@ type updateProductReviewPayloadData implements Node {
   attachments: String
   comment: String
   createdAt: String
+  customerImageUrl: String
   id: ID!
   name: String
   rating: Int

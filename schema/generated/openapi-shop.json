@@ -13121,6 +13121,7 @@
                                 "example": [
                                     {
                                         "id": 41,
+                                        "source": "api",
                                         "name": "iPhone 15",
                                         "clientType": "mobile",
                                         "ipAddress": "203.0.113.5",
@@ -13185,7 +13186,7 @@
                     }
                 },
                 "summary": "List the signed-in customer's active sessions",
-                "description": "Every live session of the signed-in customer, newest first, with where each was last used from. `isCurrent` marks the session of the access token sent. Needs a customer access token.",
+                "description": "Every live session of the signed-in customer, with where each was last used from: app sessions newest first, then the sessions of logins on the storefront site (`source` is `web`) when the store keeps its sessions in the database. `isCurrent` marks the session of the access token sent. A web session is listed only: it has a negative `id` and cannot be revoked here. Needs a customer access token.",
                 "parameters": [
                     {
                         "name": "X-STOREFRONT-KEY",
@@ -33627,8 +33628,25 @@
                                         "compareEnabled": true,
                                         "wishlistEnabled": true,
                                         "buyNowEnabled": true,
+                                        "buyNowButtonEnabled": true,
                                         "imageSearchEnabled": true,
                                         "socialShareEnabled": false,
+                                        "socialShareProviders": [],
+                                        "socialShareMessage": null,
+                                        "cartSummary": "display_number_of_items_in_cart",
+                                        "cartPageEnabled": true,
+                                        "miniCartEnabled": true,
+                                        "miniCartOfferInfo": null,
+                                        "relatedProductsLimit": 4,
+                                        "upSellProductsLimit": 4,
+                                        "crossSellProductsLimit": 4,
+                                        "orderNumberPrefix": null,
+                                        "orderNumberLength": null,
+                                        "orderNumberSuffix": null,
+                                        "loginRedirectTo": "home",
+                                        "headerOfferTitle": null,
+                                        "headerOfferLinkTitle": null,
+                                        "headerOfferLink": null,
                                         "productsPerPage": 12,
                                         "listingMode": "grid",
                                         "defaultSortBy": "name-desc",
@@ -33647,7 +33665,93 @@
                                         "taxOrderDisplaySubtotal": "excluding_tax",
                                         "taxOrderDisplayShipping": "excluding_tax",
                                         "gdprEnabled": false,
-                                        "euWithdrawalEnabled": false
+                                        "euWithdrawalEnabled": false,
+                                        "adminReorderEnabled": true,
+                                        "backordersEnabled": false,
+                                        "orderNumberGenerator": null,
+                                        "orderMaxRetryAttempts": 3,
+                                        "searchMinQueryLength": 0,
+                                        "searchMaxQueryLength": 1000,
+                                        "categoryView": "default",
+                                        "breadcrumbsEnabled": true,
+                                        "footerCopyright": "© 2026 Store. All rights reserved.",
+                                        "weightUnit": "kgs",
+                                        "customCss": null,
+                                        "customJavascript": null,
+                                        "speculationRules": null,
+                                        "sitemapEnabled": true,
+                                        "contactName": "Store",
+                                        "contactEmail": "store@example.com",
+                                        "richSnippets": {
+                                            "products": {
+                                                "enabled": false,
+                                                "showSku": false,
+                                                "showWeight": false,
+                                                "showCategories": false,
+                                                "showImages": false,
+                                                "showReviews": false,
+                                                "showRatings": false,
+                                                "showOffers": false
+                                            },
+                                            "categories": {
+                                                "enabled": false,
+                                                "showSearchInputField": false
+                                            }
+                                        },
+                                        "aiImageSearchEnabled": false,
+                                        "aiReviewTranslationEnabled": false,
+                                        "aiCheckoutMessageEnabled": false,
+                                        "captchaSiteKey": null,
+                                        "signupNewsletterEnabled": true,
+                                        "addressCountryRequired": true,
+                                        "addressStateRequired": true,
+                                        "addressPostcodeRequired": true,
+                                        "addressStreetLines": 1,
+                                        "taxCalculationBasedOn": "shipping_address",
+                                        "taxProductPrices": "excluding_tax",
+                                        "taxShippingPrices": "excluding_tax",
+                                        "taxShippingCategoryId": null,
+                                        "taxProductCategoryId": null,
+                                        "taxApplyOn": "after_discount",
+                                        "taxDefaultCountry": null,
+                                        "taxDefaultState": null,
+                                        "taxDefaultPostcode": null,
+                                        "storeInformation": {
+                                            "storeName": "Store",
+                                            "address": null,
+                                            "city": null,
+                                            "state": null,
+                                            "country": null,
+                                            "zipcode": null,
+                                            "vatNumber": null,
+                                            "contact": null,
+                                            "bankDetails": null
+                                        },
+                                        "gdprAgreementEnabled": false,
+                                        "gdprAgreementLabel": null,
+                                        "gdprAgreementContent": null,
+                                        "cookieConsentEnabled": false,
+                                        "cookieConsentPosition": "bottom-left",
+                                        "cookieConsentDescription": null,
+                                        "cookieConsentStaticBlockIdentifier": null,
+                                        "cookieConsentCategories": {
+                                            "strictly_necessary": null,
+                                            "basic_interaction": null,
+                                            "experience_enhancement": null,
+                                            "measurements": null,
+                                            "targeting_advertising": null
+                                        },
+                                        "returnWindowDays": 14,
+                                        "returnPolicy": null,
+                                        "returnAllowedFileTypes": [
+                                            "png",
+                                            "jpg"
+                                        ],
+                                        "returnAllowedProductTypes": [
+                                            "simple"
+                                        ],
+                                        "returnAfterCancelledAllowed": false,
+                                        "returnAfterDeclinedAllowed": false
                                     }
                                 ]
                             }
@@ -36382,6 +36486,24 @@
                             "null"
                         ]
                     },
+                    "shippingTaxAmount": {
+                        "type": "number"
+                    },
+                    "baseShippingTaxAmount": {
+                        "type": "number"
+                    },
+                    "subTotalInclTax": {
+                        "type": "number"
+                    },
+                    "baseSubTotalInclTax": {
+                        "type": "number"
+                    },
+                    "shippingAmountInclTax": {
+                        "type": "number"
+                    },
+                    "baseShippingAmountInclTax": {
+                        "type": "number"
+                    },
                     "transactionId": {
                         "type": [
                             "string",
@@ -36410,24 +36532,6 @@
                             "null"
                         ],
                         "format": "date-time"
-                    },
-                    "shippingTaxAmount": {
-                        "type": "number"
-                    },
-                    "baseShippingTaxAmount": {
-                        "type": "number"
-                    },
-                    "subTotalInclTax": {
-                        "type": "number"
-                    },
-                    "baseSubTotalInclTax": {
-                        "type": "number"
-                    },
-                    "shippingAmountInclTax": {
-                        "type": "number"
-                    },
-                    "baseShippingAmountInclTax": {
-                        "type": "number"
                     },
                     "downloadUrl": {
                         "type": "string"
@@ -36555,6 +36659,24 @@
                             "null"
                         ]
                     },
+                    "shippingTaxAmount": {
+                        "type": "number"
+                    },
+                    "baseShippingTaxAmount": {
+                        "type": "number"
+                    },
+                    "subTotalInclTax": {
+                        "type": "number"
+                    },
+                    "baseSubTotalInclTax": {
+                        "type": "number"
+                    },
+                    "shippingAmountInclTax": {
+                        "type": "number"
+                    },
+                    "baseShippingAmountInclTax": {
+                        "type": "number"
+                    },
                     "transactionId": {
                         "type": [
                             "string",
@@ -36583,24 +36705,6 @@
                             "null"
                         ],
                         "format": "date-time"
-                    },
-                    "shippingTaxAmount": {
-                        "type": "number"
-                    },
-                    "baseShippingTaxAmount": {
-                        "type": "number"
-                    },
-                    "subTotalInclTax": {
-                        "type": "number"
-                    },
-                    "baseSubTotalInclTax": {
-                        "type": "number"
-                    },
-                    "shippingAmountInclTax": {
-                        "type": "number"
-                    },
-                    "baseShippingAmountInclTax": {
-                        "type": "number"
                     },
                     "downloadUrl": {
                         "type": "string"
@@ -38157,6 +38261,12 @@
                             "null"
                         ]
                     },
+                    "priceInclTax": {
+                        "type": "string"
+                    },
+                    "basePriceInclTax": {
+                        "type": "string"
+                    },
                     "productId": {
                         "type": [
                             "integer",
@@ -38189,12 +38299,6 @@
                             "null"
                         ],
                         "format": "date-time"
-                    },
-                    "priceInclTax": {
-                        "type": "string"
-                    },
-                    "basePriceInclTax": {
-                        "type": "string"
                     },
                     "shipment": {
                         "type": "string",
@@ -38269,6 +38373,12 @@
                             "null"
                         ]
                     },
+                    "priceInclTax": {
+                        "type": "string"
+                    },
+                    "basePriceInclTax": {
+                        "type": "string"
+                    },
                     "productId": {
                         "type": [
                             "integer",
@@ -38301,12 +38411,6 @@
                             "null"
                         ],
                         "format": "date-time"
-                    },
-                    "priceInclTax": {
-                        "type": "string"
-                    },
-                    "basePriceInclTax": {
-                        "type": "string"
                     },
                     "shipment": {
                         "type": "string",

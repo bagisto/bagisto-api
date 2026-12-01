@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\OpenApi\Model;
+use Illuminate\Support\Carbon;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Contracts\SnakeCaseFieldsResource;
 use Webkul\BagistoApi\Dto\CustomerSessionRevokeInput;
@@ -28,7 +29,7 @@ use Webkul\BagistoApi\State\CustomerSessionProcessor;
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],
                 summary: "List the signed-in customer's active sessions",
-                description: 'Every live session of the signed-in customer, newest first, with where each was last used from. `isCurrent` marks the session of the access token sent. Needs a customer access token.',
+                description: 'Every live session of the signed-in customer, with where each was last used from: app sessions newest first, then the sessions of logins on the storefront site (`source` is `web`) when the store keeps its sessions in the database. `isCurrent` marks the session of the access token sent. A web session is listed only: it has a negative `id` and cannot be revoked here. Needs a customer access token.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The live sessions, newest first.',
@@ -36,6 +37,7 @@ use Webkul\BagistoApi\State\CustomerSessionProcessor;
                             'application/json' => [
                                 'example' => [[
                                     'id' => 41,
+                                    'source' => 'api',
                                     'name' => 'iPhone 15',
                                     'clientType' => 'mobile',
                                     'ipAddress' => '203.0.113.5',
@@ -107,10 +109,26 @@ class CustomerSession implements SnakeCaseFieldsResource
     use AcceptsCamelCaseWrites;
 
     /**
+     * The source of a session started by an app login.
+     */
+    public const SOURCE_API = 'api';
+
+    /**
+     * The source of a session started by a login on the storefront site.
+     */
+    public const SOURCE_WEB = 'web';
+
+    /**
      * The session id.
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?int $id = null;
+
+    /**
+     * Where the session was started: api for an app login, web for a login on the storefront site.
+     */
+    #[ApiProperty(writable: false)]
+    public ?string $source = null;
 
     /**
      * The device name given at login.
@@ -191,6 +209,29 @@ class CustomerSession implements SnakeCaseFieldsResource
     public ?string $message = null;
 
     /**
+     * Build the read-only resource of a storefront web session.
+     */
+    public static function fromWebSession(object $session): self
+    {
+        $lastUsedAt = Carbon::createFromTimestamp((int) $session->last_activity);
+
+        $resource = new self;
+
+        $resource->id = -(1 + (crc32((string) $session->id) % 2147483646));
+        $resource->source = self::SOURCE_WEB;
+        $resource->client_type = CustomerApiSession::CLIENT_TYPE_WEB;
+        $resource->ip_address = $session->ip_address;
+        $resource->user_agent = $session->user_agent;
+        $resource->last_ip_address = $session->ip_address;
+        $resource->last_user_agent = $session->user_agent;
+        $resource->last_used_at = $lastUsedAt->toIso8601String();
+        $resource->expires_at = $lastUsedAt->copy()->addMinutes((int) config('session.lifetime'))->toIso8601String();
+        $resource->is_current = false;
+
+        return $resource;
+    }
+
+    /**
      * Build the resource of a stored session.
      */
     public static function fromSession(CustomerApiSession $session, ?int $currentSessionId): self
@@ -198,6 +239,7 @@ class CustomerSession implements SnakeCaseFieldsResource
         $resource = new self;
 
         $resource->id = (int) $session->id;
+        $resource->source = self::SOURCE_API;
         $resource->name = $session->name;
         $resource->client_type = $session->client_type;
         $resource->ip_address = $session->ip_address;

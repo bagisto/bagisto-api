@@ -5,6 +5,12 @@ All notable changes to `bagisto/bagisto-api` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `customerImageUrl` on `ProductReview` (GraphQL `productReviews`): the reviewer's profile image URL, or `null` for a guest review or a customer without an image.
+
 ## [2.4.4] - 2026-09-14
 
 ### Added

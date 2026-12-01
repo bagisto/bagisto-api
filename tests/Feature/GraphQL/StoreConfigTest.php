@@ -34,6 +34,33 @@ class StoreConfigTest extends GraphQLTestCase
     GQL;
 
     /**
+     * The extra query constant.
+     */
+    private const EXTRA_QUERY = <<<'GQL'
+        query {
+          storeConfig {
+            cartSummary
+            cartPageEnabled
+            miniCartEnabled
+            miniCartOfferInfo
+            buyNowButtonEnabled
+            relatedProductsLimit
+            upSellProductsLimit
+            crossSellProductsLimit
+            socialShareProviders
+            socialShareMessage
+            loginRedirectTo
+            headerOfferTitle
+            headerOfferLinkTitle
+            headerOfferLink
+            orderNumberPrefix
+            orderNumberLength
+            orderNumberSuffix
+          }
+        }
+    GQL;
+
+    /**
      * Test returns the settings of the current channel.
      */
     public function test_returns_the_settings_of_the_current_channel(): void
@@ -114,6 +141,41 @@ class StoreConfigTest extends GraphQLTestCase
 
         expect($data['guestReviewEnabled'])->toBeTrue();
         expect($data['taxCartDisplayPrices'])->toBe('including_tax');
+    }
+
+    /**
+     * Test cart, product page, header and order number settings are returned.
+     */
+    public function test_cart_product_and_header_settings_are_returned(): void
+    {
+        $this->seedRequiredData();
+
+        $this->storeSetting('sales.checkout.mini_cart.summary', 'display_item_quantity');
+        $this->storeSetting('sales.checkout.shopping_cart.cart_page', '0');
+        $this->storeSetting('catalog.products.product_view_page.no_of_related_products', '6');
+        $this->storeSetting('catalog.products.cart_view_page.no_of_cross_sells_products', '3');
+        $this->storeSetting('catalog.products.product_view_page.buy_now_button_display', '1');
+        $this->storeSetting('catalog.products.social_share.enabled', '1');
+        $this->storeSetting('catalog.products.social_share.facebook', '1');
+        $this->storeSetting('catalog.products.social_share.twitter', '0');
+        $this->storeSetting('general.content.header_offer.title', 'Free shipping');
+        $this->storeSetting('sales.order_settings.order_number.order_number_length', '8');
+
+        $response = $this->graphQL(self::EXTRA_QUERY);
+
+        expect($response->json('errors'))->toBeNull();
+
+        $data = $response->json('data.storeConfig');
+
+        expect($data['cartSummary'])->toBe('display_item_quantity');
+        expect($data['cartPageEnabled'])->toBeFalse();
+        expect($data['relatedProductsLimit'])->toBe(6);
+        expect($data['crossSellProductsLimit'])->toBe(3);
+        expect($data['buyNowButtonEnabled'])->toBeTrue();
+        expect($data['socialShareProviders'])->toBe(['facebook']);
+        expect($data['headerOfferTitle'])->toBe('Free shipping');
+        expect($data['orderNumberLength'])->toBe(8);
+        expect($data['loginRedirectTo'])->toBeString();
     }
 
     /**

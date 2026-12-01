@@ -51,8 +51,25 @@ use Webkul\BagistoApi\State\StoreConfigProvider;
                                         'compareEnabled' => true,
                                         'wishlistEnabled' => true,
                                         'buyNowEnabled' => true,
+                                        'buyNowButtonEnabled' => true,
                                         'imageSearchEnabled' => true,
                                         'socialShareEnabled' => false,
+                                        'socialShareProviders' => [],
+                                        'socialShareMessage' => null,
+                                        'cartSummary' => 'display_number_of_items_in_cart',
+                                        'cartPageEnabled' => true,
+                                        'miniCartEnabled' => true,
+                                        'miniCartOfferInfo' => null,
+                                        'relatedProductsLimit' => 4,
+                                        'upSellProductsLimit' => 4,
+                                        'crossSellProductsLimit' => 4,
+                                        'orderNumberPrefix' => null,
+                                        'orderNumberLength' => null,
+                                        'orderNumberSuffix' => null,
+                                        'loginRedirectTo' => 'home',
+                                        'headerOfferTitle' => null,
+                                        'headerOfferLinkTitle' => null,
+                                        'headerOfferLink' => null,
                                         'productsPerPage' => 12,
                                         'listingMode' => 'grid',
                                         'defaultSortBy' => 'name-desc',
@@ -272,6 +289,100 @@ class StoreConfig
      * The tax order display shipping.
      */
     public ?string $tax_order_display_shipping = null;
+
+    /**
+     * The cart summary shown on the mini cart, item quantity or number of items.
+     */
+    public ?string $cart_summary = null;
+
+    /**
+     * The cart page enabled.
+     */
+    public ?bool $cart_page_enabled = null;
+
+    /**
+     * The mini cart enabled.
+     */
+    public ?bool $mini_cart_enabled = null;
+
+    /**
+     * The offer text shown on the mini cart.
+     */
+    public ?string $mini_cart_offer_info = null;
+
+    /**
+     * The buy now button enabled, the same value as buy now enabled.
+     */
+    public ?bool $buy_now_button_enabled = null;
+
+    /**
+     * The related products limit.
+     */
+    public ?int $related_products_limit = null;
+
+    /**
+     * The up sell products limit.
+     */
+    public ?int $up_sell_products_limit = null;
+
+    /**
+     * The cross sell products limit.
+     */
+    public ?int $cross_sell_products_limit = null;
+
+    /**
+     * The order number prefix.
+     */
+    public ?string $order_number_prefix = null;
+
+    /**
+     * The order number length.
+     */
+    public ?int $order_number_length = null;
+
+    /**
+     * The order number suffix.
+     */
+    public ?string $order_number_suffix = null;
+
+    /**
+     * The page a customer lands on after login, home or account.
+     */
+    public ?string $login_redirect_to = null;
+
+    /**
+     * The header offer title.
+     */
+    public ?string $header_offer_title = null;
+
+    /**
+     * The header offer link title.
+     */
+    public ?string $header_offer_link_title = null;
+
+    /**
+     * The header offer link.
+     */
+    public ?string $header_offer_link = null;
+
+    /**
+     * The message prefilled when a product is shared.
+     */
+    public ?string $social_share_message = null;
+
+    /**
+     * The social networks a product can be shared to, empty when sharing is off.
+     *
+     * @var array<int, string>
+     */
+    #[ApiProperty(
+        writable: false,
+        schema: [
+            'type' => 'array',
+            'items' => ['type' => 'string'],
+        ],
+    )]
+    public ?array $social_share_providers = null;
 
     /**
      * The gdpr enabled.

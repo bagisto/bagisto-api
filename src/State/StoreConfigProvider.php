@@ -17,6 +17,11 @@ class StoreConfigProvider implements ProviderInterface
     private const SOCIAL_LOGIN_PROVIDERS = ['google', 'facebook', 'linkedin'];
 
     /**
+     * Social networks a product can be shared to, in the order the storefront lists them.
+     */
+    private const SOCIAL_SHARE_PROVIDERS = ['facebook', 'twitter', 'pinterest', 'whatsapp', 'linkedin', 'email'];
+
+    /**
      * Provide.
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
@@ -42,6 +47,7 @@ class StoreConfigProvider implements ProviderInterface
         self::fillCatalog($config);
         self::fillCustomer($config);
         self::fillTax($config);
+        self::fillHeader($config);
 
         $config->gdpr_enabled = (bool) FeatureStatusProvider::build(GdprStatus::class)->enabled;
         $config->eu_withdrawal_enabled = (bool) FeatureStatusProvider::build(EuWithdrawalStatus::class)->enabled;
@@ -58,6 +64,14 @@ class StoreConfigProvider implements ProviderInterface
         $config->cart_cross_sell_enabled = self::flag('sales.checkout.shopping_cart.cross_sell');
         $config->estimate_shipping_enabled = self::flag('sales.checkout.shopping_cart.estimate_shipping');
         $config->reorder_enabled = self::flag('sales.order_settings.reorder.shop');
+        $config->cart_summary = self::text('sales.checkout.mini_cart.summary') ?? 'display_number_of_items_in_cart';
+        $config->cart_page_enabled = self::flag('sales.checkout.shopping_cart.cart_page');
+        $config->mini_cart_enabled = self::flag('sales.checkout.mini_cart.display_mini_cart');
+        $config->mini_cart_offer_info = self::text('sales.checkout.mini_cart.offer_info');
+
+        $config->order_number_prefix = self::text('sales.order_settings.order_number.order_number_prefix');
+        $config->order_number_length = self::integer('sales.order_settings.order_number.order_number_length');
+        $config->order_number_suffix = self::text('sales.order_settings.order_number.order_number_suffix');
 
         $config->minimum_order_enabled = self::flag('sales.order_settings.minimum_order.enable');
         $config->minimum_order_amount = self::number('sales.order_settings.minimum_order.minimum_order_amount');
@@ -87,7 +101,13 @@ class StoreConfigProvider implements ProviderInterface
         $config->wishlist_enabled = self::flag('customer.settings.wishlist.wishlist_option');
         $config->buy_now_enabled = self::flag('catalog.products.product_view_page.buy_now_button_display')
             || self::flag('catalog.products.storefront.buy_now_button_display');
+        $config->buy_now_button_enabled = $config->buy_now_enabled;
         $config->social_share_enabled = self::flag('catalog.products.social_share.enabled');
+        $config->social_share_providers = self::socialShareProviders();
+        $config->social_share_message = self::text('catalog.products.social_share.share_message');
+        $config->related_products_limit = self::integer('catalog.products.product_view_page.no_of_related_products');
+        $config->up_sell_products_limit = self::integer('catalog.products.product_view_page.no_of_up_sells_products');
+        $config->cross_sell_products_limit = self::integer('catalog.products.cart_view_page.no_of_cross_sells_products');
 
         $perPage = self::number('catalog.products.storefront.products_per_page');
 
@@ -104,6 +124,7 @@ class StoreConfigProvider implements ProviderInterface
         $config->email_verification_required = self::flag('customer.settings.email.verification');
         $config->newsletter_enabled = self::flag('customer.settings.newsletter.subscription');
         $config->captcha_enabled = self::flag('customer.captcha.credentials.status');
+        $config->login_redirect_to = self::text('customer.settings.login_options.redirected_to_page') ?? 'home';
 
         $config->social_login_providers = array_values(array_filter(
             self::SOCIAL_LOGIN_PROVIDERS,
@@ -128,6 +149,33 @@ class StoreConfigProvider implements ProviderInterface
     }
 
     /**
+     * Fill header.
+     */
+    private static function fillHeader(StoreConfig $config): void
+    {
+        $config->header_offer_title = self::text('general.content.header_offer.title');
+        $config->header_offer_link_title = self::text('general.content.header_offer.redirection_title');
+        $config->header_offer_link = self::text('general.content.header_offer.redirection_link');
+    }
+
+    /**
+     * The social networks a product can be shared to, empty when sharing is off.
+     *
+     * @return array<int, string>
+     */
+    private static function socialShareProviders(): array
+    {
+        if (! self::flag('catalog.products.social_share.enabled')) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            self::SOCIAL_SHARE_PROVIDERS,
+            fn (string $provider): bool => self::flag('catalog.products.social_share.'.$provider),
+        ));
+    }
+
+    /**
      * Flag.
      */
     private static function flag(string $code): bool
@@ -143,6 +191,16 @@ class StoreConfigProvider implements ProviderInterface
         $value = core()->getConfigData($code);
 
         return is_numeric($value) ? (float) $value : null;
+    }
+
+    /**
+     * Integer.
+     */
+    private static function integer(string $code): ?int
+    {
+        $value = self::number($code);
+
+        return $value === null ? null : (int) $value;
     }
 
     /**

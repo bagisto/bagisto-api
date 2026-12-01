@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `customerImageUrl` on `ProductReview` (GraphQL `productReviews`): the reviewer's profile image URL, or `null` for a guest review or a customer without an image.
 - `GET /api/shop/url-resolver?path=` (GraphQL `urlResolver(path:)`) tells a headless storefront what a path is, as the storefront's catch-all route decides it: a category slug, a product URL key, the last segment of a nested category path (a 301) or a URL rewrite with its 301 or 302 target. `type` is `category`, `product`, `redirect` or `home`; a path nothing matches answers `404`, and a category or product outside the channel is not resolved.
 - `GET /api/shop/search-redirect?query=` (GraphQL `searchRedirect`) returns the redirect URL set on a search term in *Marketing → Search Terms* for the current channel and locale, and the storefront search engine's "did you mean" `suggestion`; send `suggest=0` (GraphQL `suggest: false`) to skip the suggestion.
 - `GET /api/shop/compare-attributes` (GraphQL `compareAttributes`) lists the attributes the storefront compare page shows as rows: the comparable attributes of the attribute families, without name and price.

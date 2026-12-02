@@ -21,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserSessionCollectionProvider;
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
                 summary: "List another admin user's active sessions",
-                description: 'Every live login session of the admin user, newest first. Requires `settings.api_sessions`.',
+                description: 'Every live login session of the admin user, newest first. Requires `settings.api.sessions`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Admin ID.', true, schema: [
                         'type' => 'integer',
@@ -42,7 +42,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserSessionCollectionProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(description: 'Paginated list in { data, meta } envelope.'),
-                    '403' => new Model\Response(description: 'The role lacks `settings.api_sessions`.'),
+                    '403' => new Model\Response(description: 'The role lacks `settings.api.sessions`.'),
                     '404' => new Model\Response(description: 'Admin not found.'),
                 ],
             ),
@@ -56,7 +56,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserSessionCollectionProvider;
                 'admin_id' => ['type' => 'Int!'],
                 'client_type' => ['type' => 'String'],
             ],
-            description: "An admin user's active sessions (cursor pagination). Requires settings.api_sessions.",
+            description: "An admin user's active sessions (cursor pagination). Requires settings.api.sessions.",
         ),
     ],
 )]

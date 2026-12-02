@@ -31,7 +31,7 @@ class AdminSettingsApiTokenItemProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): AdminSettingsApiToken
     {
-        $actor = $this->authorizedAdmin('settings.api_tokens', 'bagistoapi::app.admin.api-tokens.errors.no-permission');
+        $actor = $this->authorizedAdmin('settings.api.tokens', 'bagistoapi::app.admin.api-tokens.errors.no-permission');
 
         $id = $this->idFromRequest($uriVariables, $context);
 

@@ -59,7 +59,7 @@ class ApiTokenUiTest extends TestCase
      */
     public function test_the_grid_shows_only_own_tokens_without_manage_others(): void
     {
-        $viewer = $this->actingAdminWithPermissions(['settings', 'settings.api_tokens']);
+        $viewer = $this->actingAdminWithPermissions(['settings', 'settings.api', 'settings.api.tokens']);
 
         $own = $this->issue($viewer);
         $foreign = $this->issue($this->createAdmin());
@@ -84,7 +84,7 @@ class ApiTokenUiTest extends TestCase
 
         $this->assertDenied($this->get(route('admin.settings.api_tokens.index')));
 
-        $this->actingAdminWithPermissions(['settings', 'settings.api_tokens']);
+        $this->actingAdminWithPermissions(['settings', 'settings.api', 'settings.api.tokens']);
 
         $this->assertDenied($this->get(route('admin.settings.api_tokens.create')));
         $this->assertDenied($this->post(route('admin.settings.api_tokens.store'), $this->validForm($owner)));
@@ -214,7 +214,7 @@ class ApiTokenUiTest extends TestCase
      */
     public function test_creating_for_another_admin_needs_manage_others(): void
     {
-        $this->actingAdminWithPermissions(['settings', 'settings.api_tokens', 'settings.api_tokens.create']);
+        $this->actingAdminWithPermissions(['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.create']);
 
         $other = $this->createAdminWithPermissions(['settings']);
 
@@ -229,12 +229,12 @@ class ApiTokenUiTest extends TestCase
      */
     public function test_a_limited_admin_cannot_create_a_token_for_a_broader_admin(): void
     {
-        $permissions = ['settings', 'settings.api_tokens', 'settings.api_tokens.create', 'settings.api_tokens.manage_others'];
+        $permissions = ['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.create', 'settings.api.tokens.manage_others'];
 
         $this->actingAdminWithPermissions($permissions);
 
         $superAdmin = $this->createAdmin();
-        $narrower = $this->createAdminWithPermissions(['settings', 'settings.api_tokens']);
+        $narrower = $this->createAdminWithPermissions(['settings', 'settings.api', 'settings.api.tokens']);
 
         $this->post(route('admin.settings.api_tokens.store'), $this->validForm($superAdmin))
             ->assertSessionHasErrors('admin_id');
@@ -313,7 +313,7 @@ class ApiTokenUiTest extends TestCase
      */
     public function test_another_admins_token_is_not_found_without_manage_others(): void
     {
-        $this->actingAdminWithPermissions(['settings', 'settings.api_tokens', 'settings.api_tokens.create', 'settings.api_tokens.delete']);
+        $this->actingAdminWithPermissions(['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.create', 'settings.api.tokens.delete']);
 
         $foreign = $this->issue($this->createAdmin());
 

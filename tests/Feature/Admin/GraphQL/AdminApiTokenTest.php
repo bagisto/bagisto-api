@@ -90,8 +90,8 @@ class AdminApiTokenTest extends AdminApiTestCase
      */
     public function test_the_list_is_scoped_by_manage_others(): void
     {
-        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens']);
-        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens', 'settings.api_tokens.manage_others']);
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens']);
+        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.manage_others']);
 
         $own = $this->issueAdminApiToken($viewer)->token;
         $foreign = $this->issueAdminApiToken($this->createAdmin())->token;
@@ -114,7 +114,7 @@ class AdminApiTokenTest extends AdminApiTestCase
      */
     public function test_reading_a_token(): void
     {
-        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens']);
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens']);
         $own = $this->issueAdminApiToken($viewer, 'erp.example.com');
         $foreign = $this->issueAdminApiToken($this->createAdmin());
 
@@ -133,12 +133,12 @@ class AdminApiTokenTest extends AdminApiTestCase
     }
 
     /**
-     * Test deleteAdminApiToken needs settings.api_tokens.delete and revokes at once.
+     * Test deleteAdminApiToken needs settings.api.tokens.delete and revokes at once.
      */
     public function test_revoking_a_token(): void
     {
-        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens']);
-        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens', 'settings.api_tokens.delete']);
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens']);
+        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.delete']);
 
         $viewerToken = $this->issueAdminApiToken($viewer);
         $managerToken = $this->issueAdminApiToken($manager);

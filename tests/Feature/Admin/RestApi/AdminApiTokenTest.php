@@ -336,12 +336,12 @@ class AdminApiTokenTest extends AdminApiTestCase
     }
 
     /**
-     * Test the list needs settings.api_tokens and shows only your own tokens without manage_others.
+     * Test the list needs settings.api.tokens and shows only your own tokens without manage_others.
      */
     public function test_the_list_is_scoped_by_manage_others(): void
     {
-        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens']);
-        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens', 'settings.api_tokens.manage_others']);
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens']);
+        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.manage_others']);
         $outsider = $this->createAdminWithRolePermissions(['settings']);
 
         $own = $this->issueAdminApiToken($viewer)->token;
@@ -384,8 +384,8 @@ class AdminApiTokenTest extends AdminApiTestCase
      */
     public function test_reading_another_admins_token_needs_manage_others(): void
     {
-        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens', 'settings.api_tokens.delete']);
-        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens', 'settings.api_tokens.delete', 'settings.api_tokens.manage_others']);
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.delete']);
+        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens', 'settings.api.tokens.delete', 'settings.api.tokens.manage_others']);
 
         $foreign = $this->issueAdminApiToken($this->createAdmin());
 
@@ -403,11 +403,11 @@ class AdminApiTokenTest extends AdminApiTestCase
     }
 
     /**
-     * Test revoking needs settings.api_tokens.delete even for your own token.
+     * Test revoking needs settings.api.tokens.delete even for your own token.
      */
     public function test_revoking_needs_the_delete_permission(): void
     {
-        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api_tokens']);
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.tokens']);
         $issued = $this->issueAdminApiToken($viewer);
 
         $this->adminDeleteToken($viewer, $issued->token->id)->assertForbidden();

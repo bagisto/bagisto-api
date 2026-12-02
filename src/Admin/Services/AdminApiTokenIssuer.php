@@ -31,12 +31,12 @@ class AdminApiTokenIssuer
     /**
      * The ACL key that allows creating API tokens.
      */
-    public const PERMISSION_CREATE = 'settings.api_tokens.create';
+    public const PERMISSION_CREATE = 'settings.api.tokens.create';
 
     /**
      * The ACL key that allows creating and revoking the API tokens of other admins.
      */
-    public const PERMISSION_MANAGE_OTHERS = 'settings.api_tokens.manage_others';
+    public const PERMISSION_MANAGE_OTHERS = 'settings.api.tokens.manage_others';
 
     /**
      * Create a new API token issuer.
@@ -162,7 +162,7 @@ class AdminApiTokenIssuer
     }
 
     /**
-     * Revoke an API token, effective on its next request; the caller checks settings.api_tokens.delete.
+     * Revoke an API token, effective on its next request; the caller checks settings.api.tokens.delete.
      *
      * @throws AuthorizationException When the actor may not manage the token.
      * @throws InvalidInputException When the token is already revoked.

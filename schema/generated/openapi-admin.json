@@ -47091,7 +47091,7 @@
                         }
                     },
                     "403": {
-                        "description": "The role lacks `settings.api_sessions`.",
+                        "description": "The role lacks `settings.api.sessions`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -47125,7 +47125,7 @@
                     }
                 },
                 "summary": "List every active admin API session",
-                "description": "Every live login session of every admin user, newest first. Requires `settings.api_sessions`.",
+                "description": "Every live login session of every admin user, newest first. Requires `settings.api.sessions`.",
                 "parameters": [
                     {
                         "name": "page",
@@ -47260,7 +47260,7 @@
                         }
                     },
                     "403": {
-                        "description": "The role lacks `settings.api_tokens`.",
+                        "description": "The role lacks `settings.api.tokens`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -47294,7 +47294,7 @@
                     }
                 },
                 "summary": "List API tokens",
-                "description": "The API tokens server integrations use, newest first, revoked and expired ones included. Requires `settings.api_tokens`; without `settings.api_tokens.manage_others` only the caller's own tokens are listed. The token string itself is never returned, only its last characters (`tokenPreview`). API tokens are created in the admin panel or with `php artisan bagisto-api:api-token:create`.",
+                "description": "The API tokens server integrations use, newest first, revoked and expired ones included. Requires `settings.api.tokens`; without `settings.api.tokens.manage_others` only the caller's own tokens are listed. The token string itself is never returned, only its last characters (`tokenPreview`). API tokens are created in the admin panel or with `php artisan bagisto-api:api-token:create`.",
                 "parameters": [
                     {
                         "name": "page",
@@ -47434,7 +47434,7 @@
                         }
                     },
                     "403": {
-                        "description": "The role lacks `settings.api_tokens`.",
+                        "description": "The role lacks `settings.api.tokens`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -47478,7 +47478,7 @@
                     }
                 },
                 "summary": "API token detail",
-                "description": "One API token, with where it was last used from and the addresses its domain last resolved to. Requires `settings.api_tokens`, and `settings.api_tokens.manage_others` for a token of another admin.",
+                "description": "One API token, with where it was last used from and the addresses its domain last resolved to. Requires `settings.api.tokens`, and `settings.api.tokens.manage_others` for a token of another admin.",
                 "parameters": [
                     {
                         "name": "id",
@@ -47549,7 +47549,7 @@
                         }
                     },
                     "403": {
-                        "description": "The role lacks `settings.api_tokens.delete`.",
+                        "description": "The role lacks `settings.api.tokens.delete`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -47596,7 +47596,7 @@
                     }
                 },
                 "summary": "Revoke an API token",
-                "description": "Revokes the API token; its next request is answered with `401` and `api_token_revoked`. The token stays in the list for the audit trail. Requires `settings.api_tokens.delete`, and `settings.api_tokens.manage_others` for a token of another admin.",
+                "description": "Revokes the API token; its next request is answered with `401` and `api_token_revoked`. The token stays in the list for the audit trail. Requires `settings.api.tokens.delete`, and `settings.api.tokens.manage_others` for a token of another admin.",
                 "parameters": [
                     {
                         "name": "id",
@@ -58055,7 +58055,7 @@
                         }
                     },
                     "403": {
-                        "description": "The role lacks `settings.api_sessions.delete`.",
+                        "description": "The role lacks `settings.api.sessions.delete`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -58096,7 +58096,7 @@
                     }
                 },
                 "summary": "Revoke every session of an admin user",
-                "description": "Revokes every live login session of the admin user, so their access and refresh tokens stop working at once. API tokens are not affected. Requires `settings.api_sessions.delete`.",
+                "description": "Revokes every live login session of the admin user, so their access and refresh tokens stop working at once. API tokens are not affected. Requires `settings.api.sessions.delete`.",
                 "parameters": [
                     {
                         "name": "id",
@@ -58199,7 +58199,7 @@
                         }
                     },
                     "403": {
-                        "description": "The role lacks `settings.api_sessions`.",
+                        "description": "The role lacks `settings.api.sessions`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -58236,7 +58236,7 @@
                     }
                 },
                 "summary": "List another admin user's active sessions",
-                "description": "Every live login session of the admin user, newest first. Requires `settings.api_sessions`.",
+                "description": "Every live login session of the admin user, newest first. Requires `settings.api.sessions`.",
                 "parameters": [
                     {
                         "name": "id",

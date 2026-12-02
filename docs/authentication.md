@@ -261,9 +261,9 @@ An administrator manages other admins' sessions with:
 
 | Operation | REST | GraphQL | Permission |
 |---|---|---|---|
-| Every admin's live sessions | `GET /api/admin/settings/api-sessions` (`admin_id`, `client_type`) | `adminApiSessions` | `settings.api_sessions` |
-| One admin's live sessions | `GET /api/admin/settings/users/{id}/sessions` | `adminSettingsUserSessions(admin_id: 5)` | `settings.api_sessions` |
-| End every session of one admin | `POST /api/admin/settings/users/{id}/revoke-sessions` | `revokeSessionsAdminSettingsUser(input: { id: "5" })` | `settings.api_sessions.delete` |
+| Every admin's live sessions | `GET /api/admin/settings/api-sessions` (`admin_id`, `client_type`) | `adminApiSessions` | `settings.api.sessions` |
+| One admin's live sessions | `GET /api/admin/settings/users/{id}/sessions` | `adminSettingsUserSessions(admin_id: 5)` | `settings.api.sessions` |
+| End every session of one admin | `POST /api/admin/settings/users/{id}/revoke-sessions` | `revokeSessionsAdminSettingsUser(input: { id: "5" })` | `settings.api.sessions.delete` |
 
 The admin panel's *Settings → API Sessions* screen does the same, and can revoke a single session.
 
@@ -326,11 +326,11 @@ A request from elsewhere answers `403 api_token_domain_mismatch`; the mismatch i
 
 | Operation | REST | GraphQL | Permission |
 |---|---|---|---|
-| List | `GET /api/admin/settings/api-tokens` (`admin_id`, `status`, `domain`) | `adminApiTokens` | `settings.api_tokens` |
-| Read | `GET /api/admin/settings/api-tokens/{id}` | `adminApiToken(id: ...)` | `settings.api_tokens` |
-| Revoke | `DELETE /api/admin/settings/api-tokens/{id}` → `204` (`409` when already revoked) | `deleteAdminApiToken(input: { id: ... })` | `settings.api_tokens.delete` |
+| List | `GET /api/admin/settings/api-tokens` (`admin_id`, `status`, `domain`) | `adminApiTokens` | `settings.api.tokens` |
+| Read | `GET /api/admin/settings/api-tokens/{id}` | `adminApiToken(id: ...)` | `settings.api.tokens` |
+| Revoke | `DELETE /api/admin/settings/api-tokens/{id}` → `204` (`409` when already revoked) | `deleteAdminApiToken(input: { id: ... })` | `settings.api.tokens.delete` |
 
-Without `settings.api_tokens.manage_others` an admin sees and manages only their own tokens. Creating a token for another admin needs `settings.api_tokens.create` and `settings.api_tokens.manage_others`, and is refused unless the creator's role holds every permission of that admin's role. The token string is never returned by the API.
+Without `settings.api.tokens.manage_others` an admin sees and manages only their own tokens. Creating a token for another admin needs `settings.api.tokens.create` and `settings.api.tokens.manage_others`, and is refused unless the creator's role holds every permission of that admin's role. The token string is never returned by the API.
 
 `GET /api/admin/get` (GraphQL `readAdminProfile`) tells a client which kind of token it holds: `tokenKind` (`session` or `api_token`), `tokenId` and `tokenExpiresAt` (null for an API token without expiry).
 

@@ -12,11 +12,11 @@ class AdminSettingsApiSessionCollectionProvider extends AbstractAdminSessionColl
     use ChecksAdminPermission;
 
     /**
-     * Require settings.api_sessions and list every admin's sessions, or one admin's when filtered.
+     * Require settings.api.sessions and list every admin's sessions, or one admin's when filtered.
      */
     protected function authorizeAndScope(array $uriVariables, array $args): ?int
     {
-        $this->authorizedAdmin('settings.api_sessions', 'bagistoapi::app.admin.auth.errors.no-permission');
+        $this->authorizedAdmin('settings.api.sessions', 'bagistoapi::app.admin.auth.errors.no-permission');
 
         $adminId = (int) ($args['admin_id'] ?? $args['adminId'] ?? 0);
 

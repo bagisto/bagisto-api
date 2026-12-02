@@ -32,7 +32,7 @@ class AdminSettingsApiTokenProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ?AdminSettingsApiToken
     {
-        $actor = $this->authorizedAdmin('settings.api_tokens.delete', 'bagistoapi::app.admin.api-tokens.errors.no-permission');
+        $actor = $this->authorizedAdmin('settings.api.tokens.delete', 'bagistoapi::app.admin.api-tokens.errors.no-permission');
 
         $id = $this->idFromRequest($uriVariables, $context);
 

@@ -549,7 +549,7 @@ Resolve permissions from the resolved admin's role via the `ChecksAdminPermissio
 **never call `bouncer()`** in this package. A role `permission_type` of `all` passes everything;
 `custom` checks the permission in the role's `permissions`. The role is read on every request and no
 permission is carried in a token, so a role change applies on the next request for sessions and API
-tokens alike. Creating an API token for another admin needs `settings.api_tokens.manage_others` and a
+tokens alike. Creating an API token for another admin needs `settings.api.tokens.manage_others` and a
 role whose permissions cover the target admin's (`AdminApiTokenIssuer::canCreateFor`).
 
 Storefront requests have no roles — authorization is **ownership**, enforced by scoping the query to

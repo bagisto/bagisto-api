@@ -30,6 +30,8 @@ Route::prefix(config('app.admin_url'))
             ->group(function () {
                 Route::get('', 'index')->name('admin.settings.api_sessions.index');
 
+                Route::get('view/{id}', 'view')->whereNumber('id')->name('admin.settings.api_sessions.view');
+
                 Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.settings.api_sessions.delete');
 
                 Route::post('revoke-all/{adminId}', 'revokeAll')->whereNumber('adminId')->name('admin.settings.api_sessions.revoke_all');
@@ -39,6 +41,8 @@ Route::prefix(config('app.admin_url'))
             ->prefix('customers/api-sessions')
             ->group(function () {
                 Route::get('', 'index')->name('admin.customers.api_sessions.index');
+
+                Route::get('view/{id}', 'view')->whereNumber('id')->name('admin.customers.api_sessions.view');
 
                 Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.customers.api_sessions.delete');
 

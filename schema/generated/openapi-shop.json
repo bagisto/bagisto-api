@@ -17603,6 +17603,186 @@
                 ]
             }
         },
+        "/return-images/{id}": {
+            "get": {
+                "operationId": "showCustomerReturnImage",
+                "tags": [
+                    "Customer Return"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The image, inline and with its own content type.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "description": "`attachment` with the file name.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StorefrontKeyError"
+                                },
+                                "examples": {
+                                    "missing_key": {
+                                        "value": {
+                                            "message": "X-STOREFRONT-KEY header is required",
+                                            "error": "missing_key",
+                                            "header_name": "X-STOREFRONT-KEY",
+                                            "key_type": "shop"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/StorefrontKeyError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ApiProblem"
+                                        }
+                                    ]
+                                },
+                                "examples": {
+                                    "invalid_key": {
+                                        "value": {
+                                            "message": "Invalid or inactive shop API key",
+                                            "error": "invalid_key"
+                                        }
+                                    },
+                                    "no_customer_token": {
+                                        "value": {
+                                            "type": "/errors/403",
+                                            "title": "Forbidden",
+                                            "status": 403,
+                                            "detail": "Unauthenticated. Please login to perform this action"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No image on the customer's own returns has this id, or its file is missing.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                },
+                                "examples": {
+                                    "not_found": {
+                                        "value": {
+                                            "type": "/errors/404",
+                                            "title": "Not Found",
+                                            "status": 404,
+                                            "detail": "Return image not found."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Show a return image",
+                "description": "Streams a photo attached to one of the customer's returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer's return answers 404.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "X-STOREFRONT-KEY",
+                        "in": "header",
+                        "description": "Storefront API Key for authentication. Required for all shop/storefront API requests.",
+                        "required": true,
+                        "deprecated": false,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "type": "string",
+                            "example": ""
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "X-Locale",
+                        "in": "header",
+                        "description": "Locale code for localized data (e.g. \"en\", \"fr\", \"ar\"). Defaults to channel's default locale.",
+                        "required": false,
+                        "deprecated": false,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "en"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "X-Channel",
+                        "in": "header",
+                        "description": "Channel code (e.g. \"default\"). Defaults to the current channel.",
+                        "required": false,
+                        "deprecated": false,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "default"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "X-Currency",
+                        "in": "header",
+                        "description": "Currency code (e.g. \"USD\", \"EUR\", \"INR\"). Defaults to channel's base currency.",
+                        "required": false,
+                        "deprecated": false,
+                        "allowEmptyValue": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "USD"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "security": [
+                    {
+                        "storefrontKey": []
+                    }
+                ]
+            }
+        },
         "/return-messages": {
             "get": {
                 "operationId": "api_apishopreturn-messages_get_collection",
@@ -19091,7 +19271,7 @@
                     }
                 },
                 "summary": "Raise a new return (RMA) request",
-                "description": "Raises a return for one returnable order item. Attach evidence images in `images[]`.",
+                "description": "Raises a return for one returnable order item. Attach evidence images as `images[]` files (multipart) or as `images` base64 data URIs (JSON and GraphQL).",
                 "parameters": [
                     {
                         "name": "X-STOREFRONT-KEY",
@@ -19282,6 +19462,16 @@
                                     "agreement": {
                                         "type": "boolean",
                                         "example": true
+                                    },
+                                    "images": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Evidence images as base64 data URIs.",
+                                        "example": [
+                                            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg=="
+                                        ]
                                     }
                                 }
                             }
@@ -19335,7 +19525,7 @@
                                         {
                                             "id": 5,
                                             "path": "rma/12/damage-front.png",
-                                            "url": "https://example.com/storage/rma/12/damage-front.png"
+                                            "url": "https://example.com/api/shop/return-images/5"
                                         }
                                     ],
                                     "messagesCount": 2,
@@ -19426,7 +19616,7 @@
                     }
                 },
                 "summary": "Get one of the customer's return (RMA) requests",
-                "description": "Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). 404 if it is not the customer's.",
+                "description": "Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). 404 if it is not the customer's. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.",
                 "parameters": [
                     {
                         "name": "id",

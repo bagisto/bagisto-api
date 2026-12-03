@@ -529,6 +529,73 @@ class CustomerReturnTest extends RestApiTestCase
     }
 
     /**
+     * Test create accepts base64 images in a JSON body.
+     */
+    public function test_create_accepts_base64_images_in_json(): void
+    {
+        Storage::fake('private');
+        $this->seedRequiredData();
+        RMAStatus::firstOrCreate(['id' => 1], [
+            'title' => 'Pending',
+            'status' => 1,
+            'default' => 1,
+        ]);
+        $customer = $this->createCustomer();
+        $seed = $this->seedEligibleOrderItem($customer);
+        $png = base64_encode(UploadedFile::fake()->image('evidence.png')->getContent());
+
+        $response = $this->authenticatedPost($customer, '/api/shop/returns', [
+            'order_id' => $seed['order']->id,
+            'order_item_id' => $seed['orderItem']->id,
+            'rma_qty' => 1,
+            'resolution_type' => 'return',
+            'rma_reason_id' => 1,
+            'agreement' => true,
+            'images' => ['data:image/png;base64,'.$png],
+        ]);
+
+        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect(count($response->json('images')))->toBe(1);
+        $this->assertDatabaseHas('rma_images', ['rma_id' => $response->json('id')]);
+    }
+
+    /**
+     * Test a return image url serves the file to its owner only.
+     */
+    public function test_return_image_url_is_served_to_the_owner_only(): void
+    {
+        Storage::fake('private');
+        $this->seedRequiredData();
+        RMAStatus::firstOrCreate(['id' => 1], [
+            'title' => 'Pending',
+            'status' => 1,
+            'default' => 1,
+        ]);
+        $customer = $this->createCustomer();
+        $seed = $this->seedEligibleOrderItem($customer);
+
+        $created = $this->authenticatedPost($customer, '/api/shop/returns', [
+            'order_id' => $seed['order']->id,
+            'order_item_id' => $seed['orderItem']->id,
+            'rma_qty' => 1,
+            'resolution_type' => 'return',
+            'rma_reason_id' => 1,
+            'agreement' => true,
+            'images' => [UploadedFile::fake()->image('evidence.png')],
+        ]);
+
+        $url = $created->json('images.0.url');
+
+        expect($url)->toEndWith('/api/shop/return-images/'.$created->json('images.0.id'));
+
+        $path = parse_url($url, PHP_URL_PATH);
+        $path = substr($path, strpos($path, '/api/shop/'));
+
+        $this->authenticatedGet($customer, $path)->assertOk()->assertHeader('content-type', 'image/png');
+        $this->authenticatedGet($this->createCustomer(), $path)->assertNotFound();
+    }
+
+    /**
      * Test create accepts a single image sent as images rather than images[].
      */
     public function test_create_accepts_a_single_image_file(): void

@@ -6267,6 +6267,9 @@ input createCustomerReturnInput {
   "Custom field answers keyed by field id (see /return-custom-fields)"
   customAttributes: Iterable
 
+  "Evidence images as base64 data URIs (data:image/jpeg;base64,...)"
+  images: Iterable
+
   "Free-text detail about the return"
   information: String
 

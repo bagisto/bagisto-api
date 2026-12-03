@@ -4999,7 +4999,7 @@
                                         }
                                     ]
                                 },
-                                "description": "Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). 404 if it is not the customer's."
+                                "description": "Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). 404 if it is not the customer's. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token."
                             }
                         },
                         {
@@ -5333,10 +5333,10 @@
                                         "returns"
                                     ]
                                 },
-                                "description": "Raises a return for one returnable order item. Attach evidence images in `images[]`.",
+                                "description": "Raises a return for one returnable order item. Attach evidence images as `images[]` files (multipart) or as `images` base64 data URIs (JSON and GraphQL).",
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"order_id\": 12,\n    \"order_item_id\": 45,\n    \"rma_qty\": 1,\n    \"resolution_type\": \"return\",\n    \"rma_reason_id\": 2,\n    \"information\": \"Item arrived damaged.\",\n    \"package_condition\": \"open\",\n    \"custom_attributes\": {\n        \"1\": \"INV-9921\",\n        \"2\": [\n            \"morning\",\n            \"evening\"\n        ]\n    },\n    \"agreement\": true\n}",
+                                    "raw": "{\n    \"order_id\": 12,\n    \"order_item_id\": 45,\n    \"rma_qty\": 1,\n    \"resolution_type\": \"return\",\n    \"rma_reason_id\": 2,\n    \"information\": \"Item arrived damaged.\",\n    \"package_condition\": \"open\",\n    \"custom_attributes\": {\n        \"1\": \"INV-9921\",\n        \"2\": [\n            \"morning\",\n            \"evening\"\n        ]\n    },\n    \"agreement\": true,\n    \"images\": [\n        \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==\"\n    ]\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -5454,6 +5454,52 @@
                                         }
                                     }
                                 }
+                            }
+                        },
+                        {
+                            "name": "Show a return image",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "X-STOREFRONT-KEY",
+                                        "value": "{{storefrontKey}}",
+                                        "description": "Storefront API Key for authentication. Required for all shop/storefront API requests."
+                                    },
+                                    {
+                                        "key": "X-Locale",
+                                        "value": "{{locale}}",
+                                        "description": "Locale code for localized data (e.g. \"en\", \"fr\", \"ar\"). Defaults to channel's default locale."
+                                    },
+                                    {
+                                        "key": "X-Channel",
+                                        "value": "{{channel}}",
+                                        "description": "Channel code (e.g. \"default\"). Defaults to the current channel."
+                                    },
+                                    {
+                                        "key": "X-Currency",
+                                        "value": "{{currency}}",
+                                        "description": "Currency code (e.g. \"USD\", \"EUR\", \"INR\"). Defaults to channel's base currency."
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/return-images/:id",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "return-images",
+                                        ":id"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "1",
+                                            "description": "Identifier"
+                                        }
+                                    ]
+                                },
+                                "description": "Streams a photo attached to one of the customer's returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer's return answers 404."
                             }
                         }
                     ]

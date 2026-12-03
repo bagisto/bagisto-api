@@ -62,7 +62,7 @@ class CustomerInvoiceProvider implements ProviderInterface
 
         $invoice = CustomerInvoice::whereHas('order', function ($query) use ($customer) {
             $query->where('customer_id', $customer->id)
-                ->where('customer_type', Customer::class);
+                ->whereIn('customer_type', CurrentCustomer::orderTypes());
         })->with(['items', 'addresses', 'order'])->find($id);
 
         if (! $invoice) {
@@ -85,7 +85,7 @@ class CustomerInvoiceProvider implements ProviderInterface
 
         $query = CustomerInvoice::whereHas('order', function ($query) use ($customer) {
             $query->where('customer_id', $customer->id)
-                ->where('customer_type', Customer::class);
+                ->whereIn('customer_type', CurrentCustomer::orderTypes());
         })->with(['items', 'addresses', 'order']);
 
         $orderId = $args['orderId']

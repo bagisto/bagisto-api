@@ -4,6 +4,7 @@ namespace Webkul\BagistoApi\Tests\Feature\GraphQL;
 
 use Webkul\BagistoApi\Tests\GraphQLTestCase;
 use Webkul\Core\Models\Channel;
+use Webkul\Customer\Contracts\Customer as CustomerContract;
 use Webkul\Customer\Models\Customer;
 use Webkul\Product\Models\Product;
 use Webkul\Sales\Models\Invoice;
@@ -90,6 +91,25 @@ class CustomerInvoiceTest extends GraphQLTestCase
         $errors = $response->json('errors');
 
         expect($errors)->not()->toBeEmpty();
+    }
+
+    /**
+     * Test: Invoices stay listed when another package replaces the customer model.
+     */
+    public function test_invoices_are_listed_when_the_customer_model_is_replaced(): void
+    {
+        $testData = $this->createTestData();
+        $replaced = get_class(new class extends Customer {});
+
+        app('concord')->registerModel(CustomerContract::class, $replaced);
+
+        Order::query()
+            ->where('customer_id', $testData['customer']->id)
+            ->update(['customer_type' => $replaced]);
+
+        $response = $this->authenticatedGraphQL($testData['customer'], '{ customerInvoices(first: 10) { totalCount } }');
+
+        expect($response->json('data.customerInvoices.totalCount'))->toBe(2);
     }
 
     /**

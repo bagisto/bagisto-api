@@ -22,6 +22,54 @@ trait ReadsReturnImages
 
         $images = array_values(array_filter((array) request()->file('images')));
 
+        $this->validateReturnImageTypes($images);
+
+        return $images;
+    }
+
+    /**
+     * Decode base64 return images, with or without a data URI prefix, and check their real mime types.
+     *
+     * @param  array<mixed>  $encodedImages
+     * @return array<int, UploadedFile>
+     */
+    protected function returnImagesFromBase64(array $encodedImages): array
+    {
+        $images = [];
+
+        foreach (array_values($encodedImages) as $index => $encoded) {
+            $payload = is_string($encoded)
+                ? preg_replace('#^data:[^;,]+;base64,#', '', $encoded)
+                : '';
+
+            $binary = base64_decode($payload, true);
+
+            if (
+                $binary === false
+                || $binary === ''
+            ) {
+                throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'));
+            }
+
+            $path = tempnam(sys_get_temp_dir(), 'return-image-');
+
+            file_put_contents($path, $binary);
+
+            $images[] = new UploadedFile($path, 'return-image-'.$index, null, null, true);
+        }
+
+        $this->validateReturnImageTypes($images);
+
+        return $images;
+    }
+
+    /**
+     * Reject a file whose mime type the return settings do not allow.
+     *
+     * @param  array<int, UploadedFile>  $images
+     */
+    protected function validateReturnImageTypes(array $images): void
+    {
         $allowed = array_filter(array_map(
             'trim',
             explode(',', (string) core()->getConfigData('sales.rma.setting.allowed_file_extension'))
@@ -35,8 +83,6 @@ trait ReadsReturnImages
                 throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-image'));
             }
         }
-
-        return $images;
     }
 
     /**

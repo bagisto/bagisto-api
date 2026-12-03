@@ -172,7 +172,7 @@ class AuditHistoryUiTest extends TestCase
         $role = Role::create([
             'name' => 'Limited '.uniqid(),
             'permission_type' => 'custom',
-            'permissions' => ['settings', 'settings.api_audit'],
+            'permissions' => ['settings', 'settings.api', 'settings.api.audit'],
         ]);
         $admin = Admin::factory()->create(['role_id' => $role->id]);
         $this->actingAs($admin, 'admin');

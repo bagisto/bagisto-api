@@ -25,11 +25,11 @@ class AdminSettingsUserSessionCollectionProvider extends AbstractAdminSessionCol
     }
 
     /**
-     * Require settings.api_sessions and list the sessions of the admin user the path or argument names.
+     * Require settings.api.sessions and list the sessions of the admin user the path or argument names.
      */
     protected function authorizeAndScope(array $uriVariables, array $args): ?int
     {
-        $this->authorizedAdmin('settings.api_sessions', 'bagistoapi::app.admin.auth.errors.no-permission');
+        $this->authorizedAdmin('settings.api.sessions', 'bagistoapi::app.admin.auth.errors.no-permission');
 
         $id = (int) ($uriVariables['id'] ?? $args['admin_id'] ?? $args['adminId'] ?? 0);
 

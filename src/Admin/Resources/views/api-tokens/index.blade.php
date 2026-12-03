@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="flex items-center justify-between gap-4 max-sm:flex-wrap">
-        <div class="grid gap-1.5">
+        <div class="grid max-w-3xl gap-1.5 mt-3">
             <p class="text-xl font-bold text-gray-800 dark:text-white">
                 @lang('bagistoapi::app.admin.api-tokens.index.title')
             </p>
@@ -14,10 +14,10 @@
             </p>
         </div>
 
-        @if (\Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'settings.api_tokens.create'))
+        @if (\Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'settings.api.tokens.create'))
             <a
                 href="{{ route('admin.settings.api_tokens.create') }}"
-                class="primary-button"
+                class="primary-button shrink-0 whitespace-nowrap"
             >
                 @lang('bagistoapi::app.admin.api-tokens.index.create-btn')
             </a>

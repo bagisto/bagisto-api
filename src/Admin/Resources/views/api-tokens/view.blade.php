@@ -1,10 +1,10 @@
 @php
     $actor = auth()->guard('admin')->user();
 
-    $canRename = \Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission($actor, 'settings.api_tokens.create');
+    $canRename = \Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission($actor, 'settings.api.tokens.create');
 
     $canRevoke = ! $token->isRevoked()
-        && \Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission($actor, 'settings.api_tokens.delete');
+        && \Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission($actor, 'settings.api.tokens.delete');
 
     $details = [
         'fields.admin' => $token->admin ? $token->admin->name.' ('.$token->admin->email.')' : null,

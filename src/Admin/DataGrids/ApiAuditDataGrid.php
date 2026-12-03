@@ -43,6 +43,7 @@ class ApiAuditDataGrid extends DataGrid
     {
         $this->addColumn([
             'index' => 'id',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-audit.datagrid.id'),
             'type' => 'integer',
             'filterable' => true,
@@ -87,6 +88,7 @@ class ApiAuditDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'token_kind',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-audit.datagrid.token-kind'),
             'type' => 'string',
             'searchable' => false,
@@ -114,6 +116,7 @@ class ApiAuditDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'channel',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-audit.datagrid.channel'),
             'type' => 'string',
             'searchable' => false,
@@ -131,6 +134,7 @@ class ApiAuditDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'method',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-audit.datagrid.method'),
             'type' => 'string',
             'searchable' => false,
@@ -140,6 +144,7 @@ class ApiAuditDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'ip_address',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-audit.datagrid.ip'),
             'type' => 'string',
             'searchable' => true,
@@ -176,7 +181,7 @@ class ApiAuditDataGrid extends DataGrid
      */
     public function prepareMassActions()
     {
-        if (AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'settings.api_audit.delete')) {
+        if (AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'settings.api.audit.delete')) {
             $this->addMassAction([
                 'title' => trans('bagistoapi::app.admin.api-audit.datagrid.delete'),
                 'method' => 'POST',

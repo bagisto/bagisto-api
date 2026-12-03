@@ -43,7 +43,7 @@ class AdminSettingsApiTokenCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): Paginator
     {
-        $actor = $this->authorizedAdmin('settings.api_tokens', 'bagistoapi::app.admin.api-tokens.errors.no-permission');
+        $actor = $this->authorizedAdmin('settings.api.tokens', 'bagistoapi::app.admin.api-tokens.errors.no-permission');
 
         $args = $context['args'] ?? request()->query();
 

@@ -2,6 +2,7 @@
 
 namespace Webkul\BagistoApi\Tests\Feature\RestApi;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -416,6 +417,40 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         $this->assertTrue($sessions[$current->session->id]['isCurrent']);
         $this->assertFalse($sessions[$other->session->id]['isCurrent']);
+    }
+
+    /**
+     * Test the session list adds the customer's storefront web sessions after the app sessions, read-only.
+     */
+    public function test_the_session_list_includes_the_customers_web_sessions(): void
+    {
+        config(['session.driver' => 'database', 'auth.defaults.guard' => 'customer']);
+
+        $customer = $this->createCustomer();
+        $stranger = $this->createCustomer();
+
+        $current = $this->customerTokenPair($customer);
+
+        foreach ([[$customer->id, 'web-own'], [$stranger->id, 'web-other']] as [$userId, $id]) {
+            DB::table('sessions')->insert([
+                'id' => $id,
+                'user_id' => $userId,
+                'ip_address' => '203.0.113.9',
+                'user_agent' => 'Browser',
+                'payload' => '',
+                'last_activity' => now()->getTimestamp(),
+            ]);
+        }
+
+        $response = $this->getJson('/api/shop/customer/sessions', $this->bearer($current->accessToken));
+
+        $response->assertOk()->assertJsonCount(2);
+
+        $sessions = collect($response->json());
+
+        $this->assertSame(['api', 'web'], $sessions->pluck('source')->all());
+        $this->assertLessThan(0, $sessions->last()['id']);
+        $this->assertFalse($sessions->last()['isCurrent']);
     }
 
     /**

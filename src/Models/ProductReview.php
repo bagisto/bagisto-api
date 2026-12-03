@@ -546,6 +546,14 @@ class ProductReview extends \Webkul\Product\Models\ProductReview
     }
 
     /**
+     * The reviewer's profile image URL, or null for a guest review or a customer without an image.
+     */
+    public function getCustomerImageUrlAttribute(): ?string
+    {
+        return $this->customer?->image_url();
+    }
+
+    /**
      * Get attachment urls.
      */
     public function getAttachmentUrls()

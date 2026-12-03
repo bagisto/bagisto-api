@@ -2,7 +2,6 @@
 
 namespace Webkul\BagistoApi\State\Concerns;
 
-use Illuminate\Support\Facades\Storage;
 use Webkul\BagistoApi\Models\CustomerReturn;
 use Webkul\RMA\Repositories\RMARepository;
 
@@ -41,7 +40,7 @@ trait BuildsCustomerReturn
             $customerReturn->images = $rma->images->map(fn ($image) => [
                 'id' => (int) $image->id,
                 'path' => $image->path,
-                'url' => $image->path ? Storage::url($image->path) : null,
+                'url' => $image->path ? route('bagistoapi.customer_return_image', ['id' => $image->id]) : null,
             ])->values()->all();
         }
 

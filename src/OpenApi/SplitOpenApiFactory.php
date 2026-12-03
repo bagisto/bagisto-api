@@ -748,6 +748,35 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             parameters: [$idParam],
         );
 
+        $imageOp = new Operation(
+            operationId: 'showCustomerReturnImage',
+            tags: ['Customer Return'],
+            responses: [
+                '200' => $this->fileResponse('The image, inline and with its own content type.', 'application/octet-stream'),
+                '401' => $missingKey,
+                '403' => $this->plainErrorResponse(
+                    'The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).',
+                    [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
+                    [
+                        'invalid_key' => $invalidKey,
+                        'no_customer_token' => $noCustomer,
+                    ],
+                ),
+                '404' => $this->plainErrorResponse(
+                    'No image on the customer\'s own returns has this id, or its file is missing.',
+                    ApiSchemas::PROBLEM_REF,
+                    ['not_found' => ApiSchemas::problem(404, 'Not Found', 'Return image not found.')],
+                ),
+            ],
+            summary: 'Show a return image',
+            description: 'Streams a photo attached to one of the customer\'s returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer\'s return answers 404.',
+            parameters: [$idParam],
+        );
+
+        $paths->addPath(
+            '/api/shop/return-images/{id}',
+            (new PathItem)->withGet($imageOp),
+        );
         $paths->addPath(
             '/api/shop/customer-invoices/{id}/pdf',
             (new PathItem)->withGet($pdfOp),

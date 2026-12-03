@@ -7,6 +7,7 @@ use Webkul\BagistoApi\Auth\CustomerApiGuard;
 use Webkul\BagistoApi\Exception\CustomerAuthException;
 use Webkul\BagistoApi\Models\CustomerApiSession;
 use Webkul\Customer\Models\Customer;
+use Webkul\Customer\Models\CustomerProxy;
 
 class CurrentCustomer
 {
@@ -23,6 +24,20 @@ class CurrentCustomer
         $customer = static::guard()->user();
 
         return $customer instanceof Customer ? $customer : null;
+    }
+
+    /**
+     * The `customer_type` values a customer's orders can carry: core's model and whichever model a
+     * package such as Marketplace registered in its place.
+     *
+     * @return array<int, string>
+     */
+    public static function orderTypes(): array
+    {
+        return array_values(array_unique([
+            Customer::class,
+            CustomerProxy::modelClass(),
+        ]));
     }
 
     /**

@@ -4,7 +4,7 @@
     </x-slot>
 
     <div class="flex items-center justify-between gap-4 max-sm:flex-wrap">
-        <div class="grid gap-1.5">
+        <div class="grid max-w-3xl gap-1.5 mt-3">
             <p class="text-xl font-bold text-gray-800 dark:text-white">
                 @lang('bagistoapi::app.admin.api-audit.index.title')
             </p>
@@ -14,36 +14,64 @@
             </p>
         </div>
 
-        @if (\Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'settings.api_audit.delete'))
+        @if (\Webkul\BagistoApi\Admin\Helper\AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'settings.api.audit.delete'))
             <form
-                ref="cleanupForm"
                 method="POST"
                 action="{{ route('admin.settings.api_audit.cleanup') }}"
-                class="flex items-center gap-x-2.5"
+                class="shrink-0"
             >
                 @csrf
 
-                <input
-                    type="number"
-                    name="days"
-                    min="0"
-                    value="90"
-                    title="@lang('bagistoapi::app.admin.api-audit.index.cleanup-days')"
-                    class="w-24 rounded-md border px-3 py-2.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
-                />
+                <x-admin::modal>
+                    <x-slot:toggle>
+                        <button
+                            type="button"
+                            class="secondary-button whitespace-nowrap"
+                        >
+                            @lang('bagistoapi::app.admin.api-audit.index.cleanup-btn')
+                        </button>
+                    </x-slot>
 
-                <button
-                    type="button"
-                    class="secondary-button"
-                    @click="$emitter.emit('open-confirm-modal', {
-                        message: @js(trans('bagistoapi::app.admin.api-audit.index.cleanup-confirm')),
-                        agree: () => {
-                            this.$refs['cleanupForm'].submit();
-                        },
-                    })"
-                >
-                    @lang('bagistoapi::app.admin.api-audit.index.cleanup-btn')
-                </button>
+                    <x-slot:header>
+                        <p class="text-lg font-bold text-gray-800 dark:text-white">
+                            @lang('bagistoapi::app.admin.api-audit.index.cleanup-btn')
+                        </p>
+                    </x-slot>
+
+                    <x-slot:content>
+                        <div class="grid gap-2.5 py-2">
+                            <label
+                                for="days"
+                                class="text-sm font-medium text-gray-800 dark:text-white"
+                            >
+                                @lang('bagistoapi::app.admin.api-audit.index.cleanup-days')
+                            </label>
+
+                            <input
+                                type="number"
+                                id="days"
+                                name="days"
+                                min="0"
+                                value="90"
+                                required
+                                class="w-full rounded-md border px-3 py-2.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400"
+                            />
+
+                            <p class="text-sm text-gray-600 dark:text-gray-300">
+                                @lang('bagistoapi::app.admin.api-audit.index.cleanup-confirm')
+                            </p>
+                        </div>
+                    </x-slot>
+
+                    <x-slot:footer>
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            @lang('admin::app.components.modal.confirm.agree-btn')
+                        </button>
+                    </x-slot>
+                </x-admin::modal>
             </form>
         @endif
     </div>

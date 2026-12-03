@@ -703,7 +703,7 @@ class AdminAuthTest extends AdminApiTestCase
     }
 
     /**
-     * Test another admin's sessions need settings.api_sessions to be listed.
+     * Test another admin's sessions need settings.api.sessions to be listed.
      */
     public function test_listing_another_admins_sessions_needs_the_permission(): void
     {
@@ -711,7 +711,7 @@ class AdminAuthTest extends AdminApiTestCase
         $session = $this->adminTokenPair($target)->session;
 
         $limited = $this->createAdminWithRolePermissions(['settings', 'settings.users']);
-        $allowed = $this->createAdminWithRolePermissions(['settings', 'settings.api_sessions']);
+        $allowed = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.sessions']);
 
         $this->adminGet($limited, "/api/admin/settings/users/{$target->id}/sessions")->assertForbidden();
         $this->adminGet($limited, '/api/admin/settings/api-sessions')->assertForbidden();
@@ -728,15 +728,15 @@ class AdminAuthTest extends AdminApiTestCase
     }
 
     /**
-     * Test revoking another admin's sessions needs settings.api_sessions.delete.
+     * Test revoking another admin's sessions needs settings.api.sessions.delete.
      */
     public function test_revoking_another_admins_sessions_needs_the_delete_permission(): void
     {
         $target = $this->createAdmin();
         $token = $this->adminAccessToken($target);
 
-        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api_sessions']);
-        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api_sessions', 'settings.api_sessions.delete']);
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.sessions']);
+        $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.sessions', 'settings.api.sessions.delete']);
 
         $this->adminPost($viewer, "/api/admin/settings/users/{$target->id}/revoke-sessions")->assertForbidden();
         $this->withBearer('GET', self::PROFILE, $token)->assertOk();

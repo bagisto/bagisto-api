@@ -2,7 +2,9 @@
 
 namespace Webkul\BagistoApi\Tests\Feature\GraphQL;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Webkul\BagistoApi\Tests\GraphQLTestCase;
 use Webkul\Core\Models\Channel;
 use Webkul\Product\Models\Product;
@@ -178,6 +180,60 @@ class CustomerReturnTest extends GraphQLTestCase
             'order_id' => $seed['order']->id,
             'rma_status_id' => 1,
         ]);
+    }
+
+    /**
+     * Test create stores base64 images and rejects an unsupported or broken one.
+     */
+    public function test_create_accepts_base64_images(): void
+    {
+        Storage::fake('private');
+        $this->seedRequiredData();
+        RMAStatus::firstOrCreate(['id' => 1], [
+            'title' => 'Pending',
+            'status' => 1,
+            'default' => 1,
+        ]);
+        $customer = $this->createCustomer();
+        $seed = $this->seedEligibleOrderItem($customer);
+
+        $mutation = <<<'GQL'
+            mutation CreateReturn($input: createCustomerReturnInput!) {
+              createCustomerReturn(input: $input) {
+                customerReturn {
+                  _id
+                  images
+                }
+              }
+            }
+        GQL;
+
+        $input = [
+            'orderId' => $seed['order']->id,
+            'orderItemId' => $seed['orderItem']->id,
+            'rmaQty' => 1,
+            'resolutionType' => 'return',
+            'rmaReasonId' => 1,
+            'agreement' => true,
+        ];
+
+        foreach (['not-base64!', 'data:image/png;base64,'.base64_encode('plain text')] as $image) {
+            $response = $this->authenticatedGraphQL($customer, $mutation, ['input' => $input + ['images' => [$image]]]);
+
+            expect($response->json('errors'))->not->toBeEmpty();
+        }
+
+        $this->assertDatabaseMissing('rma', ['order_id' => $seed['order']->id]);
+
+        $png = base64_encode(UploadedFile::fake()->image('evidence.png')->getContent());
+
+        $response = $this->authenticatedGraphQL($customer, $mutation, [
+            'input' => $input + ['images' => ['data:image/png;base64,'.$png]],
+        ]);
+
+        expect($response->json('errors'))->toBeNull();
+        expect($response->json('data.createCustomerReturn.customerReturn.images'))->toHaveCount(1);
+        $this->assertDatabaseHas('rma_images', ['rma_id' => $response->json('data.createCustomerReturn.customerReturn._id')]);
     }
 
     /**

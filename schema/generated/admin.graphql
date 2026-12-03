@@ -3118,7 +3118,6 @@ type AdminCustomer implements Node {
   channelId: Int
   createdAt: String
   dateOfBirth: String
-  deviceToken: String
   email: String
   firstName: String!
   gender: String
@@ -3556,7 +3555,6 @@ type AdminCustomerReviewCustomerRef implements Node {
   createdAt: String
   customerGroupId: Int
   dateOfBirth: String
-  deviceToken: String
   email: String
   firstName: String!
   gender: String
@@ -4248,7 +4246,6 @@ type AdminOrderDetailCustomer implements Node {
   channelId: Int
   createdAt: String
   dateOfBirth: String
-  deviceToken: String
   email: String
   firstName: String!
   gender: String

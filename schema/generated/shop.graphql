@@ -2546,7 +2546,6 @@ type Customer implements Node {
   channelId: Int
   customerGroupId: Int
   dateOfBirth: String
-  deviceToken: String
   email: String
   expiresIn: Int
   firstName: String!
@@ -5809,7 +5808,6 @@ type createCustomerNestedPayload implements Node {
   channelId: Int
   customerGroupId: Int
   dateOfBirth: String
-  deviceToken: String
   email: String
   expiresIn: Int
   firstName: String!
@@ -5869,7 +5867,6 @@ input createCustomerInput {
   clientMutationId: String
   confirmPassword: String
   dateOfBirth: String
-  deviceToken: String
   email: String
   firstName: String!
   gender: String

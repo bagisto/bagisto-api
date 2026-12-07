@@ -8,7 +8,6 @@ use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\Core\Traits\PDFHandler;
-use Webkul\Customer\Models\Customer;
 use Webkul\Sales\Models\Invoice;
 
 class InvoicePdfController extends Controller
@@ -32,7 +31,7 @@ class InvoicePdfController extends Controller
         $invoice = Invoice::where('id', $id)
             ->whereHas('order', function ($query) use ($customer) {
                 $query->where('customer_id', $customer->id)
-                    ->where('customer_type', Customer::class);
+                    ->whereIn('customer_type', CurrentCustomer::orderTypes());
             })
             ->with(['order', 'items'])
             ->first();

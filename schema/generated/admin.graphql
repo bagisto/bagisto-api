@@ -1,5 +1,5 @@
 type Query {
-  "Every active admin API session (cursor pagination). Requires settings.api_sessions."
+  "Every active admin API session (cursor pagination). Requires settings.api.sessions."
   adminApiSessions(
     "Returns the first n elements from the list."
     first: Int
@@ -17,10 +17,10 @@ type Query {
     client_type: String
   ): AdminApiSessionCursorConnection
 
-  "API token detail by id. Requires settings.api_tokens."
+  "API token detail by id. Requires settings.api.tokens."
   adminApiToken(id: ID!): AdminApiToken
 
-  "API tokens (cursor pagination). Requires settings.api_tokens; only your own without settings.api_tokens.manage_others."
+  "API tokens (cursor pagination). Requires settings.api.tokens; only your own without settings.api.tokens.manage_others."
   adminApiTokens(
     "Returns the first n elements from the list."
     first: Int
@@ -1144,7 +1144,7 @@ type Query {
   "Admin settings user detail by id."
   adminSettingsUser(id: ID!): AdminSettingsUser
 
-  "An admin user's active sessions (cursor pagination). Requires settings.api_sessions."
+  "An admin user's active sessions (cursor pagination). Requires settings.api.sessions."
   adminSettingsUserSessions(
     "Returns the first n elements from the list."
     first: Int
@@ -5629,7 +5629,7 @@ type AdminApiSessionEdge {
   node: AdminApiSession
 }
 
-"Every active admin API session (cursor pagination). Requires settings.api_sessions."
+"Every active admin API session (cursor pagination). Requires settings.api.sessions."
 type AdminApiSession implements Node {
   _id: Int
   adminId: Int
@@ -5674,7 +5674,7 @@ type AdminApiTokenEdge {
   node: AdminApiToken
 }
 
-"API tokens (cursor pagination). Requires settings.api_tokens; only your own without settings.api_tokens.manage_others."
+"API tokens (cursor pagination). Requires settings.api.tokens; only your own without settings.api.tokens.manage_others."
 type AdminApiToken implements Node {
   _id: Int
   adminId: Int
@@ -6404,7 +6404,7 @@ type AdminSettingsUserSessionEdge {
   node: AdminSettingsUserSession
 }
 
-"An admin user's active sessions (cursor pagination). Requires settings.api_sessions."
+"An admin user's active sessions (cursor pagination). Requires settings.api.sessions."
 type AdminSettingsUserSession implements Node {
   _id: Int
   adminId: Int
@@ -6865,7 +6865,7 @@ type Mutation {
   "Declines a AdminEuWithdrawal."
   declineAdminEuWithdrawal(input: declineAdminEuWithdrawalInput!): declineAdminEuWithdrawalPayload
 
-  "Revoke an API token. Becomes deleteAdminApiToken; requires settings.api_tokens.delete."
+  "Revoke an API token. Becomes deleteAdminApiToken; requires settings.api.tokens.delete."
   deleteAdminApiToken(input: deleteAdminApiTokenInput!): deleteAdminApiTokenPayload
 
   "Deletes a AdminAppearanceSection."
@@ -7021,7 +7021,7 @@ type Mutation {
   "ResendConfirmations a AdminEuWithdrawal."
   resendConfirmationAdminEuWithdrawal(input: resendConfirmationAdminEuWithdrawalInput!): resendConfirmationAdminEuWithdrawalPayload
 
-  "Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api_sessions.delete."
+  "Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api.sessions.delete."
   revokeSessionsAdminSettingsUser(input: revokeSessionsAdminSettingsUserInput!): revokeSessionsAdminSettingsUserPayload
 
   "Save billing and shipping addresses on the draft cart."
@@ -11176,13 +11176,13 @@ type deleteAdminSessionPayload {
   clientMutationId: String
 }
 
-"Revoke an API token. Becomes deleteAdminApiToken; requires settings.api_tokens.delete."
+"Revoke an API token. Becomes deleteAdminApiToken; requires settings.api.tokens.delete."
 input deleteAdminApiTokenInput {
   clientMutationId: String
   id: ID!
 }
 
-"Revoke an API token. Becomes deleteAdminApiToken; requires settings.api_tokens.delete."
+"Revoke an API token. Becomes deleteAdminApiToken; requires settings.api.tokens.delete."
 type deleteAdminApiTokenPayload {
   adminApiToken: AdminApiToken
   clientMutationId: String
@@ -12240,7 +12240,7 @@ type updateAdminSettingsUserPayload {
   clientMutationId: String
 }
 
-"Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api_sessions.delete."
+"Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api.sessions.delete."
 input revokeSessionsAdminSettingsUserInput {
   "Resource IRI (e.g. /api/admin/auth/sessions/12) or numeric id."
   _id: String
@@ -12248,7 +12248,7 @@ input revokeSessionsAdminSettingsUserInput {
   id: ID!
 }
 
-"Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api_sessions.delete."
+"Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api.sessions.delete."
 type revokeSessionsAdminSettingsUserPayload {
   adminSettingsUser: AdminSettingsUser
   clientMutationId: String

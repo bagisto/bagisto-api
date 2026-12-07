@@ -56,7 +56,7 @@ class CustomerOrderShipmentItemProvider implements ProviderInterface
         $item = CustomerOrderShipmentItem::query()
             ->whereHas('shipment.order', function ($query) use ($customer) {
                 $query->where('customer_id', $customer->id)
-                    ->where('customer_type', Customer::class);
+                    ->whereIn('customer_type', CurrentCustomer::orderTypes());
             })
             ->find($id);
 
@@ -86,7 +86,7 @@ class CustomerOrderShipmentItemProvider implements ProviderInterface
         $query = CustomerOrderShipmentItem::query()
             ->whereHas('shipment.order', function ($query) use ($customer) {
                 $query->where('customer_id', $customer->id)
-                    ->where('customer_type', Customer::class);
+                    ->whereIn('customer_type', CurrentCustomer::orderTypes());
             })
             ->orderBy('id', 'desc');
 

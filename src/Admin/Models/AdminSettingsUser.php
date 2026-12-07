@@ -198,7 +198,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
                 summary: 'Revoke every session of an admin user',
-                description: 'Revokes every live login session of the admin user, so their access and refresh tokens stop working at once. API tokens are not affected. Requires `settings.api_sessions.delete`.',
+                description: 'Revokes every live login session of the admin user, so their access and refresh tokens stop working at once. API tokens are not affected. Requires `settings.api.sessions.delete`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Admin ID.', true, schema: [
                         'type' => 'integer',
@@ -216,7 +216,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
                 ),
                 responses: [
                     '200' => new Model\Response(description: 'Sessions revoked; `message` says how many.'),
-                    '403' => new Model\Response(description: 'The role lacks `settings.api_sessions.delete`.'),
+                    '403' => new Model\Response(description: 'The role lacks `settings.api.sessions.delete`.'),
                     '404' => new Model\Response(description: 'Admin not found.'),
                 ],
             ),
@@ -319,7 +319,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             read: false,
             deserialize: false,
             write: true,
-            description: 'Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api_sessions.delete.',
+            description: 'Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api.sessions.delete.',
         ),
         new Mutation(
             name: 'delete',

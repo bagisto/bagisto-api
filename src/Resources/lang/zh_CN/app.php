@@ -1833,6 +1833,10 @@ return [
             ],
         ],
 
+        'settings-api' => [
+            'title' => 'API',
+        ],
+
         'api-tokens' => [
             'menu' => [
                 'title' => 'API 令牌',

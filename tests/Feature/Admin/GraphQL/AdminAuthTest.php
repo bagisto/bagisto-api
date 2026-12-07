@@ -558,7 +558,7 @@ class AdminAuthTest extends AdminApiTestCase
     }
 
     /**
-     * Test another admin's sessions need settings.api_sessions, and revoking them settings.api_sessions.delete.
+     * Test another admin's sessions need settings.api.sessions, and revoking them settings.api.sessions.delete.
      */
     public function test_other_admins_sessions_need_the_permissions(): void
     {
@@ -566,8 +566,8 @@ class AdminAuthTest extends AdminApiTestCase
         $targetToken = $this->adminTokenPair($target);
 
         $limited = $this->adminAccessToken($this->createAdminWithRolePermissions(['settings', 'settings.users']));
-        $viewer = $this->adminAccessToken($this->createAdminWithRolePermissions(['settings', 'settings.api_sessions']));
-        $manager = $this->adminAccessToken($this->createAdminWithRolePermissions(['settings', 'settings.api_sessions', 'settings.api_sessions.delete']));
+        $viewer = $this->adminAccessToken($this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.sessions']));
+        $manager = $this->adminAccessToken($this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.sessions', 'settings.api.sessions.delete']));
 
         $query = "query { adminSettingsUserSessions(admin_id: {$target->id}) { edges { node { _id } } } }";
 

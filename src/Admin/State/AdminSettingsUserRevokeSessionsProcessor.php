@@ -30,7 +30,7 @@ class AdminSettingsUserRevokeSessionsProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AdminSettingsUser
     {
-        $actor = $this->authorizedAdmin('settings.api_sessions.delete', 'bagistoapi::app.admin.auth.errors.no-permission');
+        $actor = $this->authorizedAdmin('settings.api.sessions.delete', 'bagistoapi::app.admin.auth.errors.no-permission');
 
         $id = $this->idFromRequest($uriVariables, $context);
 

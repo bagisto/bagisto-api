@@ -48,6 +48,23 @@ class ApiSessionUiTest extends TestCase
     }
 
     /**
+     * Test the view page shows the details the grid leaves out.
+     */
+    public function test_the_view_page_shows_every_detail(): void
+    {
+        $this->actingAdmin();
+
+        $session = $this->issueAdminSession($this->createAdmin(), ['name' => 'Counter till', 'user_agent' => 'TillApp/4.2'])->session;
+
+        $this->get(route('admin.settings.api_sessions.view', $session->id))
+            ->assertOk()
+            ->assertSee('Counter till')
+            ->assertSee('TillApp/4.2');
+
+        $this->get(route('admin.settings.api_sessions.view', 999999999))->assertNotFound();
+    }
+
+    /**
      * Test the grid filters by client type.
      */
     public function test_the_grid_filters_by_client_type(): void
@@ -76,7 +93,7 @@ class ApiSessionUiTest extends TestCase
 
         $this->assertDenied($this->get(route('admin.settings.api_sessions.index')));
 
-        $this->actingAdminWithPermissions(['settings', 'settings.api_sessions']);
+        $this->actingAdminWithPermissions(['settings', 'settings.api', 'settings.api.sessions']);
 
         $this->grid()->assertOk();
         $this->assertDenied($this->deleteJson(route('admin.settings.api_sessions.delete', $session->id)));

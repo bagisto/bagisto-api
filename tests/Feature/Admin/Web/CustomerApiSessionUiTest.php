@@ -49,6 +49,23 @@ class CustomerApiSessionUiTest extends TestCase
     }
 
     /**
+     * Test the view page shows the details the grid leaves out.
+     */
+    public function test_the_view_page_shows_every_detail(): void
+    {
+        $this->actingAdmin();
+
+        $session = $this->issueCustomerSession(Customer::factory()->create(), ['name' => 'Kitchen tablet', 'user_agent' => 'ShopApp/3.1']);
+
+        $this->get(route('admin.customers.api_sessions.view', $session->id))
+            ->assertOk()
+            ->assertSee('Kitchen tablet')
+            ->assertSee('ShopApp/3.1');
+
+        $this->get(route('admin.customers.api_sessions.view', 999999999))->assertNotFound();
+    }
+
+    /**
      * Test the customer page shows the sessions card.
      */
     public function test_customer_page_shows_the_sessions_card(): void

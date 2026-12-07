@@ -80,6 +80,15 @@ class CreateCustomerReturnInput
     public ?bool $agreement = null;
 
     /**
+     * The evidence images as base64 strings.
+     *
+     * @var string[]|null
+     */
+    #[ApiProperty(description: 'Evidence images as base64 data URIs (data:image/jpeg;base64,...)')]
+    #[Groups(['mutation'])]
+    public ?array $images = null;
+
+    /**
      * Get order id.
      */
     public function getOrder_id(): ?int
@@ -237,5 +246,25 @@ class CreateCustomerReturnInput
     public function setAgreement(?bool $value): void
     {
         $this->agreement = $value;
+    }
+
+    /**
+     * Get images.
+     *
+     * @return string[]|null
+     */
+    public function getImages(): ?array
+    {
+        return $this->images;
+    }
+
+    /**
+     * Set images.
+     *
+     * @param  string[]|null  $value
+     */
+    public function setImages(?array $value): void
+    {
+        $this->images = $value;
     }
 }

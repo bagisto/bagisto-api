@@ -20,7 +20,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiSessionCollectionProvider;
             openapi: new Model\Operation(
                 tags: ['Admin Settings: API Sessions'],
                 summary: 'List every active admin API session',
-                description: 'Every live login session of every admin user, newest first. Requires `settings.api_sessions`.',
+                description: 'Every live login session of every admin user, newest first. Requires `settings.api.sessions`.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page (1-based).', false, schema: [
                         'type' => 'integer',
@@ -38,7 +38,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiSessionCollectionProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(description: 'Paginated list in { data, meta } envelope.'),
-                    '403' => new Model\Response(description: 'The role lacks `settings.api_sessions`.'),
+                    '403' => new Model\Response(description: 'The role lacks `settings.api.sessions`.'),
                 ],
             ),
         ),
@@ -51,7 +51,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiSessionCollectionProvider;
                 'admin_id' => ['type' => 'Int'],
                 'client_type' => ['type' => 'String'],
             ],
-            description: 'Every active admin API session (cursor pagination). Requires settings.api_sessions.',
+            description: 'Every active admin API session (cursor pagination). Requires settings.api.sessions.',
         ),
     ],
 )]

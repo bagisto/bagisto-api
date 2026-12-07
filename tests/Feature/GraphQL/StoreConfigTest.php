@@ -34,6 +34,53 @@ class StoreConfigTest extends GraphQLTestCase
     GQL;
 
     /**
+     * The extra query constant.
+     */
+    private const EXTRA_QUERY = <<<'GQL'
+        query {
+          storeConfig {
+            cartSummary
+            cartPageEnabled
+            miniCartEnabled
+            miniCartOfferInfo
+            buyNowButtonEnabled
+            relatedProductsLimit
+            upSellProductsLimit
+            crossSellProductsLimit
+            socialShareProviders
+            socialShareMessage
+            loginRedirectTo
+            headerOfferTitle
+            headerOfferLinkTitle
+            headerOfferLink
+            orderNumberPrefix
+            orderNumberLength
+            orderNumberSuffix
+          }
+        }
+    GQL;
+
+    /**
+     * The catalog query constant.
+     */
+    private const CATALOG_QUERY = <<<'GQL'
+        query {
+          storeConfig {
+            productsPerPage
+            weightUnit
+            addressStreetLines
+            taxCalculationBasedOn
+            returnWindowDays
+            returnAllowedFileTypes
+            returnAfterDeclinedAllowed
+            richSnippets
+            storeInformation
+            cookieConsentCategories
+          }
+        }
+    GQL;
+
+    /**
      * Test returns the settings of the current channel.
      */
     public function test_returns_the_settings_of_the_current_channel(): void
@@ -114,6 +161,73 @@ class StoreConfigTest extends GraphQLTestCase
 
         expect($data['guestReviewEnabled'])->toBeTrue();
         expect($data['taxCartDisplayPrices'])->toBe('including_tax');
+    }
+
+    /**
+     * Test cart, product page, header and order number settings are returned.
+     */
+    public function test_cart_product_and_header_settings_are_returned(): void
+    {
+        $this->seedRequiredData();
+
+        $this->storeSetting('sales.checkout.mini_cart.summary', 'display_item_quantity');
+        $this->storeSetting('sales.checkout.shopping_cart.cart_page', '0');
+        $this->storeSetting('catalog.products.product_view_page.no_of_related_products', '6');
+        $this->storeSetting('catalog.products.cart_view_page.no_of_cross_sells_products', '3');
+        $this->storeSetting('catalog.products.product_view_page.buy_now_button_display', '1');
+        $this->storeSetting('catalog.products.social_share.enabled', '1');
+        $this->storeSetting('catalog.products.social_share.facebook', '1');
+        $this->storeSetting('catalog.products.social_share.twitter', '0');
+        $this->storeSetting('general.content.header_offer.title', 'Free shipping');
+        $this->storeSetting('sales.order_settings.order_number.order_number_length', '8');
+
+        $response = $this->graphQL(self::EXTRA_QUERY);
+
+        expect($response->json('errors'))->toBeNull();
+
+        $data = $response->json('data.storeConfig');
+
+        expect($data['cartSummary'])->toBe('display_item_quantity');
+        expect($data['cartPageEnabled'])->toBeFalse();
+        expect($data['relatedProductsLimit'])->toBe(6);
+        expect($data['crossSellProductsLimit'])->toBe(3);
+        expect($data['buyNowButtonEnabled'])->toBeTrue();
+        expect($data['socialShareProviders'])->toBe(['facebook']);
+        expect($data['headerOfferTitle'])->toBe('Free shipping');
+        expect($data['orderNumberLength'])->toBe(8);
+        expect($data['loginRedirectTo'])->toBeString();
+    }
+
+    /**
+     * Test catalog, tax, compliance and return settings are returned.
+     */
+    public function test_catalog_tax_compliance_and_return_settings_are_returned(): void
+    {
+        $this->seedRequiredData();
+
+        $this->storeSetting('general.general.locale_options.weight_unit', 'lbs');
+        $this->storeSetting('customer.address.information.street_lines', '3');
+        $this->storeSetting('sales.taxes.calculation.based_on', 'billing_address');
+        $this->storeSetting('sales.rma.setting.default_allow_days', '14');
+        $this->storeSetting('sales.rma.setting.allowed_file_extension', 'png,jpg');
+        $this->storeSetting('sales.rma.setting.allowed_new_rma_request_for_declined_request', 'yes');
+
+        $response = $this->graphQL(self::CATALOG_QUERY);
+
+        expect($response->json('errors'))->toBeNull();
+
+        $data = $response->json('data.storeConfig');
+
+        expect($data['weightUnit'])->toBe('lbs');
+        expect($data['addressStreetLines'])->toBe(3);
+        expect($data['taxCalculationBasedOn'])->toBe('billing_address');
+        expect($data['returnWindowDays'])->toBe(14);
+        expect($data['returnAllowedFileTypes'])->toBe(['png', 'jpg']);
+        expect($data['returnAfterDeclinedAllowed'])->toBeTrue();
+        expect($data['productsPerPage'])->toBeInt();
+        expect($data['richSnippets'])->toBeArray();
+        expect($data['storeInformation'])->toBeArray();
+        expect($data['cookieConsentCategories'])->toBeArray();
     }
 
     /**

@@ -80,7 +80,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
             openapi: new Operation(
                 tags: ['Customer Return'],
                 summary: 'Get one of the customer\'s return (RMA) requests',
-                description: 'Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). 404 if it is not the customer\'s.',
+                description: 'Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). 404 if it is not the customer\'s. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.',
                 responses: [
                     '200' => new Response(
                         description: 'The return request detail.',
@@ -115,7 +115,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                                         [
                                             'id' => 5,
                                             'path' => 'rma/12/damage-front.png',
-                                            'url' => 'https://example.com/storage/rma/12/damage-front.png',
+                                            'url' => 'https://example.com/api/shop/return-images/5',
                                         ],
                                     ],
 
@@ -142,7 +142,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
             openapi: new Operation(
                 tags: ['Customer Return'],
                 summary: 'Raise a new return (RMA) request',
-                description: 'Raises a return for one returnable order item. Attach evidence images in `images[]`.',
+                description: 'Raises a return for one returnable order item. Attach evidence images as `images[]` files (multipart) or as `images` base64 data URIs (JSON and GraphQL).',
                 requestBody: new RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -269,6 +269,17 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                                     'agreement' => [
                                         'type' => 'boolean',
                                         'example' => true,
+                                    ],
+
+                                    'images' => [
+                                        'type' => 'array',
+
+                                        'items' => [
+                                            'type' => 'string',
+                                        ],
+
+                                        'description' => 'Evidence images as base64 data URIs.',
+                                        'example' => ['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg=='],
                                     ],
                                 ],
                             ],

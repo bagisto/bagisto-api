@@ -29,7 +29,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
             openapi: new Model\Operation(
                 tags: ['Admin Settings: API Tokens'],
                 summary: 'List API tokens',
-                description: 'The API tokens server integrations use, newest first, revoked and expired ones included. Requires `settings.api_tokens`; without `settings.api_tokens.manage_others` only the caller\'s own tokens are listed. The token string itself is never returned, only its last characters (`tokenPreview`). API tokens are created in the admin panel or with `php artisan bagisto-api:api-token:create`.',
+                description: 'The API tokens server integrations use, newest first, revoked and expired ones included. Requires `settings.api.tokens`; without `settings.api.tokens.manage_others` only the caller\'s own tokens are listed. The token string itself is never returned, only its last characters (`tokenPreview`). API tokens are created in the admin panel or with `php artisan bagisto-api:api-token:create`.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page (1-based).', false, schema: [
                         'type' => 'integer',
@@ -51,7 +51,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
                 ],
                 responses: [
                     '200' => new Model\Response(description: 'Paginated list in { data, meta } envelope.'),
-                    '403' => new Model\Response(description: 'The role lacks `settings.api_tokens`.'),
+                    '403' => new Model\Response(description: 'The role lacks `settings.api.tokens`.'),
                 ],
             ),
         ),
@@ -62,7 +62,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
             openapi: new Model\Operation(
                 tags: ['Admin Settings: API Tokens'],
                 summary: 'API token detail',
-                description: 'One API token, with where it was last used from and the addresses its domain last resolved to. Requires `settings.api_tokens`, and `settings.api_tokens.manage_others` for a token of another admin.',
+                description: 'One API token, with where it was last used from and the addresses its domain last resolved to. Requires `settings.api.tokens`, and `settings.api.tokens.manage_others` for a token of another admin.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'API token ID.', true, schema: [
                         'type' => 'integer',
@@ -71,7 +71,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
                 ],
                 responses: [
                     '200' => new Model\Response(description: 'Single API token.'),
-                    '403' => new Model\Response(description: 'The role lacks `settings.api_tokens`.'),
+                    '403' => new Model\Response(description: 'The role lacks `settings.api.tokens`.'),
                     '404' => new Model\Response(description: 'No API token the caller may see has this id.'),
                 ],
             ),
@@ -84,7 +84,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
             openapi: new Model\Operation(
                 tags: ['Admin Settings: API Tokens'],
                 summary: 'Revoke an API token',
-                description: 'Revokes the API token; its next request is answered with `401` and `api_token_revoked`. The token stays in the list for the audit trail. Requires `settings.api_tokens.delete`, and `settings.api_tokens.manage_others` for a token of another admin.',
+                description: 'Revokes the API token; its next request is answered with `401` and `api_token_revoked`. The token stays in the list for the audit trail. Requires `settings.api.tokens.delete`, and `settings.api.tokens.manage_others` for a token of another admin.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'API token ID.', true, schema: [
                         'type' => 'integer',
@@ -93,7 +93,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
                 ],
                 responses: [
                     '204' => new Model\Response(description: 'API token revoked.'),
-                    '403' => new Model\Response(description: 'The role lacks `settings.api_tokens.delete`.'),
+                    '403' => new Model\Response(description: 'The role lacks `settings.api.tokens.delete`.'),
                     '404' => new Model\Response(description: 'No API token the caller may manage has this id.'),
                     '409' => new Model\Response(description: 'The API token is already revoked.'),
                 ],
@@ -109,18 +109,18 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
                 'status' => ['type' => 'String'],
                 'domain' => ['type' => 'String'],
             ],
-            description: 'API tokens (cursor pagination). Requires settings.api_tokens; only your own without settings.api_tokens.manage_others.',
+            description: 'API tokens (cursor pagination). Requires settings.api.tokens; only your own without settings.api.tokens.manage_others.',
         ),
         new Query(
             provider: AdminSettingsApiTokenItemProvider::class,
-            description: 'API token detail by id. Requires settings.api_tokens.',
+            description: 'API token detail by id. Requires settings.api.tokens.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsApiTokenRevokeInput::class,
             processor: AdminSettingsApiTokenProcessor::class,
             read: false,
-            description: 'Revoke an API token. Becomes deleteAdminApiToken; requires settings.api_tokens.delete.',
+            description: 'Revoke an API token. Becomes deleteAdminApiToken; requires settings.api.tokens.delete.',
         ),
     ],
 )]

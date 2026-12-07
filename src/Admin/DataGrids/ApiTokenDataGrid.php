@@ -98,6 +98,7 @@ class ApiTokenDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'token_preview',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-tokens.fields.token'),
             'type' => 'string',
             'searchable' => false,
@@ -136,6 +137,7 @@ class ApiTokenDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'last_ip_address',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-tokens.fields.last-ip-address'),
             'type' => 'string',
             'searchable' => true,
@@ -145,6 +147,7 @@ class ApiTokenDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'last_channel',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-tokens.fields.last-channel'),
             'type' => 'string',
             'filterable' => true,
@@ -181,6 +184,7 @@ class ApiTokenDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'created_by_name',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-tokens.fields.created-by'),
             'type' => 'string',
             'searchable' => true,
@@ -191,6 +195,7 @@ class ApiTokenDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'created_at',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-tokens.fields.created-at'),
             'type' => 'datetime',
             'filterable' => true,
@@ -206,7 +211,7 @@ class ApiTokenDataGrid extends DataGrid
     {
         $actor = auth()->guard('admin')->user();
 
-        if (AdminAuthHelper::hasPermission($actor, 'settings.api_tokens')) {
+        if (AdminAuthHelper::hasPermission($actor, 'settings.api.tokens')) {
             $this->addAction([
                 'index' => 'view',
                 'icon' => 'icon-view',
@@ -216,7 +221,7 @@ class ApiTokenDataGrid extends DataGrid
             ]);
         }
 
-        if (AdminAuthHelper::hasPermission($actor, 'settings.api_tokens.delete')) {
+        if (AdminAuthHelper::hasPermission($actor, 'settings.api.tokens.delete')) {
             $this->addAction([
                 'index' => 'revoke',
                 'icon' => 'icon-delete',

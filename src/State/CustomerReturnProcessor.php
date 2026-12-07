@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Webkul\BagistoApi\Dto\CreateCustomerReturnInput;
@@ -107,6 +108,10 @@ class CustomerReturnProcessor implements ProcessorInterface
 
         $input->custom_attributes = is_array($customAttributes) ? $customAttributes : null;
 
+        $images = request()->input('images');
+
+        $input->images = is_array($images) ? $images : null;
+
         return $input;
     }
 
@@ -148,6 +153,8 @@ class CustomerReturnProcessor implements ProcessorInterface
             $input->custom_attributes ?? [],
             $this->rmaCustomFieldRepository
         );
+
+        $encodedImages = $this->returnImagesFromBase64($input->images ?? []);
 
         $order = $this->orderRepository->findOneWhere([
             'id' => $input->order_id,
@@ -215,6 +222,8 @@ class CustomerReturnProcessor implements ProcessorInterface
             $this->rmaImageRepository->manageImages($images, $rma);
         }
 
+        $this->storeEncodedImages($encodedImages, (int) $rma->id);
+
         if (! empty($customAttributes)) {
             $this->rmaAdditionalFieldRepository->createManyForRma($rma->id, $customAttributes);
         }
@@ -229,6 +238,23 @@ class CustomerReturnProcessor implements ProcessorInterface
         $fresh = $this->rmaRepository->with(self::RETURN_RELATIONS)->find($rma->id);
 
         return $this->buildCustomerReturn($fresh, true, $this->rmaRepository);
+    }
+
+    /**
+     * Store decoded base64 images where core keeps return images, which it only reads from uploads.
+     *
+     * @param  array<int, UploadedFile>  $images
+     */
+    private function storeEncodedImages(array $images, int $rmaId): void
+    {
+        foreach ($images as $image) {
+            $this->rmaImageRepository->create([
+                'path' => $image->store('rmas/'.$rmaId.'/images', 'private'),
+                'rma_id' => $rmaId,
+            ]);
+
+            @unlink($image->getPathname());
+        }
     }
 
     /**

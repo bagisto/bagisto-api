@@ -64,7 +64,7 @@ class CustomerOrderShipmentProvider implements ProviderInterface
 
         $shipment = CustomerOrderShipment::whereHas('order', function ($query) use ($customer) {
             $query->where('customer_id', $customer->id)
-                ->where('customer_type', Customer::class);
+                ->whereIn('customer_type', CurrentCustomer::orderTypes());
         })->with(['items', 'shippingAddress', 'order'])->find($id);
 
         if (! $shipment) {
@@ -87,7 +87,7 @@ class CustomerOrderShipmentProvider implements ProviderInterface
 
         $query = CustomerOrderShipment::whereHas('order', function ($query) use ($customer) {
             $query->where('customer_id', $customer->id)
-                ->where('customer_type', Customer::class);
+                ->whereIn('customer_type', CurrentCustomer::orderTypes());
         })->with(['items', 'shippingAddress', 'order']);
 
         $this->scopeToParent($query, $context);

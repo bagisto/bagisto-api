@@ -3,7 +3,7 @@
         @lang('bagistoapi::app.admin.api-sessions.index.title')
     </x-slot>
 
-    <div class="grid gap-1.5">
+    <div class="grid gap-1.5 mt-3">
         <p class="text-xl font-bold text-gray-800 dark:text-white">
             @lang('bagistoapi::app.admin.api-sessions.index.title')
         </p>

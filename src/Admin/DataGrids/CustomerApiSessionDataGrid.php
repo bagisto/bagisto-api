@@ -112,6 +112,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'client_type',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.client-type'),
             'type' => 'string',
             'filterable' => true,
@@ -128,6 +129,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'channel_code',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.customer-api-sessions.fields.channel'),
             'type' => 'string',
             'filterable' => true,
@@ -136,6 +138,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'ip_address',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.ip-address'),
             'type' => 'string',
             'searchable' => true,
@@ -145,6 +148,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'last_ip_address',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.last-ip-address'),
             'type' => 'string',
             'searchable' => true,
@@ -154,6 +158,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'last_user_agent',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.last-user-agent'),
             'type' => 'string',
             'filterable' => false,
@@ -171,6 +176,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'last_channel',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.last-channel'),
             'type' => 'string',
             'filterable' => true,
@@ -191,6 +197,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'refresh_expires_at',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.refresh-expires-at'),
             'type' => 'datetime',
             'filterable' => true,
@@ -200,6 +207,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'expires_at',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.expires-at'),
             'type' => 'datetime',
             'filterable' => true,
@@ -225,6 +233,7 @@ class CustomerApiSessionDataGrid extends DataGrid
 
         $this->addColumn([
             'index' => 'created_at',
+            'visibility' => false,
             'label' => trans('bagistoapi::app.admin.api-sessions.fields.created-at'),
             'type' => 'datetime',
             'filterable' => true,
@@ -238,6 +247,16 @@ class CustomerApiSessionDataGrid extends DataGrid
      */
     public function prepareActions()
     {
+        if (AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'customers.api_sessions')) {
+            $this->addAction([
+                'index' => 'view',
+                'icon' => 'icon-view',
+                'title' => trans('bagistoapi::app.admin.api-tokens.datagrid.view'),
+                'method' => 'GET',
+                'url' => fn ($row) => route('admin.customers.api_sessions.view', $row->id),
+            ]);
+        }
+
         if (AdminAuthHelper::hasPermission(auth()->guard('admin')->user(), 'customers.api_sessions.delete')) {
             $this->addAction([
                 'index' => 'revoke',

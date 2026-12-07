@@ -2,6 +2,7 @@
 
 namespace Webkul\BagistoApi\Admin\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Webkul\BagistoApi\Admin\DataGrids\ApiSessionDataGrid;
@@ -30,6 +31,18 @@ class ApiSessionController extends Controller
         }
 
         return view('bagistoapi::api-sessions.index');
+    }
+
+    /**
+     * Display every detail of one session.
+     */
+    public function view(int $id): View
+    {
+        $session = $this->sessionRepository->findWithAdmin($id);
+
+        abort_unless($session, 404);
+
+        return view('bagistoapi::api-sessions.view', ['session' => $session]);
     }
 
     /**

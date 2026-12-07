@@ -113,7 +113,7 @@ class CustomerOrderProvider implements ProviderInterface
             'shipments.items', 'invoices.items', 'refunds.items',
         ])
             ->where('customer_id', $customer->id)
-            ->where('customer_type', Customer::class);
+            ->whereIn('customer_type', CurrentCustomer::orderTypes());
 
         $order = $orderQuery->find($id);
 
@@ -452,7 +452,7 @@ class CustomerOrderProvider implements ProviderInterface
 
         $query = CustomerOrder::with(['items', 'addresses', 'payment', 'shipments.items', 'shipments.shippingAddress'])
             ->where('customer_id', $customer->id)
-            ->where('customer_type', Customer::class);
+            ->whereIn('customer_type', CurrentCustomer::orderTypes());
 
         $status = $args['status'] ?? $filters['status'] ?? null;
         if ($status !== null) {

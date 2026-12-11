@@ -3,7 +3,7 @@
 `bagisto/bagisto-api` is the API Platform package that gives Bagisto a REST and a GraphQL surface:
 a storefront API (`/api/shop/*` and `POST /api/graphql`) and an admin API that mirrors the admin
 panel menu-for-menu (`/api/admin/*` and `POST /api/admin/graphql`). It is a self-contained Laravel
-package — PHP 8.4+, Laravel 13, API Platform 4.3 — that installs into a Bagisto 2.5 store. It runs
+package — PHP 8.4+, Laravel 13, API Platform 4.4 — that installs into a Bagisto 2.5 store. It runs
 on MySQL 8.0, MariaDB 10.11 or PostgreSQL 16; all three are first-class and CI covers each.
 
 This file is the single source of instructions for every coding agent. `CLAUDE.md` imports it.

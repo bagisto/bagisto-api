@@ -23,14 +23,13 @@ test.describe('shop delete all wishlists rest api', () => {
     const other = await registerShopCustomer(request);
     await addWishlistItem(request, other, firstProductId);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.DELETE_ALL_WISHLISTS, {
-      method: 'POST',
-      data: {},
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.WISHLISTS, {
+      method: 'DELETE',
       headers: bearer(customer.token),
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.deletedCount).toBe(2);
     expect(body.message).toBe(SHOP_CART_MESSAGES.WISHLIST_DELETE_ALL_SUCCESS);
     expect(await listWishlistProductIds(request, customer)).toEqual([]);
@@ -40,22 +39,20 @@ test.describe('shop delete all wishlists rest api', () => {
   test('should report zero deleted items for an empty wishlist', async ({ request }) => {
     const customer = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.DELETE_ALL_WISHLISTS, {
-      method: 'POST',
-      data: {},
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.WISHLISTS, {
+      method: 'DELETE',
       headers: bearer(customer.token),
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.deletedCount).toBe(0);
     expect(body.message).toBe(SHOP_CART_MESSAGES.WISHLIST_DELETE_ALL_SUCCESS);
   });
 
   test('should refuse to clear a wishlist without a customer token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.DELETE_ALL_WISHLISTS, {
-      method: 'POST',
-      data: {},
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.WISHLISTS, {
+      method: 'DELETE',
     });
 
     await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
@@ -68,9 +65,9 @@ test.describe('shop move wishlist to cart rest api', () => {
     const customer = await registerShopCustomer(request);
     const wishlistItemId = await addWishlistItem(request, customer, productId);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CART(wishlistItemId), {
       method: 'POST',
-      data: { wishlistItemId, quantity: 2 },
+      data: { quantity: 2 },
       headers: bearer(customer.token),
     });
     const body = await readJson(response);
@@ -92,9 +89,9 @@ test.describe('shop move wishlist to cart rest api', () => {
     const customer = await registerShopCustomer(request);
     const wishlistItemId = await addWishlistItem(request, customer, productId);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CART(wishlistItemId), {
       method: 'POST',
-      data: { wishlistItemId, quantity: 0 },
+      data: { quantity: 0 },
       headers: bearer(customer.token),
     });
 
@@ -108,9 +105,9 @@ test.describe('shop move wishlist to cart rest api', () => {
     const wishlistItemId = await addWishlistItem(request, owner, productId);
     const intruder = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CART(wishlistItemId), {
       method: 'POST',
-      data: { wishlistItemId, quantity: 1 },
+      data: { quantity: 1 },
       headers: bearer(intruder.token),
     });
 
@@ -123,9 +120,9 @@ test.describe('shop move wishlist to cart rest api', () => {
     const owner = await registerShopCustomer(request);
     const wishlistItemId = await addWishlistItem(request, owner, productId);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_WISHLIST_TO_CART(wishlistItemId), {
       method: 'POST',
-      data: { wishlistItemId, quantity: 1 },
+      data: { quantity: 1 },
     });
 
     await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);

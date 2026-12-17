@@ -1,48 +1,37 @@
 // graphql/Queries/defaultChannel.queries.ts
 //
-// The DefaultChannel resource declares `QueryCollection(name: 'collection')`,
-// which API Platform's auto-naming convention exposes in the schema as
-// `collectionDefaultChannels` (NOT `defaultChannels`).
+// The DefaultChannel resource declares an item Query without arguments,
+// exposed in the schema as `defaultChannel`.
 
 export const GET_DEFAULT_CHANNEL = `
   query getDefaultChannel {
-    collectionDefaultChannels {
-      edges {
-        node {
-          id
-          _id
-          code
-          name
-          description
-          theme
-          hostname
-          logoUrl
-          faviconUrl
-          timezone
-          isMaintenanceOn
-          rootCategoryId
-          defaultLocaleId
-          baseCurrencyId
-          createdAt
-          updatedAt
-        }
-      }
-      totalCount
+    defaultChannel {
+      id
+      _id
+      code
+      name
+      description
+      theme
+      hostname
+      logoUrl
+      faviconUrl
+      timezone
+      isMaintenanceOn
+      rootCategoryId
+      defaultLocaleId
+      baseCurrencyId
+      createdAt
+      updatedAt
     }
   }
 `;
 
 export const GET_DEFAULT_CHANNEL_MINIMAL = `
   query getDefaultChannelMinimal {
-    collectionDefaultChannels {
-      edges {
-        node {
-          id
-          code
-          name
-        }
-      }
-      totalCount
+    defaultChannel {
+      id
+      code
+      name
     }
   }
 `;

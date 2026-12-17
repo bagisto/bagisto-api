@@ -35,15 +35,16 @@ interface CouponRule {
   code: string;
 }
 
-async function postCart(
+async function cartRequest(
   request: APIRequestContext,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   endpoint: string,
   token: string | null,
   data: Record<string, any> = {}
 ): Promise<APIResponse> {
   return sendRestRequest(request, endpoint, {
-    method: 'POST',
-    data,
+    method,
+    ...(method === 'POST' || method === 'PUT' ? { data } : {}),
     headers: token ? bearer(token) : {},
   });
 }
@@ -107,7 +108,7 @@ test.describe('cart rest api', () => {
   test('should get the current cart', async ({ request }) => {
     const cart = await createGuestCart(request);
 
-    const body = await expectCartPayload(await readCart(request, cart.token), 201);
+    const body = await expectCartPayload(await readCart(request, cart.token), 200);
 
     expect(body.id).toBe(cart.cartId);
     expect(body.itemsCount).toBe(0);
@@ -115,13 +116,13 @@ test.describe('cart rest api', () => {
   });
 
   test('should refuse to read the cart without a bearer token', async ({ request }) => {
-    await expectProblem(await postCart(request, ENDPOINTS.CREATE_CART, null), 401, MSG.AUTHENTICATION_REQUIRED);
+    await expectProblem(await cartRequest(request, 'GET', ENDPOINTS.CART, null), 401, MSG.AUTHENTICATION_REQUIRED);
   });
 
-  test('should not route a get on the cart path', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CREATE_CART);
+  test('should refuse a put on the cart path', async ({ request }) => {
+    const response = await sendRestRequest(request, ENDPOINTS.CART, { method: 'PUT', data: {} });
 
-    expect(response.status()).toBe(404);
+    expect(response.status()).toBe(405);
   });
 });
 
@@ -131,7 +132,7 @@ test.describe('cart item operations', () => {
     const cart = await createGuestCart(request);
 
     const body = await expectCartPayload(
-      await postCart(request, ENDPOINTS.ADD_TO_CART, cart.token, { productId, quantity: 1 }),
+      await cartRequest(request, 'POST', ENDPOINTS.CART_ITEMS, cart.token, { productId, quantity: 1 }),
       201
     );
 
@@ -145,7 +146,7 @@ test.describe('cart item operations', () => {
   });
 
   test('should refuse add-to-cart without a bearer token', async ({ request }) => {
-    const response = await postCart(request, ENDPOINTS.ADD_TO_CART, null, { productId: 1, quantity: 2, options: {} });
+    const response = await cartRequest(request, 'POST', ENDPOINTS.CART_ITEMS, null, { productId: 1, quantity: 2, options: {} });
 
     await expectProblem(response, 401, MSG.AUTHENTICATION_REQUIRED);
   });
@@ -153,13 +154,13 @@ test.describe('cart item operations', () => {
   test('should reject add-to-cart without a product id', async ({ request }) => {
     const cart = await createGuestCart(request);
 
-    const response = await postCart(request, ENDPOINTS.ADD_TO_CART, cart.token, { quantity: 1 });
+    const response = await cartRequest(request, 'POST', ENDPOINTS.CART_ITEMS, cart.token, { quantity: 1 });
     const body = await readJson(response);
 
     expect(response.status(), JSON.stringify(body)).toBe(400);
     expect(body.title).toBe('Bad Request');
 
-    const after = await expectCartPayload(await readCart(request, cart.token), 201);
+    const after = await expectCartPayload(await readCart(request, cart.token), 200);
     expect(after.itemsCount).toBe(0);
   });
 
@@ -167,8 +168,8 @@ test.describe('cart item operations', () => {
     const { cart, itemId } = await guestCartWithLine(request);
 
     const body = await expectCartPayload(
-      await postCart(request, ENDPOINTS.UPDATE_CART_ITEM, cart.token, { cartItemId: itemId, quantity: 2 }),
-      201
+      await cartRequest(request, 'PUT', ENDPOINTS.CART_ITEM(itemId), cart.token, { quantity: 2 }),
+      200
     );
 
     expect(body.success).toBe(true);
@@ -177,7 +178,7 @@ test.describe('cart item operations', () => {
     const item = body.items.find((line: any) => Number(line.id) === itemId);
     expect(Number(item?.quantity)).toBe(2);
 
-    const after = await expectCartPayload(await readCart(request, cart.token), 201);
+    const after = await expectCartPayload(await readCart(request, cart.token), 200);
     expect(Number(after.items.find((line: any) => Number(line.id) === itemId)?.quantity)).toBe(2);
   });
 
@@ -185,8 +186,8 @@ test.describe('cart item operations', () => {
     const { cart, itemId } = await guestCartWithLine(request);
 
     const body = await expectCartPayload(
-      await postCart(request, ENDPOINTS.REMOVE_CART_ITEM, cart.token, { cartItemId: itemId }),
-      201
+      await cartRequest(request, 'DELETE', ENDPOINTS.CART_ITEM(itemId), cart.token),
+      200
     );
 
     expect(body.itemsCount).toBe(0);
@@ -196,24 +197,24 @@ test.describe('cart item operations', () => {
   test('should refuse removal of a non-existent cart item', async ({ request }) => {
     const { cart, itemId } = await guestCartWithLine(request);
 
-    const response = await postCart(request, ENDPOINTS.REMOVE_CART_ITEM, cart.token, { cartItemId: 999999999 });
+    const response = await cartRequest(request, 'DELETE', ENDPOINTS.CART_ITEM(999999999), cart.token);
 
     await expectProblem(response, 400, MSG.CART_ITEM_NOT_FOUND);
 
-    const after = await expectCartPayload(await readCart(request, cart.token), 201);
+    const after = await expectCartPayload(await readCart(request, cart.token), 200);
     expect(after.items.map((line: any) => Number(line.id))).toEqual([itemId]);
   });
 });
 
 test.describe('cart coupon operations', () => {
   test('should refuse coupon application without a bearer token', async ({ request }) => {
-    const response = await postCart(request, ENDPOINTS.APPLY_COUPON, null, { couponCode: 'SAVE10' });
+    const response = await cartRequest(request, 'POST', ENDPOINTS.CART_COUPON, null, { couponCode: 'SAVE10' });
 
     await expectProblem(response, 401, MSG.AUTHENTICATION_REQUIRED);
   });
 
   test('should refuse coupon removal without a bearer token', async ({ request }) => {
-    await expectProblem(await postCart(request, ENDPOINTS.REMOVE_COUPON, null), 401, MSG.AUTHENTICATION_REQUIRED);
+    await expectProblem(await cartRequest(request, 'DELETE', ENDPOINTS.CART_COUPON, null), 401, MSG.AUTHENTICATION_REQUIRED);
   });
 });
 
@@ -233,7 +234,7 @@ test.describe('regression coupon flow returns coupon code success and message', 
     rule = await createCouponRule(request);
 
     const body = await expectCartPayload(
-      await postCart(request, ENDPOINTS.APPLY_COUPON, cart.token, { couponCode: rule.code }),
+      await cartRequest(request, 'POST', ENDPOINTS.CART_COUPON, cart.token, { couponCode: rule.code }),
       201
     );
 
@@ -242,7 +243,7 @@ test.describe('regression coupon flow returns coupon code success and message', 
     expect(body.couponCode).toBe(rule.code);
     expect(body.discountAmount).toBeGreaterThan(0);
 
-    const after = await expectCartPayload(await readCart(request, cart.token), 201);
+    const after = await expectCartPayload(await readCart(request, cart.token), 200);
     expect(after.couponCode).toBe(rule.code);
   });
 
@@ -251,19 +252,19 @@ test.describe('regression coupon flow returns coupon code success and message', 
     rule = await createCouponRule(request);
 
     const applied = await expectCartPayload(
-      await postCart(request, ENDPOINTS.APPLY_COUPON, cart.token, { couponCode: rule.code }),
+      await cartRequest(request, 'POST', ENDPOINTS.CART_COUPON, cart.token, { couponCode: rule.code }),
       201
     );
     expect(applied.couponCode).toBe(rule.code);
 
-    const body = await expectCartPayload(await postCart(request, ENDPOINTS.REMOVE_COUPON, cart.token), 201);
+    const body = await expectCartPayload(await cartRequest(request, 'DELETE', ENDPOINTS.CART_COUPON, cart.token), 200);
 
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.COUPON_REMOVED);
     expect(body.couponCode).toBeNull();
     expect(body.discountAmount).toBe(0);
 
-    const after = await expectCartPayload(await readCart(request, cart.token), 201);
+    const after = await expectCartPayload(await readCart(request, cart.token), 200);
     expect(after.couponCode).toBeNull();
   });
 
@@ -272,13 +273,13 @@ test.describe('regression coupon flow returns coupon code success and message', 
     const bogus = `INVALIDCODE${uniqueSuffix().replace(/[^0-9]/g, '')}`;
 
     const body = await expectCartPayload(
-      await postCart(request, ENDPOINTS.APPLY_COUPON, cart.token, { couponCode: bogus }),
+      await cartRequest(request, 'POST', ENDPOINTS.CART_COUPON, cart.token, { couponCode: bogus }),
       422
     );
 
     expect(body.detail ?? body.message).toBe(MSG.COUPON_INVALID);
 
-    const after = await expectCartPayload(await readCart(request, cart.token), 201);
+    const after = await expectCartPayload(await readCart(request, cart.token), 200);
     expect(after.couponCode).toBeNull();
   });
 });

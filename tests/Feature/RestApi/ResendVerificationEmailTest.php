@@ -24,7 +24,7 @@ class ResendVerificationEmailTest extends RestApiTestCase
             'token' => $oldToken,
         ]);
 
-        $response = $this->publicPost('/api/shop/verification-emails', [
+        $response = $this->publicPost('/api/shop/customer/verification-email', [
             'email' => $customer->email,
         ]);
 
@@ -47,7 +47,7 @@ class ResendVerificationEmailTest extends RestApiTestCase
 
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/verification-emails', [
+        $response = $this->publicPost('/api/shop/customer/verification-email', [
             'email' => 'unknown-'.uniqid().'@example.com',
         ]);
 
@@ -64,7 +64,7 @@ class ResendVerificationEmailTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/verification-emails', [
+        $response = $this->publicPost('/api/shop/customer/verification-email', [
             'email' => 'not-an-email',
         ]);
 
@@ -78,7 +78,7 @@ class ResendVerificationEmailTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/verification-emails', []);
+        $response = $this->publicPost('/api/shop/customer/verification-email', []);
 
         $this->assertFalse($response->json('success'));
     }

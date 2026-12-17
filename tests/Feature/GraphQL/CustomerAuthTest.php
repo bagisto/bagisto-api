@@ -152,13 +152,12 @@ class CustomerAuthTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation login($input: createCustomerLoginInput!) {
-              createCustomerLogin(input: $input) {
-                customerLogin {
+            mutation login($input: createCustomerSessionInput!) {
+              createCustomerSession(input: $input) {
+                customerSession {
                   id
                   _id
                   token
-                  apiToken
                   success
                   message
                 }
@@ -175,7 +174,7 @@ class CustomerAuthTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCustomerLogin.customerLogin');
+        $data = $response->json('data.createCustomerSession.customerSession');
         $this->assertNotNull($data);
         $this->assertTrue($data['success'], 'Login should succeed with valid credentials');
         $this->assertNotEmpty($data['token'], 'Login should return a bearer token');
@@ -194,9 +193,9 @@ class CustomerAuthTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation login($input: createCustomerLoginInput!) {
-              createCustomerLogin(input: $input) {
-                customerLogin { success message token }
+            mutation login($input: createCustomerSessionInput!) {
+              createCustomerSession(input: $input) {
+                customerSession { success message token }
               }
             }
         GQL;
@@ -209,7 +208,7 @@ class CustomerAuthTest extends GraphQLTestCase
         ]);
 
         $this->assertSame('invalid_credentials', $response->json('errors.0.extensions.code'));
-        $this->assertNull($response->json('data.createCustomerLogin'));
+        $this->assertNull($response->json('data.createCustomerSession'));
     }
 
     /**
@@ -227,9 +226,9 @@ class CustomerAuthTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation login($input: createCustomerLoginInput!) {
-              createCustomerLogin(input: $input) {
-                customerLogin { success message }
+            mutation login($input: createCustomerSessionInput!) {
+              createCustomerSession(input: $input) {
+                customerSession { success message }
               }
             }
         GQL;
@@ -241,7 +240,7 @@ class CustomerAuthTest extends GraphQLTestCase
             ],
         ]);
 
-        $data = $response->json('data.createCustomerLogin.customerLogin');
+        $data = $response->json('data.createCustomerSession.customerSession');
         $this->assertTrue($data['success'], 'Suspended customer should be able to log in (blocked only at checkout)');
     }
 
@@ -264,9 +263,9 @@ class CustomerAuthTest extends GraphQLTestCase
         $token = $this->customerAccessToken($customer);
 
         $mutation = <<<'GQL'
-            mutation logout($input: createLogoutInput!) {
-              createLogout(input: $input) {
-                logout { success message }
+            mutation logout($input: deleteCurrentCustomerSessionInput!) {
+              deleteCurrentCustomerSession(input: $input) {
+                customerSession { success message }
               }
             }
         GQL;
@@ -279,7 +278,7 @@ class CustomerAuthTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createLogout.logout');
+        $data = $response->json('data.deleteCurrentCustomerSession.customerSession');
         $this->assertNotNull($data);
         $this->assertTrue($data['success'], 'Logout should succeed with valid token');
     }
@@ -290,9 +289,9 @@ class CustomerAuthTest extends GraphQLTestCase
     public function test_logout_fails_without_token(): void
     {
         $mutation = <<<'GQL'
-            mutation logout($input: createLogoutInput!) {
-              createLogout(input: $input) {
-                logout { success message }
+            mutation logout($input: deleteCurrentCustomerSessionInput!) {
+              deleteCurrentCustomerSession(input: $input) {
+                customerSession { success message }
               }
             }
         GQL;
@@ -300,7 +299,7 @@ class CustomerAuthTest extends GraphQLTestCase
         $response = $this->graphQL($mutation, ['input' => []]);
 
         $errors = $response->json('errors');
-        $logoutData = $response->json('data.createLogout.logout');
+        $logoutData = $response->json('data.deleteCurrentCustomerSession.customerSession');
 
         $this->assertTrue(
             ! empty($errors) || ($logoutData && ! $logoutData['success']),
@@ -322,9 +321,9 @@ class CustomerAuthTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation forgot($input: createForgotPasswordInput!) {
-              createForgotPassword(input: $input) {
-                forgotPassword { success message }
+            mutation forgot($input: requestResetCustomerPasswordInput!) {
+              requestResetCustomerPassword(input: $input) {
+                customerPassword { success message }
               }
             }
         GQL;
@@ -335,7 +334,7 @@ class CustomerAuthTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createForgotPassword.forgotPassword');
+        $data = $response->json('data.requestResetCustomerPassword.customerPassword');
         $this->assertNotNull($data);
         $this->assertArrayHasKey('success', $data);
         $this->assertArrayHasKey('message', $data);
@@ -350,9 +349,9 @@ class CustomerAuthTest extends GraphQLTestCase
         $this->seedRequiredData();
 
         $mutation = <<<'GQL'
-            mutation forgot($input: createForgotPasswordInput!) {
-              createForgotPassword(input: $input) {
-                forgotPassword { success message }
+            mutation forgot($input: requestResetCustomerPasswordInput!) {
+              requestResetCustomerPassword(input: $input) {
+                customerPassword { success message }
               }
             }
         GQL;
@@ -365,7 +364,7 @@ class CustomerAuthTest extends GraphQLTestCase
         $this->assertSame([
             'success' => true,
             'message' => __('bagistoapi::app.graphql.forgot-password.reset-link-sent'),
-        ], $response->json('data.createForgotPassword.forgotPassword'));
+        ], $response->json('data.requestResetCustomerPassword.customerPassword'));
     }
 
     // ============================================================================
@@ -381,9 +380,9 @@ class CustomerAuthTest extends GraphQLTestCase
         $token = $this->customerAccessToken($customer);
 
         $mutation = <<<'GQL'
-            mutation verify($input: createVerifyTokenInput!) {
-              createVerifyToken(input: $input) {
-                verifyToken { id _id firstName lastName email isValid message }
+            mutation verify($input: verifyCustomerSessionInput!) {
+              verifyCustomerSession(input: $input) {
+                customerSession { id _id firstName lastName email isValid message }
               }
             }
         GQL;
@@ -394,7 +393,7 @@ class CustomerAuthTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createVerifyToken.verifyToken');
+        $data = $response->json('data.verifyCustomerSession.customerSession');
         $this->assertNotNull($data);
         $this->assertTrue($data['isValid'], 'Valid token should be verified');
         $this->assertSame($customer->email, $data['email']);
@@ -406,16 +405,16 @@ class CustomerAuthTest extends GraphQLTestCase
     public function test_verify_token_fails_without_token(): void
     {
         $mutation = <<<'GQL'
-            mutation verify($input: createVerifyTokenInput!) {
-              createVerifyToken(input: $input) {
-                verifyToken { isValid message }
+            mutation verify($input: verifyCustomerSessionInput!) {
+              verifyCustomerSession(input: $input) {
+                customerSession { isValid message }
               }
             }
         GQL;
 
         $response = $this->graphQL($mutation, ['input' => []]);
 
-        $data = $response->json('data.createVerifyToken.verifyToken');
+        $data = $response->json('data.verifyCustomerSession.customerSession');
         $errors = $response->json('errors');
 
         $this->assertTrue(
@@ -433,9 +432,9 @@ class CustomerAuthTest extends GraphQLTestCase
         $token = $this->customerAccessToken($customer);
 
         $mutation = <<<'GQL'
-            mutation verify($input: createVerifyTokenInput!) {
-              createVerifyToken(input: $input) {
-                verifyToken { isValid message }
+            mutation verify($input: verifyCustomerSessionInput!) {
+              verifyCustomerSession(input: $input) {
+                customerSession { isValid message }
               }
             }
         GQL;
@@ -444,7 +443,7 @@ class CustomerAuthTest extends GraphQLTestCase
             'input' => [],
         ], ['Authorization' => 'Bearer '.$token]);
 
-        $data = $response->json('data.createVerifyToken.verifyToken');
+        $data = $response->json('data.verifyCustomerSession.customerSession');
         $errors = $response->json('errors');
 
         $this->assertTrue(

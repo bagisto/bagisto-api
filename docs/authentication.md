@@ -95,13 +95,13 @@ The same over GraphQL, on `POST /api/admin/graphql` without a bearer:
 
 ```graphql
 mutation {
-  createAdminLogin(input: {
+  createAdminApiSession(input: {
     email: "admin@example.com"
     password: "admin123"
     deviceName: "iPhone"
     clientType: "mobile"
   }) {
-    adminLogin {
+    adminApiSession {
       accessToken
       expiresIn
       accessTokenExpiresAt
@@ -172,7 +172,7 @@ curl -X POST https://shop.example.com/api/admin/auth/two-factor \
 - Send either `code` (6 digits) or `backup_code`, not both. A backup code works once; a code from an already used time window is refused.
 - The challenge token is single-use and valid for **5 minutes** by default (*Two-Factor Challenge Lifetime*).
 - Five wrong codes revoke the challenge. Five wrong codes within a minute for the same admin, across challenges, answer `429 too_many_login_attempts` with `Retry-After`; that second number is *Wrong Two-Factor Codes per Minute*.
-- Over GraphQL the login returns `twoFactorRequired: true` in a normal GraphQL answer (there is no `202`), and the second step is `createAdminTwoFactorVerify(input: { challengeToken, code })` (or `backupCode`), selecting `adminTwoFactorVerify { accessToken refreshToken ... }`.
+- Over GraphQL the login returns `twoFactorRequired: true` in a normal GraphQL answer (there is no `202`), and the second step is `verifyTwoFactorAdminApiSession(input: { challengeToken, code })` (or `backupCode`), selecting `adminApiSession { accessToken refreshToken ... }`.
 
 ### Refreshing the access token
 
@@ -199,8 +199,8 @@ curl -X POST https://shop.example.com/api/admin/auth/refresh \
 
 ```graphql
 mutation {
-  createAdminTokenRefresh(input: { refreshToken: "77|3f9c0d..." }) {
-    adminTokenRefresh { accessToken expiresIn accessTokenExpiresAt refreshToken refreshTokenExpiresAt }
+  refreshAdminApiSession(input: { refreshToken: "77|3f9c0d..." }) {
+    adminApiSession { accessToken expiresIn accessTokenExpiresAt refreshToken refreshTokenExpiresAt }
   }
 }
 ```
@@ -239,8 +239,8 @@ The same happens to an honest client that sends two refreshes with the same refr
 
 | Operation | REST | GraphQL | Answer |
 |---|---|---|---|
-| End the current session | `POST /api/admin/auth/logout` (empty body) | `createAdminLogout(input: {})` → `adminLogout { success message }` | `{ "success": true, "message": "You have been logged out." }` |
-| End every session of the admin | `POST /api/admin/auth/logout-all` | `createAdminLogoutAll(input: {})` → `adminLogoutAll { revoked success message }` | `revoked` is how many sessions ended, the current one included |
+| End the current session | `POST /api/admin/auth/logout` (empty body) | `deleteCurrentAdminApiSession(input: {})` → `adminApiSession { success message }` | `{ "success": true, "message": "You have been logged out." }` |
+| End every session of the admin | `POST /api/admin/auth/logout-all` | `deleteAllAdminApiSession(input: {})` → `adminApiSession { revoked success message }` | `revoked` is how many sessions ended, the current one included |
 | List my live sessions | `GET /api/admin/auth/sessions` (`page`, `per_page` up to 50, `client_type`) | `adminSessions(first: 10) { edges { node { _id name clientType isCurrent lastUsedAt lastIpAddress expiresAt } } }` | `{ data, meta }`; `isCurrent` marks the session of the token sent |
 | Revoke one of my sessions (a lost phone) | `DELETE /api/admin/auth/sessions/{id}` → `204` | `deleteAdminSession(input: { id: "12" })` | an id that is not one of the caller's live sessions answers `404` |
 
@@ -263,17 +263,17 @@ An administrator manages other admins' sessions with:
 |---|---|---|---|
 | Every admin's live sessions | `GET /api/admin/settings/api-sessions` (`admin_id`, `client_type`) | `adminApiSessions` | `settings.api.sessions` |
 | One admin's live sessions | `GET /api/admin/settings/users/{id}/sessions` | `adminSettingsUserSessions(admin_id: 5)` | `settings.api.sessions` |
-| End every session of one admin | `POST /api/admin/settings/users/{id}/revoke-sessions` | `revokeSessionsAdminSettingsUser(input: { id: "5" })` | `settings.api.sessions.delete` |
+| End every session of one admin | `DELETE /api/admin/settings/users/{id}/sessions` | `revokeSessionsAdminSettingsUser(input: { id: "5" })` | `settings.api.sessions.delete` |
 
 The admin panel's *Settings → API Sessions* screen does the same, and can revoke a single session.
 
 ### Password reset and account update
 
-`POST /api/admin/auth/forgot-password` with `{ "email": "..." }` sends core's admin reset email and answers `200` the same way whether or not the email belongs to an admin. `POST /api/admin/auth/reset-password` with `token` (from the emailed link), `email`, `password` (at least 6 characters) and `password_confirmation` sets the new password through core's `admins` password broker. A token that does not match answers `422 password_reset_token_invalid`. Each of the two allows five requests a minute per client address by default, set by *Password Requests per Minute* (`429 too_many_password_requests` with `Retry-After`). Both are public, and their GraphQL forms are `createAdminForgotPassword` and `createAdminResetPassword`.
+`POST /api/admin/auth/forgot-password` with `{ "email": "..." }` sends core's admin reset email and answers `200` the same way whether or not the email belongs to an admin. `POST /api/admin/auth/reset-password` with `token` (from the emailed link), `email`, `password` (at least 6 characters) and `password_confirmation` sets the new password through core's `admins` password broker. A token that does not match answers `422 password_reset_token_invalid`. Each of the two allows five requests a minute per client address by default, set by *Password Requests per Minute* (`429 too_many_password_requests` with `Retry-After`). Both are public, and their GraphQL forms are `requestResetAdminPassword` and `resetAdminPassword`.
 
 A successful reset logs the admin out of the admin panel, as core does, and **revokes every API session** of the admin, whatever the configuration — and every API token too when *Revoke API Tokens on Password Change* is on.
 
-`PUT /api/admin/account` (GraphQL `createAdminAccountUpdate`) updates the signed-in admin's own name, email and password, as the panel's *My Account* screen does:
+`PUT /api/admin/account` (GraphQL `updateAdminAccount`) updates the signed-in admin's own name, email and password, as the panel's *My Account* screen does:
 
 ```bash
 curl -X PUT https://shop.example.com/api/admin/account \
@@ -332,7 +332,7 @@ A request from elsewhere answers `403 api_token_domain_mismatch`; the mismatch i
 
 Without `settings.api.tokens.manage_others` an admin sees and manages only their own tokens. Creating a token for another admin needs `settings.api.tokens.create` and `settings.api.tokens.manage_others`, and is refused unless the creator's role holds every permission of that admin's role. The token string is never returned by the API.
 
-`GET /api/admin/get` (GraphQL `readAdminProfile`) tells a client which kind of token it holds: `tokenKind` (`session` or `api_token`), `tokenId` and `tokenExpiresAt` (null for an API token without expiry).
+`GET /api/admin/account` (GraphQL `adminAccount`) tells a client which kind of token it holds: `tokenKind` (`session` or `api_token`), `tokenId` and `tokenExpiresAt` (null for an API token without expiry).
 
 ### Errors
 
@@ -536,7 +536,7 @@ sequenceDiagram
     API->>API: check the customer on the current channel, start a session, merge the guest cart
     API-->>App: 201 {accessToken, expiresIn, refreshToken, session, customer, cartId}
     App->>App: keep the access token in memory, the refresh token in secure storage
-    App->>API: GET /api/shop/customer-profile  Authorization: Bearer accessToken
+    App->>API: GET /api/shop/customer/profile  Authorization: Bearer accessToken
     API-->>App: 200
 ```
 
@@ -577,7 +577,7 @@ The answer (`201`):
 
 - `token` repeats `accessToken` for clients of the old flow and will be removed; read `accessToken`.
 - `apiToken` is the device push token, **not** a bearer credential.
-- Social login (`POST /api/shop/customers/social-login`, `createSocialLogin`) returns the same answer as login.
+- Social login (`POST /api/shop/customer/social-login`, `createSocialCustomerSession`) returns the same answer as login.
 
 **Registration** is `POST /api/shop/customers` (GraphQL `createCustomer`):
 
@@ -630,14 +630,14 @@ When email verification is on, `token`, `accessToken` and `refreshToken` are `nu
 
 ```graphql
 mutation {
-  createCustomerLogin(input: {
+  createCustomerSession(input: {
     email: "john@example.com"
     password: "Password123!"
     deviceName: "iPhone 15"
     clientType: "mobile"
     guestCartToken: "2f1c6f7e-5a0b-4c1e-9d0a-1b2c3d4e5f60"
   }) {
-    customerLogin {
+    customerSession {
       accessToken
       expiresIn
       accessTokenExpiresAt
@@ -671,8 +671,8 @@ curl -X POST https://shop.example.com/api/shop/customer/refresh \
 
 ```graphql
 mutation {
-  createCustomerTokenRefresh(input: { refreshToken: "88|7c1f4e2a9b..." }) {
-    customerTokenRefresh { accessToken expiresIn accessTokenExpiresAt refreshToken refreshTokenExpiresAt session }
+  refreshCustomerSession(input: { refreshToken: "88|7c1f4e2a9b..." }) {
+    customerSession { accessToken expiresIn accessTokenExpiresAt refreshToken refreshTokenExpiresAt session }
   }
 }
 ```
@@ -687,18 +687,18 @@ mutation {
 
 | Operation | REST | GraphQL | Answer |
 |---|---|---|---|
-| End this session | `POST /api/shop/customer/logout` | `createLogout` | ends only the session of the access token sent |
-| End every session | `POST /api/shop/customer/logout-all` | `createCustomerLogoutAll(input: {})` → `customerLogoutAll { revoked success message }` | `revoked` is how many sessions ended |
+| End this session | `POST /api/shop/customer/logout` | `deleteCurrentCustomerSession` | ends only the session of the access token sent |
+| End every session | `POST /api/shop/customer/logout-all` | `deleteAllCustomerSession(input: {})` → `customerSession { revoked success message }` | `revoked` is how many sessions ended |
 | List my live sessions | `GET /api/shop/customer/sessions` | `customerSessions { _id name clientType lastChannel lastUsedAt expiresAt isCurrent }` | `isCurrent` marks the session of the token sent |
 | End one of my sessions | `DELETE /api/shop/customer/sessions/{id}` → `204` | `deleteCustomerSession(input: { id: "/api/shop/customer/sessions/41" })` | another customer's session answers `404` |
-| Check a token | `POST /api/shop/verify-tokens` | `createVerifyToken` | the customer, `sessionId` and `sessionExpiresAt` |
+| Check a token | `POST /api/shop/customer/verify-token` | `verifyCustomerSession` | the customer, `sessionId` and `sessionExpiresAt` |
 
 Sessions also end on their own:
 
 - **Password change** through the profile ends the customer's other sessions, unless *Revoke Sessions on Password Change* is off.
 - **Password reset** ends every session.
 - **Deactivating or deleting** the customer, from the API or the admin panel, ends every session.
-- **An administrator** ends one session or every session of a customer under *Customers → API Sessions*, or with `DELETE /api/admin/customers/api-sessions/{id}` and `POST /api/admin/customers/{id}/revoke-api-sessions`.
+- **An administrator** ends one session or every session of a customer under *Customers → API Sessions*, or with `DELETE /api/admin/customers/api-sessions/{id}` and `DELETE /api/admin/customers/{id}/api-sessions`.
 
 Every customer login, failed login, lockout, refresh, refresh token reuse, logout and session ending is recorded in the admin panel under *Settings → API Audit*, with the token kind `customer_session`.
 
@@ -753,22 +753,22 @@ The admin [client implementation notes](#client-implementation-notes) apply unch
 3. Refresh before the access token expires, or on `401 access_token_expired`, and replace both stored tokens.
 4. Treat `401 refresh_token_invalid` and `unauthenticated` as "log in again".
 5. Check the status code of a login instead of `success`.
-6. Send the guest's cart token in the login's `guest_cart_token` instead of calling `POST /api/shop/merge-carts` afterwards (that endpoint still works).
+6. Send the guest's cart token in the login's `guest_cart_token` instead of calling `POST /api/shop/cart/merge` afterwards (that endpoint still works).
 
 ### Guest cart token
 
 A guest has no account, so the cart is identified by a cart token:
 
 ```bash
-curl -X POST https://shop.example.com/api/shop/cart-tokens \
+curl -X POST https://shop.example.com/api/shop/cart \
   -H "X-STOREFRONT-KEY: $STOREFRONT_KEY" \
   -H 'Content-Type: application/json' -H 'Accept: application/json' \
-  -d '{"createNew":true}'
+  -d '{}'
 ```
 
-The answer carries `cartToken` (a UUID). Send it as `Authorization: Bearer <cartToken>` on the cart and checkout operations. Called with a customer token instead, `POST /api/shop/cart-tokens` returns that customer's active cart.
+The answer carries `cartToken` (a UUID). Send it as `Authorization: Bearer <cartToken>` on the cart and checkout operations under `/api/shop/cart`. Called with a customer token instead, `POST /api/shop/cart` returns that customer's active cart. Over GraphQL the same call is `createCart`.
 
-When the guest logs in, send the cart token in the login's `guest_cart_token` (GraphQL `guestCartToken`) to merge the guest cart into the customer's in the same step. `POST /api/shop/merge-carts` does the same afterwards, with the **customer** token as the bearer and the guest's cart token in the body as `guest_cart_token`; a bare cart id is not enough. In Swagger the scheme is `guestCartToken`.
+When the guest logs in, send the cart token in the login's `guest_cart_token` (GraphQL `guestCartToken`) to merge the guest cart into the customer's in the same step. `POST /api/shop/cart/merge` (GraphQL `mergeCart`) does the same afterwards, with the **customer** token as the bearer and the guest's cart token in the body as `guest_cart_token`; a bare cart id is not enough. In Swagger the scheme is `guestCartToken`.
 
 ### Which operations need what
 
@@ -776,7 +776,7 @@ When the guest logs in, send the cart token in the login's `guest_cart_token` (G
 |---|---|---|
 | Catalog, categories, CMS pages, channels, locales, currencies, store settings, search, registration, login, forgot and reset password, account verification | required | none |
 | Cart and checkout: cart, add, update and remove items, coupons, shipping estimate, checkout addresses, shipping and payment methods, placing the order, payment sessions | required | a guest cart token **or** a customer token — the bearer decides whose cart it is |
-| Creating a cart token, creating a review | required | optional: with a customer token they act as that customer |
+| Creating a cart, creating a review | required | optional: with a customer token they act as that customer |
 | The customer account: profile, addresses, orders, invoices, shipments, downloadable products, reviews of your own, returns, wishlist, compare list, GDPR, EU withdrawals, cart merge, logout | required | a customer token |
 
 Each operation in Swagger (`/api/shop/docs`) lists exactly which of `storefrontKey`, `customerToken` and `guestCartToken` it accepts; `customerToken` is the customer access token. A customer operation called without a customer token answers `401`, or `403` for some account operations; a record of another customer answers `404`.

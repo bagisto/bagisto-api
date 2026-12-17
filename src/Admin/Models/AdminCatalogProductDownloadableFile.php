@@ -17,7 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductDownloadableFileProvider;
     graphQlOperations: [],
     operations: [
         new Post(
-            uriTemplate: '/catalog/products/{productId}/downloadable-links/upload',
+            uriTemplate: '/catalog/products/{product_id}/downloadable-links/upload',
             inputFormats: ['multipart' => ['multipart/form-data']],
             processor: AdminCatalogProductDownloadableFileProcessor::class,
             status: 201,
@@ -26,10 +26,10 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductDownloadableFileProvider;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Upload a downloadable link file',
+                summary: 'Upload a Downloadable Link File',
                 description: 'Uploads the binary file for a file-type downloadable link and returns its stored path. Send as multipart/form-data with `file`. The returned `path` is what you then set on the link via the product update (`downloadable_links[link_x][file] = path`, `type = file`). URL-type links do not need this — set their `url` directly on update.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -76,7 +76,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductDownloadableFileProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/catalog/products/{productId}/downloadable-samples/upload',
+            uriTemplate: '/catalog/products/{product_id}/downloadable-samples/upload',
             inputFormats: ['multipart' => ['multipart/form-data']],
             processor: AdminCatalogProductDownloadableFileProcessor::class,
             status: 201,
@@ -85,10 +85,10 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductDownloadableFileProvider;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Upload a downloadable sample file',
+                summary: 'Upload a Downloadable Sample File',
                 description: 'Uploads the binary file for a file-type downloadable sample and returns its stored path. Send as multipart/form-data with `file`. The returned `path` is what you then set on the sample via the product update (`downloadable_samples[sample_x][file] = path`, `type = file`).',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -135,23 +135,23 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductDownloadableFileProvider;
             ),
         ),
         new Get(
-            uriTemplate: '/catalog/products/{productId}/downloadable/{attributeId}/download',
+            uriTemplate: '/catalog/products/{product_id}/downloadable/{attribute_id}/download',
             requirements: [
-                'productId' => '\d+',
-                'attributeId' => '\d+',
+                'product_id' => '\d+',
+                'attribute_id' => '\d+',
             ],
             provider: AdminCatalogProductDownloadableFileProvider::class,
             outputFormats: ['binary' => ['application/octet-stream']],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Download a stored downloadable file',
+                summary: 'Download a Stored Downloadable File',
                 description: 'Streams the stored file for the given product attribute (a downloadable product\'s file/sample attribute) as a binary attachment. Send `Accept: application/octet-stream`. Binary download, not JSON.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
-                    new Model\Parameter('attributeId', 'path', 'Attribute ID whose stored file path should be streamed.', true, schema: [
+                    new Model\Parameter('attribute_id', 'path', 'Attribute ID whose stored file path should be streamed.', true, schema: [
                         'type' => 'integer',
                         'example' => 26,
                     ]),

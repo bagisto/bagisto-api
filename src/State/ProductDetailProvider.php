@@ -475,8 +475,8 @@ class ProductDetailProvider implements ProviderInterface
     }
 
     /**
-     * Dynamic storefront attribute list. Iterates the product's attribute family
-     * and emits every attribute flagged "Visible on Front" (is_visible_on_front),.
+     * List every attribute of the product's family flagged visible on front, channel- and locale-aware,
+     * so a merchant's custom attribute appears with no package change while internal fields stay hidden.
      *
      * @return array<int, array<string, mixed>>
      */

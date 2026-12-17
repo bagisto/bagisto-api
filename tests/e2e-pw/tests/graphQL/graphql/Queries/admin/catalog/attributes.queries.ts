@@ -83,9 +83,9 @@ export const ADMIN_ATTRIBUTE_DELETE_MUTATION = `
 `;
 
 export const ADMIN_ATTRIBUTE_MASS_DELETE_MUTATION = `
-  mutation createAdminAttributeMassDelete($indices: Iterable!) {
-    createAdminAttributeMassDelete(input: { indices: $indices }) {
-      adminAttributeMassDelete {
+  mutation massDeleteAdminAttribute($indices: Iterable!) {
+    massDeleteAdminAttribute(input: { indices: $indices }) {
+      adminAttribute {
         id
         _id
       }

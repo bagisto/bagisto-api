@@ -4,10 +4,8 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use Webkul\BagistoApi\Admin\Dto\AdminReorderInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminReorderProcessor;
 
@@ -21,8 +19,8 @@ use Webkul\BagistoApi\Admin\State\AdminReorderProcessor;
             input: false,
             processor: AdminReorderProcessor::class,
             openapi: new Model\Operation(
-                tags: ['Admin: Customer Order creation'],
-                summary: 'Reorder an order',
+                tags: ['Admin Sales: Order Creation'],
+                summary: 'Reorder an Order',
                 description: "Builds a fresh admin draft cart from the given order's items and returns the new cart ID. The admin can then finalise the order in `admin.sales.orders.create`. Returns `success: false` if the order can't be reordered (guest order or any item is no longer saleable).",
                 responses: [
                     '201' => new Model\Response(
@@ -41,15 +39,7 @@ use Webkul\BagistoApi\Admin\State\AdminReorderProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminReorderInput::class,
-            output: self::class,
-            processor: AdminReorderProcessor::class,
-            description: "Build a fresh admin draft cart from a previous order's items.",
-        ),
-    ]
+    graphQlOperations: []
 )]
 class AdminReorder
 {

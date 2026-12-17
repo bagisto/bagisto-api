@@ -30,8 +30,8 @@ class ProductReviewTranslationProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ProductReviewTranslationOutput
     {
         $args = $context['args'] ?? [];
-        $productId = (int) ($uriVariables['productId'] ?? $args['productId'] ?? request()->route('productId'));
-        $reviewId = (int) ($uriVariables['reviewId'] ?? $args['reviewId'] ?? request()->route('reviewId'));
+        $productId = (int) ($uriVariables['product_id'] ?? $args['productId'] ?? request()->route('product_id'));
+        $reviewId = (int) ($uriVariables['review_id'] ?? $args['reviewId'] ?? request()->route('review_id'));
 
         return $this->provideForProductReview($productId, $reviewId);
     }

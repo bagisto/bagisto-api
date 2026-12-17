@@ -10,7 +10,7 @@ class AdminReturnActionInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'Return (RMA) IRI, e.g. /api/admin/rma/requests/12')]
+    #[ApiProperty(description: 'Return (RMA) IRI, e.g. /api/admin/rma/requests/12.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 

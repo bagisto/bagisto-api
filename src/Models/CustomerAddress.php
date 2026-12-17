@@ -6,7 +6,9 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\GraphQl\Query;
+use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
@@ -25,9 +27,9 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
             uriTemplate: '/customer-addresses',
             provider: CustomerAddressProvider::class,
             openapi: new Model\Operation(
-                tags: ['Customer Address'],
-                summary: 'Get all customer addresses',
-                description: 'Returns all addresses of the authenticated customer. Requires Bearer token.',
+                tags: ['Customer Addresses'],
+                summary: 'Get All Customer Addresses',
+                description: 'Returns all addresses of the authenticated customer.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'List of customer addresses.',
@@ -87,9 +89,9 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
             uriTemplate: '/customer-addresses/{id}',
             provider: CustomerAddressItemProvider::class,
             openapi: new Model\Operation(
-                tags: ['Customer Address'],
-                summary: 'Get a customer address',
-                description: 'Returns a specific address by ID. Requires Bearer token.',
+                tags: ['Customer Addresses'],
+                summary: 'Get a Customer Address',
+                description: 'Returns a specific address by ID.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'A customer address.',
@@ -130,11 +132,11 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
                 'groups' => ['mutation'],
             ],
             openapi: new Model\Operation(
-                tags: ['Customer Address'],
-                summary: 'Create a customer address',
-                description: 'Create a new address for the authenticated customer. Requires Bearer token.',
+                tags: ['Customer Addresses'],
+                summary: 'Create a Customer Address',
+                description: 'Create a new address for the authenticated customer.',
                 requestBody: new Model\RequestBody(
-                    description: 'Address data',
+                    description: 'Address data.',
                     required: true,
                     content: new \ArrayObject([
                         'application/json' => [
@@ -207,7 +209,7 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
                                     'defaultAddress' => [
                                         'type' => 'boolean',
                                         'example' => true,
-                                        'description' => 'Set as default address',
+                                        'description' => 'Set as default address.',
                                     ],
                                 ],
                             ],
@@ -266,11 +268,11 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
                 'groups' => ['mutation'],
             ],
             openapi: new Model\Operation(
-                tags: ['Customer Address'],
-                summary: 'Update a customer address',
-                description: 'Update an existing address. Requires Bearer token. Include addressId in the body.',
+                tags: ['Customer Addresses'],
+                summary: 'Update a Customer Address',
+                description: 'Update an existing address. Include addressId in the body.',
                 requestBody: new Model\RequestBody(
-                    description: 'Address fields to update',
+                    description: 'Address fields to update.',
                     required: true,
                     content: new \ArrayObject([
                         'application/json' => [
@@ -342,7 +344,7 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
                                     'defaultAddress' => [
                                         'type' => 'boolean',
                                         'example' => false,
-                                        'description' => 'Set as default address',
+                                        'description' => 'Set as default address.',
                                     ],
                                 ],
                             ],
@@ -386,9 +388,9 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
             uriTemplate: '/customer-addresses/{id}',
             processor: CustomerAddressTokenProcessor::class,
             openapi: new Model\Operation(
-                tags: ['Customer Address'],
-                summary: 'Delete a customer address',
-                description: 'Delete an address by ID. Requires Bearer token.',
+                tags: ['Customer Addresses'],
+                summary: 'Delete a Customer Address',
+                description: 'Delete an address by ID.',
                 responses: [
                     '204' => new Model\Response(description: 'Address deleted.'),
                 ],
@@ -398,7 +400,71 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One saved address of the authenticated customer; another customer\'s address is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One saved address of the authenticated customer; another customer\'s address is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+        ),
+        new QueryCollection(
+            provider: CustomerAddressProvider::class,
+            description: 'The authenticated customer\'s saved addresses. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
+            paginationPartial: false,
+            paginationType: 'cursor',
+            extraArgs: [
+                'sort' => ['type' => 'String'],
+                'order' => ['type' => 'String'],
+            ],
+        ),
+        new Mutation(
+            name: 'create',
+            args: [
+                'firstName' => ['type' => 'String'],
+                'lastName' => ['type' => 'String'],
+                'companyName' => ['type' => 'String'],
+                'vatId' => ['type' => 'String'],
+                'email' => ['type' => 'String'],
+                'phone' => ['type' => 'String'],
+                'address1' => ['type' => 'String', 'description' => 'First address line.'],
+                'address2' => ['type' => 'String', 'description' => 'Second address line.'],
+                'country' => ['type' => 'String'],
+                'state' => ['type' => 'String'],
+                'city' => ['type' => 'String'],
+                'postcode' => ['type' => 'String'],
+                'defaultAddress' => ['type' => 'Boolean', 'description' => 'True to make it the default address.'],
+            ],
+            input: CustomerAddressInput::class,
+            output: CustomerAddressInput::class,
+            processor: CustomerAddressTokenProcessor::class,
+            description: 'Add an address for the authenticated customer.',
+        ),
+        new Mutation(
+            name: 'update',
+            args: [
+                'addressId' => ['type' => 'Int!', 'description' => 'The ID of the address to update.'],
+                'firstName' => ['type' => 'String'],
+                'lastName' => ['type' => 'String'],
+                'companyName' => ['type' => 'String'],
+                'vatId' => ['type' => 'String'],
+                'email' => ['type' => 'String'],
+                'phone' => ['type' => 'String'],
+                'address1' => ['type' => 'String', 'description' => 'First address line.'],
+                'address2' => ['type' => 'String', 'description' => 'Second address line.'],
+                'country' => ['type' => 'String'],
+                'state' => ['type' => 'String'],
+                'city' => ['type' => 'String'],
+                'postcode' => ['type' => 'String'],
+                'defaultAddress' => ['type' => 'Boolean', 'description' => 'True to make it the default address.'],
+            ],
+            input: CustomerAddressInput::class,
+            output: CustomerAddressInput::class,
+            processor: CustomerAddressTokenProcessor::class,
+            description: 'Update one of the authenticated customer\'s addresses. Send only the fields to change.',
+        ),
+        new Mutation(
+            name: 'delete',
+            args: [
+                'addressId' => ['type' => 'Int!', 'description' => 'The ID of the address to delete.'],
+            ],
+            input: CustomerAddressInput::class,
+            processor: CustomerAddressTokenProcessor::class,
+            description: 'Delete one of the authenticated customer\'s addresses.',
         ),
     ]
 )]

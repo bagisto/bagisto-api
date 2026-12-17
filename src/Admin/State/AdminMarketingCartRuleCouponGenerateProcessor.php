@@ -52,8 +52,8 @@ class AdminMarketingCartRuleCouponGenerateProcessor implements ProcessorInterfac
         $isGraphQL = $operation instanceof Mutation;
 
         $cartRuleId = (int) (
-            $uriVariables['cartRuleId']
-            ?? request()->route('cartRuleId')
+            $uriVariables['cart_rule_id']
+            ?? request()->route('cart_rule_id')
             ?? ($context['args']['input']['cartRuleId'] ?? null)
             ?? ($context['args']['input']['cart_rule_id'] ?? null)
             ?? 0

@@ -37,9 +37,9 @@ export const ADMIN_APPEARANCE_THEME_IMPACT = `
 `;
 
 export const ADMIN_APPEARANCE_THEME_ACTIVATE = `
-  mutation createAdminAppearanceThemeActivate($code: String!, $channelIds: Iterable!) {
-    createAdminAppearanceThemeActivate(input: { code: $code, channelIds: $channelIds }) {
-      adminAppearanceThemeActivate {
+  mutation activateAdminAppearanceTheme($code: String!, $channelIds: Iterable!) {
+    activateAdminAppearanceTheme(input: { code: $code, channelIds: $channelIds }) {
+      adminAppearanceTheme {
         code
         message
       }

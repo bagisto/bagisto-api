@@ -43,6 +43,20 @@ class ApiDocsTest extends RestApiTestCase
     }
 
     /**
+     * A browser opening the storefront GraphQL endpoint gets the playground with the package's own assets.
+     */
+    public function test_storefront_graphql_endpoint_serves_the_packaged_playground_to_a_browser(): void
+    {
+        $response = $this->get('/api/graphql', ['Accept' => 'text/html']);
+
+        $response->assertOk();
+        expect($response->headers->get('Content-Type'))->toContain('text/html');
+        expect($response->getContent())
+            ->toContain('/vendor/bagisto-api/js/graphiql.min.js')
+            ->not->toContain('esm.sh');
+    }
+
+    /**
      * The admin GraphQL playground renders as HTML.
      */
     public function test_admin_graphiql_page_renders(): void

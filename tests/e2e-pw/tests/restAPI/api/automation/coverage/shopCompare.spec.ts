@@ -215,14 +215,13 @@ test.describe('shop delete all compare items rest api', () => {
     const other = await registerShopCustomer(request);
     const foreign = await addCompareItem(request, other, firstProductId);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.DELETE_ALL_COMPARE_ITEMS, {
-      method: 'POST',
-      data: {},
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.COMPARE_ITEMS, {
+      method: 'DELETE',
       headers: bearer(customer.token),
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.deletedCount).toBe(2);
     expect(body.message).toBe(SHOP_CART_MESSAGES.COMPARE_DELETE_ALL_SUCCESS);
     expect(await listCompareItemIds(request, customer)).toEqual([]);
@@ -232,21 +231,19 @@ test.describe('shop delete all compare items rest api', () => {
   test('should report zero deleted items for an empty compare list', async ({ request }) => {
     const customer = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.DELETE_ALL_COMPARE_ITEMS, {
-      method: 'POST',
-      data: {},
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.COMPARE_ITEMS, {
+      method: 'DELETE',
       headers: bearer(customer.token),
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.deletedCount).toBe(0);
   });
 
   test('should refuse to clear the compare list without a customer token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.DELETE_ALL_COMPARE_ITEMS, {
-      method: 'POST',
-      data: {},
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.COMPARE_ITEMS, {
+      method: 'DELETE',
     });
 
     await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);

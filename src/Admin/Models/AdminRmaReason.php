@@ -14,10 +14,14 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaReasonCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminRmaReasonMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminRmaReasonMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaReasonUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminRmaReasonCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminRmaReasonItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminRmaReasonProcessor;
 use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
 
@@ -32,7 +36,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List RMA reasons',
+                summary: 'List RMA Reasons',
                 description: 'Return/cancel reasons the RMA form offers. Filters: title (LIKE), status. Sort: id (default desc), position, title.',
                 responses: [
                     '200' => new Model\Response(
@@ -75,8 +79,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
             provider: AdminRmaReasonItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Get an RMA reason',
-                description: 'One RMA reason by ID with its resolution types. An unknown ID is a 404.',
+                summary: 'Get an RMA Reason',
+                description: 'One RMA reason by ID with its resolution types. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The RMA reason.',
@@ -105,8 +109,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
             processor: AdminRmaReasonProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Create an RMA reason',
-                description: 'Permission: sales.rma.reasons.create.',
+                summary: 'Create an RMA Reason',
+                description: 'Requires the `sales.rma.reasons.create` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -177,8 +181,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
             processor: AdminRmaReasonProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Update an RMA reason',
-                description: 'Partial update. Permission: sales.rma.reasons.edit.',
+                summary: 'Update an RMA Reason',
+                description: 'Partial update. Requires the `sales.rma.reasons.edit` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -247,8 +251,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
             processor: AdminRmaReasonProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Delete an RMA reason',
-                description: 'Permission: sales.rma.reasons.delete.',
+                summary: 'Delete an RMA Reason',
+                description: 'Requires the `sales.rma.reasons.delete` permission.',
                 responses: [
                     '204' => new Model\Response(description: 'The RMA reason was deleted. No body is returned.'),
                     '403' => new Model\Response(description: 'Admin role lacks sales.rma.reasons.delete.'),
@@ -261,7 +265,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
         new QueryCollection(
             provider: AdminRmaReasonCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'The return and cancel reasons the RMA form offers, each with its resolution types. Filters: `title` (partial match), `status` (0 or 1). Sortable by id, position or title. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Needs the `sales.rma.reasons` permission.',
+            description: 'The return and cancel reasons the RMA form offers, each with its resolution types. Filters: `title` (partial match), `status` (0 or 1). Sortable by id, position or title. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.rma.reasons` permission.',
             args: [
                 'title' => ['type' => 'String'],
                 'status' => ['type' => 'Int'],
@@ -273,11 +277,32 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonWriteProvider;
         ),
         new Query(
             provider: AdminRmaReasonItemProvider::class,
-            description: 'One RMA reason with its resolution types. Needs the `sales.rma.reasons` permission.',
+            description: 'One RMA reason with its resolution types. Requires the `sales.rma.reasons` permission.',
         ),
         new Mutation(name: 'create', input: AdminRmaReasonCreateInput::class, processor: AdminRmaReasonProcessor::class),
         new Mutation(name: 'update', input: AdminRmaReasonUpdateInput::class, processor: AdminRmaReasonProcessor::class),
         new Mutation(name: 'delete', input: AdminRmaReasonUpdateInput::class, processor: AdminRmaReasonProcessor::class),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'RMA reason ids to delete.'],
+            ],
+            input: AdminRmaReasonMassDeleteInput::class,
+            output: AdminRmaReasonMassDelete::class,
+            read: false,
+            processor: AdminRmaReasonMassDeleteProcessor::class,
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'RMA reason ids to update.'],
+                'value' => ['type' => 'Int', 'description' => 'New status: 0 or 1.'],
+            ],
+            input: AdminRmaReasonMassUpdateStatusInput::class,
+            output: AdminRmaReasonMassUpdateStatus::class,
+            read: false,
+            processor: AdminRmaReasonMassUpdateStatusProcessor::class,
+        ),
     ],
 )]
 class AdminRmaReason
@@ -324,12 +349,12 @@ class AdminRmaReason
     public ?string $message = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 }

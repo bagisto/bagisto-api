@@ -27,7 +27,7 @@ class CustomerSessionAuthTest extends GraphQLTestCase
     // ========================================================================
 
     /**
-     * Test createCustomerLogin returns a token pair whose access token authenticates.
+     * Test createCustomerSession returns a token pair whose access token authenticates.
      */
     public function test_login_returns_a_token_pair(): void
     {
@@ -38,14 +38,14 @@ class CustomerSessionAuthTest extends GraphQLTestCase
         $response->assertOk();
         $this->assertNull($response->json('errors'));
 
-        $login = $response->json('data.createCustomerLogin.customerLogin');
+        $login = $response->json('data.createCustomerSession.customerSession');
 
         $this->assertSame('Bearer', $login['tokenType']);
         $this->assertSame(900, $login['expiresIn']);
         $this->assertSame($login['accessToken'], $login['token']);
         $this->assertSame('web', $login['session']['clientType']);
         $this->assertSame($customer->id, $login['customer']['id']);
-        $this->assertNotEmpty($login['apiToken']);
+        $this->assertArrayNotHasKey('apiToken', $login);
 
         $this->assertSame($customer->email, $this->profileEmail($login['accessToken']));
     }
@@ -69,7 +69,7 @@ class CustomerSessionAuthTest extends GraphQLTestCase
     // ========================================================================
 
     /**
-     * Test createCustomerTokenRefresh rotates the pair and a reused refresh token is refused.
+     * Test refreshCustomerSession rotates the pair and a reused refresh token is refused.
      */
     public function test_refresh_rotates_the_pair(): void
     {
@@ -79,7 +79,7 @@ class CustomerSessionAuthTest extends GraphQLTestCase
 
         $this->assertNull($response->json('errors'));
 
-        $refreshed = $response->json('data.createCustomerTokenRefresh.customerTokenRefresh');
+        $refreshed = $response->json('data.refreshCustomerSession.customerSession');
 
         $this->assertSame($pair->session->id, $refreshed['session']['id']);
         $this->assertNotSame($pair->refreshToken, $refreshed['refreshToken']);
@@ -122,7 +122,7 @@ class CustomerSessionAuthTest extends GraphQLTestCase
     }
 
     /**
-     * Test createCustomerLogoutAll ends every session.
+     * Test deleteAllCustomerSession ends every session.
      */
     public function test_logout_all_ends_every_session(): void
     {
@@ -132,13 +132,13 @@ class CustomerSessionAuthTest extends GraphQLTestCase
         $this->customerTokenPair($customer);
 
         $response = $this->graphQL(
-            'mutation { createCustomerLogoutAll(input: {}) { customerLogoutAll { success revoked } } }',
+            'mutation { deleteAllCustomerSession(input: {}) { customerSession { success revoked } } }',
             [],
             $this->bearer($current->accessToken),
         );
 
         $this->assertNull($response->json('errors'));
-        $this->assertSame(2, $response->json('data.createCustomerLogoutAll.customerLogoutAll.revoked'));
+        $this->assertSame(2, $response->json('data.deleteAllCustomerSession.customerSession.revoked'));
     }
 
     /**
@@ -152,23 +152,23 @@ class CustomerSessionAuthTest extends GraphQLTestCase
 
         $this->travel(16)->minutes();
 
-        $response = $this->graphQL('{ readCustomerProfile { email } }', [], $this->bearer($token));
+        $response = $this->graphQL('{ customerProfile { email } }', [], $this->bearer($token));
 
         $response->assertStatus(401);
         $this->assertSame('access_token_expired', $response->json('errors.0.extensions.code'));
 
         $login = $this->graphQL(
-            'mutation ($input: createCustomerLoginInput!) { createCustomerLogin(input: $input) { customerLogin { accessToken } } }',
+            'mutation ($input: createCustomerSessionInput!) { createCustomerSession(input: $input) { customerSession { accessToken } } }',
             ['input' => ['email' => $customer->email, 'password' => self::PASSWORD]],
             $this->bearer($token),
         );
 
         $this->assertNull($login->json('errors'));
-        $this->assertNotEmpty($login->json('data.createCustomerLogin.customerLogin.accessToken'));
+        $this->assertNotEmpty($login->json('data.createCustomerSession.customerSession.accessToken'));
     }
 
     /**
-     * Test createResetPassword ends every session of the customer.
+     * Test resetCustomerPassword ends every session of the customer.
      */
     public function test_reset_password_ends_every_session(): void
     {
@@ -178,7 +178,7 @@ class CustomerSessionAuthTest extends GraphQLTestCase
         $second = $this->customerTokenPair($customer);
 
         $response = $this->graphQL(
-            'mutation ($input: createResetPasswordInput!) { createResetPassword(input: $input) { resetPassword { success message } } }',
+            'mutation ($input: resetCustomerPasswordInput!) { resetCustomerPassword(input: $input) { customerPassword { success message } } }',
             ['input' => [
                 'token' => Password::broker('customers')->createToken($customer),
                 'email' => $customer->email,
@@ -189,11 +189,11 @@ class CustomerSessionAuthTest extends GraphQLTestCase
         );
 
         $this->assertNull($response->json('errors'));
-        $this->assertTrue($response->json('data.createResetPassword.resetPassword.success'));
+        $this->assertTrue($response->json('data.resetCustomerPassword.customerPassword.success'));
 
         $this->assertSame(CustomerApiSession::REVOKED_PASSWORD_RESET, $first->session->fresh()->revoked_reason);
         $this->assertSame(CustomerApiSession::REVOKED_PASSWORD_RESET, $second->session->fresh()->revoked_reason);
-        $this->assertSame('unauthenticated', $this->graphQL('{ readCustomerProfile { email } }', [], $this->bearer($first->accessToken))->json('errors.0.extensions.code'));
+        $this->assertSame('unauthenticated', $this->graphQL('{ customerProfile { email } }', [], $this->bearer($first->accessToken))->json('errors.0.extensions.code'));
     }
 
     /**
@@ -223,36 +223,36 @@ class CustomerSessionAuthTest extends GraphQLTestCase
     }
 
     /**
-     * Send createCustomerLogin.
+     * Send createCustomerSession.
      */
     protected function login(string $email, array $extra = [], string $password = self::PASSWORD): TestResponse
     {
         return $this->graphQL(
-            'mutation ($input: createCustomerLoginInput!) { createCustomerLogin(input: $input) { customerLogin { '.self::PAIR_FIELDS.' id apiToken token success message } } }',
+            'mutation ($input: createCustomerSessionInput!) { createCustomerSession(input: $input) { customerSession { '.self::PAIR_FIELDS.' id token success message } } }',
             ['input' => array_merge(['email' => $email, 'password' => $password], $extra)],
             $this->storefrontHeaders(),
         );
     }
 
     /**
-     * Send createCustomerTokenRefresh.
+     * Send refreshCustomerSession.
      */
     protected function refresh(string $refreshToken): TestResponse
     {
         return $this->graphQL(
-            'mutation ($input: createCustomerTokenRefreshInput!) { createCustomerTokenRefresh(input: $input) { customerTokenRefresh { '.self::PAIR_FIELDS.' } } }',
+            'mutation ($input: refreshCustomerSessionInput!) { refreshCustomerSession(input: $input) { customerSession { '.self::PAIR_FIELDS.' } } }',
             ['input' => ['refreshToken' => $refreshToken]],
             $this->storefrontHeaders(),
         );
     }
 
     /**
-     * The email the readCustomerProfile query answers with for a bearer token.
+     * The email the customerProfile query answers with for a bearer token.
      */
     protected function profileEmail(string $token): ?string
     {
-        return $this->graphQL('{ readCustomerProfile { email } }', [], $this->bearer($token))
-            ->json('data.readCustomerProfile.email');
+        return $this->graphQL('{ customerProfile { email } }', [], $this->bearer($token))
+            ->json('data.customerProfile.email');
     }
 
     /**

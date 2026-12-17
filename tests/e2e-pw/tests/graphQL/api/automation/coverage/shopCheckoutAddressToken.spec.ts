@@ -60,11 +60,11 @@ function buildAddress(): AddressInput {
 }
 
 async function createAddress(request: APIRequestContext, customer: ShopCustomer, input: AddressInput): Promise<number> {
-  const body = await runGraphQL(request, SHOP_CART_QUERIES.createCustomerAddressToken, { input }, bearer(customer.token));
+  const body = await runGraphQL(request, SHOP_CART_QUERIES.createCustomerAddress, { input }, bearer(customer.token));
 
   expectNoErrors(body);
 
-  const addressId = Number(body.data.createCustomerAddressToken.customerAddressToken.addressId);
+  const addressId = Number(body.data.createCustomerAddress.customerAddress.addressId);
 
   expect(addressId).toBeGreaterThan(0);
 
@@ -72,19 +72,19 @@ async function createAddress(request: APIRequestContext, customer: ShopCustomer,
 }
 
 async function readAddress(request: APIRequestContext, customer: ShopCustomer, addressId: number): Promise<any> {
-  return runGraphQL(request, SHOP_CART_QUERIES.readCustomerAddressToken, { id: String(addressId) }, bearer(customer.token));
+  return runGraphQL(request, SHOP_CART_QUERIES.customerAddress, { id: String(addressId) }, bearer(customer.token));
 }
 
-test.describe('shop create customer address token graphql api', () => {
+test.describe('shop create and update customer address graphql api', () => {
   test('should add an address to the bearer customer', async ({ request }) => {
     const customer = await registerShopCustomer(request);
     const input = buildAddress();
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCustomerAddressToken, { input }, bearer(customer.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCustomerAddress, { input }, bearer(customer.token));
 
     expectNoErrors(body);
 
-    const address = body.data.createCustomerAddressToken.customerAddressToken;
+    const address = body.data.createCustomerAddress.customerAddress;
 
     expect(Number(address.addressId)).toBeGreaterThan(0);
     expect(address.firstName).toBe(input.firstName);
@@ -98,25 +98,25 @@ test.describe('shop create customer address token graphql api', () => {
     expect(address.defaultAddress).toBe(false);
   });
 
-  test('should update an address of the bearer customer when an address id is sent', async ({ request }) => {
+  test('should update an address of the bearer customer', async ({ request }) => {
     const customer = await registerShopCustomer(request);
     const addressId = await createAddress(request, customer, buildAddress());
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createCustomerAddressToken,
+      SHOP_CART_QUERIES.updateCustomerAddress,
       { input: { addressId, city: 'San Diego' } },
       bearer(customer.token)
     );
 
     expectNoErrors(body);
-    expect(Number(body.data.createCustomerAddressToken.customerAddressToken.addressId)).toBe(addressId);
-    expect(body.data.createCustomerAddressToken.customerAddressToken.city).toBe('San Diego');
+    expect(Number(body.data.updateCustomerAddress.customerAddress.addressId)).toBe(addressId);
+    expect(body.data.updateCustomerAddress.customerAddress.city).toBe('San Diego');
 
     const saved = await readAddress(request, customer, addressId);
 
     expectNoErrors(saved);
-    expect(saved.data.readCustomerAddressToken.city).toBe('San Diego');
+    expect(saved.data.customerAddress.city).toBe('San Diego');
   });
 
   test('should reject an address without its street', async ({ request }) => {
@@ -124,13 +124,13 @@ test.describe('shop create customer address token graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createCustomerAddressToken,
+      SHOP_CART_QUERIES.createCustomerAddress,
       { input: { firstName: 'Incomplete', lastName: 'Address' } },
       bearer(customer.token)
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ADDRESS_FIELD_REQUIRED('address1'));
-    expect(body.data?.createCustomerAddressToken ?? null).toBeNull();
+    expect(body.data?.createCustomerAddress ?? null).toBeNull();
   });
 
   test('should not update an address of another customer', async ({ request }) => {
@@ -141,7 +141,7 @@ test.describe('shop create customer address token graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createCustomerAddressToken,
+      SHOP_CART_QUERIES.updateCustomerAddress,
       { input: { addressId, city: 'Hijacked' } },
       bearer(intruder.token)
     );
@@ -151,18 +151,18 @@ test.describe('shop create customer address token graphql api', () => {
     const saved = await readAddress(request, owner, addressId);
 
     expectNoErrors(saved);
-    expect(saved.data.readCustomerAddressToken.city).toBe(input.city);
+    expect(saved.data.customerAddress.city).toBe(input.city);
   });
 
   test('should refuse to add an address without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCustomerAddressToken, { input: buildAddress() });
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCustomerAddress, { input: buildAddress() });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createCustomerAddressToken ?? null).toBeNull();
+    expect(body.data?.createCustomerAddress ?? null).toBeNull();
   });
 });
 
-test.describe('shop read customer address token graphql api', () => {
+test.describe('shop customer address query by numeric id graphql api', () => {
   test('should return an address of the bearer customer', async ({ request }) => {
     const customer = await registerShopCustomer(request);
     const input = buildAddress();
@@ -172,13 +172,13 @@ test.describe('shop read customer address token graphql api', () => {
 
     expectNoErrors(body);
 
-    const address = body.data.readCustomerAddressToken;
+    const address = body.data.customerAddress;
 
-    expect(String(address.id).endsWith(String(addressId))).toBe(true);
-    expect(address.addressId).toBe(addressId);
+    expect(address.id).toBe(`/api/shop/customer-addresses/${addressId}`);
+    expect(address._id).toBe(addressId);
     expect(address.firstName).toBe(input.firstName);
     expect(address.lastName).toBe(input.lastName);
-    expect(address.address1).toBe(input.address1);
+    expect(address.address).toContain(input.address1);
     expect(address.city).toBe(input.city);
     expect(address.postcode).toBe(input.postcode);
   });
@@ -191,17 +191,17 @@ test.describe('shop read customer address token graphql api', () => {
     const body = await readAddress(request, intruder, addressId);
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ADDRESS_NOT_FOUND);
-    expect(body.data?.readCustomerAddressToken ?? null).toBeNull();
+    expect(body.data?.customerAddress ?? null).toBeNull();
   });
 
   test('should refuse to read an address without a bearer token', async ({ request }) => {
     const owner = await registerShopCustomer(request);
     const addressId = await createAddress(request, owner, buildAddress());
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.readCustomerAddressToken, { id: String(addressId) });
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.customerAddress, { id: String(addressId) });
 
-    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.readCustomerAddressToken ?? null).toBeNull();
+    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    expect(body.data?.customerAddress ?? null).toBeNull();
   });
 
   test('should refuse to read an address with a guest cart token', async ({ request }) => {
@@ -211,17 +211,17 @@ test.describe('shop read customer address token graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.readCustomerAddressToken,
+      SHOP_CART_QUERIES.customerAddress,
       { id: String(addressId) },
       bearer(guest.token)
     );
 
-    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ADDRESS_INVALID_TOKEN);
-    expect(body.data?.readCustomerAddressToken ?? null).toBeNull();
+    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    expect(body.data?.customerAddress ?? null).toBeNull();
   });
 });
 
-test.describe('shop create delete customer address token graphql api', () => {
+test.describe('shop delete customer address graphql api', () => {
   test('should delete an address of the bearer customer', async ({ request }) => {
     const customer = await registerShopCustomer(request);
     const input = buildAddress();
@@ -229,18 +229,14 @@ test.describe('shop create delete customer address token graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createDeleteCustomerAddressToken,
-      { id: String(addressId), addressId },
+      SHOP_CART_QUERIES.deleteCustomerAddress,
+      { addressId },
       bearer(customer.token)
     );
 
     expectNoErrors(body);
 
-    const deleted = body.data.createDeleteCustomerAddressToken.customerAddressToken;
-
-    expect(Number(deleted.addressId)).toBe(addressId);
-    expect(deleted.firstName).toBe(input.firstName);
-    expect(deleted.city).toBe(input.city);
+    expect(body.data.deleteCustomerAddress.customerAddress.id).toBe(String(addressId));
 
     const lookup = await readAddress(request, customer, addressId);
 
@@ -254,8 +250,8 @@ test.describe('shop create delete customer address token graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createDeleteCustomerAddressToken,
-      { id: String(addressId), addressId },
+      SHOP_CART_QUERIES.deleteCustomerAddress,
+      { addressId },
       bearer(intruder.token)
     );
 
@@ -264,23 +260,20 @@ test.describe('shop create delete customer address token graphql api', () => {
     const saved = await readAddress(request, owner, addressId);
 
     expectNoErrors(saved);
-    expect(saved.data.readCustomerAddressToken.addressId).toBe(addressId);
+    expect(saved.data.customerAddress._id).toBe(addressId);
   });
 
   test('should refuse to delete an address without a bearer token', async ({ request }) => {
     const owner = await registerShopCustomer(request);
     const addressId = await createAddress(request, owner, buildAddress());
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createDeleteCustomerAddressToken, {
-      id: String(addressId),
-      addressId,
-    });
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.deleteCustomerAddress, { addressId });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
 
     const saved = await readAddress(request, owner, addressId);
 
     expectNoErrors(saved);
-    expect(saved.data.readCustomerAddressToken.addressId).toBe(addressId);
+    expect(saved.data.customerAddress._id).toBe(addressId);
   });
 });

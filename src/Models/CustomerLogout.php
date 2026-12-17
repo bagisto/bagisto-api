@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Symfony\Component\Serializer\Annotation\Groups;
@@ -29,10 +28,10 @@ use Webkul\BagistoApi\State\LogoutProcessor;
             ],
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Customer logout',
-                description: 'Logout the authenticated customer and revoke the Bearer token.',
+                summary: 'Log Out of the Current Session',
+                description: 'Logout the authenticated customer and revoke the bearer token.',
                 requestBody: new Model\RequestBody(
-                    description: 'Empty body',
+                    description: 'Empty body.',
                     required: false,
                     content: new \ArrayObject([
                         'application/json' => [
@@ -46,7 +45,7 @@ use Webkul\BagistoApi\State\LogoutProcessor;
                 ),
                 responses: [
                     '201' => new Model\Response(
-                        description: 'Logged out successfully',
+                        description: 'Logged out successfully.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -60,21 +59,7 @@ use Webkul\BagistoApi\State\LogoutProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: LogoutInput::class,
-            output: self::class,
-            processor: LogoutProcessor::class,
-            normalizationContext: [
-                'groups' => ['mutation'],
-            ],
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-        ),
-    ]
+    graphQlOperations: [],
 )]
 class CustomerLogout
 {

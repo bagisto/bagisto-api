@@ -32,7 +32,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query readProfile {
-              readCustomerProfile {
+              customerProfile {
                 id
                 firstName
                 lastName
@@ -55,7 +55,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.readCustomerProfile');
+        $data = $response->json('data.customerProfile');
 
         expect($data)->not->toBeNull()
             ->and($data['firstName'])->toBe('Alice')
@@ -75,7 +75,7 @@ class CustomerProfileTest extends GraphQLTestCase
     {
         $query = <<<'GQL'
             query readProfile($id: ID!) {
-              readCustomerProfile(id: $id) {
+              customerProfile(id: $id) {
                 id
                 firstName
                 lastName
@@ -105,7 +105,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query readProfile {
-              readCustomerProfile {
+              customerProfile {
                 id
               }
             }
@@ -117,10 +117,10 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.readCustomerProfile');
+        $data = $response->json('data.customerProfile');
 
         expect($data)->not->toBeNull()
-            ->and($data['id'])->toContain('/api/shop/customer_profiles/');
+            ->and($data['id'])->toContain('/api/shop/customer-profiles/');
     }
 
     /**
@@ -135,7 +135,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query readProfile {
-              readCustomerProfile {
+              customerProfile {
                 firstName
                 email
               }
@@ -148,7 +148,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.readCustomerProfile');
+        $data = $response->json('data.customerProfile');
 
         expect($data)->not->toBeNull()
             ->and($data['firstName'])->toBe('Bob')
@@ -172,8 +172,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -184,7 +184,7 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $response->assertSuccessful();
-        $response->assertJsonPath('data.createCustomerProfileUpdate.clientMutationId', null);
+        $response->assertJsonPath('data.updateCustomerProfile.clientMutationId', null);
 
         $customer->refresh();
         expect($customer->first_name)->toBe('Updated')
@@ -203,8 +203,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -234,8 +234,8 @@ class CustomerProfileTest extends GraphQLTestCase
     public function test_update_profile_without_auth_returns_error(): void
     {
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -263,8 +263,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -290,8 +290,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -315,8 +315,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -342,8 +342,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -370,8 +370,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -399,8 +399,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) {
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -415,7 +415,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $readQuery = <<<'GQL'
             query readProfile {
-              readCustomerProfile {
+              customerProfile {
                 firstName
                 lastName
               }
@@ -428,7 +428,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.readCustomerProfile');
+        $data = $response->json('data.customerProfile');
 
         expect($data['firstName'])->toBe('After')
             ->and($data['lastName'])->toBe('Change');
@@ -452,8 +452,8 @@ class CustomerProfileTest extends GraphQLTestCase
         $customerId = $customer->id;
 
         $mutation = <<<'GQL'
-            mutation deleteProfile($input: createCustomerProfileDeleteInput!) {
-              createCustomerProfileDelete(input: $input) {
+            mutation deleteProfile($input: deleteCustomerProfileInput!) {
+              deleteCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -486,8 +486,8 @@ class CustomerProfileTest extends GraphQLTestCase
         $this->setForeignKeyChecks(true);
 
         $mutation = <<<'GQL'
-            mutation deleteProfile($input: createCustomerProfileDeleteInput!) {
-              createCustomerProfileDelete(input: $input) {
+            mutation deleteProfile($input: deleteCustomerProfileInput!) {
+              deleteCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -511,8 +511,8 @@ class CustomerProfileTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation deleteProfile($input: createCustomerProfileDeleteInput!) {
-              createCustomerProfileDelete(input: $input) {
+            mutation deleteProfile($input: deleteCustomerProfileInput!) {
+              deleteCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -532,8 +532,8 @@ class CustomerProfileTest extends GraphQLTestCase
     public function test_delete_profile_without_auth_returns_error(): void
     {
         $mutation = <<<'GQL'
-            mutation deleteProfile($input: createCustomerProfileDeleteInput!) {
-              createCustomerProfileDelete(input: $input) {
+            mutation deleteProfile($input: deleteCustomerProfileInput!) {
+              deleteCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -564,8 +564,8 @@ class CustomerProfileTest extends GraphQLTestCase
         $customerId = $customer->id;
 
         $deleteMutation = <<<'GQL'
-            mutation deleteProfile($input: createCustomerProfileDeleteInput!) {
-              createCustomerProfileDelete(input: $input) {
+            mutation deleteProfile($input: deleteCustomerProfileInput!) {
+              deleteCustomerProfile(input: $input) {
                 clientMutationId
               }
             }
@@ -579,7 +579,7 @@ class CustomerProfileTest extends GraphQLTestCase
 
         $readQuery = <<<'GQL'
             query readProfile($id: ID!) {
-              readCustomerProfile(id: $id) {
+              customerProfile(id: $id) {
                 id
                 firstName
               }
@@ -649,7 +649,7 @@ class CustomerProfileTest extends GraphQLTestCase
     {
         $query = <<<'GQL'
             {
-              __type(name: "createCustomerProfileUpdateInput") {
+              __type(name: "updateCustomerProfileInput") {
                 name
                 inputFields {
                   name
@@ -706,8 +706,8 @@ class CustomerProfileTest extends GraphQLTestCase
         );
 
         expect($mutationNames)
-            ->toContain('createCustomerProfileUpdate')
-            ->toContain('createCustomerProfileDelete');
+            ->toContain('updateCustomerProfile')
+            ->toContain('deleteCustomerProfile');
     }
 
     /**
@@ -719,8 +719,8 @@ class CustomerProfileTest extends GraphQLTestCase
         $oldHash = $customer->fresh()->password;
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) { clientMutationId }
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) { clientMutationId }
             }
         GQL;
 
@@ -750,8 +750,8 @@ class CustomerProfileTest extends GraphQLTestCase
         $oldHash = $customer->fresh()->password;
 
         $mutation = <<<'GQL'
-            mutation updateProfile($input: createCustomerProfileUpdateInput!) {
-              createCustomerProfileUpdate(input: $input) { clientMutationId }
+            mutation updateProfile($input: updateCustomerProfileInput!) {
+              updateCustomerProfile(input: $input) { clientMutationId }
             }
         GQL;
 

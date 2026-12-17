@@ -20,8 +20,8 @@ use Webkul\BagistoApi\Admin\State\AdminProductProvider;
             provider: AdminProductProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Admin Products'],
-                summary: 'Search/list products (admin)',
+                tags: ['Admin Sales: Order Creation'],
+                summary: 'Search Products',
                 description: 'Paginated, filterable product list for admin pickers. Returns ALL statuses (disabled/draft included) unless filtered. Supports booking products. Returns slim rows in a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: [
@@ -58,7 +58,7 @@ use Webkul\BagistoApi\Admin\State\AdminProductProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of admin product rows in the { data, meta } envelope.',
+                        description: 'Paginated list of admin product rows in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

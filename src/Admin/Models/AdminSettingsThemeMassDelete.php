@@ -22,7 +22,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Themes'],
-                summary: 'Mass delete theme customizations',
+                summary: 'Mass Delete Theme Customizations',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -54,7 +54,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassDeleteProcessor;
             name: 'create',
             input: AdminSettingsThemeMassDeleteInput::class,
             processor: AdminSettingsThemeMassDeleteProcessor::class,
-            description: 'Mass-delete theme customizations. Becomes createAdminSettingsThemeMassDelete.',
+            description: 'Mass-delete theme customizations.',
         ),
     ],
 )]

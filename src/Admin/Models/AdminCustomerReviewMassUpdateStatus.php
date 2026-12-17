@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerReviewMassUpdateStatusInput;
@@ -21,9 +20,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewMassUpdateStatusProcessor;
             processor: AdminCustomerReviewMassUpdateStatusProcessor::class,
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Customer Reviews'],
-                summary: 'Mass update review status',
-                description: 'Sets the status of the product reviews in `indices` to `value` (pending, approved or disapproved), and returns the IDs updated. An empty `indices` or another value is a 422.',
+                tags: ['Admin Customers: Reviews'],
+                summary: 'Mass Update Review Status',
+                description: 'Sets the status of the product reviews in `indices` to `value` (pending, approved or disapproved), and returns the IDs updated. An empty `indices` or another value answers `422`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -70,13 +69,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewMassUpdateStatusProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCustomerReviewMassUpdateStatusInput::class,
-            processor: AdminCustomerReviewMassUpdateStatusProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCustomerReviewMassUpdateStatus
 {

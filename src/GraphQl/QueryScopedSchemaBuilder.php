@@ -296,8 +296,14 @@ final class QueryScopedSchemaBuilder implements SchemaBuilderInterface
     {
         return new class($classes) implements ResourceNameCollectionFactoryInterface
         {
+            /**
+             * Create a new fixed name factory.
+             */
             public function __construct(private readonly array $classes) {}
 
+            /**
+             * Return the fixed resource classes.
+             */
             public function create(): ResourceNameCollection
             {
                 return new ResourceNameCollection($this->classes);

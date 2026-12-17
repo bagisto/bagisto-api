@@ -15,7 +15,7 @@ class CheckoutAddressTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $tokenResponse = $this->publicPost('/api/shop/cart-tokens', ['createNew' => true]);
+        $tokenResponse = $this->publicPost('/api/shop/cart', ['createNew' => true]);
 
         expect($tokenResponse->getStatusCode())->toBeIn([200, 201]);
 
@@ -25,12 +25,12 @@ class CheckoutAddressTest extends RestApiTestCase
 
         $product = $this->createTestProduct()['product'];
 
-        $this->guestPostWithToken('/api/shop/add-product-in-cart', $cartToken, [
+        $this->guestPostWithToken('/api/shop/cart/items', $cartToken, [
             'productId' => $product->id,
             'quantity' => 1,
         ])->assertSuccessful();
 
-        $response = $this->guestPostWithToken('/api/shop/checkout-addresses', $cartToken, [
+        $response = $this->guestPostWithToken('/api/shop/cart/addresses', $cartToken, [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',
@@ -59,7 +59,7 @@ class CheckoutAddressTest extends RestApiTestCase
         ]);
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-addresses', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',
@@ -89,7 +89,7 @@ class CheckoutAddressTest extends RestApiTestCase
         ]);
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-addresses', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',
@@ -128,7 +128,7 @@ class CheckoutAddressTest extends RestApiTestCase
         ]);
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-addresses', []);
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', []);
 
         expect($response->getStatusCode())->toBe(422);
     }
@@ -144,7 +144,7 @@ class CheckoutAddressTest extends RestApiTestCase
         ]);
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-addresses', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',
@@ -184,7 +184,7 @@ class CheckoutAddressTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/checkout-addresses', [
+        $response = $this->publicPost('/api/shop/cart/addresses', [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',
@@ -209,7 +209,7 @@ class CheckoutAddressTest extends RestApiTestCase
         $customer = $this->createCustomer();
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-addresses', $this->germanAddress('DE123456789'));
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', $this->germanAddress('DE123456789'));
 
         $response->assertCreated();
         expect($response->json('billingVatId'))->toBe('DE123456789');
@@ -231,7 +231,7 @@ class CheckoutAddressTest extends RestApiTestCase
         $customer = $this->createCustomer();
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-addresses', $this->germanAddress('DE12'));
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', $this->germanAddress('DE12'));
 
         $response->assertUnprocessable();
         expect(CartAddress::where('email', 'vat@example.com')->exists())->toBeFalse();
@@ -276,7 +276,7 @@ class CheckoutAddressTest extends RestApiTestCase
     {
         $product = $this->createTestProduct()['product'];
 
-        $response = $this->authenticatedPost($customer, '/api/shop/add-product-in-cart', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/items', [
             'productId' => $product->id,
             'quantity' => 1,
         ]);

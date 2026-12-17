@@ -44,7 +44,7 @@ class ProductGroupedProductTest extends GraphQLTestCase
 
         $response = $this->graphQL(<<<GQL
             query {
-              productGroupedProduct(id: "/api/shop/product_grouped_products/{$row['id']}") {
+              productGroupedProduct(id: "/api/shop/product-grouped-products/{$row['id']}") {
                 _id
                 qty
                 sortOrder
@@ -75,7 +75,7 @@ class ProductGroupedProductTest extends GraphQLTestCase
     {
         $response = $this->graphQL(<<<'GQL'
             query {
-              productGroupedProduct(id: "/api/shop/product_grouped_products/999999999") {
+              productGroupedProduct(id: "/api/shop/product-grouped-products/999999999") {
                 _id
               }
             }

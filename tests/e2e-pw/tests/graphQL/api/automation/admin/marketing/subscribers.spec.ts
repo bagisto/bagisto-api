@@ -60,7 +60,7 @@ test.describe('admin marketing newsletter subscribers graphql', () => {
     expect(resp.status()).toBe(200);
     const body = await resp.json();
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    expect(body.data.createNewsletter.newsletter).toEqual({
+    expect(body.data.createNewsletterSubscription.newsletterSubscription).toEqual({
       success: true,
       message: 'You have successfully subscribed to our newsletter.',
     });

@@ -7,6 +7,7 @@ use ApiPlatform\GraphQl\Resolver\Factory\ResolverFactoryInterface;
 use ApiPlatform\GraphQl\Resolver\QueryCollectionResolverInterface;
 use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
 use ApiPlatform\GraphQl\Serializer\SerializerContextBuilder as GraphQlSerializerContextBuilder;
+use ApiPlatform\Laravel\GraphQl\Controller\GraphiQlController;
 use ApiPlatform\Metadata\IdentifiersExtractorInterface;
 use ApiPlatform\Metadata\IriConverterInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
@@ -32,13 +33,16 @@ use Webkul\BagistoApi\Admin\Resolver\AdminReportingSalesViewResolver;
 use Webkul\BagistoApi\Admin\State\AdminConfigurationSchemaResolver;
 use Webkul\BagistoApi\GraphQl\Error\ClientSafeCursorErrorHandler;
 use Webkul\BagistoApi\GraphQl\Serializer\FixedSerializerContextBuilder;
+use Webkul\BagistoApi\Http\Controllers\StorefrontGraphiQlController;
 use Webkul\BagistoApi\Metadata\CustomIdentifiersExtractor;
 use Webkul\BagistoApi\Resolver\BaseQueryItemResolver;
+use Webkul\BagistoApi\Resolver\CartQueryResolver;
 use Webkul\BagistoApi\Resolver\CategoryCollectionResolver;
 use Webkul\BagistoApi\Resolver\CheckoutAddressQueryResolver;
 use Webkul\BagistoApi\Resolver\CheckoutMessageQueryResolver;
 use Webkul\BagistoApi\Resolver\CompareItemQueryResolver;
 use Webkul\BagistoApi\Resolver\CustomerQueryResolver;
+use Webkul\BagistoApi\Resolver\DefaultChannelQueryResolver;
 use Webkul\BagistoApi\Resolver\EuWithdrawalStatusQueryResolver;
 use Webkul\BagistoApi\Resolver\Factory\ProductRelationResolverFactory;
 use Webkul\BagistoApi\Resolver\GdprDataPdfQueryResolver;
@@ -46,7 +50,7 @@ use Webkul\BagistoApi\Resolver\GdprDataQueryResolver;
 use Webkul\BagistoApi\Resolver\GdprRequestQueryResolver;
 use Webkul\BagistoApi\Resolver\GdprStatusQueryResolver;
 use Webkul\BagistoApi\Resolver\GuestEuWithdrawalConfirmationQueryResolver;
-use Webkul\BagistoApi\Resolver\PageByUrlKeyResolver;
+use Webkul\BagistoApi\Resolver\PageQueryResolver;
 use Webkul\BagistoApi\Resolver\ProductAttributeFileQueryResolver;
 use Webkul\BagistoApi\Resolver\ProductCollectionResolver;
 use Webkul\BagistoApi\Resolver\ProductReviewTranslationQueryResolver;
@@ -85,6 +89,9 @@ trait RegistersGraphQlServices
         $this->app->tag(GuestEuWithdrawalConfirmationQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(ProductReviewTranslationQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(CheckoutMessageQueryResolver::class, QueryItemResolverInterface::class);
+        $this->app->tag(CartQueryResolver::class, QueryItemResolverInterface::class);
+        $this->app->tag(PageQueryResolver::class, QueryItemResolverInterface::class);
+        $this->app->tag(DefaultChannelQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(CheckoutAddressQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(CustomerQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(AdminProfileQueryResolver::class, QueryItemResolverInterface::class);
@@ -111,11 +118,10 @@ trait RegistersGraphQlServices
         $this->app->tag(AdminMenuQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(AdminPermissionsQueryResolver::class, QueryItemResolverInterface::class);
 
-        $this->app->tag(PageByUrlKeyResolver::class, QueryCollectionResolverInterface::class);
     }
 
     /**
-     * Decorate the GraphQL resolver, IRI and serializer services.
+     * Decorate the GraphQL resolver, IRI and serializer services, and the GraphiQL page.
      */
     protected function registerGraphQlDecorators(): void
     {
@@ -135,6 +141,10 @@ trait RegistersGraphQlServices
                 $converter,
                 $app->make(ResourceMetadataCollectionFactoryInterface::class)
             );
+        });
+
+        $this->app->extend(GraphiQlController::class, function ($controller, $app) {
+            return new StorefrontGraphiQlController($app['config']->get('api-platform.defaults.route_prefix') ?? '');
         });
 
         $this->app->extend(ErrorHandlerInterface::class, function ($handler) {

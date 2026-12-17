@@ -24,7 +24,7 @@ class AdminAuthSettingsTest extends AdminApiTestCase
     /**
      * An admin path whose response carries the security headers.
      */
-    protected const PROFILE = '/api/admin/get';
+    protected const PROFILE = '/api/admin/account';
 
     // ========================================================================
     // Settings

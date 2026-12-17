@@ -27,7 +27,7 @@ class CheckoutPaymentTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        expect($this->publicPost('/api/shop/checkout-payments/initiate')->getStatusCode())->toBeIn([401, 403]);
+        expect($this->publicPost('/api/shop/cart/payments/initiate')->getStatusCode())->toBeIn([401, 403]);
     }
 
     /**
@@ -37,7 +37,7 @@ class CheckoutPaymentTest extends RestApiTestCase
     {
         $this->readyCart('cashondelivery');
 
-        $this->checkoutPost('/api/shop/checkout-payments/initiate')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/initiate')->assertUnprocessable();
     }
 
     /**
@@ -48,7 +48,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enablePaypalStandard();
         $this->readyCart('paypal_standard');
 
-        $this->checkoutPost('/api/shop/checkout-payments/initiate', ['paymentMethod' => 'stripe'])->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/initiate', ['paymentMethod' => 'stripe'])->assertUnprocessable();
     }
 
     /**
@@ -62,7 +62,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             'createCheckoutSession' => (object) ['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1'],
         ]);
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertCreated();
 
@@ -89,7 +89,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             'initiatePayment' => 'https://mercury.phonepe.com/transact/pg?token=test',
         ]);
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertCreated();
 
@@ -110,7 +110,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             'initiatePayment' => null,
         ]);
 
-        $this->checkoutPost('/api/shop/checkout-payments/initiate')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/initiate')->assertUnprocessable();
     }
 
     /**
@@ -126,7 +126,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             'initiatePayment' => ['redirectUrl' => 'https://payglocal.in/pay/test'],
         ]);
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertCreated();
 
@@ -149,7 +149,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             'isCurrencySupported' => true,
         ]);
 
-        $this->checkoutPost('/api/shop/checkout-payments/initiate')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/initiate')->assertUnprocessable();
 
         $payGlocal->shouldNotHaveReceived('initiatePayment');
     }
@@ -162,7 +162,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enablePaypalStandard();
         $cartId = $this->activeCartId($this->readyCart('paypal_standard'));
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertCreated();
 
@@ -188,7 +188,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->activeCartId($this->readyCart('payu'));
         $this->useCartCurrency('INR');
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertCreated();
 
@@ -207,7 +207,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->readyCart('razorpay');
         $this->useCartCurrency('USD');
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertUnprocessable();
 
@@ -224,7 +224,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->useCartCurrency('INR');
         $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]]);
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertCreated();
 
@@ -242,7 +242,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->readySmartButtonCart();
         $smartButton = $this->fakeSmartButton($this->smartButtonOrder($cartId));
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/initiate');
+        $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
         $response->assertCreated();
 
@@ -265,7 +265,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enablePaymentMethod('paypal_smart_button', ['client_secret' => '']);
         $smartButton = $this->fakeSmartButton($this->smartButtonOrder($cartId));
 
-        $this->checkoutPost('/api/shop/checkout-payments/initiate')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/initiate')->assertUnprocessable();
 
         $smartButton->shouldNotHaveReceived('createOrder');
     }
@@ -279,7 +279,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enableSmartButton('XYZ');
         $this->fakeSmartButton($this->smartButtonOrder($cartId));
 
-        $this->checkoutPost('/api/shop/checkout-payments/initiate')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/initiate')->assertUnprocessable();
     }
 
     /**
@@ -289,7 +289,7 @@ class CheckoutPaymentTest extends RestApiTestCase
     {
         $cartId = $this->readySmartButtonCart();
 
-        $this->checkoutPost('/api/shop/checkout-orders')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/place-order')->assertUnprocessable();
 
         $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
     }
@@ -308,7 +308,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $order = $this->placeOrderAsGatewayCallback($cartId);
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId]);
+        $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
         $response->assertCreated();
 
@@ -327,7 +327,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enableStripe();
         $cartId = $this->activeCartId($this->readyCart('stripe'));
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId]);
+        $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
         $response->assertCreated();
 
@@ -348,8 +348,8 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->activeCartId($this->readyCart('stripe'));
         $this->placeOrderAsGatewayCallback($cartId);
 
-        $first = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId])->assertCreated();
-        $again = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId])->assertCreated();
+        $first = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertCreated();
+        $again = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertCreated();
 
         expect($again->json('orderId'))->toBe($first->json('orderId'))
             ->and(DB::table('orders')->where('cart_id', $cartId)->count())->toBe(1);
@@ -366,7 +366,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $this->readyCart('stripe');
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId])->assertNotFound();
+        $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertNotFound();
     }
 
     /**
@@ -377,7 +377,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enablePayU();
         $this->readyCart('payu');
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/confirm')->assertUnprocessable();
     }
 
     /**
@@ -387,7 +387,7 @@ class CheckoutPaymentTest extends RestApiTestCase
     {
         $this->readyCart('cashondelivery');
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/confirm')->assertUnprocessable();
     }
 
     // ============================================================================
@@ -408,7 +408,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->assertDatabaseHas('orders', ['cart_id' => $cartId, 'status' => 'pending']);
         $this->assertDatabaseHas('cart', ['id' => $cartId, 'is_active' => 0]);
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId]);
+        $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
         $response->assertCreated();
 
@@ -447,7 +447,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             'updated_at' => now(),
         ]);
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId]);
+        $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
         $response->assertCreated();
 
@@ -480,7 +480,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $this->get(PaypalStandardReturnUrl::cancel($cartId))->assertRedirect(route('shop.checkout.cart.index'));
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['reference' => (string) $cartId]);
+        $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
         expect($response->json('paymentStatus'))->toBe('pending')
             ->and($response->json('orderId'))->toBeNull();
@@ -516,7 +516,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->useCartCurrency('INR');
         $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]], $this->razorpayPayment($cartId, 'order_test_1'));
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/confirm', [
+        $response = $this->checkoutPost('/api/shop/cart/payments/confirm', [
             'razorpay_order_id' => 'order_test_1',
             'razorpay_payment_id' => 'pay_test_1',
             'razorpay_signature' => $this->razorpaySignature('order_test_1', 'pay_test_1'),
@@ -542,7 +542,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->useCartCurrency('INR');
         $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]], $this->razorpayPayment($cartId, 'order_test_1'));
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm', [
+        $this->checkoutPost('/api/shop/cart/payments/confirm', [
             'razorpayOrderId' => 'order_test_1',
             'razorpayPaymentId' => 'pay_test_1',
             'razorpaySignature' => 'forged',
@@ -561,7 +561,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->useCartCurrency('INR');
         $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId + 1000]], $this->razorpayPayment($cartId, 'order_test_1'));
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm', [
+        $this->checkoutPost('/api/shop/cart/payments/confirm', [
             'razorpayOrderId' => 'order_test_1',
             'razorpayPaymentId' => 'pay_test_1',
             'razorpaySignature' => $this->razorpaySignature('order_test_1', 'pay_test_1'),
@@ -583,7 +583,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             ['amount' => 100] + $this->razorpayPayment($cartId, 'order_test_1')
         );
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm', [
+        $this->checkoutPost('/api/shop/cart/payments/confirm', [
             'razorpayOrderId' => 'order_test_1',
             'razorpayPaymentId' => 'pay_test_1',
             'razorpaySignature' => $this->razorpaySignature('order_test_1', 'pay_test_1'),
@@ -601,7 +601,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->readyCart('razorpay');
         $this->useCartCurrency('INR');
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm', ['razorpayOrderId' => 'order_test_1'])->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/confirm', ['razorpayOrderId' => 'order_test_1'])->assertUnprocessable();
     }
 
     // ============================================================================
@@ -616,7 +616,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->readySmartButtonCart();
         $smartButton = $this->fakeSmartButton($this->smartButtonOrder($cartId));
 
-        $response = $this->checkoutPost('/api/shop/checkout-payments/confirm', ['paypalOrderId' => 'PAYPAL-ORDER-1']);
+        $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['paypalOrderId' => 'PAYPAL-ORDER-1']);
 
         $response->assertCreated();
 
@@ -639,7 +639,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->readySmartButtonCart();
         $this->fakeSmartButton($this->smartButtonOrder($cartId));
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm')->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/confirm')->assertUnprocessable();
 
         $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
     }
@@ -652,7 +652,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->readySmartButtonCart();
         $smartButton = $this->fakeSmartButton($this->smartButtonOrder($cartId, customId: $cartId + 1000));
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm', ['paypalOrderId' => 'PAYPAL-ORDER-1'])->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/confirm', ['paypalOrderId' => 'PAYPAL-ORDER-1'])->assertUnprocessable();
 
         $smartButton->shouldNotHaveReceived('captureOrder');
 
@@ -667,7 +667,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->readySmartButtonCart();
         $this->fakeSmartButton($this->smartButtonOrder($cartId), 'DECLINED');
 
-        $this->checkoutPost('/api/shop/checkout-payments/confirm', ['paypalOrderId' => 'PAYPAL-ORDER-1'])->assertUnprocessable();
+        $this->checkoutPost('/api/shop/cart/payments/confirm', ['paypalOrderId' => 'PAYPAL-ORDER-1'])->assertUnprocessable();
 
         $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
     }

@@ -556,9 +556,9 @@ class AttributeTest extends AdminApiTestCase
         $id2 = $this->insertAttribute(['code' => 'gql_mass_b_'.uniqid()]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminAttributeMassDeleteInput!) {
-              createAdminAttributeMassDelete(input: $input) {
-                adminAttributeMassDelete { deleted message }
+            mutation($input: massDeleteAdminAttributeInput!) {
+              massDeleteAdminAttribute(input: $input) {
+                adminAttribute { deleted message }
               }
             }
         GQL;
@@ -770,9 +770,9 @@ class AttributeTest extends AdminApiTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminAttributeMassDeleteInput!) {
-              createAdminAttributeMassDelete(input: $input) {
-                adminAttributeMassDelete { deleted }
+            mutation($input: massDeleteAdminAttributeInput!) {
+              massDeleteAdminAttribute(input: $input) {
+                adminAttribute { deleted }
               }
             }
         GQL;

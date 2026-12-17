@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsInventorySourceMassDeleteInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceMassDeleteProcesso
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Inventory Sources'],
-                summary: 'Mass delete inventory sources',
-                description: 'Deletes the inventory sources in `indices`; unknown IDs are ignored. Refused with 400 when it would leave no source or any of them holds product stock, and with 422 when `indices` is empty.',
+                summary: 'Mass Delete Inventory Sources',
+                description: 'Deletes the inventory sources in `indices`; unknown IDs are ignored. Refused with `400` when it would leave no source or any of them holds product stock, and with `422` when `indices` is empty.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -61,14 +60,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceMassDeleteProcesso
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminSettingsInventorySourceMassDeleteInput::class,
-            processor: AdminSettingsInventorySourceMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of inventory sources. Becomes createAdminSettingsInventorySourceMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsInventorySourceMassDelete
 {

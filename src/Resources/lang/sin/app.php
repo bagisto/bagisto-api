@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'සත්‍යාපන ටෝකනයක් අවශ්‍ය වේ',
             'invalid-token' => 'අවලංගු හෝ කල් ඉකුත් වූ සත්‍යාපන ටෝකනය',
             'unauthorized-access' => 'කරත්තයට අනවසර ප්‍රවේශය',
-            'authenticated-only' => 'තම කරත්ත ලබා ගත හැක්කේ සත්‍යාපිත පරිශීලකයින්ට පමණි',
             'merge-requires-auth' => 'අමුත්තන් ඒකාබද්ධ කිරීමට සත්‍යාපනය අවශ්‍ය වේ',
             'unknown-operation' => 'නොදන්නා කරත්ත මෙහෙයුම',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'මෙම ගෙවීම් ක්‍රමය වෙළඳසැලේ මුදල් ඒකකයට සහාය නොදක්වයි. සහාය දක්වන මුදල් ඒකක: :currencies.',
             'payment-method-mismatch' => 'ගෙවීම් ක්‍රමය කරත්තයේ සුරකින ලද ක්‍රමයට නොගැළපේ.',
             'payment-initiation-failed' => 'ගෙවීම ආරම්භ කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න හෝ වෙනත් ගෙවීම් ක්‍රමයක් තෝරන්න.',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button ගෙවීම් checkout-payments/initiate මගින් ආරම්භ කර checkout-payments/confirm මගින් තහවුරු කෙරේ, සෘජුවම තබනු නොලැබේ.',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button ගෙවීම් cart/payments/initiate මගින් ආරම්භ කර cart/payments/confirm මගින් තහවුරු කෙරේ, සෘජුවම තබනු නොලැබේ.',
             'payment-reference-not-found' => 'මෙම යොමුව සඳහා ගෙවීමක් හමු නොවීය.',
             'payment-reference-required' => 'ගෙවීම ආරම්භ කළ විට ලැබුණු යොමුව එවන්න.',
             'payment-no-confirmation' => 'තෝරාගත් ගෙවීම් ක්‍රමයට තහවුරු කිරීමක් අවශ්‍ය නැත.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => '"order" අරාව අවශ්‍ය වන අතර හිස් නොවිය යුතුය.',
                 'order-invalid' => '"order" හි සෑම ඇතුළත් කිරීමක්ම id සහ position සහිත වස්තුවක් විය යුතුය.',
                 'id-not-on-product' => 'රූපය :id මෙම නිෂ්පාදනයට අයත් නොවේ.',
-                'graphql-upload-unsupported' => 'GraphQL හරහා රූප උඩුගත කිරීමට සහාය නොදක්වයි. multipart/form-data සමඟ POST /api/admin/catalog/products/{productId}/images භාවිතා කරන්න.',
+                'graphql-upload-unsupported' => 'GraphQL හරහා රූප උඩුගත කිරීමට සහාය නොදක්වයි. multipart/form-data සමඟ POST /api/admin/catalog/products/{product_id}/images භාවිතා කරන්න.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'නිෂ්පාදන වීඩියෝ කළමනාකරණය කිරීමට ඔබට අවසර නැත.',
                 'upload-failed' => 'නිෂ්පාදන වීඩියෝව උඩුගත කිරීමට අසමත් විය.',
                 'delete-failed' => 'නිෂ්පාදන වීඩියෝව මකා දැමීමට අසමත් විය.',
-                'graphql-upload-unsupported' => 'GraphQL හරහා වීඩියෝ උඩුගත කිරීමට සහාය නොදක්වයි. multipart/form-data සමඟ POST /api/admin/catalog/products/{productId}/videos භාවිතා කරන්න.',
+                'graphql-upload-unsupported' => 'GraphQL හරහා වීඩියෝ උඩුගත කිරීමට සහාය නොදක්වයි. multipart/form-data සමඟ POST /api/admin/catalog/products/{product_id}/videos භාවිතා කරන්න.',
             ],
 
             'inventory' => [

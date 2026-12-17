@@ -14,9 +14,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'AttributeValue',
-    uriTemplate: '/products/{productId}/attribute-values',
+    uriTemplate: '/products/{product_id}/attribute-values',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'attribute_values',
             identifiers: ['id']
@@ -25,12 +25,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     operations: [
         new GetCollection(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List attribute values for a product',
+                tags: ['Products'],
+                summary: 'List Attribute Values for a Product',
                 description: 'Returns the full set of attribute values associated with the given product ID. Each row carries the locale/channel scoping and the type-specific value column.',
                 responses: [
                     '200' => new Response(
-                        description: 'Attribute values for the product',
+                        description: 'Attribute values for the product.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

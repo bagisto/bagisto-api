@@ -15,8 +15,8 @@ use Webkul\Product\Models\ProductCustomizableOptionTranslation as BaseProductCus
     operations: [
         new Get(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'Get a product customizable option translation by ID',
+                tags: ['Products'],
+                summary: 'Get a Product Customizable Option Translation by ID',
                 description: 'Returns a single locale-specific translation row (`label`) for a customizable option. Referenced from `/api/shop/products/{id}/customizable-options` responses via the `translations` IRI list.',
                 responses: [
                     '200' => new Response(
@@ -38,8 +38,8 @@ use Webkul\Product\Models\ProductCustomizableOptionTranslation as BaseProductCus
         ),
         new GetCollection(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List customizable option translations',
+                tags: ['Products'],
+                summary: 'List Customizable Option Translations',
                 description: 'Lists all customizable option translation rows. Use the parent product\'s `customizable-options` sub-resource to scope to one product.',
                 responses: [
                     '200' => new Response(

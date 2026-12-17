@@ -2,10 +2,11 @@
 
 namespace Webkul\BagistoApi\State;
 
+use ApiPlatform\Metadata\HttpOperation;
 use ApiPlatform\Metadata\Operation;
-use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Request;
+use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\CartInput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
@@ -18,12 +19,9 @@ use Webkul\BagistoApi\State\Concerns\HandlesCartCouponsAndExtras;
 use Webkul\BagistoApi\State\Concerns\HandlesCartItems;
 use Webkul\BagistoApi\State\Concerns\HandlesCartLifecycle;
 use Webkul\BagistoApi\Support\CartOptionFileStaging;
-use Webkul\BookingProduct\Helpers\Booking;
 use Webkul\Checkout\Models\Cart as CartModel;
 use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Customer\Models\Customer;
-use Webkul\Product\Models\Product;
-use Webkul\Shipping\Facades\Shipping;
 
 class CartTokenProcessor implements ProcessorInterface
 {
@@ -31,6 +29,22 @@ class CartTokenProcessor implements ProcessorInterface
     use HandlesCartCouponsAndExtras;
     use HandlesCartItems;
     use HandlesCartLifecycle;
+
+    /**
+     * The cart action each REST operation runs, keyed by operation name; a GraphQL mutation is named after its action.
+     */
+    private const REST_ACTIONS = [
+        'shop_cart_create' => 'create',
+        'shop_cart_add_item' => 'addItem',
+        'shop_cart_update_item' => 'updateItem',
+        'shop_cart_remove_item' => 'removeItem',
+        'shop_cart_remove_items' => 'removeItems',
+        'shop_cart_move_items_to_wishlist' => 'moveItemsToWishlist',
+        'shop_cart_apply_coupon' => 'applyCoupon',
+        'shop_cart_remove_coupon' => 'removeCoupon',
+        'shop_cart_merge' => 'merge',
+        'shop_cart_estimate_shipping' => 'estimateShipping',
+    ];
 
     /**
      * Create a new instance.
@@ -43,7 +57,7 @@ class CartTokenProcessor implements ProcessorInterface
     ) {}
 
     /**
-     * Process.
+     * Run the cart action the operation names on the cart of the bearer token.
      */
     public function process(
         mixed $data,
@@ -51,37 +65,37 @@ class CartTokenProcessor implements ProcessorInterface
         array $uriVariables = [],
         array $context = []
     ): mixed {
-        $request = Request::instance() ?? ($context['request'] ?? null);
-        $operationName = $this->mapOperation($operation, $data, $context);
+        $action = self::REST_ACTIONS[$operation->getName()] ?? $operation->getName();
 
-        $data = $this->normalizeInputData($data, $context, $operationName);
+        $data = $this->normalizeInputData($data, $context, $uriVariables);
 
-        if ($operationName === 'read') {
-            $data = $this->extractReadOperationParameters($data, $uriVariables, $context);
+        $token = $this->bearerToken($context);
+
+        if (
+            $action !== 'create'
+            && ! $token
+        ) {
+            throw new AuthenticationException(__('bagistoapi::app.graphql.cart.authentication-required'));
         }
-
-        $token = $request ? TokenHeaderFacade::getAuthorizationBearerToken($request) : null;
-
-        $this->validateOperation($operationName, $token);
 
         $customer = $token ? $this->getCustomerFromToken($token) : null;
 
-        $cart = $this->resolveCart($operationName, $data, $customer, $token);
+        $cart = $this->resolveCart($action, $data, $customer, $token);
 
         $guestToken = ! $customer
             && $cart
-            && $operationName !== 'mergeGuest'
+            && $action !== 'merge'
             ? $token
             : null;
 
         try {
-            $result = $this->executeOperation($operationName, $cart, $customer, $data);
+            $result = $this->executeOperation($action, $cart, $customer, $data);
         } finally {
             $this->keepGuestTokenBound($guestToken);
         }
 
         if (
-            $operation instanceof Post
+            $operation instanceof HttpOperation
             && is_array($result)
             && isset($result['items'])
             && is_array($result['items'])
@@ -93,6 +107,43 @@ class CartTokenProcessor implements ProcessorInterface
         }
 
         return $result;
+    }
+
+    /**
+     * Read the cart of the bearer token with its totals recollected.
+     */
+    public function readCart(array $context = []): CartData
+    {
+        $token = $this->bearerToken($context);
+
+        if (! $token) {
+            throw new AuthenticationException(__('bagistoapi::app.graphql.cart.authentication-required'));
+        }
+
+        $customer = $this->getCustomerFromToken($token);
+
+        $cart = $this->resolveCart('read', new CartInput, $customer, $token);
+
+        $guestToken = ! $customer
+            && $cart
+            ? $token
+            : null;
+
+        try {
+            return $this->handleGetCart($cart, $customer);
+        } finally {
+            $this->keepGuestTokenBound($guestToken);
+        }
+    }
+
+    /**
+     * The bearer token of the request, a customer token or a guest cart token.
+     */
+    private function bearerToken(array $context): ?string
+    {
+        $request = Request::instance() ?? ($context['request'] ?? null);
+
+        return $request ? TokenHeaderFacade::getAuthorizationBearerToken($request) : null;
     }
 
     /**
@@ -116,87 +167,17 @@ class CartTokenProcessor implements ProcessorInterface
     }
 
     /**
-     * Map BagistoApi operation to internal operation name.
+     * Build the action input from the GraphQL input, the REST body and the cart item id in the path.
      */
-    private function mapOperation(Operation $operation, mixed $data, array $context): string
+    private function normalizeInputData(mixed $data, array $context, array $uriVariables): CartInput
     {
-        $operationName = $operation->getName();
-
-        $resourceClass = $operation->getClass();
-
-        $resourceClassName = $resourceClass ? class_basename($resourceClass) : '';
-
-        $pathBasedClass = null;
-        if (isset($context['request'])) {
-            $path = $context['request']->getPathInfo();
-            if (strpos($path, 'apply-coupon') !== false) {
-                $pathBasedClass = 'ApplyCoupon';
-            } elseif (strpos($path, 'remove-coupon') !== false) {
-                $pathBasedClass = 'RemoveCoupon';
-            } elseif (strpos($path, 'update-cart-item') !== false) {
-                $pathBasedClass = 'UpdateCartItem';
-            } elseif (strpos($path, 'remove-cart-items') !== false) {
-                $pathBasedClass = 'RemoveCartItems';
-            } elseif (strpos($path, 'remove-cart-item') !== false) {
-                $pathBasedClass = 'RemoveCartItem';
-            } elseif (strpos($path, 'add-product-in-cart') !== false) {
-                $pathBasedClass = 'AddProductInCart';
-            }
-        }
-
-        if ($pathBasedClass) {
-            $resourceClassName = $pathBasedClass;
-        }
-
-        $operationMap = [
-            'AddProductInCart' => 'addProduct',
-            'CartToken' => 'createOrGetCart',
-            'ReadCart' => 'read',
-            'UpdateCartItem' => 'updateItem',
-            'RemoveCartItem' => 'removeItem',
-            'RemoveCartItems' => 'removeItems',
-            'ApplyCoupon' => 'applyCoupon',
-            'RemoveCoupon' => 'removeCoupon',
-            'MoveToWishlist' => 'moveToWishlist',
-            'EstimateShipping' => 'estimateShipping',
-            'MergeCart' => 'mergeGuest',
-        ];
-
-        if (
-            isset($operationMap[$resourceClassName])
-            && (
-                in_array($operationName, ['create', 'createCartToken'])
-                || $operation instanceof Post
-            )
-        ) {
-            return $operationMap[$resourceClassName];
-        }
-
-        if (
-            $operationName === 'readCart'
-            && $resourceClassName === 'CartToken'
-        ) {
-            return 'read';
-        }
-
-        return $operationName;
-    }
-
-    /**
-     * Normalize and validate input data.
-     */
-    private function normalizeInputData(mixed $data, array $context, string $operationName): CartInput
-    {
-        $data = $data ?: new CartInput;
+        $data = $data instanceof CartInput ? $data : new CartInput;
 
         $this->applyGraphQlInput($data, $context);
         $this->applyRestBody($data, $context);
 
-        if (
-            $operationName === 'read'
-            && isset($context['args']['cartId'])
-        ) {
-            $data->cartId = $context['args']['cartId'];
+        if (isset($uriVariables['id'])) {
+            $data->cartItemId = (int) $uriVariables['id'];
         }
 
         return $data;
@@ -229,7 +210,7 @@ class CartTokenProcessor implements ProcessorInterface
 
         if (
             ! $request
-            || ! $request->isMethod('POST')
+            || ! in_array($request->getMethod(), ['POST', 'PUT'], true)
         ) {
             return;
         }
@@ -265,145 +246,11 @@ class CartTokenProcessor implements ProcessorInterface
     }
 
     /**
-     * Extract parameters for read operations from multiple sources.
+     * Resolve the cart the action works on: the bearer's, or for a merge the guest cart being merged.
      */
-    private function extractReadOperationParameters(CartInput $data, array $uriVariables, array $context): CartInput
+    private function resolveCart(string $action, CartInput $data, ?Customer $customer, ?string $token): ?CartModel
     {
-        if (! empty($data->cartId)) {
-            return $data;
-        }
-
-        if (isset($uriVariables['id'])) {
-
-            $id = $uriVariables['id'];
-
-            if (
-                is_string($id)
-                && str_contains($id, '/')
-            ) {
-                $id = (int) basename($id);
-            }
-
-            $data->cartId = (int) $id;
-
-            return $data;
-        }
-
-        if (isset($context['args']['id'])) {
-
-            $id = $context['args']['id'];
-
-            if (
-                is_string($id)
-                && str_contains($id, '/')
-            ) {
-                $id = (int) basename($id);
-            }
-
-            $data->cartId = (int) $id;
-        }
-
-        return $data;
-    }
-
-    /**
-     * Validate operation has required parameters.
-     */
-    private function validateOperation(string $operationName, ?string $token): void
-    {
-        $requiresToken = $operationName !== 'createOrGetCart';
-
-        if (
-            $requiresToken
-            && ! $token
-        ) {
-            throw new AuthenticationException(__('bagistoapi::app.graphql.cart.authentication-required'));
-        }
-    }
-
-    /**
-     * Validate add product operation.
-     */
-    private function validateAddProduct(CartInput $data): void
-    {
-        if (! $data->productId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.product-id-required'));
-        }
-
-        if (
-            ! $data->quantity
-            || $data->quantity < 1
-        ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.invalid-quantity'));
-        }
-    }
-
-    /**
-     * Validate update item operation.
-     */
-    private function validateUpdateItem(CartInput $data): void
-    {
-        if (! $data->cartItemId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.cart-item-id-required'));
-        }
-
-        if (
-            ! $data->quantity
-            || $data->quantity < 1
-        ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.invalid-quantity'));
-        }
-    }
-
-    /**
-     * Validate remove item operation.
-     */
-    private function validateRemoveItem(CartInput $data): void
-    {
-        if (! $data->cartItemId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.cart-item-id-required'));
-        }
-    }
-
-    /**
-     * Validate remove items operation.
-     */
-    private function validateRemoveItems(CartInput $data): void
-    {
-        if (empty($data->itemIds)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.item-ids-required'));
-        }
-    }
-
-    /**
-     * Validate apply coupon operation.
-     */
-    private function validateApplyCoupon(CartInput $data): void
-    {
-        if (! $data->couponCode) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.coupon-code-required'));
-        }
-    }
-
-    /**
-     * Validate estimate shipping operation.
-     */
-    private function validateEstimateShipping(CartInput $data): void
-    {
-        if (
-            ! $data->country
-            || ! $data->postcode
-        ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.shipping-address-required'));
-        }
-    }
-
-    /**
-     * Resolve cart based on operation and data.
-     */
-    private function resolveCart(string $operationName, CartInput $data, ?Customer $customer, ?string $token): ?CartModel
-    {
-        if ($operationName === 'mergeGuest') {
+        if ($action === 'merge') {
             return $this->resolveGuestCartForMerge($data);
         }
 
@@ -430,27 +277,25 @@ class CartTokenProcessor implements ProcessorInterface
     }
 
     /**
-     * Execute the operation handler.
+     * Run the handler of the action.
      */
     private function executeOperation(
-        string $operationName,
+        string $action,
         ?CartModel $cart,
         ?Customer $customer,
         CartInput $data
     ): mixed {
-        return match ($operationName) {
-            'addProduct' => $this->handleAddProduct($cart, $customer, $data),
+        return match ($action) {
+            'create' => $this->handleCreateOrGetCart($customer, $data),
+            'addItem' => $this->handleAddProduct($cart, $customer, $data),
             'updateItem' => $this->handleUpdateItem($cart, $customer, $data),
             'removeItem' => $this->handleRemoveItem($cart, $customer, $data),
             'removeItems' => $this->handleRemoveItems($cart, $customer, $data),
-            'read' => $this->handleGetCart($cart, $customer, $data),
-            'collection' => $this->handleGetCarts($customer, $data),
-            'mergeGuest' => $this->handleMergeGuest($cart, $customer, $data),
+            'moveItemsToWishlist' => $this->handleMoveToWishlist($cart, $customer, $data),
             'applyCoupon' => $this->handleApplyCoupon($cart, $customer, $data),
             'removeCoupon' => $this->handleRemoveCoupon($cart, $customer, $data),
-            'moveToWishlist' => $this->handleMoveToWishlist($cart, $customer, $data),
+            'merge' => $this->handleMergeGuest($cart, $customer, $data),
             'estimateShipping' => $this->handleEstimateShipping($cart, $customer, $data),
-            'createOrGetCart' => $this->handleCreateOrGetCart($customer, $data),
             default => throw new InvalidInputException(__('bagistoapi::app.graphql.cart.unknown-operation')),
         };
     }

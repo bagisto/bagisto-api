@@ -21,8 +21,8 @@ use Webkul\BagistoApi\State\CompareAttributeProvider;
             provider: CompareAttributeProvider::class,
             paginationEnabled: false,
             openapi: new Operation(
-                tags: ['CompareItem'],
-                summary: 'List the comparable attributes',
+                tags: ['Compare Items'],
+                summary: 'List the Comparable Attributes',
                 description: 'Returns the attributes marked comparable that belong to an attribute family, excluding name and price, in the requested locale. These are the rows of the storefront compare page; read each value from the matching product field.',
                 responses: [
                     '200' => new Response(

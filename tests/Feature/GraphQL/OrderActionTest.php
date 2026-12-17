@@ -19,9 +19,9 @@ class OrderActionTest extends GraphQLTestCase
         $order = $data['order'];
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-                createCancelOrder(input: $input) {
-                    cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+                cancelCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                         message
                         status
@@ -41,8 +41,8 @@ class OrderActionTest extends GraphQLTestCase
         }
 
         $response->assertOk()
-            ->assertJsonPath('data.createCancelOrder.cancelOrder.success', true)
-            ->assertJsonPath('data.createCancelOrder.cancelOrder.status', 'canceled');
+            ->assertJsonPath('data.cancelCustomerOrder.customerOrder.success', true)
+            ->assertJsonPath('data.cancelCustomerOrder.customerOrder.status', 'canceled');
     }
 
     /**
@@ -55,9 +55,9 @@ class OrderActionTest extends GraphQLTestCase
         $data = $this->createTestOrder($customer2);
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-                createCancelOrder(input: $input) {
-                    cancelOrder { success }
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+                cancelCustomerOrder(input: $input) {
+                    customerOrder { success }
                 }
             }
         GQL;
@@ -78,9 +78,9 @@ class OrderActionTest extends GraphQLTestCase
         $data = $this->createTestOrder($customer, 'completed');
 
         $mutation = <<<'GQL'
-            mutation Reorder($input: createReorderOrderInput!) {
-                createReorderOrder(input: $input) {
-                    reorderOrder {
+            mutation Reorder($input: reorderCustomerOrderInput!) {
+                reorderCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                         message
                         orderId
@@ -99,8 +99,8 @@ class OrderActionTest extends GraphQLTestCase
             $this->fail('GraphQL errors: '.json_encode($json['errors']));
         }
 
-        $reorder = $json['data']['createReorderOrder']['reorderOrder'] ?? null;
-        $this->assertNotNull($reorder, 'reorderOrder is null. Response: '.json_encode($json));
+        $reorder = $json['data']['reorderCustomerOrder']['customerOrder'] ?? null;
+        $this->assertNotNull($reorder, 'reorderCustomerOrder payload is null. Response: '.json_encode($json));
         $this->assertTrue($reorder['success'], 'Reorder should succeed. Message: '.($reorder['message'] ?? 'none'));
         $this->assertGreaterThanOrEqual(1, $reorder['itemsAddedCount']);
     }

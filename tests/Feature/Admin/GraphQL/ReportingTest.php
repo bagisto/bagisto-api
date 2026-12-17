@@ -110,8 +110,8 @@ class ReportingTest extends AdminApiTestCase
     }
 
     /**
-     * Bug 1 regression — selecting `dateRange` / `statistics` on any of the 4
-     * reporting subpage queries used to crash with HTTP 500 because the.
+     * Test that selecting `dateRange` and `statistics` on the reporting subpage queries no longer fails
+     * with a 500, which it did while the resources typed as a string the array the helper returns.
      */
     public function test_top_selling_query_does_not_return_internal_server_error_for_each_subpage(): void
     {

@@ -1,7 +1,7 @@
 export const ADMIN_COVERAGE_INVOICE_MASS_UPDATE_STATUS = `
-  mutation createAdminInvoiceMassUpdateStatus($input: createAdminInvoiceMassUpdateStatusInput!) {
-    createAdminInvoiceMassUpdateStatus(input: $input) {
-      adminInvoiceMassUpdateStatus {
+  mutation massUpdateStatusAdminInvoice($input: massUpdateStatusAdminInvoiceInput!) {
+    massUpdateStatusAdminInvoice(input: $input) {
+      adminInvoice {
         updated
         message
       }
@@ -10,9 +10,9 @@ export const ADMIN_COVERAGE_INVOICE_MASS_UPDATE_STATUS = `
 `;
 
 export const ADMIN_COVERAGE_INVOICE_SEND_DUPLICATE = `
-  mutation createAdminInvoiceSendDuplicate($input: createAdminInvoiceSendDuplicateInput!) {
-    createAdminInvoiceSendDuplicate(input: $input) {
-      adminInvoiceSendDuplicate {
+  mutation sendDuplicateAdminInvoice($input: sendDuplicateAdminInvoiceInput!) {
+    sendDuplicateAdminInvoice(input: $input) {
+      adminInvoice {
         _id
         email
         success

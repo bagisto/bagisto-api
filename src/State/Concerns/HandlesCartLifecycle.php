@@ -20,7 +20,7 @@ trait HandlesCartLifecycle
     /**
      * Return the given cart with recollected rates and totals, refusing a cart owned by another customer.
      */
-    private function handleGetCart(?CartModel $cart, ?Customer $customer, CartInput $data)
+    private function handleGetCart(?CartModel $cart, ?Customer $customer): CartData
     {
         if (! $cart) {
             throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.cart-not-found'));
@@ -34,7 +34,7 @@ trait HandlesCartLifecycle
         }
 
         if (! $cart->items()->exists()) {
-            return (array) CartData::fromModel($cart->load('items.product'));
+            return CartData::fromModel($cart->load('items.product'));
         }
 
         CartFacade::setCart($cart);
@@ -54,29 +54,7 @@ trait HandlesCartLifecycle
             throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.cart-not-found'));
         }
 
-        $cart->load('items.product');
-
-        $cartData = CartData::fromModel($cart);
-
-        return (array) $cartData;
-    }
-
-    /**
-     * Return all carts of the authenticated customer.
-     */
-    private function handleGetCarts(?Customer $customer, CartInput $data): array
-    {
-        if (! $customer) {
-            throw new AuthenticationException(__('bagistoapi::app.graphql.cart.authenticated-only'));
-        }
-
-        $carts = $this->cartRepository->findWhere([
-            'customer_id' => $customer->id,
-        ])->load('items.product');
-
-        return [
-            'carts' => CartData::collection($carts),
-        ];
+        return CartData::fromModel($cart->load('items.product'));
     }
 
     /**

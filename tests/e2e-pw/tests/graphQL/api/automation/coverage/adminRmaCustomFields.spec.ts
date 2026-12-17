@@ -194,8 +194,8 @@ test.describe('admin rma custom fields graphql', () => {
 
     const result = dataOf(
       await gql(request, ADMIN_RMA_CUSTOM_FIELD_MASS_UPDATE_STATUS, { indices: [first._id, 999999999, second._id], value: 1 }),
-      'createAdminRmaCustomFieldMassUpdateStatus',
-    ).adminRmaCustomFieldMassUpdateStatus;
+      'massUpdateStatusAdminRmaCustomField',
+    ).adminRmaCustomField;
     expect(result.updated).toEqual([first._id, second._id]);
     expect(result.message).toBe('Selected items updated.');
     expect(dataOf(await fieldById(request, second.id), 'adminRmaCustomField').status).toBe(1);
@@ -211,8 +211,8 @@ test.describe('admin rma custom fields graphql', () => {
 
     const result = dataOf(
       await gql(request, ADMIN_RMA_CUSTOM_FIELD_MASS_DELETE, { indices: [first._id, second._id] }),
-      'createAdminRmaCustomFieldMassDelete',
-    ).adminRmaCustomFieldMassDelete;
+      'massDeleteAdminRmaCustomField',
+    ).adminRmaCustomField;
     expect(result.deleted).toEqual([first._id, second._id]);
     expect(result.message).toBe('Selected items deleted.');
     expect(firstError(await fieldById(request, second.id))).toBe(NOT_FOUND);

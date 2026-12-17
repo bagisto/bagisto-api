@@ -25,9 +25,9 @@ use Webkul\Sales\Models\Order;
             uriTemplate: '/customer-invoices',
             provider: CustomerInvoiceProvider::class,
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'List invoices for the authenticated customer',
-                description: 'Mirrors the GraphQL `customerInvoices(orderId:)` query. Use `?order_id=N` to scope to a specific order, `?state=paid` (or pending, pending_payment, overdue, refunded) to filter by invoice state.',
+                tags: ['Customer Orders'],
+                summary: 'List Invoices for the Authenticated Customer',
+                description: 'The REST form of the GraphQL `customerInvoices` query. Use `?order_id=N` to scope to a specific order, `?state=paid` (or pending, pending_payment, overdue, refunded) to filter by invoice state.',
                 parameters: [
                     new Parameter(
                         name: 'order_id',
@@ -53,50 +53,50 @@ use Webkul\Sales\Models\Order;
             uriTemplate: '/customer-invoices/{id}',
             provider: CustomerInvoiceProvider::class,
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'Get an invoice of the customer',
-                description: 'One invoice of an order placed by the authenticated customer; any other invoice or an unknown ID is a 404. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+                tags: ['Customer Orders'],
+                summary: 'Get an Invoice of the Customer',
+                description: 'One invoice of an order placed by the authenticated customer; any other invoice or an unknown ID answers `404`.',
             ),
         ),
     ],
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One invoice of an order placed by the authenticated customer; any other invoice is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One invoice of an order placed by the authenticated customer; any other invoice is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerInvoiceProvider::class,
-            description: 'Invoices of the authenticated customer\'s orders, newest first. Filters: `orderId`, and `state` (paid, pending, pending_payment, overdue or refunded). Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'Invoices of the authenticated customer\'s orders, newest first. Filters: `orderId`, and `state` (paid, pending, pending_payment, overdue or refunded). Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             paginationType: 'cursor',
             args: [
                 'orderId' => [
                     'type' => 'Int',
-                    'description' => 'Filter invoices by order ID',
+                    'description' => 'Filter invoices by order ID.',
                 ],
 
                 'state' => [
                     'type' => 'String',
-                    'description' => 'Filter invoices by state (pending, pending_payment, paid, overdue, refunded)',
+                    'description' => 'Filter invoices by state (pending, pending_payment, paid, overdue, refunded).',
                 ],
 
                 'first' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the start',
+                    'description' => 'Number of items to return from the start.',
                 ],
 
                 'last' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the end',
+                    'description' => 'Number of items to return from the end.',
                 ],
 
                 'after' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination after',
+                    'description' => 'Cursor to start pagination after.',
                 ],
 
                 'before' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination before',
+                    'description' => 'Cursor to start pagination before.',
                 ],
             ],
         ),

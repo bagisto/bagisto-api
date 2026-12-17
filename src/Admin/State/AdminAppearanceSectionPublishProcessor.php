@@ -49,6 +49,7 @@ class AdminAppearanceSectionPublishProcessor implements ProcessorInterface
         $result = new AdminAppearanceSectionPublish;
 
         $result->theme_code = $theme['code'];
+        $result->code = $theme['code'];
         $result->channel_id = (int) $channel->id;
         $result->section_ids = $published->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
         $result->message = __('bagistoapi::app.admin.appearance.section.published');

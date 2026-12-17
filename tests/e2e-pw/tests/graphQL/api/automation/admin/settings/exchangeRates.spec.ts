@@ -40,9 +40,9 @@ const RATE_DELETE = `
 `;
 
 const RATE_MASS_DELETE = `
-  mutation createAdminSettingsExchangeRateMassDelete($indices: Iterable!) {
-    createAdminSettingsExchangeRateMassDelete(input: { indices: $indices }) {
-      adminSettingsExchangeRateMassDelete { deleted message }
+  mutation massDeleteAdminSettingsExchangeRate($indices: Iterable!) {
+    massDeleteAdminSettingsExchangeRate(input: { indices: $indices }) {
+      adminSettingsExchangeRate { deleted message }
     }
   }
 `;
@@ -179,8 +179,8 @@ test.describe('admin settings exchange rates graphql api', () => {
     const created = await createRate(request, currency, 1.75);
     rateIds.push(created._id);
 
-    const result = dataOf(await gql(request, RATE_MASS_DELETE, { indices: [created._id] }), 'createAdminSettingsExchangeRateMassDelete')
-      .adminSettingsExchangeRateMassDelete;
+    const result = dataOf(await gql(request, RATE_MASS_DELETE, { indices: [created._id] }), 'massDeleteAdminSettingsExchangeRate')
+      .adminSettingsExchangeRate;
     expect(result).toEqual({ deleted: [created._id], message: MASS_DELETED });
     rateIds = [];
 

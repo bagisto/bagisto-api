@@ -27,11 +27,11 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
             uriTemplate: '/product-downloadable-links',
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List downloadable links',
+                summary: 'List Downloadable Links',
                 description: 'Returns the downloadable file links for downloadable-type products. Customers receive access to these after purchase.',
                 responses: [
                     '200' => new Response(
-                        description: 'Downloadable links list',
+                        description: 'Downloadable links list.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -51,11 +51,11 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
                                         'fileUrl' => 'http://localhost:8000/storage/',
                                         'sampleFileUrl' => 'http://localhost:8000/api/downloadable/download-sample/link/2',
                                         'product' => '/api/shop/products/2506',
-                                        'translation' => '/api/shop/product_downloadable_link_translations/2',
+                                        'translation' => '/api/shop/product-downloadable-link-translations/2',
 
                                         'translations' => [
-                                            '/api/shop/product_downloadable_link_translations/2',
-                                            '/api/shop/product_downloadable_link_translations/3',
+                                            '/api/shop/product-downloadable-link-translations/2',
+                                            '/api/shop/product-downloadable-link-translations/3',
                                         ],
                                     ],
                                 ],
@@ -69,11 +69,11 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
             uriTemplate: '/product-downloadable-links/{id}',
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get a single downloadable link',
-                description: 'One downloadable link of a downloadable product by ID. An unknown ID is a 404. Needs the X-STOREFRONT-KEY header.',
+                summary: 'Get a Single Downloadable Link',
+                description: 'One downloadable link of a downloadable product by ID. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Response(
-                        description: 'Downloadable link',
+                        description: 'Downloadable link.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -92,18 +92,18 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
                                     'fileUrl' => 'http://localhost:8000/storage/',
                                     'sampleFileUrl' => 'http://localhost:8000/api/downloadable/download-sample/link/2',
                                     'product' => '/api/shop/products/2506',
-                                    'translation' => '/api/shop/product_downloadable_link_translations/2',
+                                    'translation' => '/api/shop/product-downloadable-link-translations/2',
 
                                     'translations' => [
-                                        '/api/shop/product_downloadable_link_translations/2',
-                                        '/api/shop/product_downloadable_link_translations/3',
+                                        '/api/shop/product-downloadable-link-translations/2',
+                                        '/api/shop/product-downloadable-link-translations/3',
                                     ],
                                 ],
                             ],
                         ]),
                     ),
                     '404' => new Response(
-                        description: 'Downloadable link not found',
+                        description: 'Downloadable link not found.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => ['message' => 'Downloadable link not found.'],
@@ -117,7 +117,7 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
     graphQlOperations: [
         new QueryCollection(
             provider: DownloadableLinksProvider::class,
-            description: 'Every downloadable link of every downloadable product. Read one product\'s links through its `downloadableLinks` field instead, which returns the first page of that product. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every downloadable link of every downloadable product. Read one product\'s links through its `downloadableLinks` field instead, which returns the first page of that product. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50.',
             links: [
                 new Link(
                     fromProperty: 'downloadableLinks',
@@ -129,16 +129,16 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One downloadable link. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One downloadable link. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ]
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductDownloadableLink',
-    uriTemplate: '/products/{productId}/downloadable-links',
+    uriTemplate: '/products/{product_id}/downloadable-links',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'downloadable_links',
             identifiers: ['id']
@@ -148,11 +148,11 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
         new GetCollection(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List downloadable links for a product',
+                summary: 'List Downloadable Links for a Product',
                 description: 'Downloadable-type only. Returns the downloadable file/URL links a customer receives after purchasing this downloadable product.',
                 responses: [
                     '200' => new Response(
-                        description: 'Downloadable links for the product',
+                        description: 'Downloadable links for the product.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -172,11 +172,11 @@ use Webkul\Product\Models\ProductDownloadableLink as BaseProductDownloadableLink
                                         'fileUrl' => 'http://localhost:8000/storage/',
                                         'sampleFileUrl' => 'http://localhost:8000/api/downloadable/download-sample/link/2',
                                         'product' => '/api/shop/products/2506',
-                                        'translation' => '/api/shop/product_downloadable_link_translations/2',
+                                        'translation' => '/api/shop/product-downloadable-link-translations/2',
 
                                         'translations' => [
-                                            '/api/shop/product_downloadable_link_translations/2',
-                                            '/api/shop/product_downloadable_link_translations/3',
+                                            '/api/shop/product-downloadable-link-translations/2',
+                                            '/api/shop/product-downloadable-link-translations/3',
                                         ],
                                     ],
                                 ],
@@ -256,8 +256,8 @@ class ProductDownloadableLink extends BaseProductDownloadableLink
     }
 
     /**
-     * Override parent's sample_file_url to return the REST download endpoint.
-     * Sample files for links are stored on the private disk,.
+     * Return the REST download endpoint, because link sample files live on the private disk
+     * where a public Storage URL would 404.
      */
     public function sample_file_url(): string
     {
@@ -568,6 +568,7 @@ class ProductDownloadableLink extends BaseProductDownloadableLink
             return false;
         }
 
-        return str_starts_with($url, 'http://') || str_starts_with($url, 'https://');
+        return str_starts_with($url, 'http://')
+            || str_starts_with($url, 'https://');
     }
 }

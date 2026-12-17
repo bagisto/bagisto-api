@@ -49,7 +49,7 @@ class AdminSettingsThemeMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminSettingsThemeMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.settings.theme.mass-delete-success');
 

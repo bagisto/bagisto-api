@@ -10,7 +10,7 @@ class AdminRmaStatusUpdateInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'RMA status IRI, e.g. /api/admin/rma/statuses/3')]
+    #[ApiProperty(description: 'RMA status IRI, e.g. /api/admin/rma/statuses/3.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 

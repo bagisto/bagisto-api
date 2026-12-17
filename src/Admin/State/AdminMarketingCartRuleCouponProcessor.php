@@ -86,7 +86,7 @@ class AdminMarketingCartRuleCouponProcessor implements ProcessorInterface
 
         if ($operation instanceof Delete) {
             $this->assertPermission($admin, 'marketing.promotions.cart_rules.delete');
-            $cartRuleId = (int) ($uriVariables['cartRuleId'] ?? request()->route('cartRuleId') ?? 0);
+            $cartRuleId = (int) ($uriVariables['cart_rule_id'] ?? request()->route('cart_rule_id') ?? 0);
             $couponId = (int) ($uriVariables['id'] ?? request()->route('id') ?? 0);
 
             $dto = $this->handleDelete($cartRuleId, $couponId);
@@ -96,7 +96,7 @@ class AdminMarketingCartRuleCouponProcessor implements ProcessorInterface
 
         if ($operation instanceof Post) {
             $this->assertPermission($admin, 'marketing.promotions.cart_rules.create');
-            $cartRuleId = (int) ($uriVariables['cartRuleId'] ?? request()->route('cartRuleId') ?? 0);
+            $cartRuleId = (int) ($uriVariables['cart_rule_id'] ?? request()->route('cart_rule_id') ?? 0);
             $input = request()->all();
 
             $dto = $this->handleCreate($cartRuleId, $input);

@@ -117,12 +117,12 @@ trait PreparesCheckoutPayment
         $customer = $this->createCustomer();
         $this->checkoutHeaders = $this->authHeaders($customer);
 
-        $this->checkoutPost('/api/shop/add-product-in-cart', [
+        $this->checkoutPost('/api/shop/cart/items', [
             'productId' => $this->createTestProduct()['product']->id,
             'quantity' => 1,
         ])->assertSuccessful();
 
-        $this->checkoutPost('/api/shop/checkout-addresses', [
+        $this->checkoutPost('/api/shop/cart/addresses', [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',
@@ -135,9 +135,9 @@ trait PreparesCheckoutPayment
             'useForShipping' => true,
         ])->assertSuccessful();
 
-        $this->checkoutPost('/api/shop/checkout-shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertSuccessful();
+        $this->checkoutPost('/api/shop/cart/shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertSuccessful();
 
-        $this->checkoutPost('/api/shop/checkout-payment-methods', ['paymentMethod' => $paymentMethod])->assertSuccessful();
+        $this->checkoutPost('/api/shop/cart/payment-methods', ['paymentMethod' => $paymentMethod])->assertSuccessful();
 
         return $customer;
     }

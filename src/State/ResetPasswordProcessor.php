@@ -38,11 +38,11 @@ class ResetPasswordProcessor implements ProcessorInterface
         ];
 
         $isRestPost = $operation instanceof Post;
-        $isGraphQlCreate = $operation->getName() === 'create';
+        $isGraphQlMutation = $operation->getName() === 'reset';
 
         if (
             ! $isRestPost
-            && ! $isGraphQlCreate
+            && ! $isGraphQlMutation
         ) {
             $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-operation');
 

@@ -19,25 +19,25 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
 
 #[ApiResource(
     shortName: 'Attribute',
-    description: 'Product attribute resource',
+    description: 'Product attribute resource.',
     routePrefix: '/api/shop',
     graphQlOperations: [
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Every product attribute, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every product attribute, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One product attribute. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One product attribute. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ],
     operations: [
         new GetCollection(
             uriTemplate: '/attributes',
             openapi: new OpenApiModel\Operation(
-                tags: ['Attribute'],
-                summary: 'List all attributes',
-                description: 'Returns all product attributes with their translations and options. Public endpoint.',
+                tags: ['Attributes'],
+                summary: 'List All Attributes',
+                description: 'Returns all product attributes with their translations and options.',
                 responses: [
                     '200' => new OpenApiModel\Response(
                         description: 'List of attributes.',
@@ -73,7 +73,7 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
                                             'name' => 'SKU',
                                         ],
 
-                                        'translations' => ['/api/shop/attribute_translations/1'],
+                                        'translations' => ['/api/shop/attribute-translations/1'],
                                     ],
                                 ],
                             ],
@@ -85,9 +85,9 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
         new Get(
             uriTemplate: '/attributes/{id}',
             openapi: new OpenApiModel\Operation(
-                tags: ['Attribute'],
-                summary: 'Get a single attribute by ID',
-                description: 'Returns one product attribute with its translations and options. Public endpoint.',
+                tags: ['Attributes'],
+                summary: 'Get a Single Attribute by ID',
+                description: 'Returns one product attribute with its translations and options.',
                 responses: [
                     '200' => new OpenApiModel\Response(
                         description: 'Attribute detail.',
@@ -122,7 +122,7 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
                                         'name' => 'SKU',
                                     ],
 
-                                    'translations' => ['/api/shop/attribute_translations/1'],
+                                    'translations' => ['/api/shop/attribute-translations/1'],
                                 ],
                             ],
                         ]),
@@ -165,7 +165,7 @@ class Attribute extends \Webkul\Attribute\Models\Attribute
     /**
      * Get translation.
      */
-    #[ApiProperty(readableLink: true, description: 'Current locale translation')]
+    #[ApiProperty(readableLink: true, description: 'Current locale translation.')]
     public function getTranslation(?string $locale = null, ?bool $withFallback = null): ?Model
     {
         return $this->translation;

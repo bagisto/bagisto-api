@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminLogoutInput;
@@ -23,7 +22,7 @@ use Webkul\BagistoApi\Admin\State\AdminLogoutProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Authentication'],
-                summary: 'Log out of every session',
+                summary: 'Log Out of Every Session',
                 description: 'Revokes every session of the signed-in admin, on every device, including the current one. Needs a login session access token, not an API token.',
                 requestBody: new Model\RequestBody(
                     required: false,
@@ -66,18 +65,16 @@ use Webkul\BagistoApi\Admin\State\AdminLogoutProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminLogoutInput::class,
-            output: self::class,
-            processor: AdminLogoutProcessor::class,
-            description: 'Log out of every session of the signed-in admin. Becomes createAdminLogoutAll.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminLogoutAll
 {
+    /**
+     * The id of the session the request was made with, as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = null;
+
     /**
      * Whether the logout succeeded.
      */

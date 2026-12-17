@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerGroupMassDeleteInput;
@@ -21,8 +20,8 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupMassDeleteProcessor;
             processor: AdminCustomerGroupMassDeleteProcessor::class,
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Customer Groups'],
-                summary: 'Mass delete customer groups',
+                tags: ['Admin Customers: Groups'],
+                summary: 'Mass Delete Customer Groups',
                 description: 'System groups and groups with attached customers are skipped with a reason.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -65,13 +64,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCustomerGroupMassDeleteInput::class,
-            processor: AdminCustomerGroupMassDeleteProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCustomerGroupMassDelete
 {

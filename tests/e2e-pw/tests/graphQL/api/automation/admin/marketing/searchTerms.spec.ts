@@ -34,9 +34,9 @@ const TERM_DELETE_MUTATION = `
 `;
 
 const TERM_MASS_DELETE_MUTATION = `
-  mutation createAdminMarketingSearchTermMassDelete($input: createAdminMarketingSearchTermMassDeleteInput!) {
-    createAdminMarketingSearchTermMassDelete(input: $input) {
-      adminMarketingSearchTermMassDelete { deleted message }
+  mutation massDeleteAdminMarketingSearchTerm($input: massDeleteAdminMarketingSearchTermInput!) {
+    massDeleteAdminMarketingSearchTerm(input: $input) {
+      adminMarketingSearchTerm { deleted message }
     }
   }
 `;
@@ -152,14 +152,14 @@ test.describe('admin marketing search terms graphql', () => {
   test('mass-delete empty indices is rejected', async ({ request }) => {
     const body = await gql(request, TERM_MASS_DELETE_MUTATION, { input: { indices: [] } });
     expect(firstError(body)).toBe('At least one ID must be provided in indices.');
-    expect(body.data?.createAdminMarketingSearchTermMassDelete ?? null).toBeNull();
+    expect(body.data?.massDeleteAdminMarketingSearchTerm ?? null).toBeNull();
   });
 
   test('mass-delete removes the created term and ignores unknown ids', async ({ request }) => {
     const result = dataOf(
       await gql(request, TERM_MASS_DELETE_MUTATION, { input: { indices: [searchTerm._id, 999999999] } }),
-      'createAdminMarketingSearchTermMassDelete',
-    ).adminMarketingSearchTermMassDelete;
+      'massDeleteAdminMarketingSearchTerm',
+    ).adminMarketingSearchTerm;
     expect(result).toEqual({ deleted: [searchTerm._id], message: 'Search terms deleted successfully.' });
     created = [];
 

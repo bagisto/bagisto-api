@@ -21,9 +21,9 @@ use Webkul\BagistoApi\State\EuWithdrawalProcessor;
             processor: EuWithdrawalProcessor::class,
             read: false,
             openapi: new Model\Operation(
-                tags: ['EU Withdrawal'],
-                summary: 'File an EU right-of-withdrawal declaration (guest)',
-                description: 'Records a withdrawal for a guest order, proving ownership with the order increment id + email. Idempotent. Triggers the durable-medium confirmation email. 404 (constant response) when the order/email do not match a guest order on an EU-enabled channel.',
+                tags: ['EU Withdrawals'],
+                summary: 'File a Withdrawal Declaration as a Guest',
+                description: 'Records a withdrawal for a guest order, proving ownership with the order\'s increment ID and email. Idempotent. Triggers the durable-medium confirmation email. Answers `404`, without saying why, when the order and email do not match a guest order on an EU-enabled channel.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -125,17 +125,17 @@ class GuestEuWithdrawal implements SnakeCaseFieldsResource
     public ?string $reason_text = null;
 
     /**
-     * The received at.
+     * When the withdrawal was received.
      */
     public ?string $received_at = null;
 
     /**
-     * The confirmation sent at.
+     * When the confirmation was sent.
      */
     public ?string $confirmation_sent_at = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 }

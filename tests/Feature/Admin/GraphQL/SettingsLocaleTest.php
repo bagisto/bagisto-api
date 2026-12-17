@@ -331,9 +331,9 @@ class SettingsLocaleTest extends AdminApiTestCase
         $id2 = $this->insertLocale();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsLocaleMassDeleteInput!) {
-              createAdminSettingsLocaleMassDelete(input: $input) {
-                adminSettingsLocaleMassDelete { _id }
+            mutation($input: massDeleteAdminSettingsLocaleInput!) {
+              massDeleteAdminSettingsLocale(input: $input) {
+                adminSettingsLocale { _id }
               }
             }
         GQL;

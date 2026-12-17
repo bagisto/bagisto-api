@@ -72,7 +72,7 @@ class AdminMarketingCatalogRuleMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminMarketingCatalogRuleMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->skipped = $skipped;
         $result->message = __('bagistoapi::app.admin.marketing.catalog-rule.mass-delete-success');

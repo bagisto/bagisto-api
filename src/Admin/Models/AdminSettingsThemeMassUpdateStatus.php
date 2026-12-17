@@ -22,7 +22,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassUpdateStatusProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Themes'],
-                summary: 'Mass update status of theme customizations',
+                summary: 'Mass Update Status of Theme Customizations',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -60,7 +60,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassUpdateStatusProcessor;
             name: 'create',
             input: AdminSettingsThemeMassUpdateStatusInput::class,
             processor: AdminSettingsThemeMassUpdateStatusProcessor::class,
-            description: 'Mass-update status of theme customizations. Becomes createAdminSettingsThemeMassUpdateStatus.',
+            description: 'Mass-update status of theme customizations.',
         ),
     ],
 )]

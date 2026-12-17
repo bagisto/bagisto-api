@@ -4,12 +4,10 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
 use ApiPlatform\OpenApi\Model\Response;
-use Webkul\BagistoApi\Dto\VerifyTokenInput;
 use Webkul\BagistoApi\State\VerifyTokenProcessor;
 
 #[ApiResource(
@@ -17,7 +15,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
     shortName: 'VerifyToken',
     operations: [
         new Post(
-            uriTemplate: '/verify-tokens',
+            uriTemplate: '/customer/verify-token',
             processor: VerifyTokenProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -26,7 +24,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
             ],
             openapi: new Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Verify customer bearer token',
+                summary: 'Verify Customer Bearer Token',
                 description: 'Validates the customer bearer token from the Authorization header and returns the customer details if valid.',
                 requestBody: new RequestBody(
                     required: false,
@@ -43,7 +41,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
                 ),
                 responses: [
                     '201' => new Response(
-                        description: 'Token is valid',
+                        description: 'Token is valid.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -61,18 +59,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: VerifyTokenInput::class,
-            output: self::class,
-            processor: VerifyTokenProcessor::class,
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-        ),
-    ]
+    graphQlOperations: [],
 )]
 class VerifyToken
 {
@@ -86,13 +73,13 @@ class VerifyToken
      * The first name.
      */
     #[ApiProperty(writable: false, readable: true)]
-    public ?string $firstName = null;
+    public ?string $first_name = null;
 
     /**
      * The last name.
      */
     #[ApiProperty(writable: false, readable: true)]
-    public ?string $lastName = null;
+    public ?string $last_name = null;
 
     /**
      * The email.
@@ -104,19 +91,19 @@ class VerifyToken
      * The is valid.
      */
     #[ApiProperty(writable: false, readable: true)]
-    public ?bool $isValid = null;
+    public ?bool $is_valid = null;
 
     /**
      * The id of the session the access token belongs to.
      */
     #[ApiProperty(writable: false, readable: true)]
-    public ?int $sessionId = null;
+    public ?int $session_id = null;
 
     /**
      * When the session reaches its absolute lifetime.
      */
     #[ApiProperty(writable: false, readable: true)]
-    public ?string $sessionExpiresAt = null;
+    public ?string $session_expires_at = null;
 
     /**
      * The message.

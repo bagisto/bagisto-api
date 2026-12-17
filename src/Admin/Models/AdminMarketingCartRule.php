@@ -18,11 +18,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCopyInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleRestDto;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCopyProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
 
@@ -39,7 +41,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Create a new cart rule',
+                summary: 'Create a New Cart Rule',
                 description: 'Creates a cart price rule. `name`, `channels`, `customer_groups`, `coupon_type` (0 no coupon, 1 coupon), `action_type` (by_percent, by_fixed, cart_fixed or buy_x_get_y) and `discount_amount` are required; `ends_till` may not be before `starts_from`.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -205,7 +207,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
                                 'example' => [
                                     'id' => 17,
                                     'name' => '10% off summer',
-                                    'description' => 'Sitewide 10% off summer collection',
+                                    'description' => 'Sitewide 10% off summer collection.',
                                     'startsFrom' => '2026-06-01T00:00:00+05:30',
                                     'endsTill' => '2026-08-31T23:59:59+05:30',
                                     'status' => 1,
@@ -264,7 +266,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Update a cart rule',
+                summary: 'Update a Cart Rule',
                 description: 'Partial update — send only the fields you change. channels / customer_groups, when supplied, fully replace the current set.',
                 parameters: [new Model\Parameter('id', 'path', 'Cart rule ID.', true, schema: ['type' => 'integer'])],
                 requestBody: new Model\RequestBody(
@@ -415,7 +417,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
                                 'example' => [
                                     'id' => 17,
                                     'name' => '15% off summer',
-                                    'description' => 'Updated description',
+                                    'description' => 'Updated description.',
                                     'startsFrom' => '2026-06-01T00:00:00+05:30',
                                     'endsTill' => '2026-08-31T23:59:59+05:30',
                                     'status' => 1,
@@ -474,8 +476,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Delete a cart rule',
-                description: 'Deletes the cart rule. An unknown ID is a 404.',
+                summary: 'Delete a Cart Rule',
+                description: 'Deletes the cart rule. An unknown ID answers `404`.',
                 parameters: [new Model\Parameter('id', 'path', 'Cart rule ID.', true, schema: ['type' => 'integer'])],
                 responses: [
                     '200' => new Model\Response(
@@ -497,8 +499,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Cart rule detail',
-                description: 'One cart rule by ID, with its conditions, channels and customer groups. An unknown ID is a 404.',
+                summary: 'Get a Cart Rule',
+                description: 'One cart rule by ID, with its conditions, channels and customer groups. An unknown ID answers `404`.',
                 parameters: [new Model\Parameter('id', 'path', 'Cart rule ID.', true, schema: ['type' => 'integer'])],
                 responses: [
                     '200' => new Model\Response(
@@ -508,7 +510,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
                                 'example' => [
                                     'id' => 17,
                                     'name' => '10% off summer',
-                                    'description' => 'Sitewide 10% off summer collection',
+                                    'description' => 'Sitewide 10% off summer collection.',
                                     'startsFrom' => '2026-06-01T00:00:00+05:30',
                                     'endsTill' => '2026-08-31T23:59:59+05:30',
                                     'status' => 1,
@@ -563,8 +565,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Copy a cart rule',
-                description: 'Duplicates the cart rule with status forced inactive and the name prefixed "Copy of ...", copies its channel and customer-group assignments, and returns the new rule\'s full detail (prefilled for editing). Coupons are not copied. Mirrors the admin datagrid Copy action.',
+                summary: 'Copy a Cart Rule',
+                description: 'Duplicates the cart rule with status forced inactive and the name prefixed "Copy of ...", copies its channel and customer-group assignments, and returns the new rule\'s full detail (prefilled for editing). Coupons are not copied.',
                 parameters: [new Model\Parameter('id', 'path', 'Source cart rule ID.', true, schema: [
                     'type' => 'integer',
                     'example' => 17,
@@ -586,7 +588,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
                                 'example' => [
                                     'id' => 18,
                                     'name' => 'Copy of 10% off summer',
-                                    'description' => 'Sitewide 10% off summer collection',
+                                    'description' => 'Sitewide 10% off summer collection.',
                                     'startsFrom' => '2026-06-01T00:00:00+05:30',
                                     'endsTill' => '2026-08-31T23:59:59+05:30',
                                     'status' => 0,
@@ -645,8 +647,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'List cart rules',
-                description: 'Paginated, filterable, sortable list. Returns the standard { data, meta } admin envelope.',
+                summary: 'List Cart Rules',
+                description: 'Paginated, filterable, sortable list. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -683,7 +685,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope. conditions / channels / customerGroups are detail-only and null on list rows.',
+                        description: 'Paginated list in a `{ data, meta }` envelope. conditions / channels / customerGroups are detail-only and null on list rows.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -753,7 +755,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin marketing cart rules listing (cursor pagination). channels / customerGroups connections are detail-only (empty on list rows).',
+            description: 'Lists the cart rules with cursor pagination. `channels` and `customerGroups` are filled on the detail only; list rows return them empty.',
         ),
         new Query(
             provider: AdminMarketingCartRuleItemProvider::class,
@@ -763,25 +765,36 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             name: 'create',
             input: AdminMarketingCartRuleCreateInput::class,
             processor: AdminMarketingCartRuleProcessor::class,
-            description: 'Becomes createAdminMarketingCartRule.',
+            description: 'Create a cart rule.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingCartRuleUpdateInput::class,
             processor: AdminMarketingCartRuleProcessor::class,
-            description: 'Becomes updateAdminMarketingCartRule.',
+            description: 'Update a cart rule.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingCartRuleUpdateInput::class,
             processor: AdminMarketingCartRuleProcessor::class,
-            description: 'Becomes deleteAdminMarketingCartRule.',
+            description: 'Delete a cart rule.',
         ),
         new Mutation(
             name: 'copy',
             input: AdminMarketingCartRuleCopyInput::class,
             processor: AdminMarketingCartRuleCopyProcessor::class,
-            description: 'Becomes copyAdminMarketingCartRule. Input: { cartRuleId }. Returns the new rule detail.',
+            description: 'Input: { cartRuleId }. Returns the new rule detail.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of cart rule IDs to delete.'],
+            ],
+            input: AdminMarketingCartRuleMassDeleteInput::class,
+            output: AdminMarketingCartRuleMassDelete::class,
+            read: false,
+            processor: AdminMarketingCartRuleMassDeleteProcessor::class,
+            description: 'Delete several cart rules.',
         ),
     ],
 )]
@@ -860,8 +873,8 @@ class AdminMarketingCartRule extends EloquentModel
     }
 
     /**
-     * Assigned channels (GraphQL connection — `channels { edges }`). belongsToMany
-     * over `cart_rule_channels` — the pivot has no own id, so the node `_id` is the.
+     * The assigned channels as a GraphQL connection; the `cart_rule_channels` pivot has no id of its own,
+     * so a node's `_id` is the channel's real id.
      */
     #[ApiProperty(writable: false)]
     public function channels(): BelongsToMany

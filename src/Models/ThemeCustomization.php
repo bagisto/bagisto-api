@@ -28,8 +28,8 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
             ],
             openapi: new Operation(
                 tags: ['ThemeCustomization'],
-                summary: 'Get a theme customization block by ID',
-                description: 'Returns one storefront theme customization block (carousel, static content, etc.) with its current-locale `translation` and all `translations`. The `options` field is a JSON-encoded string. Public endpoint.',
+                summary: 'Get a Theme Customization Block by ID',
+                description: 'Returns one storefront theme customization block (carousel, static content, etc.) with its current-locale `translation` and all `translations`. The `options` field is a JSON-encoded string.',
                 responses: [
                     '200' => new Response(
                         description: 'The theme customization block.',
@@ -85,8 +85,8 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
             ],
             openapi: new Operation(
                 tags: ['ThemeCustomization'],
-                summary: 'List theme customization blocks',
-                description: 'Returns the storefront theme customization blocks for the current channel. Filter by `?type=` (e.g. `category_carousel`, `product_carousel`, `static_content`). Public endpoint.',
+                summary: 'List Theme Customization Blocks',
+                description: 'Returns the storefront theme customization blocks for the current channel. Filter by `?type=` (e.g. `category_carousel`, `product_carousel`, `static_content`).',
                 responses: [
                     '200' => new Response(
                         description: 'List of theme customization blocks.',
@@ -164,7 +164,7 @@ class ThemeCustomization extends \Webkul\Theme\Models\ThemeCustomization
     /**
      * Get translation for the current locale.
      */
-    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'Current locale translation')]
+    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'Current locale translation.')]
     public function getTranslation(?string $locale = null, ?bool $withFallback = null): ?Model
     {
         return $this->translation;
@@ -173,7 +173,7 @@ class ThemeCustomization extends \Webkul\Theme\Models\ThemeCustomization
     /**
      * Get all translations.
      */
-    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'All translations')]
+    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'All translations.')]
     public function getTranslations()
     {
         return $this->translations;

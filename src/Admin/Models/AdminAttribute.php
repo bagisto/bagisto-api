@@ -14,10 +14,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAttributeCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminAttributeMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminAttributeUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminAttributeCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminAttributeItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminAttributeMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
 
 #[ApiResource(
@@ -32,7 +34,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Create a new attribute',
+                summary: 'Create a New Attribute',
                 description: 'Creates an attribute with optional translations and options (for select/multiselect/checkbox types). The `code` must be unique, pass the Code rule (letters/digits/underscore), and not be a reserved word (`type`, `attribute_family_id`).',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -236,8 +238,8 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Update an attribute',
-                description: 'Updates an attribute. The `code` field cannot be changed (returns 422 if a different code is supplied). Changing `type` is refused when product attribute values exist.',
+                summary: 'Update an Attribute',
+                description: 'Updates an attribute. The `code` field cannot be changed (returns `422` if a different code is supplied). Changing `type` is refused when product attribute values exist.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Attribute ID.', true, schema: [
                         'type' => 'integer',
@@ -329,8 +331,8 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Delete an attribute',
-                description: 'Deletes a user-defined attribute. Returns HTTP 403 for system attributes, HTTP 409 if the attribute is used in attribute families.',
+                summary: 'Delete an Attribute',
+                description: 'Deletes a user-defined attribute. Returns `403` for system attributes, `409` if the attribute is used in attribute families.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Attribute ID.', true, schema: [
                         'type' => 'integer',
@@ -379,7 +381,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Attribute detail with translations and options',
+                summary: 'Get an Attribute',
                 description: 'Returns one attribute with all locale translations and all options (each option also includes its own translations). For `select`, `multiselect`, and `checkbox` types, the `options` array is fully populated; for all other types it is `null`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Attribute ID.', true, schema: [
@@ -487,8 +489,8 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'List attributes (datagrid parity)',
-                description: 'Paginated, filterable, sortable attribute list mirroring the admin Catalog → Attributes datagrid.',
+                summary: 'List Attributes',
+                description: 'A paginated, filterable and sortable list of attributes, as in the admin panel\'s *Catalog → Attributes* grid.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -572,7 +574,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of attribute rows in the { data, meta } envelope.',
+                        description: 'Paginated list of attribute rows in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -637,7 +639,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin catalog attributes listing (cursor pagination). Mirrors GET /api/admin/catalog/attributes.',
+            description: 'Lists the catalog attributes with cursor pagination. The REST form is `GET /api/admin/catalog/attributes`.',
         ),
         new Query(
             provider: AdminAttributeItemProvider::class,
@@ -647,19 +649,30 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeProcessor;
             name: 'create',
             input: AdminAttributeCreateInput::class,
             processor: AdminAttributeProcessor::class,
-            description: 'Create a new catalog attribute. Becomes createAdminAttribute in GraphQL.',
+            description: 'Create a new catalog attribute.',
         ),
         new Mutation(
             name: 'update',
             input: AdminAttributeUpdateInput::class,
             processor: AdminAttributeProcessor::class,
-            description: 'Update an existing catalog attribute. Becomes updateAdminAttribute in GraphQL.',
+            description: 'Update an existing catalog attribute.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminAttributeUpdateInput::class,
             processor: AdminAttributeProcessor::class,
-            description: 'Delete a user-defined catalog attribute. Becomes deleteAdminAttribute in GraphQL.',
+            description: 'Delete a user-defined catalog attribute.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of attribute IDs to delete.'],
+            ],
+            input: AdminAttributeMassDeleteInput::class,
+            output: AdminAttributeMassDelete::class,
+            read: false,
+            processor: AdminAttributeMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of user-defined attributes.',
         ),
     ],
 )]
@@ -758,13 +771,13 @@ class AdminAttribute
     public ?string $locale = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

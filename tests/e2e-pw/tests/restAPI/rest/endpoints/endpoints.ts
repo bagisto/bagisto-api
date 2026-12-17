@@ -6,8 +6,8 @@ export const ENDPOINTS = {
   ATTRIBUTE: (id: number | string) => `/api/shop/attributes/${id}`,
   ATTRIBUTE_OPTIONS: '/api/shop/attribute-options',
   ATTRIBUTE_OPTION: (id: number | string) => `/api/shop/attribute-options/${id}`,
-  ATTRIBUTE_TRANSLATIONS: '/api/shop/attribute_translations',
-  ATTRIBUTE_TRANSLATION: (id: number | string) => `/api/shop/attribute_translations/${id}`,
+  ATTRIBUTE_TRANSLATIONS: '/api/shop/attribute-translations',
+  ATTRIBUTE_TRANSLATION: (id: number | string) => `/api/shop/attribute-translations/${id}`,
 
   // ── PRODUCTS ────────────────────────────────────────────────
   PRODUCTS: '/api/shop/products',
@@ -22,9 +22,9 @@ export const ENDPOINTS = {
   PRODUCT_GROUP_PRICES: (id: number | string) => `/api/shop/products/${id}/customer-group-prices`,
   CUSTOMER_GROUP_PRICE: (id: number | string) => `/api/shop/customer-group-prices/${id}`,
   PRODUCT_CUSTOMIZABLE_OPTIONS: (id: number | string) => `/api/shop/products/${id}/customizable-options`,
-  PRODUCT_CUSTOMIZABLE_OPTION: (id: number | string) => `/api/shop/product_customizable_options/${id}`,
-  PRODUCT_CUSTOMIZABLE_OPTION_PRICES: '/api/shop/product_customizable_option_prices',
-  PRODUCT_CUSTOMIZABLE_OPTION_TRANSLATIONS: '/api/shop/product_customizable_option_translations',
+  PRODUCT_CUSTOMIZABLE_OPTION: (id: number | string) => `/api/shop/product-customizable-options/${id}`,
+  PRODUCT_CUSTOMIZABLE_OPTION_PRICES: '/api/shop/product-customizable-option-prices',
+  PRODUCT_CUSTOMIZABLE_OPTION_TRANSLATIONS: '/api/shop/product-customizable-option-translations',
   PRODUCT_ATTRIBUTE_VALUES: (id: number | string) => `/api/shop/products/${id}/attribute-values`,
   PRODUCT_REVIEWS: (id: number | string) => `/api/shop/products/${id}/reviews`,
   REVIEWS: '/api/shop/reviews',
@@ -35,14 +35,14 @@ export const ENDPOINTS = {
   PRODUCT_VARIANTS: (id: number | string) => `/api/shop/products/${id}/variants`,
   BOOKING_PRODUCTS: (id: number | string) => `/api/shop/products/${id}/booking-products`,
   BOOKING_PRODUCT: (id: number | string) => `/api/shop/booking-products/${id}`,
-  BOOKING_DEFAULT_SLOTS: (id: number | string) => `/api/shop/booking_product_default_slots/${id}`,
-  BOOKING_APPOINTMENT_SLOTS: (id: number | string) => `/api/shop/booking_product_appointment_slots/${id}`,
-  BOOKING_RENTAL_SLOTS: (id: number | string) => `/api/shop/booking_product_rental_slots/${id}`,
-  BOOKING_TABLE_SLOTS: (id: number | string) => `/api/shop/booking_product_table_slots/${id}`,
-  BOOKING_EVENT_TICKETS: (id: number | string) => `/api/shop/booking_product_event_tickets/${id}`,
+  BOOKING_DEFAULT_SLOTS: (id: number | string) => `/api/shop/booking-product-default-slots/${id}`,
+  BOOKING_APPOINTMENT_SLOTS: (id: number | string) => `/api/shop/booking-product-appointment-slots/${id}`,
+  BOOKING_RENTAL_SLOTS: (id: number | string) => `/api/shop/booking-product-rental-slots/${id}`,
+  BOOKING_TABLE_SLOTS: (id: number | string) => `/api/shop/booking-product-table-slots/${id}`,
+  BOOKING_EVENT_TICKETS: (id: number | string) => `/api/shop/booking-product-event-tickets/${id}`,
   BOOKING_SLOTS: '/api/shop/booking-slots',
   PRODUCT_BUNDLE_OPTIONS: (id: number | string) => `/api/shop/products/${id}/bundle-options`,
-  PRODUCT_BUNDLE_OPTION: (id: number | string) => `/api/shop/product_bundle_options/${id}`,
+  PRODUCT_BUNDLE_OPTION: (id: number | string) => `/api/shop/product-bundle-options/${id}`,
   ALL_BUNDLE_OPTION_PRODUCTS: '/api/shop/product-bundle-option-products',
   PRODUCT_GROUPED_PRODUCTS: (id: number | string) => `/api/shop/products/${id}/grouped-products`,
   PRODUCT_DOWNLOADABLE_LINKS: (id: number | string) => `/api/shop/products/${id}/downloadable-links`,
@@ -51,29 +51,27 @@ export const ENDPOINTS = {
   // ── CATEGORIES ──────────────────────────────────────────────
   CATEGORIES: '/api/shop/categories',
   CATEGORY: (id: number | string) => `/api/shop/categories/${id}`,
-  CATEGORY_TREE: '/api/shop/category-trees',
-  CATEGORY_TRANSLATIONS: '/api/shop/category_translations',
-  CATEGORY_TRANSLATION: (id: number | string) => `/api/shop/category_translations/${id}`,
+  CATEGORY_TREE: '/api/shop/categories/tree',
+  CATEGORY_TRANSLATIONS: '/api/shop/category-translations',
+  CATEGORY_TRANSLATION: (id: number | string) => `/api/shop/category-translations/${id}`,
 
   // ── CART ────────────────────────────────────────────────────
-  CREATE_CART: '/api/shop/cart',
-  GET_CART: '/api/shop/cart',
-  ADD_TO_CART: '/api/shop/add-product-in-cart',
-  UPDATE_CART_ITEM: '/api/shop/update-cart-item',
-  REMOVE_CART_ITEM: '/api/shop/remove-cart-item',
-  APPLY_COUPON: '/api/shop/apply-coupon',
-  REMOVE_COUPON: '/api/shop/remove-coupon',
+  CART: '/api/shop/cart',
+  CART_ITEMS: '/api/shop/cart/items',
+  CART_ITEM: (id: number | string) => `/api/shop/cart/items/${id}`,
+  CART_ITEMS_MASS_DELETE: '/api/shop/cart/items/mass-delete',
+  CART_ITEMS_MOVE_TO_WISHLIST: '/api/shop/cart/items/move-to-wishlist',
+  CART_COUPON: '/api/shop/cart/coupon',
+  CART_MERGE: '/api/shop/cart/merge',
+  CART_ESTIMATE_SHIPPING: '/api/shop/cart/estimate-shipping',
 
   // ── CHECKOUT ────────────────────────────────────────────────
-  CHECKOUT_ADDRESSES: '/api/shop/checkout-addresses',
-  SET_SHIPPING_ADDRESS: '/api/shop/checkout-addresses',
-  SET_BILLING_ADDRESS: '/api/shop/checkout-addresses',
-  CHECKOUT_SHIPPING_METHODS: '/api/shop/checkout-shipping-methods',
-  SET_SHIPPING_METHOD: '/api/shop/checkout-shipping-methods',
-  CHECKOUT_PAYMENT_METHODS: '/api/shop/payment-methods',
-  SET_PAYMENT_METHOD: '/api/shop/checkout-payment-methods',
-  PLACE_ORDER: '/api/shop/checkout-orders',
-  ESTIMATE_SHIPPING: (id: number | string) => `/api/shop/estimate_shippings/${id}`,
+  CART_ADDRESSES: '/api/shop/cart/addresses',
+  CART_SHIPPING_METHODS: '/api/shop/cart/shipping-methods',
+  CART_PAYMENT_METHODS: '/api/shop/cart/payment-methods',
+  CART_PLACE_ORDER: '/api/shop/cart/place-order',
+  CART_PAYMENTS_INITIATE: '/api/shop/cart/payments/initiate',
+  CART_PAYMENTS_CONFIRM: '/api/shop/cart/payments/confirm',
 
 // ── CUSTOMERS ───────────────────────────────────────────────
   CUSTOMER_REGISTER: '/api/shop/customers',
@@ -82,8 +80,7 @@ export const ENDPOINTS = {
   CUSTOMER_VERIFY_TOKEN: '/api/shop/customers/verify-token',
   CUSTOMER_FORGOT_PASSWORD: '/api/shop/customers/forgot-password',
   CUSTOMER_RESET_PASSWORD: '/api/shop/customers/reset-password',
-  CUSTOMER_PROFILE: '/api/shop/customer-profile',
-  CUSTOMER_PROFILE_UPDATE: (id: number | string) => `/api/shop/customer-profile-updates/${id}`,
+  CUSTOMER_PROFILE: '/api/shop/customer/profile',
   CUSTOMER_DELETE_ACCOUNT: '/api/shop/customers/profile',
   CUSTOMER_ADDRESSES: '/api/shop/customers/addresses',
   CUSTOMER_ADDRESS: (id: number | string) => `/api/shop/customer-addresses/${id}`,
@@ -98,24 +95,8 @@ export const ENDPOINTS = {
   CUSTOMER_REVIEWS: '/api/shop/customer-reviews',
   CUSTOMER_REVIEW: (id: number | string) => `/api/shop/customer-reviews/${id}`,
 
-  // ── LEGACY / ALTERNATIVE PATHS ──────────────────────────────
-  CART_TOKEN: '/api/cart_tokens',
-  CART_TOKEN_BY_ID: (id: number | string) => `/api/cart_tokens/${id}`,
-  ADD_PRODUCT_TO_CART: '/api/shop/add-product-in-cart',
+  // ── CUSTOMIZABLE OPTION FILES ───────────────────────────────
   CUSTOMIZABLE_OPTION_FILE_UPLOAD: '/api/shop/customizable-option-files',
-  UPDATE_CART_ITEMS: '/api/update_cart_items',
-  REMOVE_CART_ITEM_LEGACY: '/api/shop/remove-cart-item',
-  REMOVE_CART_ITEMS_BY_ID: (id: number | string) => `/api/remove_cart_items/${id}`,
-  BATCH_REMOVE_CART_ITEMS: '/api/remove_cart_items',
-  READ_CART: '/api/read_carts',
-  READ_CART_BY_ID: (id: number | string) => `/api/read_carts/${id}`,
-  APPLY_COUPON_LEGACY: '/api/shop/apply-coupon',
-  MERGE_CARTS: '/api/merge_carts',
-  CHECKOUT_ADDRESSES_LEGACY: '/api/checkout_addresses',
-  CHECKOUT_ADDRESS_BY_ID: (id: number | string) => `/api/checkout_addresses/${id}`,
-  CHECKOUT_SHIPPING_METHODS_LEGACY: '/api/checkout_shipping_methods',
-  CHECKOUT_SHIPPING_METHOD_BY_ID: (id: number | string) => `/api/checkout_shipping_methods/${id}`,
-  PLACE_ORDER_LEGACY: '/api/checkout_orders',
   MUTATIONS_CREATE_CART: '/api/mutations/create-cart',
   MUTATIONS_ADD_TO_CART: '/api/mutations/add-to-cart',
   CART_CREATE_ALT: '/api/carts',
@@ -131,15 +112,15 @@ export const ENDPOINTS = {
   // ── CHANNELS ────────────────────────────────────────────────
   CHANNELS: '/api/shop/channels',
   CHANNEL: (id: number | string) => `/api/shop/channels/${id}`,
-  CHANNEL_TRANSLATIONS: '/api/shop/channel_translations',
-  CHANNEL_TRANSLATION: (id: number | string) => `/api/shop/channel_translations/${id}`,
+  CHANNEL_TRANSLATIONS: '/api/shop/channel-translations',
+  CHANNEL_TRANSLATION: (id: number | string) => `/api/shop/channel-translations/${id}`,
 
   // ── LOCALES ─────────────────────────────────────────────────
   LOCALES: '/api/shop/locales',
   LOCALE: (id: number | string) => `/api/shop/locales/${id}`,
 
   // ── CMS PAGES ───────────────────────────────────────────────
-  CMS_PAGES: '/api/shop/cms_pages',
+  CMS_PAGES: '/api/shop/cms-pages',
 
   // ── THEME + SECTIONS ────────────────────────────────────────
   THEME: '/api/shop/theme',
@@ -150,7 +131,7 @@ export const ENDPOINTS = {
   SECTION: (id: number | string) => `/api/shop/sections/${id}`,
 
   // ── SHOP DOCS ───────────────────────────────────────────────
-  SHOP_DOCS: '/api/shop/shop_docs',
+  SHOP_DOCS: '/api/shop/shop-docs',
 
   // ── CONTACT US ──────────────────────────────────────────────
   CONTACT_US: '/api/shop/contact-us',
@@ -158,11 +139,8 @@ export const ENDPOINTS = {
   // ── NEWSLETTER ──────────────────────────────────────────────
   NEWSLETTER_SUBSCRIBE: '/api/shop/newsletters',
 
-  // ── ESTIMATE SHIPPING (GraphQL only — kept for completeness) ─
-  ESTIMATE_SHIPPING_REST: '/api/shop/estimate-shippings',
-
   // ── CMS PAGES ───────────────────────────────────────────────
-  CMS_PAGE: (id: number | string) => `/api/shop/cms_pages/${id}`,
+  CMS_PAGE: (id: number | string) => `/api/shop/cms-pages/${id}`,
 
   // ── CURRENCIES ──────────────────────────────────────────────
   CURRENCIES: '/api/shop/currencies',
@@ -172,14 +150,14 @@ export const ENDPOINTS = {
   DEFAULT_CHANNEL: '/api/shop/default-channel',
 
   // ── CUSTOMER ORDER ACTIONS ──────────────────────────────────
-  CANCEL_ORDER: '/api/shop/cancel-order',
-  REORDER_ORDER: '/api/shop/reorder',
+  CANCEL_ORDER: (id: number | string) => `/api/shop/customer-orders/${id}/cancel`,
+  REORDER_ORDER: (id: number | string) => `/api/shop/customer-orders/${id}/reorder`,
 
   // ── ADMIN ───────────────────────────────────────────────────
   // W0 — Authentication
   ADMIN_LOGIN: '/api/admin/login',
   ADMIN_LOGOUT: '/api/admin/logout',
-  ADMIN_PROFILE: '/api/admin/get',
+  ADMIN_PROFILE: '/api/admin/account',
   ADMIN_PROFILE_UPDATE: '/api/admin/update',
   ADMIN_FORGOT_PASSWORD: '/api/admin/forgot-password',
 

@@ -301,7 +301,7 @@ class AdminCatalogProductCustomerGroupPriceProcessor implements ProcessorInterfa
      */
     protected function resolveProductId(array $uriVariables, array $context, mixed $data): int
     {
-        $raw = $uriVariables['productId']
+        $raw = $uriVariables['product_id']
             ?? $context['args']['input']['productId']
             ?? $context['args']['productId']
             ?? null;
@@ -316,7 +316,7 @@ class AdminCatalogProductCustomerGroupPriceProcessor implements ProcessorInterfa
             $raw = $data->productId;
         }
 
-        $raw = $raw ?? request()->route('productId') ?? request()->input('productId') ?? 0;
+        $raw = $raw ?? request()->route('product_id') ?? request()->input('productId') ?? 0;
 
         return (int) $raw;
     }

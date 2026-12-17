@@ -25,19 +25,19 @@ const BILLING = {
 
 test.describe('checkout endpoints without a cart token', () => {
   test('listing checkout addresses without a bearer token returns 401', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CHECKOUT_ADDRESSES);
+    const response = await sendRestRequest(request, ENDPOINTS.CART_ADDRESSES);
 
     await expectProblem(response, 401, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
   test('listing shipping methods without a bearer token returns 404', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CHECKOUT_SHIPPING_METHODS);
+    const response = await sendRestRequest(request, ENDPOINTS.CART_SHIPPING_METHODS);
 
     await expectProblem(response, 404, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
   test('saving a shipping method without a bearer token returns 401', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CHECKOUT_SHIPPING_METHODS, {
+    const response = await sendRestRequest(request, ENDPOINTS.CART_SHIPPING_METHODS, {
       method: 'POST',
       data: { shippingMethod: 'flatrate_flatrate' },
     });
@@ -46,13 +46,13 @@ test.describe('checkout endpoints without a cart token', () => {
   });
 
   test('listing payment methods without a bearer token returns 404', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CHECKOUT_PAYMENT_METHODS);
+    const response = await sendRestRequest(request, ENDPOINTS.CART_PAYMENT_METHODS);
 
     await expectProblem(response, 404, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
   test('placing an order without a bearer token returns 401', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.PLACE_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.CART_PLACE_ORDER, {
       method: 'POST',
       data: {},
     });
@@ -61,7 +61,7 @@ test.describe('checkout endpoints without a cart token', () => {
   });
 
   test('saving a checkout address without a bearer token returns 401', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.SET_BILLING_ADDRESS, {
+    const response = await sendRestRequest(request, ENDPOINTS.CART_ADDRESSES, {
       method: 'POST',
       data: BILLING,
     });
@@ -70,7 +70,7 @@ test.describe('checkout endpoints without a cart token', () => {
   });
 
   test('saving a payment method without a bearer token returns 401', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.SET_PAYMENT_METHOD, {
+    const response = await sendRestRequest(request, ENDPOINTS.CART_PAYMENT_METHODS, {
       method: 'POST',
       data: { paymentMethod: 'cashondelivery' },
     });
@@ -79,7 +79,7 @@ test.describe('checkout endpoints without a cart token', () => {
   });
 
   test('the estimate shipping item route is not exposed', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.ESTIMATE_SHIPPING(1));
+    const response = await sendRestRequest(request, `${ENDPOINTS.CART_ESTIMATE_SHIPPING}/1`);
 
     expect(response.status(), JSON.stringify(await readJson(response))).toBe(404);
   });
@@ -89,7 +89,7 @@ test.describe('checkout endpoints with an unknown cart token', () => {
   test('saving a checkout address returns 404 and creates no cart', async ({ request }) => {
     const token = randomUuid();
 
-    const response = await sendRestRequest(request, ENDPOINTS.SET_BILLING_ADDRESS, {
+    const response = await sendRestRequest(request, ENDPOINTS.CART_ADDRESSES, {
       method: 'POST',
       data: BILLING,
       headers: bearer(token),
@@ -101,7 +101,7 @@ test.describe('checkout endpoints with an unknown cart token', () => {
   });
 
   test('saving a payment method returns 404', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.SET_PAYMENT_METHOD, {
+    const response = await sendRestRequest(request, ENDPOINTS.CART_PAYMENT_METHODS, {
       method: 'POST',
       data: { paymentMethod: 'cashondelivery' },
       headers: bearer(randomUuid()),
@@ -111,7 +111,7 @@ test.describe('checkout endpoints with an unknown cart token', () => {
   });
 
   test('placing an order returns 404', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.PLACE_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.CART_PLACE_ORDER, {
       method: 'POST',
       data: {},
       headers: bearer(randomUuid()),

@@ -13,37 +13,32 @@ class CartTest extends RestApiTestCase
     /**
      * The endpoint that creates a cart and returns its token.
      */
-    private string $cartTokensUrl = '/api/shop/cart-tokens';
+    private string $cartTokensUrl = '/api/shop/cart';
 
     /**
      * The endpoint that adds a product to the cart.
      */
-    private string $addProductUrl = '/api/shop/add-product-in-cart';
+    private string $addProductUrl = '/api/shop/cart/items';
 
     /**
      * The endpoint that applies a coupon to the cart.
      */
-    private string $applyCouponUrl = '/api/shop/apply-coupon';
+    private string $applyCouponUrl = '/api/shop/cart/coupon';
 
     /**
      * The endpoint that removes the coupon from the cart.
      */
-    private string $removeCouponUrl = '/api/shop/remove-coupon';
+    private string $removeCouponUrl = '/api/shop/cart/coupon';
 
     /**
-     * The endpoint that removes one cart item.
+     * The endpoint of one cart item, followed by its id: PUT updates it and DELETE removes it.
      */
-    private string $removeItemUrl = '/api/shop/remove-cart-item';
+    private string $cartItemUrl = '/api/shop/cart/items/';
 
     /**
      * The endpoint that removes several cart items.
      */
-    private string $removeItemsUrl = '/api/shop/remove-cart-items';
-
-    /**
-     * The endpoint that updates a cart item's quantity.
-     */
-    private string $updateItemUrl = '/api/shop/update-cart-item';
+    private string $removeItemsUrl = '/api/shop/cart/items/mass-delete';
 
     /**
      * Creating a guest cart returns a successful response with a cart token.
@@ -241,7 +236,7 @@ class CartTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost($this->removeCouponUrl);
+        $response = $this->publicDelete($this->removeCouponUrl);
 
         expect($response->getStatusCode())->toBeIn([401, 403, 500]);
     }
@@ -254,7 +249,7 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $cart = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken($this->removeCouponUrl, $cart['token']);
+        $response = $this->deleteWithToken($this->removeCouponUrl, $cart['token']);
 
         expect($response->getStatusCode())->toBeIn([200, 201]);
     }
@@ -267,7 +262,7 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $cart = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken($this->removeCouponUrl, $cart['token']);
+        $response = $this->deleteWithToken($this->removeCouponUrl, $cart['token']);
 
         expect($response->getStatusCode())->toBeIn([200, 201]);
         $data = $response->json();
@@ -305,7 +300,7 @@ class CartTest extends RestApiTestCase
         $apply = $this->postWithToken($this->applyCouponUrl, $cart['token'], ['couponCode' => $code]);
         expect($apply->getStatusCode())->toBeIn([200, 201]);
 
-        $read = $this->postWithToken('/api/shop/cart', $cart['token'], []);
+        $read = $this->getWithToken('/api/shop/cart', $cart['token']);
         expect($read->getStatusCode())->toBeIn([200, 201]);
         expect($read->json('couponCode'))->toBe($code);
     }
@@ -318,15 +313,15 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $token = $this->createGuestCartToken();
 
-        $read = $this->postWithToken('/api/shop/cart', $token, []);
+        $read = $this->getWithToken('/api/shop/cart', $token);
 
-        expect($read->getStatusCode())->toBe(201);
+        expect($read->getStatusCode())->toBe(200);
         expect($read->json('itemsCount'))->toBe(0);
         expect($read->json('items'))->toBe([]);
 
-        $again = $this->postWithToken('/api/shop/cart', $token, []);
+        $again = $this->getWithToken('/api/shop/cart', $token);
 
-        expect($again->getStatusCode())->toBe(201);
+        expect($again->getStatusCode())->toBe(200);
         expect($again->json('id'))->toBe($read->json('id'));
     }
 
@@ -339,7 +334,7 @@ class CartTest extends RestApiTestCase
         $token = $this->createGuestCartToken();
         $product = $this->createTestProduct()['product'];
 
-        $this->postWithToken('/api/shop/add-product-in-cart', $token, [
+        $this->postWithToken('/api/shop/cart/items', $token, [
             'productId' => $product->id,
             'quantity' => 1,
         ])->assertSuccessful();
@@ -349,15 +344,15 @@ class CartTest extends RestApiTestCase
             ->where('attribute_id', DB::table('attributes')->where('code', 'status')->value('id'))
             ->update(['boolean_value' => 0]);
 
-        $read = $this->postWithToken('/api/shop/cart', $token, []);
+        $read = $this->getWithToken('/api/shop/cart', $token);
 
-        expect($read->getStatusCode())->toBe(201);
+        expect($read->getStatusCode())->toBe(200);
         expect($read->json('itemsCount'))->toBe(0);
         expect($read->json('items'))->toBe([]);
 
-        $again = $this->postWithToken('/api/shop/cart', $token, []);
+        $again = $this->getWithToken('/api/shop/cart', $token);
 
-        expect($again->getStatusCode())->toBe(201);
+        expect($again->getStatusCode())->toBe(200);
         expect($again->json('id'))->toBe($read->json('id'));
     }
 
@@ -371,7 +366,7 @@ class CartTest extends RestApiTestCase
         $this->storeMiniCartSetting('sales.checkout.mini_cart.offer_info', 'Free shipping over 50');
         $cart = $this->createGuestCartWithProduct();
 
-        $read = $this->postWithToken('/api/shop/cart', $cart['token'], []);
+        $read = $this->getWithToken('/api/shop/cart', $cart['token']);
 
         expect($read->json('miniCartOfferInfoEnabled'))->toBeTrue();
         expect($read->json('miniCartOfferInfo'))->toBe('Free shipping over 50');
@@ -388,12 +383,12 @@ class CartTest extends RestApiTestCase
         $this->storeMiniCartSetting('sales.checkout.mini_cart.display_mini_cart', '0');
         $this->storeMiniCartSetting('sales.checkout.mini_cart.offer_info', 'Offer');
 
-        expect($this->postWithToken('/api/shop/cart', $cart['token'], [])->json('miniCartOfferInfoEnabled'))->toBeFalse();
+        expect($this->getWithToken('/api/shop/cart', $cart['token'])->json('miniCartOfferInfoEnabled'))->toBeFalse();
 
         $this->storeMiniCartSetting('sales.checkout.mini_cart.display_mini_cart', '1');
         $this->storeMiniCartSetting('sales.checkout.mini_cart.offer_info', ' ');
 
-        $read = $this->postWithToken('/api/shop/cart', $cart['token'], []);
+        $read = $this->getWithToken('/api/shop/cart', $cart['token']);
 
         expect($read->json('miniCartOfferInfoEnabled'))->toBeFalse();
         expect($read->json('miniCartOfferInfo'))->toBeNull();
@@ -410,7 +405,7 @@ class CartTest extends RestApiTestCase
 
         $this->postWithToken($this->applyCouponUrl, $cart['token'], ['couponCode' => $code]);
 
-        $response = $this->postWithToken($this->removeCouponUrl, $cart['token']);
+        $response = $this->deleteWithToken($this->removeCouponUrl, $cart['token']);
 
         expect($response->getStatusCode())->toBeIn([200, 201]);
         expect($response->json('success'))->toBeTrue();
@@ -425,9 +420,7 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $cart = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken($this->removeItemUrl, $cart['token'], [
-            'cartItemId' => $cart['cartItemId'],
-        ]);
+        $response = $this->deleteWithToken($this->cartItemUrl.$cart['cartItemId'], $cart['token']);
 
         expect($response->getStatusCode())->toBeIn([200, 201]);
         expect((int) $response->json('itemsCount'))->toBe(0);
@@ -440,9 +433,7 @@ class CartTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost($this->removeItemUrl, [
-            'cartItemId' => 1,
-        ]);
+        $response = $this->publicDelete($this->cartItemUrl.'1');
 
         expect($response->getStatusCode())->toBeIn([401, 403, 500]);
     }
@@ -455,9 +446,9 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $token = $this->createGuestCartToken();
 
-        $response = $this->postWithToken($this->removeItemUrl, $token, []);
+        $response = $this->deleteWithToken('/api/shop/cart/items', $token);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        expect($response->getStatusCode())->toBeIn([404, 405]);
     }
 
     /**
@@ -468,9 +459,7 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $cart = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken($this->removeItemUrl, $cart['token'], [
-            'cartItemId' => 999999,
-        ]);
+        $response = $this->deleteWithToken($this->cartItemUrl.'999999', $cart['token']);
 
         $response->assertStatus(400);
 
@@ -588,8 +577,7 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $cart = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken($this->updateItemUrl, $cart['token'], [
-            'cartItemId' => $cart['cartItemId'],
+        $response = $this->putWithToken($this->cartItemUrl.$cart['cartItemId'], $cart['token'], [
             'quantity' => 3,
         ]);
 
@@ -604,8 +592,7 @@ class CartTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost($this->updateItemUrl, [
-            'cartItemId' => 1,
+        $response = $this->publicPut($this->cartItemUrl.'1', [
             'quantity' => 2,
         ]);
 
@@ -620,11 +607,11 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $token = $this->createGuestCartToken();
 
-        $response = $this->postWithToken($this->updateItemUrl, $token, [
+        $response = $this->putWithToken('/api/shop/cart/items', $token, [
             'quantity' => 2,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        expect($response->getStatusCode())->toBeIn([404, 405]);
     }
 
     /**
@@ -635,8 +622,7 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $cart = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken($this->updateItemUrl, $cart['token'], [
-            'cartItemId' => $cart['cartItemId'],
+        $response = $this->putWithToken($this->cartItemUrl.$cart['cartItemId'], $cart['token'], [
             'quantity' => 0,
         ]);
 
@@ -651,8 +637,7 @@ class CartTest extends RestApiTestCase
         $this->seedRequiredData();
         $cart = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken($this->updateItemUrl, $cart['token'], [
-            'cartItemId' => $cart['cartItemId'],
+        $response = $this->putWithToken($this->cartItemUrl.$cart['cartItemId'], $cart['token'], [
             'quantity' => 2,
         ]);
 
@@ -679,7 +664,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 2,
         ])->assertSuccessful();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/cart', []);
+        $response = $this->authenticatedGet($customer, '/api/shop/cart');
 
         $response->assertSuccessful();
 
@@ -710,13 +695,13 @@ class CartTest extends RestApiTestCase
             'quantity' => 1,
         ])->assertSuccessful();
 
-        $ownCart = $this->authenticatedPost($customer, '/api/shop/cart', []);
+        $ownCart = $this->authenticatedGet($customer, '/api/shop/cart');
 
         $ownCart->assertSuccessful();
 
         expect($ownCart->json('customerId'))->toBe($customer->id);
 
-        $response = $this->postWithToken('/api/shop/cart', $customer->token);
+        $response = $this->getWithToken('/api/shop/cart', $customer->token);
 
         expect($response->getStatusCode())->toBeIn([401, 403, 404])
             ->and($response->json('customerId'))->toBeNull()
@@ -728,7 +713,7 @@ class CartTest extends RestApiTestCase
      */
     public function test_read_cart_requires_auth(): void
     {
-        $response = $this->publicPost('/api/shop/cart', []);
+        $response = $this->publicGet('/api/shop/cart');
 
         expect(in_array($response->getStatusCode(), [401, 403, 404, 500]))->toBeTrue();
     }
@@ -744,7 +729,7 @@ class CartTest extends RestApiTestCase
 
         $this->flushHeaders();
 
-        $response = $this->publicPost('/api/shop/cart', ['cartId' => $victimCartId]);
+        $response = $this->publicGet('/api/shop/cart?cartId='.$victimCartId);
 
         expect($response->getStatusCode())->toBeIn([401, 403]);
         expect($response->json('cartToken'))->toBeNull();
@@ -761,7 +746,7 @@ class CartTest extends RestApiTestCase
 
         $attacker = $this->createGuestCartWithProduct();
 
-        $response = $this->postWithToken('/api/shop/cart', $attacker['token'], ['cartId' => $victimCartId]);
+        $response = $this->getWithToken('/api/shop/cart?cartId='.$victimCartId, $attacker['token']);
 
         expect($response->getStatusCode())->toBeIn([200, 201]);
         expect((int) ($response->json('id') ?? $response->json('_id')))->not->toBe($victimCartId);
@@ -788,6 +773,28 @@ class CartTest extends RestApiTestCase
             ...$this->storefrontHeaders(),
             'Authorization' => 'Bearer '.$token,
         ])->getJson($url);
+    }
+
+    /**
+     * Send a storefront PUT request authorised with the given bearer token.
+     */
+    private function putWithToken(string $url, string $token, array $payload = []): TestResponse
+    {
+        return $this->withHeaders([
+            ...$this->storefrontHeaders(),
+            'Authorization' => 'Bearer '.$token,
+        ])->putJson($url, $payload);
+    }
+
+    /**
+     * Send a storefront DELETE request authorised with the given bearer token.
+     */
+    private function deleteWithToken(string $url, string $token): TestResponse
+    {
+        return $this->withHeaders([
+            ...$this->storefrontHeaders(),
+            'Authorization' => 'Bearer '.$token,
+        ])->deleteJson($url);
     }
 
     /**

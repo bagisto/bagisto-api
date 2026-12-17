@@ -16,13 +16,13 @@ jobs:
   configured:
     runs-on: ubuntu-22.04
 
-    name: Check Postman credentials
+    name: Check Postman Credentials
 
     outputs:
       ready: ${{ steps.check.outputs.ready }}
 
     steps:
-      - name: Check
+      - name: Check Repository Secrets
         id: check
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
@@ -39,7 +39,7 @@ jobs:
 
           if [ -n "$missing" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Postman publishing is not configured, so nothing is pushed. Add these repository secrets to enable it:$missing"
+            echo "::notice::Postman sync is not configured, so nothing is pulled. Add these repository secrets to enable it:$missing"
             exit 0
           fi
 
@@ -52,7 +52,7 @@ jobs:
 
     runs-on: ubuntu-22.04
 
-    name: Pull collections and environments back into the repo
+    name: Pull Collections and Environments
 
     steps:
       - name: Checkout
@@ -89,7 +89,6 @@ jobs:
                   return json.load(response)
 
           def scrub(node):
-              """Never let a credential edited in Postman land in the repo."""
               if isinstance(node, dict):
                   if node.get('type') == 'secret' and 'value' in node:
                       node['value'] = ''
@@ -127,7 +126,7 @@ jobs:
                   sys.exit(f'{path} still contains a storefront key after scrubbing.')
           PY
 
-      - name: Commit if changed
+      - name: Commit Changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

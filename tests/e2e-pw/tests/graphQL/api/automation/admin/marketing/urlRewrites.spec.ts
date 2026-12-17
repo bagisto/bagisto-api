@@ -30,9 +30,9 @@ const REWRITE_DELETE_MUTATION = `
 `;
 
 const REWRITE_MASS_DELETE_MUTATION = `
-  mutation createAdminMarketingUrlRewriteMassDelete($input: createAdminMarketingUrlRewriteMassDeleteInput!) {
-    createAdminMarketingUrlRewriteMassDelete(input: $input) {
-      adminMarketingUrlRewriteMassDelete { deleted message }
+  mutation massDeleteAdminMarketingUrlRewrite($input: massDeleteAdminMarketingUrlRewriteInput!) {
+    massDeleteAdminMarketingUrlRewrite(input: $input) {
+      adminMarketingUrlRewrite { deleted message }
     }
   }
 `;
@@ -173,7 +173,7 @@ test.describe('admin marketing url rewrites graphql', () => {
   test('mass-delete empty indices is rejected', async ({ request }) => {
     const body = await gql(request, REWRITE_MASS_DELETE_MUTATION, { input: { indices: [] } });
     expect(firstError(body)).toBe('At least one URL rewrite id is required.');
-    expect(body.data?.createAdminMarketingUrlRewriteMassDelete ?? null).toBeNull();
+    expect(body.data?.massDeleteAdminMarketingUrlRewrite ?? null).toBeNull();
   });
 
   test('mass-delete removes the created rewrite and ignores unknown ids', async ({ request }) => {
@@ -182,8 +182,8 @@ test.describe('admin marketing url rewrites graphql', () => {
 
     const result = dataOf(
       await gql(request, REWRITE_MASS_DELETE_MUTATION, { input: { indices: [rewrite._id, 999999999] } }),
-      'createAdminMarketingUrlRewriteMassDelete',
-    ).adminMarketingUrlRewriteMassDelete;
+      'massDeleteAdminMarketingUrlRewrite',
+    ).adminMarketingUrlRewrite;
     expect(result).toEqual({ deleted: [rewrite._id], message: 'URL rewrites deleted successfully.' });
     created = [];
 

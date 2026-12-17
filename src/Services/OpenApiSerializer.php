@@ -111,7 +111,8 @@ class OpenApiSerializer
      */
     private static function hasMethod($subject, $method): bool
     {
-        return is_object($subject) && method_exists($subject, $method);
+        return is_object($subject)
+            && method_exists($subject, $method);
     }
 
     /**

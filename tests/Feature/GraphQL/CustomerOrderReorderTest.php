@@ -22,9 +22,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -48,8 +48,8 @@ class CustomerOrderReorderTest extends GraphQLTestCase
 
         $response->assertJson([
             'data' => [
-                'createReorderOrder' => [
-                    'reorderOrder' => [
+                'reorderCustomerOrder' => [
+                    'customerOrder' => [
                         'success' => true,
                         'orderId' => $testData['completedOrder']->id,
                     ],
@@ -58,7 +58,7 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         ]);
 
         $data = $response->json();
-        $this->assertGreaterThan(0, $data['data']['createReorderOrder']['reorderOrder']['itemsAddedCount']);
+        $this->assertGreaterThan(0, $data['data']['reorderCustomerOrder']['customerOrder']['itemsAddedCount']);
     }
 
     /**
@@ -69,9 +69,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -99,7 +99,7 @@ class CustomerOrderReorderTest extends GraphQLTestCase
             $this->markTestSkipped('Reorder operation returned errors: '.json_encode($data['errors']));
         }
 
-        $this->assertEquals(2, $data['data']['createReorderOrder']['reorderOrder']['itemsAddedCount']);
+        $this->assertEquals(2, $data['data']['reorderCustomerOrder']['customerOrder']['itemsAddedCount']);
     }
 
     /**
@@ -110,9 +110,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -145,9 +145,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $otherCustomer = $this->createCustomer();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -179,9 +179,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                 }
@@ -210,9 +210,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                 }
@@ -244,9 +244,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -275,12 +275,12 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         }
 
         $this->assertArrayHasKey('data', $data);
-        $this->assertArrayHasKey('createReorderOrder', $data['data']);
-        $this->assertArrayHasKey('reorderOrder', $data['data']['createReorderOrder']);
-        $this->assertArrayHasKey('success', $data['data']['createReorderOrder']['reorderOrder']);
-        $this->assertArrayHasKey('message', $data['data']['createReorderOrder']['reorderOrder']);
-        $this->assertArrayHasKey('orderId', $data['data']['createReorderOrder']['reorderOrder']);
-        $this->assertArrayHasKey('itemsAddedCount', $data['data']['createReorderOrder']['reorderOrder']);
+        $this->assertArrayHasKey('reorderCustomerOrder', $data['data']);
+        $this->assertArrayHasKey('customerOrder', $data['data']['reorderCustomerOrder']);
+        $this->assertArrayHasKey('success', $data['data']['reorderCustomerOrder']['customerOrder']);
+        $this->assertArrayHasKey('message', $data['data']['reorderCustomerOrder']['customerOrder']);
+        $this->assertArrayHasKey('orderId', $data['data']['reorderCustomerOrder']['customerOrder']);
+        $this->assertArrayHasKey('itemsAddedCount', $data['data']['reorderCustomerOrder']['customerOrder']);
     }
 
     /**
@@ -291,9 +291,9 @@ class CustomerOrderReorderTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-              createReorderOrder(input: $input) {
-                reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+              reorderCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -323,8 +323,8 @@ class CustomerOrderReorderTest extends GraphQLTestCase
 
         $response->assertJson([
             'data' => [
-                'createReorderOrder' => [
-                    'reorderOrder' => [
+                'reorderCustomerOrder' => [
+                    'customerOrder' => [
                         'success' => true,
                         'orderId' => $testData['pendingOrder']->id,
                     ],
@@ -332,7 +332,7 @@ class CustomerOrderReorderTest extends GraphQLTestCase
             ],
         ]);
 
-        $this->assertEquals(1, $data['data']['createReorderOrder']['reorderOrder']['itemsAddedCount']);
+        $this->assertEquals(1, $data['data']['reorderCustomerOrder']['customerOrder']['itemsAddedCount']);
     }
 
     /**

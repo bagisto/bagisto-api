@@ -310,8 +310,8 @@ trait AdminFixtureFactory
     }
 
     /**
-     * Bootstrap an Order whose items have qty_to_invoice > 0. Returns the
-     * Order with `items.product` and `billing_address` loaded so the.
+     * Bootstrap an order whose items have qty_to_invoice > 0, with `items.product` and `billing_address`
+     * loaded so the InvoiceRepository::create path can find the addresses.
      */
     protected function bootstrapInvoiceableOrder(string $status = 'pending'): Order
     {
@@ -623,8 +623,8 @@ trait AdminFixtureFactory
     }
 
     /**
-     * Ensure the `color` + `size` configurable attributes and at least 2
-     * options each exist (per installer seeder). Returns `[colorId, sizeId,.
+     * Ensure the `color` and `size` attributes exist with at least two options each, seeding minimal rows
+     * if missing, and return `[colorId, sizeId, colorOptionIds[], sizeOptionIds[]]`.
      */
     protected function ensureColorSizeAttributesWithOptions(): array
     {

@@ -21,8 +21,8 @@ use Webkul\BagistoApi\State\ReturnableItemProvider;
             uriTemplate: '/returnable-items',
             provider: ReturnableItemProvider::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'List the return-eligible items of one of the customer\'s orders',
+                tags: ['Customer Returns'],
+                summary: 'List the Return-Eligible Items of One of the Customer\'s Orders',
                 description: 'Items from the order named by `?order_id=` that are still within their return window and not already fully returned/canceled. Each row carries the trusted quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`) the create endpoint enforces. Requires the order to belong to the authenticated customer.',
                 parameters: [
                     new Parameter('order_id', 'query', 'Order id to list returnable items for', true, schema: ['type' => 'integer']),
@@ -60,12 +60,12 @@ use Webkul\BagistoApi\State\ReturnableItemProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: ReturnableItemProvider::class,
-            description: 'The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer.',
             paginationType: 'cursor',
             args: [
                 'orderId' => [
                     'type' => 'Int!',
-                    'description' => 'Order id to list returnable items for',
+                    'description' => 'Order id to list returnable items for.',
                 ],
             ],
         ),

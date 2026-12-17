@@ -16,10 +16,12 @@ use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCatalogRuleCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingCatalogRuleMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCatalogRuleRestDto;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCatalogRuleUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
 
@@ -36,7 +38,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Create a catalog rule',
+                summary: 'Create a Catalog Rule',
                 description: 'Creates a catalog price rule. `name`, `channels`, `customer_groups`, `action_type` (by_percent, by_fixed, to_percent or to_fixed) and a non-negative `discount_amount` are required; `ends_till` may not be before `starts_from`.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -129,7 +131,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
                                 'example' => [
                                     'id' => 126,
                                     'name' => 'Summer Collection 10% Off',
-                                    'description' => 'Sitewide 10% off the summer collection',
+                                    'description' => 'Sitewide 10% off the summer collection.',
                                     'startsFrom' => null,
                                     'endsTill' => null,
                                     'status' => 1,
@@ -172,7 +174,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Update a catalog rule',
+                summary: 'Update a Catalog Rule',
                 description: 'Partial update — send only the fields you change. channels + customer_groups, when supplied, fully replace the current pivots.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -271,7 +273,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
                                 'example' => [
                                     'id' => 126,
                                     'name' => 'Summer 15% off',
-                                    'description' => 'Updated description',
+                                    'description' => 'Updated description.',
                                     'startsFrom' => null,
                                     'endsTill' => null,
                                     'status' => 1,
@@ -314,8 +316,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Delete a catalog rule',
-                description: 'Deletes the catalog rule. An unknown ID is a 404.',
+                summary: 'Delete a Catalog Rule',
+                description: 'Deletes the catalog rule. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Catalog rule deleted.',
@@ -336,8 +338,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
             output: AdminMarketingCatalogRuleRestDto::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Catalog rule detail',
-                description: 'One catalog rule by ID, with its channels, customer groups and conditions. An unknown ID is a 404.',
+                summary: 'Get a Catalog Rule',
+                description: 'One catalog rule by ID, with its channels, customer groups and conditions. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Single catalog rule with channels + customerGroups (object arrays) + conditions.',
@@ -346,7 +348,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
                                 'example' => [
                                     'id' => 126,
                                     'name' => 'Summer Collection 10% Off',
-                                    'description' => 'Sitewide 10% off the summer collection',
+                                    'description' => 'Sitewide 10% off the summer collection.',
                                     'startsFrom' => null,
                                     'endsTill' => null,
                                     'status' => 1,
@@ -383,7 +385,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'List catalog rules',
+                summary: 'List Catalog Rules',
                 description: 'Filters: name (LIKE), status. Sort: id (default desc), name, sort_order.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -425,7 +427,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope. conditions / channels / customerGroups are detail-only and null on list rows.',
+                        description: 'Paginated list in a `{ data, meta }` envelope. conditions / channels / customerGroups are detail-only and null on list rows.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -482,7 +484,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin catalog rules listing (cursor pagination). channels / customerGroups connections are detail-only (empty on list rows).',
+            description: 'Lists the catalog rules with cursor pagination. `channels` and `customerGroups` are filled on the detail only; list rows return them empty.',
         ),
         new Query(
             provider: AdminMarketingCatalogRuleItemProvider::class,
@@ -492,19 +494,30 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleWriteProvider;
             name: 'create',
             input: AdminMarketingCatalogRuleCreateInput::class,
             processor: AdminMarketingCatalogRuleProcessor::class,
-            description: 'Create a catalog rule. Becomes createAdminMarketingCatalogRule.',
+            description: 'Create a catalog rule.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingCatalogRuleUpdateInput::class,
             processor: AdminMarketingCatalogRuleProcessor::class,
-            description: 'Update a catalog rule. Becomes updateAdminMarketingCatalogRule.',
+            description: 'Update a catalog rule.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingCatalogRuleUpdateInput::class,
             processor: AdminMarketingCatalogRuleProcessor::class,
-            description: 'Delete a catalog rule. Becomes deleteAdminMarketingCatalogRule.',
+            description: 'Delete a catalog rule.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of catalog rule IDs to delete.'],
+            ],
+            input: AdminMarketingCatalogRuleMassDeleteInput::class,
+            output: AdminMarketingCatalogRuleMassDelete::class,
+            read: false,
+            processor: AdminMarketingCatalogRuleMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of catalog rules.',
         ),
     ],
 )]
@@ -567,8 +580,8 @@ class AdminMarketingCatalogRule extends EloquentModel
     }
 
     /**
-     * Assigned channels (GraphQL connection — `channels { edges }`). belongsToMany
-     * over `catalog_rule_channels` — the pivot has no own id, so the node `_id` is.
+     * The assigned channels as a GraphQL connection; the `catalog_rule_channels` pivot has no id of its
+     * own, so a node's `_id` is the channel's real id.
      */
     #[ApiProperty(writable: false)]
     public function channels(): BelongsToMany

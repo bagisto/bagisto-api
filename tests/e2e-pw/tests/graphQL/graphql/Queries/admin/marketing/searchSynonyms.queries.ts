@@ -1,13 +1,5 @@
 // Admin Marketing — Search Synonyms GraphQL operations.
 
-export const ADMIN_SEARCH_SYNONYMS_QUERY = `
-  query adminMarketingSearchSynonyms($first: Int, $name: String) {
-    adminMarketingSearchSynonyms(first: $first, name: $name) {
-      edges { node { id _id name terms } }
-    }
-  }
-`;
-
 export const ADMIN_SEARCH_SYNONYM_QUERY = `
   query adminMarketingSearchSynonym($id: ID!) {
     adminMarketingSearchSynonym(id: $id) {
@@ -32,18 +24,3 @@ export const ADMIN_SEARCH_SYNONYM_UPDATE_MUTATION = `
   }
 `;
 
-export const ADMIN_SEARCH_SYNONYM_DELETE_MUTATION = `
-  mutation deleteAdminMarketingSearchSynonym($input: deleteAdminMarketingSearchSynonymInput!) {
-    deleteAdminMarketingSearchSynonym(input: $input) {
-      adminMarketingSearchSynonym { id }
-    }
-  }
-`;
-
-export const ADMIN_SEARCH_SYNONYM_MASS_DELETE_MUTATION = `
-  mutation createAdminMarketingSearchSynonymMassDelete($input: createAdminMarketingSearchSynonymMassDeleteInput!) {
-    createAdminMarketingSearchSynonymMassDelete(input: $input) {
-      adminMarketingSearchSynonymMassDelete { id }
-    }
-  }
-`;

@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Kimlik doğrulama jetonu gereklidir',
             'invalid-token' => 'Geçersiz veya süresi dolmuş kimlik doğrulama jetonu',
             'unauthorized-access' => 'Sepete yetkisiz erişim',
-            'authenticated-only' => 'Yalnızca kimliği doğrulanmış kullanıcılar sepetlerini getirebilir',
             'merge-requires-auth' => 'Misafir birleştirme için kimlik doğrulama gereklidir',
             'unknown-operation' => 'Bilinmeyen sepet işlemi',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Bu ödeme yöntemi mağaza para birimini desteklemiyor. Desteklenen para birimleri: :currencies.',
             'payment-method-mismatch' => 'Ödeme yöntemi sepette kayıtlı olanla eşleşmiyor.',
             'payment-initiation-failed' => 'Ödeme başlatılamadı. Lütfen tekrar deneyin veya başka bir ödeme yöntemi seçin.',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button ödemeleri checkout-payments/initiate ile başlatılır ve checkout-payments/confirm ile onaylanır, doğrudan verilmez.',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button ödemeleri cart/payments/initiate ile başlatılır ve cart/payments/confirm ile onaylanır, doğrudan verilmez.',
             'payment-reference-not-found' => 'Bu referans için ödeme bulunamadı.',
             'payment-reference-required' => 'Ödeme başlatıldığında döndürülen referansı gönderin.',
             'payment-no-confirmation' => 'Seçilen ödeme yöntemi onay gerektirmez.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => '"order" dizisi gereklidir ve boş olmamalıdır.',
                 'order-invalid' => '"order" içindeki her girdi id ve position içeren bir nesne olmalıdır.',
                 'id-not-on-product' => ':id görseli bu ürüne ait değil.',
-                'graphql-upload-unsupported' => 'GraphQL üzerinden görsel yükleme desteklenmiyor. multipart/form-data ile POST /api/admin/catalog/products/{productId}/images kullanın.',
+                'graphql-upload-unsupported' => 'GraphQL üzerinden görsel yükleme desteklenmiyor. multipart/form-data ile POST /api/admin/catalog/products/{product_id}/images kullanın.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'Ürün videolarını yönetme izniniz yok.',
                 'upload-failed' => 'Ürün videosu yüklenemedi.',
                 'delete-failed' => 'Ürün videosu silinemedi.',
-                'graphql-upload-unsupported' => 'GraphQL üzerinden video yükleme desteklenmiyor. multipart/form-data ile POST /api/admin/catalog/products/{productId}/videos kullanın.',
+                'graphql-upload-unsupported' => 'GraphQL üzerinden video yükleme desteklenmiyor. multipart/form-data ile POST /api/admin/catalog/products/{product_id}/videos kullanın.',
             ],
 
             'inventory' => [

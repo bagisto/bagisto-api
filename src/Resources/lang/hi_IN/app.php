@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'प्रमाणीकरण टोकन आवश्यक है',
             'invalid-token' => 'अमान्य या समाप्त प्रमाणीकरण टोकन',
             'unauthorized-access' => 'कार्ट तक अनधिकृत पहुँच',
-            'authenticated-only' => 'केवल प्रमाणित उपयोगकर्ता ही अपनी कार्ट प्राप्त कर सकते हैं',
             'merge-requires-auth' => 'अतिथि विलय के लिए प्रमाणीकरण आवश्यक है',
             'unknown-operation' => 'अज्ञात कार्ट ऑपरेशन',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'यह भुगतान विधि स्टोर की मुद्रा का समर्थन नहीं करती। समर्थित मुद्राएँ: :currencies।',
             'payment-method-mismatch' => 'भुगतान विधि कार्ट में सहेजी गई विधि से मेल नहीं खाती।',
             'payment-initiation-failed' => 'भुगतान शुरू नहीं किया जा सका। कृपया फिर से प्रयास करें या कोई अन्य भुगतान विधि चुनें।',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button भुगतान checkout-payments/initiate से शुरू और checkout-payments/confirm से पुष्टि होते हैं, सीधे ऑर्डर नहीं दिए जाते।',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button भुगतान cart/payments/initiate से शुरू और cart/payments/confirm से पुष्टि होते हैं, सीधे ऑर्डर नहीं दिए जाते।',
             'payment-reference-not-found' => 'इस रेफ़रेंस के लिए कोई भुगतान नहीं मिला।',
             'payment-reference-required' => 'भुगतान शुरू करते समय लौटाया गया रेफ़रेंस भेजें।',
             'payment-no-confirmation' => 'चुनी गई भुगतान विधि में पुष्टि की आवश्यकता नहीं है।',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => '"order" सरणी आवश्यक है और यह खाली नहीं होनी चाहिए।',
                 'order-invalid' => '"order" की प्रत्येक प्रविष्टि id और position वाला एक ऑब्जेक्ट होनी चाहिए।',
                 'id-not-on-product' => 'छवि :id इस उत्पाद से संबंधित नहीं है।',
-                'graphql-upload-unsupported' => 'GraphQL पर छवि अपलोड समर्थित नहीं है। multipart/form-data के साथ POST /api/admin/catalog/products/{productId}/images का उपयोग करें।',
+                'graphql-upload-unsupported' => 'GraphQL पर छवि अपलोड समर्थित नहीं है। multipart/form-data के साथ POST /api/admin/catalog/products/{product_id}/images का उपयोग करें।',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'आपको उत्पाद वीडियो प्रबंधित करने की अनुमति नहीं है।',
                 'upload-failed' => 'उत्पाद वीडियो अपलोड करने में विफल।',
                 'delete-failed' => 'उत्पाद वीडियो हटाने में विफल।',
-                'graphql-upload-unsupported' => 'GraphQL पर वीडियो अपलोड समर्थित नहीं है। multipart/form-data के साथ POST /api/admin/catalog/products/{productId}/videos का उपयोग करें।',
+                'graphql-upload-unsupported' => 'GraphQL पर वीडियो अपलोड समर्थित नहीं है। multipart/form-data के साथ POST /api/admin/catalog/products/{product_id}/videos का उपयोग करें।',
             ],
 
             'inventory' => [

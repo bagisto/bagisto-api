@@ -155,9 +155,9 @@ class MarketingSearchSynonymTest extends AdminApiTestCase
         $b = $this->insertSynonym();
 
         $mutation = <<<'GQL'
-            mutation Mass($input: createAdminMarketingSearchSynonymMassDeleteInput!) {
-              createAdminMarketingSearchSynonymMassDelete(input: $input) {
-                adminMarketingSearchSynonymMassDelete { deleted message }
+            mutation Mass($input: massDeleteAdminMarketingSearchSynonymInput!) {
+              massDeleteAdminMarketingSearchSynonym(input: $input) {
+                adminMarketingSearchSynonym { deleted message }
               }
             }
         GQL;

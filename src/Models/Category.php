@@ -29,9 +29,9 @@ use Webkul\Category\Models\Category as BaseCategory;
         new Get(
             requirements: ['id' => '\\d+'],
             openapi: new Operation(
-                tags: ['Category'],
-                summary: 'Get a single active category',
-                description: 'Returns one active category by ID. Public endpoint.',
+                tags: ['Categories'],
+                summary: 'Get a Single Active Category',
+                description: 'Returns one active category by ID.',
                 responses: [
                     '200' => new Response(
                         description: 'Category detail.',
@@ -67,9 +67,9 @@ use Webkul\Category\Models\Category as BaseCategory;
             paginationItemsPerPage: 10,
             paginationMaximumItemsPerPage: 50,
             openapi: new Operation(
-                tags: ['Category'],
-                summary: 'List active categories with optional parent filtering',
-                description: 'Returns a flat list of active categories only (status=1). Admin-disabled categories are never returned. Use `?parent_id=N` for direct children of a category. Each item embeds its `translation`, `children`, and `filterableAttributes`. For a hierarchical tree response use /category-trees instead. Public endpoint.',
+                tags: ['Categories'],
+                summary: 'List Active Categories with Optional Parent Filtering',
+                description: 'Returns a flat list of the active categories; disabled ones are never returned. Use `?parent_id=N` for direct children of a category. Each item embeds its `translation`, `children`, and `filterableAttributes`. For a hierarchical tree response use /categories/tree instead.',
                 responses: [
                     '200' => new Response(
                         description: 'List of active categories.',
@@ -133,15 +133,15 @@ use Webkul\Category\Models\Category as BaseCategory;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One active category; a disabled category is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One active category; a disabled category is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Active categories as a flat list ordered by ID; disabled categories are never returned. Use `treeCategories` for a nested tree. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Active categories as a flat list ordered by ID; disabled categories are never returned. Use `treeCategories` for a nested tree. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
         new QueryCollection(
             name: 'tree',
-            description: 'Active categories as a nested tree, ordered by position, as a plain list (not paginated). With `parentId` it returns the descendants of that category, without the category itself; without it, every active category tree. Needs the X-STOREFRONT-KEY header.',
+            description: 'Active categories as a nested tree, ordered by position, as a plain list (not paginated). With `parentId` it returns the descendants of that category, without the category itself; without it, every active category tree.',
             args: [
                 'parentId' => [
                     'type' => 'Int',
@@ -176,7 +176,7 @@ class Category extends BaseCategory implements PreloadsCollection
     /**
      * Lowest product price in this category for the requesting customer's group.
      */
-    #[ApiProperty(description: 'Lowest product price in this category for the requesting customer group')]
+    #[ApiProperty(description: 'Lowest product price in this category for the requesting customer group.')]
     public function getMinPriceAttribute(): float
     {
         return $this->resolvePriceRange()['min'];
@@ -185,7 +185,7 @@ class Category extends BaseCategory implements PreloadsCollection
     /**
      * Highest product price in this category for the requesting customer's group.
      */
-    #[ApiProperty(description: 'Highest product price in this category for the requesting customer group')]
+    #[ApiProperty(description: 'Highest product price in this category for the requesting customer group.')]
     public function getMaxPriceAttribute(): float
     {
         return $this->resolvePriceRange()['max'];
@@ -209,7 +209,7 @@ class Category extends BaseCategory implements PreloadsCollection
     /**
      * Get category translation for the current locale.
      */
-    #[ApiProperty(readableLink: true, description: 'Current locale translation')]
+    #[ApiProperty(readableLink: true, description: 'Current locale translation.')]
     public function getTranslation(?string $locale = null, ?bool $withFallback = null): ?Model
     {
         return parent::getTranslation($locale, $withFallback);
@@ -241,9 +241,9 @@ class Category extends BaseCategory implements PreloadsCollection
     }
 
     /**
-     * IDs only — a nested object tree here makes the serializer recurse the whole catalogue; use /category-trees instead.
+     * IDs only — a nested object tree here makes the serializer recurse the whole catalogue; use /categories/tree instead.
      */
-    #[ApiProperty(readableLink: false, description: 'Direct child category IDs (use /category-trees for the full nested tree)')]
+    #[ApiProperty(readableLink: false, description: 'Direct child category IDs (use /categories/tree for the full nested tree).')]
     public function getChildren(): array
     {
         try {
@@ -256,7 +256,7 @@ class Category extends BaseCategory implements PreloadsCollection
     /**
      * Filterable attributes.
      */
-    #[ApiProperty(readableLink: true, description: 'Filterable attributes assigned to this category')]
+    #[ApiProperty(readableLink: true, description: 'Filterable attributes assigned to this category.')]
     public function filterable_attributes(): BelongsToMany
     {
         return $this->belongsToMany(Attribute::class, 'category_filterable_attributes')
@@ -319,7 +319,8 @@ class Category extends BaseCategory implements PreloadsCollection
             ->where('product_price_indices.customer_group_id', $customerGroup->id)
             ->whereIn('product_categories.category_id', $categoryIds)
             ->groupBy('product_categories.category_id')
-            ->selectRaw('product_categories.category_id, MIN(min_price) as min_price, MAX(min_price) as max_price')
+            ->select('product_categories.category_id')
+            ->selectRaw('MIN(min_price) as min_price, MAX(min_price) as max_price')
             ->get()
             ->mapWithKeys(fn ($range) => [
                 $range->category_id => [

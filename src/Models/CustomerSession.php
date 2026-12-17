@@ -13,9 +13,20 @@ use Illuminate\Support\Carbon;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Contracts\SnakeCaseFieldsResource;
 use Webkul\BagistoApi\Dto\CustomerSessionRevokeInput;
+use Webkul\BagistoApi\Dto\CustomerTokenRefreshInput;
+use Webkul\BagistoApi\Dto\LoginInput;
+use Webkul\BagistoApi\Dto\LogoutInput;
+use Webkul\BagistoApi\Dto\SocialLoginInput;
+use Webkul\BagistoApi\Dto\VerifyTokenInput;
 use Webkul\BagistoApi\OpenApi\CustomerAuthResponses;
+use Webkul\BagistoApi\State\CustomerLogoutAllProcessor;
 use Webkul\BagistoApi\State\CustomerSessionCollectionProvider;
 use Webkul\BagistoApi\State\CustomerSessionProcessor;
+use Webkul\BagistoApi\State\CustomerTokenRefreshProcessor;
+use Webkul\BagistoApi\State\LoginProcessor;
+use Webkul\BagistoApi\State\LogoutProcessor;
+use Webkul\BagistoApi\State\SocialLoginProcessor;
+use Webkul\BagistoApi\State\VerifyTokenProcessor;
 
 #[ApiResource(
     routePrefix: '/api/shop',
@@ -28,8 +39,8 @@ use Webkul\BagistoApi\State\CustomerSessionProcessor;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],
-                summary: "List the signed-in customer's active sessions",
-                description: 'Every live session of the signed-in customer, with where each was last used from: app sessions newest first, then the sessions of logins on the storefront site (`source` is `web`) when the store keeps its sessions in the database. `isCurrent` marks the session of the access token sent. A web session is listed only: it has a negative `id` and cannot be revoked here. Needs a customer access token.',
+                summary: "List the Signed-in Customer's Active Sessions",
+                description: 'Every live session of the signed-in customer, with where each was last used from: app sessions newest first, then the sessions of logins on the storefront site (`source` is `web`) when the store keeps its sessions in the database. `isCurrent` marks the session of the access token sent. A web session is listed only: it has a negative `id` and cannot be revoked here.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The live sessions, newest first.',
@@ -73,7 +84,7 @@ use Webkul\BagistoApi\State\CustomerSessionProcessor;
             read: false,
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Revoke one of my sessions',
+                summary: 'Revoke One of My Sessions',
                 description: 'Ends one live session of the signed-in customer, for example on a lost phone; its access and refresh tokens stop working at once. Revoking the current session logs it out.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Session ID.', true, schema: [
@@ -100,7 +111,84 @@ use Webkul\BagistoApi\State\CustomerSessionProcessor;
             input: CustomerSessionRevokeInput::class,
             processor: CustomerSessionProcessor::class,
             read: false,
-            description: "End one of the signed-in customer's sessions. Becomes deleteCustomerSession.",
+            description: "End one of the signed-in customer's sessions.",
+        ),
+        new Mutation(
+            name: 'create',
+            input: LoginInput::class,
+            output: CustomerLogin::class,
+            processor: LoginProcessor::class,
+            denormalizationContext: [
+                'allow_extra_attributes' => true,
+                'groups' => ['mutation'],
+            ],
+            description: 'Sign a customer in on the current channel and return an access and refresh token pair. An optional guestCartToken merges that guest cart into the customer cart and returns its id in cartId. Errors carry extensions.code: invalid_credentials, account_inactive, account_unverified or too_many_login_attempts.',
+        ),
+        new Mutation(
+            name: 'createSocial',
+            args: [
+                'provider' => ['type' => 'String', 'description' => 'The social provider: google, facebook, twitter, github or linkedin.'],
+                'accessToken' => ['type' => 'String', 'description' => 'The provider access token.'],
+                'idToken' => ['type' => 'String', 'description' => 'The provider ID token, where the provider issues one.'],
+                'deviceToken' => ['type' => 'String', 'description' => 'Device token for push notifications.'],
+            ],
+            input: SocialLoginInput::class,
+            output: SocialLogin::class,
+            processor: SocialLoginProcessor::class,
+            denormalizationContext: [
+                'allow_extra_attributes' => true,
+                'groups' => ['mutation'],
+            ],
+            description: 'Sign a customer in with a social provider token, registering them on first use, and return an access and refresh token pair.',
+        ),
+        new Mutation(
+            name: 'refresh',
+            args: [
+                'refreshToken' => ['type' => 'String', 'description' => 'The refresh token from the last login or refresh.'],
+            ],
+            input: CustomerTokenRefreshInput::class,
+            output: CustomerTokenRefresh::class,
+            processor: CustomerTokenRefreshProcessor::class,
+            description: 'Exchange a customer refresh token for a new access and refresh token. Needs the storefront key only.',
+        ),
+        new Mutation(
+            name: 'deleteCurrent',
+            args: [
+                'deviceToken' => ['type' => 'String', 'description' => 'Device token to unregister.'],
+            ],
+            input: LogoutInput::class,
+            output: CustomerLogout::class,
+            processor: LogoutProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            denormalizationContext: [
+                'allow_extra_attributes' => true,
+                'groups' => ['mutation'],
+            ],
+            description: 'End the session of the customer access token, logging the customer out.',
+        ),
+        new Mutation(
+            name: 'deleteAll',
+            args: [
+                'deviceToken' => ['type' => 'String', 'description' => 'Device token to unregister.'],
+            ],
+            input: LogoutInput::class,
+            output: CustomerLogoutAll::class,
+            processor: CustomerLogoutAllProcessor::class,
+            description: 'End every session of the signed-in customer.',
+        ),
+        new Mutation(
+            name: 'verify',
+            args: [],
+            input: VerifyTokenInput::class,
+            output: VerifyToken::class,
+            processor: VerifyTokenProcessor::class,
+            denormalizationContext: [
+                'allow_extra_attributes' => true,
+                'groups' => ['mutation'],
+            ],
+            description: 'Check the customer access token and return the customer and session it belongs to.',
         ),
     ],
 )]

@@ -1108,9 +1108,9 @@ class WishlistTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   message
                 }
               }
@@ -1130,7 +1130,7 @@ class WishlistTest extends GraphQLTestCase
             $this->markTestSkipped('Move to cart returned errors: '.$response->json('errors.0.message'));
         }
 
-        $wishlistToCart = $response->json('data.moveWishlistToCart.wishlistToCart');
+        $wishlistToCart = $response->json('data.moveToCartWishlist.wishlist');
         expect($wishlistToCart)->not()->toBeNull();
         expect($wishlistToCart)->toHaveKey('message');
         expect($wishlistToCart['message'])->not()->toBeNull();
@@ -1154,9 +1154,9 @@ class WishlistTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   message
                 }
               }
@@ -1175,7 +1175,7 @@ class WishlistTest extends GraphQLTestCase
             $this->markTestSkipped('Move to cart returned errors: '.$response->json('errors.0.message'));
         }
 
-        $wishlistToCart = $response->json('data.moveWishlistToCart.wishlistToCart');
+        $wishlistToCart = $response->json('data.moveToCartWishlist.wishlist');
         expect($wishlistToCart)->not()->toBeNull();
         expect($wishlistToCart)->toHaveKey('message');
         expect($wishlistToCart['message'])->not()->toBeNull();
@@ -1199,9 +1199,9 @@ class WishlistTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   success
                   message
                 }
@@ -1223,7 +1223,7 @@ class WishlistTest extends GraphQLTestCase
             $this->markTestSkipped('Move to cart returned errors: '.$data['errors'][0]['message']);
         }
 
-        $wishlistToCart = $response->json('data.moveWishlistToCart.wishlistToCart');
+        $wishlistToCart = $response->json('data.moveToCartWishlist.wishlist');
         expect($wishlistToCart)->not()->toBeNull();
         expect($wishlistToCart['success'])->toBeTrue();
     }
@@ -1246,9 +1246,9 @@ class WishlistTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   success
                   message
                 }
@@ -1270,7 +1270,7 @@ class WishlistTest extends GraphQLTestCase
             $this->markTestSkipped('Move to cart returned errors: '.$data['errors'][0]['message']);
         }
 
-        $wishlistToCart = $response->json('data.moveWishlistToCart.wishlistToCart');
+        $wishlistToCart = $response->json('data.moveToCartWishlist.wishlist');
         expect($wishlistToCart)->not()->toBeNull();
         expect($wishlistToCart['success'])->toBeTrue();
     }
@@ -1281,9 +1281,9 @@ class WishlistTest extends GraphQLTestCase
     public function test_move_wishlist_to_cart_requires_authentication(): void
     {
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   message
                 }
               }
@@ -1311,9 +1311,9 @@ class WishlistTest extends GraphQLTestCase
         $customer = $this->createCustomer();
 
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   message
                 }
               }
@@ -1350,9 +1350,9 @@ class WishlistTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   message
                 }
               }
@@ -1391,9 +1391,9 @@ class WishlistTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-              moveWishlistToCart(input: $input) {
-                wishlistToCart {
+            mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+              moveToCartWishlist(input: $input) {
+                wishlist {
                   message
                 }
               }
@@ -1423,8 +1423,8 @@ class WishlistTest extends GraphQLTestCase
 
         $mutation = <<<'GQL'
             mutation DeleteAllWishlists {
-              createDeleteAllWishlists(input: {}) {
-                deleteAllWishlists {
+              deleteAllWishlist(input: {}) {
+                wishlist {
                   message
                   deletedCount
                 }
@@ -1437,7 +1437,7 @@ class WishlistTest extends GraphQLTestCase
         $response->assertOk();
         $response->assertJsonMissingPath('errors');
 
-        $data = $response->json('data.createDeleteAllWishlists.deleteAllWishlists');
+        $data = $response->json('data.deleteAllWishlist.wishlist');
         expect($data)->not()->toBeNull();
         expect($data['deletedCount'])->toBe(2);
         expect($data['message'])->toContain('removed');
@@ -1452,8 +1452,8 @@ class WishlistTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation DeleteAllWishlists {
-              createDeleteAllWishlists(input: {}) {
-                deleteAllWishlists {
+              deleteAllWishlist(input: {}) {
+                wishlist {
                   message
                   deletedCount
                 }
@@ -1478,8 +1478,8 @@ class WishlistTest extends GraphQLTestCase
 
         $mutation = <<<'GQL'
             mutation DeleteAllWishlists {
-              createDeleteAllWishlists(input: {}) {
-                deleteAllWishlists {
+              deleteAllWishlist(input: {}) {
+                wishlist {
                   message
                   deletedCount
                 }
@@ -1492,7 +1492,7 @@ class WishlistTest extends GraphQLTestCase
         $response->assertOk();
         $response->assertJsonMissingPath('errors');
 
-        $data = $response->json('data.createDeleteAllWishlists.deleteAllWishlists');
+        $data = $response->json('data.deleteAllWishlist.wishlist');
         expect($data)->not()->toBeNull();
         expect($data['deletedCount'])->toBe(0);
     }

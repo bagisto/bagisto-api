@@ -33,7 +33,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Create an email template',
+                summary: 'Create an Email Template',
                 description: 'Creates an email template for campaigns. `name`, `content` (HTML) and `status` (active, inactive or draft) are required.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -92,8 +92,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Update an email template',
-                description: 'Updates the email template; `name`, `content` and `status` are validated as on create. An unknown ID is a 404.',
+                summary: 'Update an Email Template',
+                description: 'Updates the email template; `name`, `content` and `status` are validated as on create. An unknown ID answers `404`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -151,8 +151,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Delete an email template',
-                description: 'Deletes the email template. A template a campaign still uses is refused with 400; an unknown ID is a 404.',
+                summary: 'Delete an Email Template',
+                description: 'Deletes the email template. A template a campaign still uses is refused with `400`; an unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Deleted.',
@@ -172,8 +172,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
             provider: AdminMarketingTemplateItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Email template detail',
-                description: 'One email template by ID with its name, status and HTML content. An unknown ID is a 404.',
+                summary: 'Get an Email Template',
+                description: 'One email template by ID with its name, status and HTML content. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Single template with content.',
@@ -200,7 +200,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'List email templates',
+                summary: 'List Email Templates',
                 description: 'Filters: name (LIKE), status. Sort: id (default desc), name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -227,7 +227,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope.',
+                        description: 'Paginated list in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -268,7 +268,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin email templates listing (cursor pagination).',
+            description: 'Lists the email templates with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingTemplateItemProvider::class,
@@ -278,19 +278,19 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingTemplateWriteProvider;
             name: 'create',
             input: AdminMarketingTemplateCreateInput::class,
             processor: AdminMarketingTemplateProcessor::class,
-            description: 'Create an email template. Becomes createAdminMarketingTemplate.',
+            description: 'Create an email template.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingTemplateUpdateInput::class,
             processor: AdminMarketingTemplateProcessor::class,
-            description: 'Update an email template. Becomes updateAdminMarketingTemplate.',
+            description: 'Update an email template.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingTemplateUpdateInput::class,
             processor: AdminMarketingTemplateProcessor::class,
-            description: 'Delete an email template. Becomes deleteAdminMarketingTemplate.',
+            description: 'Delete an email template.',
         ),
     ],
 )]
@@ -323,13 +323,13 @@ class AdminMarketingTemplate
     public ?string $content = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

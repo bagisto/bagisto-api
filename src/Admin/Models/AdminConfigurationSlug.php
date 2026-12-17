@@ -13,7 +13,7 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationSlugProvider;
 
 #[ApiResource(
     routePrefix: '/api/admin',
-    shortName: 'AdminConfigurationSlug',
+    shortName: 'AdminConfigurationSlugs',
     paginationEnabled: false,
     operations: [
         new GetCollection(
@@ -23,7 +23,7 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationSlugProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Configuration'],
-                summary: 'Configuration slugs (discovery)',
+                summary: 'List the Configuration Slugs',
                 description: 'Lists every registered configuration slug (section/group key) with its label, so a client can discover the valid slugs to pass to the configuration values endpoint.',
                 responses: [
                     '200' => new Model\Response(
@@ -59,10 +59,8 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationSlugProvider;
     ],
     graphQlOperations: [
         new Query(
-            name: 'list',
             resolver: AdminConfigurationSlugQueryResolver::class,
             args: [],
-            normalizationContext: ['groups' => ['query']],
             description: 'Lists every registered configuration slug for discovery.',
         ),
     ],

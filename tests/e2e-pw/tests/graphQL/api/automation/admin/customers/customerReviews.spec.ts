@@ -17,9 +17,9 @@ const REVIEW_NOT_FOUND = 'Review not found.';
 const REVIEWS_DISABLED = 'Product reviews are currently disabled';
 
 const MASS_DELETE_REVIEWS = `
-  mutation createAdminCustomerReviewMassDelete($indices: Iterable!) {
-    createAdminCustomerReviewMassDelete(input: { indices: $indices }) {
-      adminCustomerReviewMassDelete {
+  mutation massDeleteAdminCustomerReview($indices: Iterable!) {
+    massDeleteAdminCustomerReview(input: { indices: $indices }) {
+      adminCustomerReview {
         deleted
         skipped
         message
@@ -29,9 +29,9 @@ const MASS_DELETE_REVIEWS = `
 `;
 
 const MASS_UPDATE_REVIEW_STATUS = `
-  mutation createAdminCustomerReviewMassUpdateStatus($indices: Iterable!, $value: String!) {
-    createAdminCustomerReviewMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminCustomerReviewMassUpdateStatus {
+  mutation massUpdateStatusAdminCustomerReview($indices: Iterable!, $value: String!) {
+    massUpdateStatusAdminCustomerReview(input: { indices: $indices, value: $value }) {
+      adminCustomerReview {
         updated
         value
         message
@@ -110,7 +110,7 @@ async function registerShopCustomer(request: APIRequestContext): Promise<{ id: n
 
   if (!token) {
     const login = await shopGql(request, SHOP.loginCustomer, { email, password });
-    token = login.data.createCustomerLogin.customerLogin.token;
+    token = login.data.createCustomerSession.customerSession.token;
   }
 
   expect(typeof token).toBe('string');
@@ -237,7 +237,7 @@ test.describe('admin customer reviews graphql api', () => {
     const body = await gql(request, MASS_UPDATE_REVIEW_STATUS, { indices: [review.id], value: 'disapproved' });
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    const result = body.data.createAdminCustomerReviewMassUpdateStatus.adminCustomerReviewMassUpdateStatus;
+    const result = body.data.massUpdateStatusAdminCustomerReview.adminCustomerReview;
     expect(result.updated).toEqual([review.id]);
     expect(result.value).toBe('disapproved');
     expect(result.message).toBe('Review status updated.');
@@ -247,13 +247,13 @@ test.describe('admin customer reviews graphql api', () => {
   test('mass update status rejects empty indices', async ({ request }) => {
     const body = await gql(request, MASS_UPDATE_REVIEW_STATUS, { indices: [], value: 'pending' });
 
-    expectGraphQLError(body, 'createAdminCustomerReviewMassUpdateStatus', 'At least one review id is required.');
+    expectGraphQLError(body, 'massUpdateStatusAdminCustomerReview', 'At least one review id is required.');
   });
 
   test('mass update status rejects an invalid value and keeps the review pending', async ({ request }) => {
     const body = await gql(request, MASS_UPDATE_REVIEW_STATUS, { indices: [review.id], value: 'bogus' });
 
-    expectGraphQLError(body, 'createAdminCustomerReviewMassUpdateStatus', 'Status value must be one of: pending, approved, disapproved.');
+    expectGraphQLError(body, 'massUpdateStatusAdminCustomerReview', 'Status value must be one of: pending, approved, disapproved.');
     expect((await reviewDetail(request, review.id)).status).toBe('pending');
   });
 
@@ -261,7 +261,7 @@ test.describe('admin customer reviews graphql api', () => {
     const body = await gql(request, MASS_DELETE_REVIEWS, { indices: [review.id] });
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    const result = body.data.createAdminCustomerReviewMassDelete.adminCustomerReviewMassDelete;
+    const result = body.data.massDeleteAdminCustomerReview.adminCustomerReview;
     expect(result.deleted).toEqual([review.id]);
     expect(result.skipped).toEqual([]);
     expect(result.message).toBe('Reviews deleted.');
@@ -271,6 +271,6 @@ test.describe('admin customer reviews graphql api', () => {
   test('mass delete rejects empty indices', async ({ request }) => {
     const body = await gql(request, MASS_DELETE_REVIEWS, { indices: [] });
 
-    expectGraphQLError(body, 'createAdminCustomerReviewMassDelete', 'At least one review id is required.');
+    expectGraphQLError(body, 'massDeleteAdminCustomerReview', 'At least one review id is required.');
   });
 });

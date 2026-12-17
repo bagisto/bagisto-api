@@ -135,8 +135,8 @@ class OrderTest extends AdminApiTestCase
     }
 
     /**
-     * The adminOrders query must expose the listing filter args (declared via
-     * extraArgs). Without them the query 500s with "Unknown argument". This.
+     * Test that adminOrders accepts the listing filter args declared via extraArgs, which otherwise fail
+     * with "Unknown argument", and that the status filter narrows the result.
      */
     public function test_orders_query_accepts_filter_args(): void
     {

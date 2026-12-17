@@ -21,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/catalog/products/{productId}/images',
+            uriTemplate: '/catalog/products/{product_id}/images',
             inputFormats: ['multipart' => ['multipart/form-data']],
             processor: AdminCatalogProductImageProcessor::class,
             status: 201,
@@ -30,10 +30,10 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Upload a product image',
+                summary: 'Upload a Product Image',
                 description: 'Uploads a new image for the given product. Send as multipart/form-data with `image` containing the file (allowed mime types: bmp, jpeg, jpg, png, webp). Optional `alt_text` is stored for every locale the request covers.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -88,7 +88,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
             ),
         ),
         new Put(
-            uriTemplate: '/catalog/products/{productId}/images/reorder',
+            uriTemplate: '/catalog/products/{product_id}/images/reorder',
             input: AdminCatalogProductImageReorderInput::class,
             provider: AdminCatalogProductImageProvider::class,
             processor: AdminCatalogProductImageProcessor::class,
@@ -98,10 +98,10 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Reorder product images',
+                summary: 'Reorder Product Images',
                 description: 'Updates the position of one or more existing images for the given product. Each image id must belong to the product; otherwise the call is rejected.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -175,7 +175,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
             ),
         ),
         new Put(
-            uriTemplate: '/catalog/products/{productId}/images/{id}',
+            uriTemplate: '/catalog/products/{product_id}/images/{id}',
             input: AdminCatalogProductImageUpdateInput::class,
             provider: AdminCatalogProductImageProvider::class,
             processor: AdminCatalogProductImageProcessor::class,
@@ -183,10 +183,10 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
             extraProperties: ['standard_put' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Update a product image',
+                summary: 'Update a Product Image',
                 description: 'Edits what is stored alongside an uploaded image — its alt text and its position. The file itself is replaced by uploading a new image and deleting this one.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -238,17 +238,17 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
             ),
         ),
         new Delete(
-            uriTemplate: '/catalog/products/{productId}/images/{id}',
+            uriTemplate: '/catalog/products/{product_id}/images/{id}',
             provider: AdminCatalogProductImageProvider::class,
             processor: AdminCatalogProductImageProcessor::class,
             requirements: ['id' => '\d+'],
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Delete a product image',
+                summary: 'Delete a Product Image',
                 description: 'Deletes the DB row and removes the file from public storage.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -279,25 +279,25 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductImageProvider;
             name: 'create',
             input: AdminCatalogProductImageReorderInput::class,
             processor: AdminCatalogProductImageProcessor::class,
-            description: 'Placeholder for createAdminCatalogProductImage — binary upload is REST-only. Use POST /api/admin/catalog/products/{productId}/images.',
+            description: 'Placeholder for createAdminCatalogProductImage — binary upload is REST-only. Use POST /api/admin/catalog/products/{product_id}/images.',
         ),
         new Mutation(
             name: 'reorder',
             input: AdminCatalogProductImageReorderInput::class,
             processor: AdminCatalogProductImageProcessor::class,
-            description: 'Reorder product images. Becomes reorderAdminCatalogProductImage.',
+            description: 'Reorder product images.',
         ),
         new Mutation(
             name: 'update',
             input: AdminCatalogProductImageUpdateInput::class,
             processor: AdminCatalogProductImageProcessor::class,
-            description: 'Update a product image\'s alt text and position. Becomes updateAdminCatalogProductImage.',
+            description: 'Update a product image\'s alt text and position.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCatalogProductImageDeleteInput::class,
             processor: AdminCatalogProductImageProcessor::class,
-            description: 'Delete a product image. Becomes deleteAdminCatalogProductImage.',
+            description: 'Delete a product image.',
         ),
     ],
 )]

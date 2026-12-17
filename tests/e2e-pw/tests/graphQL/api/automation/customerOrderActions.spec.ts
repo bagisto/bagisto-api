@@ -9,8 +9,7 @@ import { graphQLErrorMessages } from '../../graphql/helpers/testSupport';
 import { e2eFixtures, missingFixtureReason } from '../../../fixtures/e2eFixtures';
 
 const UNAUTHENTICATED = 'Unauthenticated. Please login to perform this action';
-const CANCEL_ORDER_ID_REQUIRED = 'Order ID is required to cancel an order';
-const REORDER_ORDER_ID_REQUIRED = 'Order ID is required to reorder';
+const ORDER_ID_REQUIRED = 'Field "orderId" of required type "Int!" was not provided.';
 const NOT_OWNED = (id: number) => `Order with ID "${id}" not found or does not belong to this customer`;
 const MISSING_ORDER_ID = 999999999;
 
@@ -30,14 +29,14 @@ test.describe('customer order actions graphql api tests', () => {
   test('should reject cancel order without authentication', async ({ request }) => {
     const body = await gql(request, CREATE_CANCEL_ORDER, { input: { orderId: MISSING_ORDER_ID } });
 
-    expect(body.data?.createCancelOrder ?? null).toBeNull();
+    expect(body.data?.cancelCustomerOrder ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([UNAUTHENTICATED]);
   });
 
   test('should reject reorder without authentication', async ({ request }) => {
     const body = await gql(request, CREATE_REORDER_ORDER, { input: { orderId: MISSING_ORDER_ID } });
 
-    expect(body.data?.createReorderOrder ?? null).toBeNull();
+    expect(body.data?.reorderCustomerOrder ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([UNAUTHENTICATED]);
   });
 
@@ -45,7 +44,7 @@ test.describe('customer order actions graphql api tests', () => {
     const headers = await getCustomerAuthHeaders(request);
     const body = await gql(request, CREATE_CANCEL_ORDER, { input: { orderId: MISSING_ORDER_ID } }, headers);
 
-    expect(body.data?.createCancelOrder ?? null).toBeNull();
+    expect(body.data?.cancelCustomerOrder ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([NOT_OWNED(MISSING_ORDER_ID)]);
   });
 
@@ -53,7 +52,7 @@ test.describe('customer order actions graphql api tests', () => {
     const headers = await getCustomerAuthHeaders(request);
     const body = await gql(request, CREATE_REORDER_ORDER, { input: { orderId: MISSING_ORDER_ID } }, headers);
 
-    expect(body.data?.createReorderOrder ?? null).toBeNull();
+    expect(body.data?.reorderCustomerOrder ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([NOT_OWNED(MISSING_ORDER_ID)]);
   });
 
@@ -61,16 +60,16 @@ test.describe('customer order actions graphql api tests', () => {
     const headers = await getCustomerAuthHeaders(request);
     const body = await gql(request, CREATE_CANCEL_ORDER, { input: {} }, headers);
 
-    expect(body.data?.createCancelOrder ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([CANCEL_ORDER_ID_REQUIRED]);
+    expect(body.data?.cancelCustomerOrder ?? null).toBeNull();
+    expect(graphQLErrorMessages(body)[0]).toContain(ORDER_ID_REQUIRED);
   });
 
   test('should require an order id to reorder', async ({ request }) => {
     const headers = await getCustomerAuthHeaders(request);
     const body = await gql(request, CREATE_REORDER_ORDER, { input: {} }, headers);
 
-    expect(body.data?.createReorderOrder ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([REORDER_ORDER_ID_REQUIRED]);
+    expect(body.data?.reorderCustomerOrder ?? null).toBeNull();
+    expect(graphQLErrorMessages(body)[0]).toContain(ORDER_ID_REQUIRED);
   });
 
   test('should refuse to cancel an order another customer placed', async ({ request }) => {
@@ -80,7 +79,7 @@ test.describe('customer order actions graphql api tests', () => {
     const headers = await getCustomerAuthHeaders(request);
     const body = await gql(request, CREATE_CANCEL_ORDER, { input: { orderId: fx.order!.id } }, headers);
 
-    expect(body.data?.createCancelOrder ?? null).toBeNull();
+    expect(body.data?.cancelCustomerOrder ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([NOT_OWNED(fx.order!.id)]);
   });
 
@@ -91,7 +90,7 @@ test.describe('customer order actions graphql api tests', () => {
     const headers = await getCustomerAuthHeaders(request);
     const body = await gql(request, CREATE_REORDER_ORDER, { input: { orderId: fx.order!.id } }, headers);
 
-    expect(body.data?.createReorderOrder ?? null).toBeNull();
+    expect(body.data?.reorderCustomerOrder ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([NOT_OWNED(fx.order!.id)]);
   });
 });

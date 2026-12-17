@@ -10,14 +10,14 @@ class AdminAppearanceSectionDraftInput
     /**
      * The section id.
      */
-    #[ApiProperty(description: 'Section the draft belongs to')]
+    #[ApiProperty(description: 'Section the draft belongs to.')]
     #[Groups(['mutation'])]
     public ?int $section_id = null;
 
     /**
      * The locale.
      */
-    #[ApiProperty(description: 'Locale the options are written for; defaults to the channel locale')]
+    #[ApiProperty(description: 'Locale the options are written for; defaults to the channel locale.')]
     #[Groups(['mutation'])]
     public ?string $locale = null;
 
@@ -26,7 +26,7 @@ class AdminAppearanceSectionDraftInput
      *
      * @var array<string, mixed>|null
      */
-    #[ApiProperty(description: 'Staged options for the locale')]
+    #[ApiProperty(description: 'Staged options for the locale.')]
     #[Groups(['mutation'])]
     public ?array $options = null;
 }

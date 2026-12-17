@@ -17,8 +17,8 @@ trait ProductWishlistCompareFlags
     }
 
     /**
-     * Whether this product is in the authenticated customer's wishlist (current channel).
-     * 1 = in wishlist, 0 = not (always 0 for guests). Returned as 0/1 — not true/"" — so the.
+     * Whether the product is in the authenticated customer's wishlist on the current channel, as 1 or 0
+     * (always 0 for guests), so GraphQL returns an explicit 0 rather than an empty string.
      */
     #[ApiProperty(
         writable: false,

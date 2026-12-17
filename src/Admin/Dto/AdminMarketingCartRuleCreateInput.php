@@ -36,7 +36,7 @@ class AdminMarketingCartRuleCreateInput
     public ?array $customer_groups = null;
 
     /**
-     * The starts from.
+     * The date the rule starts.
      */
     #[ApiProperty(description: 'Start date (ISO 8601 / Y-m-d).')]
     #[Groups(['mutation'])]

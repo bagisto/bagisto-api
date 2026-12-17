@@ -118,8 +118,8 @@ class AdminMarketingSubscriberCollectionProvider extends AbstractAdminCollection
     }
 
     /**
-     * GraphQL listing row → Eloquent AdminMarketingSubscriber. The `channel`
-     * to-one is set null (detail-only — no per-row N+1). The customer_name is.
+     * Map a GraphQL listing row to an AdminMarketingSubscriber, leaving the detail-only `channel` null and
+     * force-filling customer_name so the accessor's fast path avoids an N+1.
      */
     protected function mapRowToEloquent(object $row): AdminMarketingSubscriber
     {

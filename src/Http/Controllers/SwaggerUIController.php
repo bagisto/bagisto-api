@@ -19,7 +19,7 @@ class SwaggerUIController extends Controller
 
         return view('webkul::api-platform.swagger-ui-embedded', [
             'title' => 'Bagisto Shop API',
-            'description' => 'Customer-facing API for shop operations',
+            'description' => 'The storefront API: catalog, cart, checkout and the customer account.',
             'specData' => $specData,
             'endpoint' => 'shop',
             'defaultServer' => '/api/shop',
@@ -36,7 +36,7 @@ class SwaggerUIController extends Controller
 
         return view('webkul::api-platform.swagger-ui-embedded', [
             'title' => 'Bagisto Admin API',
-            'description' => 'Administrative API for platform management',
+            'description' => 'The admin API: every menu of the admin panel.',
             'specData' => $specData,
             'endpoint' => 'admin',
             'defaultServer' => '/api/admin',
@@ -75,12 +75,12 @@ class SwaggerUIController extends Controller
             'apis' => [
                 [
                     'name' => 'Shop API',
-                    'description' => 'Customer-facing API for shop operations',
+                    'description' => 'The storefront API: catalog, cart, checkout and the customer account.',
                     'url' => url('/api/shop'),
                     'icon' => '🛍️',
                 ], [
                     'name' => 'Admin API',
-                    'description' => 'Administrative API for platform management',
+                    'description' => 'The admin API: every menu of the admin panel.',
                     'url' => url('/api/admin'),
                     'icon' => '⚙️',
                 ],

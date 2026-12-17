@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCatalogRuleMassDeleteInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Mass delete catalog rules',
+                summary: 'Mass Delete Catalog Rules',
                 description: 'Deletes a batch of catalog rules. Non-existent IDs are silently skipped.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -61,14 +60,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCatalogRuleMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminMarketingCatalogRuleMassDeleteInput::class,
-            processor: AdminMarketingCatalogRuleMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of catalog rules. Becomes createAdminMarketingCatalogRuleMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminMarketingCatalogRuleMassDelete
 {

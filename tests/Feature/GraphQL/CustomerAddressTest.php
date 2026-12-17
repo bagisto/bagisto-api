@@ -22,9 +22,9 @@ class CustomerAddressTest extends GraphQLTestCase
         ] = $this->authCustomer();
 
         $mutation = <<<'GQL'
-            mutation createAddress($input: createAddUpdateCustomerAddressInput!) {
-              createAddUpdateCustomerAddress(input: $input) {
-                addUpdateCustomerAddress {
+            mutation createAddress($input: createCustomerAddressInput!) {
+              createCustomerAddress(input: $input) {
+                customerAddress {
                   id
                   _id
                   addressId
@@ -58,7 +58,7 @@ class CustomerAddressTest extends GraphQLTestCase
         $response->assertSuccessful();
         $this->assertArrayNotHasKey('errors', $response->json());
 
-        $data = $response->json('data.createAddUpdateCustomerAddress.addUpdateCustomerAddress');
+        $data = $response->json('data.createCustomerAddress.customerAddress');
         $this->assertNotNull($data);
         $this->assertSame('Charlie', $data['firstName']);
         $this->assertSame('Newton', $data['lastName']);
@@ -83,9 +83,9 @@ class CustomerAddressTest extends GraphQLTestCase
     public function test_create_address_fails_without_authentication(): void
     {
         $mutation = <<<'GQL'
-            mutation createAddress($input: createAddUpdateCustomerAddressInput!) {
-              createAddUpdateCustomerAddress(input: $input) {
-                addUpdateCustomerAddress { id }
+            mutation createAddress($input: createCustomerAddressInput!) {
+              createCustomerAddress(input: $input) {
+                customerAddress { id }
               }
             }
         GQL;
@@ -112,9 +112,9 @@ class CustomerAddressTest extends GraphQLTestCase
         $addressId = $this->createAddressViaApi($token, ['firstName' => 'Original']);
 
         $mutation = <<<'GQL'
-            mutation updateAddress($input: createAddUpdateCustomerAddressInput!) {
-              createAddUpdateCustomerAddress(input: $input) {
-                addUpdateCustomerAddress {
+            mutation updateAddress($input: updateCustomerAddressInput!) {
+              updateCustomerAddress(input: $input) {
+                customerAddress {
                   id
                   addressId
                   firstName
@@ -138,7 +138,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createAddUpdateCustomerAddress.addUpdateCustomerAddress');
+        $data = $response->json('data.updateCustomerAddress.customerAddress');
         $this->assertNotNull($data);
         $this->assertSame('Updated', $data['firstName']);
         $this->assertSame('Updated Corp.', $data['companyName']);
@@ -167,7 +167,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query getAddresses {
-              getCustomerAddresses(first: 10) {
+              customerAddresses(first: 10) {
                 edges {
                   node {
                     id
@@ -187,7 +187,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $this->assertArrayNotHasKey('errors', $response->json());
 
-        $edges = $response->json('data.getCustomerAddresses.edges');
+        $edges = $response->json('data.customerAddresses.edges');
         $this->assertIsArray($edges);
         $this->assertCount(0, $edges, 'New customer should have no addresses');
     }
@@ -210,7 +210,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query getAddresses {
-              getCustomerAddresses(first: 10) {
+              customerAddresses(first: 10) {
                 edges {
                   node {
                     id
@@ -227,7 +227,7 @@ class CustomerAddressTest extends GraphQLTestCase
         $response = $this->graphQL($query, [], ['Authorization' => 'Bearer '.$token]);
         $response->assertSuccessful();
 
-        $edges = $response->json('data.getCustomerAddresses.edges');
+        $edges = $response->json('data.customerAddresses.edges');
         $this->assertCount(2, $edges, 'Should return both addresses');
 
         $names = array_column(array_column($edges, 'node'), 'firstName');
@@ -247,7 +247,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query getAddresses {
-              getCustomerAddresses(first: 10, sort: "created_at-desc") {
+              customerAddresses(first: 10, sort: "created_at-desc") {
                 edges {
                   node {
                     _id
@@ -260,7 +260,7 @@ class CustomerAddressTest extends GraphQLTestCase
         $response = $this->graphQL($query, [], ['Authorization' => 'Bearer '.$token]);
         $response->assertSuccessful();
 
-        $edges = $response->json('data.getCustomerAddresses.edges');
+        $edges = $response->json('data.customerAddresses.edges');
         $this->assertSame($secondId, (int) $edges[0]['node']['_id']);
         $this->assertSame($firstId, (int) $edges[1]['node']['_id']);
     }
@@ -272,7 +272,7 @@ class CustomerAddressTest extends GraphQLTestCase
     {
         $query = <<<'GQL'
             query getAddresses {
-              getCustomerAddresses(first: 10) {
+              customerAddresses(first: 10) {
                 edges { node { id } }
               }
             }
@@ -302,7 +302,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query getAddresses {
-              getCustomerAddresses(first: 10) {
+              customerAddresses(first: 10) {
                 edges { node { firstName city } }
               }
             }
@@ -311,7 +311,7 @@ class CustomerAddressTest extends GraphQLTestCase
         $response = $this->graphQL($query, [], ['Authorization' => 'Bearer '.$tokenA]);
         $response->assertSuccessful();
 
-        $edges = $response->json('data.getCustomerAddresses.edges');
+        $edges = $response->json('data.customerAddresses.edges');
         $this->assertCount(1, $edges, 'Customer A should only see their own address');
         $this->assertSame('Alpha', $edges[0]['node']['firstName']);
     }
@@ -338,11 +338,10 @@ class CustomerAddressTest extends GraphQLTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation deleteAddress($input: createDeleteCustomerAddressInput!) {
-              createDeleteCustomerAddress(input: $input) {
-                deleteCustomerAddress {
+            mutation deleteAddress($input: deleteCustomerAddressInput!) {
+              deleteCustomerAddress(input: $input) {
+                customerAddress {
                   id
-                  addressId
                 }
               }
             }
@@ -367,9 +366,9 @@ class CustomerAddressTest extends GraphQLTestCase
         $addressId = $this->createAddressViaApi($token);
 
         $mutation = <<<'GQL'
-            mutation deleteAddress($input: createDeleteCustomerAddressInput!) {
-              createDeleteCustomerAddress(input: $input) {
-                deleteCustomerAddress { id }
+            mutation deleteAddress($input: deleteCustomerAddressInput!) {
+              deleteCustomerAddress(input: $input) {
+                customerAddress { id }
               }
             }
         GQL;
@@ -393,9 +392,9 @@ class CustomerAddressTest extends GraphQLTestCase
         ['token' => $tokenB] = $this->authCustomer();
 
         $mutation = <<<'GQL'
-            mutation deleteAddress($input: createDeleteCustomerAddressInput!) {
-              createDeleteCustomerAddress(input: $input) {
-                deleteCustomerAddress { id }
+            mutation deleteAddress($input: deleteCustomerAddressInput!) {
+              deleteCustomerAddress(input: $input) {
+                customerAddress { id }
               }
             }
         GQL;
@@ -495,9 +494,9 @@ class CustomerAddressTest extends GraphQLTestCase
     // ============================================================================
 
     /**
-     * The readGetCustomerAddress query returns the customer's own address.
+     * The customerAddress query accepts a bare numeric id.
      */
-    public function test_read_get_customer_address_returns_own_address(): void
+    public function test_customer_address_query_accepts_a_numeric_id(): void
     {
         ['token' => $token] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($token, [
@@ -505,83 +504,65 @@ class CustomerAddressTest extends GraphQLTestCase
             'city' => 'Token City',
         ]);
 
-        $response = $this->graphQL($this->tokenAddressQuery('readGetCustomerAddress', $addressId, 'addressId firstName city'), [], ['Authorization' => 'Bearer '.$token]);
+        $response = $this->graphQL($this->addressQuery('customerAddress', $addressId, '_id firstName city'), [], ['Authorization' => 'Bearer '.$token]);
 
         $response->assertOk();
 
         expect($response->json('errors'))->toBeNull()
-            ->and($response->json('data.readGetCustomerAddress.addressId'))->toBe($addressId)
-            ->and($response->json('data.readGetCustomerAddress.firstName'))->toBe('Token')
-            ->and($response->json('data.readGetCustomerAddress.city'))->toBe('Token City');
+            ->and($response->json('data.customerAddress._id'))->toBe($addressId)
+            ->and($response->json('data.customerAddress.firstName'))->toBe('Token')
+            ->and($response->json('data.customerAddress.city'))->toBe('Token City');
     }
 
     /**
-     * The readGetCustomerAddress query refuses another customer's address.
+     * The customerAddress query by numeric id refuses another customer's address.
      */
-    public function test_read_get_customer_address_refuses_another_customers_address(): void
+    public function test_customer_address_query_by_numeric_id_refuses_another_customers_address(): void
     {
         ['token' => $tokenA] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($tokenA);
 
         ['token' => $tokenB] = $this->authCustomer();
 
-        $response = $this->graphQL($this->tokenAddressQuery('readGetCustomerAddress', $addressId), [], ['Authorization' => 'Bearer '.$tokenB]);
+        $response = $this->graphQL($this->addressQuery('customerAddress', $addressId), [], ['Authorization' => 'Bearer '.$tokenB]);
 
         $response->assertOk();
 
         expect($response->json('errors'))->not->toBeEmpty()
-            ->and($response->json('data.readGetCustomerAddress'))->toBeNull();
+            ->and($response->json('data.customerAddress'))->toBeNull();
     }
 
     /**
-     * The readCustomerAddressToken query identifies the customer's own address.
+     * The customerAddress query answers with the address IRI as `id`.
      */
-    public function test_read_customer_address_token_returns_own_address(): void
+    public function test_customer_address_query_returns_the_address_iri(): void
     {
         ['token' => $token] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($token);
 
-        $response = $this->graphQL($this->tokenAddressQuery('readCustomerAddressToken', $addressId, 'addressId'), [], ['Authorization' => 'Bearer '.$token]);
+        $response = $this->graphQL($this->addressQuery('customerAddress', $addressId, '_id'), [], ['Authorization' => 'Bearer '.$token]);
 
         $response->assertOk();
 
         expect($response->json('errors'))->toBeNull()
-            ->and((string) $response->json('data.readCustomerAddressToken.id'))->toEndWith((string) $addressId)
-            ->and($response->json('data.readCustomerAddressToken.addressId'))->toBe($addressId);
+            ->and($response->json('data.customerAddress.id'))->toBe('/api/shop/customer-addresses/'.$addressId)
+            ->and($response->json('data.customerAddress._id'))->toBe($addressId);
     }
 
     /**
-     * The readCustomerAddressToken query refuses another customer's address.
+     * The customerAddress query by numeric id refuses a guest.
      */
-    public function test_read_customer_address_token_refuses_another_customers_address(): void
-    {
-        ['token' => $tokenA] = $this->authCustomer();
-        $addressId = $this->createAddressViaApi($tokenA);
-
-        ['token' => $tokenB] = $this->authCustomer();
-
-        $response = $this->graphQL($this->tokenAddressQuery('readCustomerAddressToken', $addressId), [], ['Authorization' => 'Bearer '.$tokenB]);
-
-        $response->assertOk();
-
-        expect($response->json('errors'))->not->toBeEmpty()
-            ->and($response->json('data.readCustomerAddressToken'))->toBeNull();
-    }
-
-    /**
-     * The readCustomerAddressToken query refuses a guest.
-     */
-    public function test_read_customer_address_token_requires_authentication(): void
+    public function test_customer_address_query_by_numeric_id_requires_authentication(): void
     {
         ['token' => $token] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($token);
 
-        $response = $this->graphQL($this->tokenAddressQuery('readCustomerAddressToken', $addressId));
+        $response = $this->graphQL($this->addressQuery('customerAddress', $addressId));
 
         $response->assertOk();
 
         expect($response->json('errors'))->not->toBeEmpty()
-            ->and($response->json('data.readCustomerAddressToken'))->toBeNull();
+            ->and($response->json('data.customerAddress'))->toBeNull();
     }
 
     /**
@@ -592,27 +573,27 @@ class CustomerAddressTest extends GraphQLTestCase
         ['token' => $token] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($token);
 
-        $response = $this->graphQL($this->tokenAddressQuery('collectionCustomerAddressToken', $addressId), [], ['Authorization' => 'Bearer '.$token]);
+        $response = $this->graphQL($this->addressQuery('collectionCustomerAddressToken', $addressId), [], ['Authorization' => 'Bearer '.$token]);
 
         expect($response->json('errors.0.message'))->toContain('collectionCustomerAddressToken')
             ->and($response->json('data'))->toBeNull();
     }
 
     // ============================================================================
-    // Token Address Mutations
+    // Address Mutations
     // ============================================================================
 
     /**
-     * The createCustomerAddressToken mutation stores a new address for the customer.
+     * The createCustomerAddress mutation stores a new address for the customer.
      */
-    public function test_create_customer_address_token_creates_address(): void
+    public function test_create_customer_address_creates_address(): void
     {
         [
             'customer' => $customer,
             'token' => $token,
         ] = $this->authCustomer();
 
-        $response = $this->graphQL($this->createAddressTokenMutation(), [
+        $response = $this->graphQL($this->createAddressMutation(), [
             'input' => $this->dummyAddressInput([
                 'firstName' => 'Tokened',
                 'city' => 'Token City',
@@ -621,7 +602,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $response->assertOk();
 
-        $data = $response->json('data.createCustomerAddressToken.customerAddressToken');
+        $data = $response->json('data.createCustomerAddress.customerAddress');
 
         expect($response->json('errors'))->toBeNull()
             ->and($data['firstName'])->toBe('Tokened')
@@ -637,14 +618,14 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * The createCustomerAddressToken mutation updates the customer's own address when an addressId is sent.
+     * The updateCustomerAddress mutation changes only the fields it is sent.
      */
-    public function test_create_customer_address_token_updates_own_address(): void
+    public function test_update_customer_address_updates_own_address(): void
     {
         ['token' => $token] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($token, ['city' => 'Before']);
 
-        $response = $this->graphQL($this->createAddressTokenMutation(), [
+        $response = $this->graphQL($this->updateAddressMutation(), [
             'input' => [
                 'addressId' => $addressId,
                 'city' => 'After',
@@ -654,7 +635,7 @@ class CustomerAddressTest extends GraphQLTestCase
         $response->assertOk();
 
         expect($response->json('errors'))->toBeNull()
-            ->and($response->json('data.createCustomerAddressToken.customerAddressToken.city'))->toBe('After');
+            ->and($response->json('data.updateCustomerAddress.customerAddress.city'))->toBe('After');
 
         $this->assertDatabaseHas('addresses', [
             'id' => $addressId,
@@ -663,16 +644,16 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * The createCustomerAddressToken mutation refuses to update another customer's address.
+     * The updateCustomerAddress mutation refuses another customer's address.
      */
-    public function test_create_customer_address_token_refuses_another_customers_address(): void
+    public function test_update_customer_address_refuses_another_customers_address(): void
     {
         ['token' => $tokenA] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($tokenA, ['city' => 'Untouched']);
 
         ['token' => $tokenB] = $this->authCustomer();
 
-        $response = $this->graphQL($this->createAddressTokenMutation(), [
+        $response = $this->graphQL($this->updateAddressMutation(), [
             'input' => [
                 'addressId' => $addressId,
                 'city' => 'Hijacked',
@@ -690,11 +671,27 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * The createCustomerAddressToken mutation refuses a guest.
+     * The updateCustomerAddress mutation requires the address id.
      */
-    public function test_create_customer_address_token_requires_authentication(): void
+    public function test_update_customer_address_requires_the_address_id(): void
     {
-        $response = $this->graphQL($this->createAddressTokenMutation(), [
+        ['token' => $token] = $this->authCustomer();
+
+        $response = $this->graphQL($this->updateAddressMutation(), [
+            'input' => ['city' => 'Nowhere'],
+        ], ['Authorization' => 'Bearer '.$token]);
+
+        expect($response->json('errors'))->not->toBeEmpty();
+
+        $this->assertDatabaseMissing('addresses', ['city' => 'Nowhere']);
+    }
+
+    /**
+     * The createCustomerAddress mutation refuses a guest.
+     */
+    public function test_create_customer_address_requires_authentication(): void
+    {
+        $response = $this->graphQL($this->createAddressMutation(), [
             'input' => $this->dummyAddressInput(['firstName' => 'GuestTokenAddress']),
         ]);
 
@@ -706,16 +703,16 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * The createCustomerAddressToken mutation rejects an address without its required fields.
+     * The createCustomerAddress mutation rejects an address without its required fields.
      */
-    public function test_create_customer_address_token_rejects_missing_required_fields(): void
+    public function test_create_customer_address_rejects_missing_required_fields(): void
     {
         [
             'customer' => $customer,
             'token' => $token,
         ] = $this->authCustomer();
 
-        $response = $this->graphQL($this->createAddressTokenMutation(), [
+        $response = $this->graphQL($this->createAddressMutation(), [
             'input' => ['firstName' => 'Incomplete'],
         ], ['Authorization' => 'Bearer '.$token]);
 
@@ -730,44 +727,37 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * The createDeleteCustomerAddressToken mutation deletes the customer's own address.
+     * The deleteCustomerAddress mutation deletes the customer's own address and returns its id.
      */
-    public function test_create_delete_customer_address_token_deletes_own_address(): void
+    public function test_delete_customer_address_deletes_own_address(): void
     {
         ['token' => $token] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($token, ['firstName' => 'Doomed']);
 
-        $response = $this->graphQL($this->deleteAddressTokenMutation(), [
-            'input' => [
-                'id' => (string) $addressId,
-                'addressId' => $addressId,
-            ],
+        $response = $this->graphQL($this->deleteAddressMutation(), [
+            'input' => ['addressId' => $addressId],
         ], ['Authorization' => 'Bearer '.$token]);
 
         $response->assertOk();
 
         expect($response->json('errors'))->toBeNull()
-            ->and($response->json('data.createDeleteCustomerAddressToken.customerAddressToken.addressId'))->toBe($addressId)
-            ->and($response->json('data.createDeleteCustomerAddressToken.customerAddressToken.firstName'))->toBe('Doomed');
+            ->and($response->json('data.deleteCustomerAddress.customerAddress.id'))->toBe((string) $addressId);
 
         $this->assertDatabaseMissing('addresses', ['id' => $addressId]);
     }
 
     /**
-     * The createDeleteCustomerAddressToken mutation refuses another customer's address.
+     * The deleteCustomerAddress mutation refuses another customer's address.
      */
-    public function test_create_delete_customer_address_token_refuses_another_customers_address(): void
+    public function test_delete_customer_address_refuses_another_customers_address(): void
     {
         ['token' => $tokenA] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($tokenA);
 
         ['token' => $tokenB] = $this->authCustomer();
 
-        $response = $this->graphQL($this->deleteAddressTokenMutation(), [
-            'input' => [
-                'id' => (string) $addressId,
-                'addressId' => $addressId,
-            ],
+        $response = $this->graphQL($this->deleteAddressMutation(), [
+            'input' => ['addressId' => $addressId],
         ], ['Authorization' => 'Bearer '.$tokenB]);
 
         $response->assertOk();
@@ -778,18 +768,15 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * The createDeleteCustomerAddressToken mutation refuses a guest.
+     * The deleteCustomerAddress mutation refuses a guest.
      */
-    public function test_create_delete_customer_address_token_requires_authentication(): void
+    public function test_delete_customer_address_requires_authentication(): void
     {
         ['token' => $token] = $this->authCustomer();
         $addressId = $this->createAddressViaApi($token);
 
-        $response = $this->graphQL($this->deleteAddressTokenMutation(), [
-            'input' => [
-                'id' => (string) $addressId,
-                'addressId' => $addressId,
-            ],
+        $response = $this->graphQL($this->deleteAddressMutation(), [
+            'input' => ['addressId' => $addressId],
         ]);
 
         $response->assertOk();
@@ -841,9 +828,9 @@ class CustomerAddressTest extends GraphQLTestCase
     private function createAddressViaApi(string $token, array $input = []): int
     {
         $mutation = <<<'GQL'
-            mutation createAddress($input: createAddUpdateCustomerAddressInput!) {
-              createAddUpdateCustomerAddress(input: $input) {
-                addUpdateCustomerAddress {
+            mutation createAddress($input: createCustomerAddressInput!) {
+              createCustomerAddress(input: $input) {
+                customerAddress {
                   id
                   addressId
                   firstName
@@ -859,7 +846,7 @@ class CustomerAddressTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createAddUpdateCustomerAddress.addUpdateCustomerAddress');
+        $data = $response->json('data.createCustomerAddress.customerAddress');
         $this->assertNotNull($data, 'Address creation response is null');
 
         return (int) ($data['addressId'] ?? $data['id']);
@@ -882,9 +869,9 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * Build a token address query selecting the id, and any extra fields, of the given address.
+     * Build an address query selecting the id, and any extra fields, of the given address by its numeric id.
      */
-    private function tokenAddressQuery(string $operation, int $addressId, string $fields = ''): string
+    private function addressQuery(string $operation, int $addressId, string $fields = ''): string
     {
         return <<<GQL
             query {
@@ -897,14 +884,14 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * Build the createCustomerAddressToken mutation.
+     * Build the createCustomerAddress mutation.
      */
-    private function createAddressTokenMutation(): string
+    private function createAddressMutation(): string
     {
         return <<<'GQL'
-            mutation createAddressToken($input: createCustomerAddressTokenInput!) {
-              createCustomerAddressToken(input: $input) {
-                customerAddressToken {
+            mutation createAddress($input: createCustomerAddressInput!) {
+              createCustomerAddress(input: $input) {
+                customerAddress {
                   addressId
                   firstName
                   city
@@ -915,16 +902,33 @@ class CustomerAddressTest extends GraphQLTestCase
     }
 
     /**
-     * Build the createDeleteCustomerAddressToken mutation.
+     * Build the updateCustomerAddress mutation.
      */
-    private function deleteAddressTokenMutation(): string
+    private function updateAddressMutation(): string
     {
         return <<<'GQL'
-            mutation deleteAddressToken($input: createDeleteCustomerAddressTokenInput!) {
-              createDeleteCustomerAddressToken(input: $input) {
-                customerAddressToken {
+            mutation updateAddress($input: updateCustomerAddressInput!) {
+              updateCustomerAddress(input: $input) {
+                customerAddress {
                   addressId
                   firstName
+                  city
+                }
+              }
+            }
+        GQL;
+    }
+
+    /**
+     * Build the deleteCustomerAddress mutation, whose payload carries only the deleted address id.
+     */
+    private function deleteAddressMutation(): string
+    {
+        return <<<'GQL'
+            mutation deleteAddress($input: deleteCustomerAddressInput!) {
+              deleteCustomerAddress(input: $input) {
+                customerAddress {
+                  id
                 }
               }
             }

@@ -10,6 +10,12 @@ abstract class AdminAuthTokenResponse
     use AcceptsCamelCaseWrites;
 
     /**
+     * The session id, or 0 before a two-factor login has a session, as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = 0;
+
+    /**
      * The token type to send in the Authorization header.
      */
     #[ApiProperty(writable: false, example: 'Bearer')]

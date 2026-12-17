@@ -30,7 +30,7 @@ use Webkul\BagistoApi\State\ImageSearchProcessor;
             ],
             openapi: new Model\Operation(
                 tags: ['Search'],
-                summary: 'Search products by image',
+                summary: 'Search Products by Image',
                 description: 'Uploads an image and returns its stored URL plus search keywords. When Magic AI and its storefront image search are both enabled, the keywords come from Magic AI and `engine` is `ai`; otherwise `keywords` is empty and `engine` is `tensorflow`, telling the client to run its own TensorFlow search on `imageUrl`. Send `multipart/form-data` with an `image` field; the GraphQL mutation accepts the same image base64-encoded. Needs the storefront key; no customer login. Limited to 10 requests a minute per IP address.',
                 requestBody: new Model\RequestBody(
                     required: true,

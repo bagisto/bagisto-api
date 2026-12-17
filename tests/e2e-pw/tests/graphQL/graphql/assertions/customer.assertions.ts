@@ -7,9 +7,9 @@ import { expect } from '@playwright/test';
  */
 export const assertCustomerProfileResponse = (body: any) => {
   expect(body).toHaveProperty('data');
-  expect(body.data).toHaveProperty('readCustomerProfile');
+  expect(body.data).toHaveProperty('customerProfile');
   
-  const profile = body.data.readCustomerProfile;
+  const profile = body.data.customerProfile;
   
   if (profile) {
     // Validate required fields
@@ -63,7 +63,7 @@ export const assertCustomerProfileResponse = (body: any) => {
  */
 export const assertCustomerProfileNotFound = (body: any) => {
   expect(body).toHaveProperty('data');
-  expect(body.data.readCustomerProfile).toBeNull();
+  expect(body.data.customerProfile).toBeNull();
   
   console.log('\n===== CUSTOMER PROFILE NOT FOUND =====\n');
 };

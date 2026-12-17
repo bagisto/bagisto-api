@@ -4,7 +4,7 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductCopyInput;
@@ -17,16 +17,20 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCopyProcessor;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/catalog/products/{sourceId}/copy',
+            uriTemplate: '/catalog/products/{id}/copy',
+            uriVariables: [
+                'id' => new Link(fromClass: AdminCatalogProduct::class),
+            ],
+            read: false,
             input: AdminCatalogProductCopyInput::class,
             processor: AdminCatalogProductCopyProcessor::class,
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Copy a catalog product',
-                description: 'Duplicates an existing product across all attribute_values, images, inventories, categories and customer_group_prices. Refuses variants (parent_id != null) with HTTP 422. Mirrors Bagisto monolith ProductController::copy. Fires catalog.product.create.before and catalog.product.create.after.',
+                summary: 'Copy a Catalog Product',
+                description: 'Duplicates an existing product across all attribute_values, images, inventories, categories and customer_group_prices. Refuses variants (parent_id != null) with `422`. Fires catalog.product.create.before and catalog.product.create.after.',
                 parameters: [
-                    new Model\Parameter('sourceId', 'path', 'ID of the product to copy', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('id', 'path', 'ID of the product to copy', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: false,
@@ -63,14 +67,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCopyProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCatalogProductCopyInput::class,
-            processor: AdminCatalogProductCopyProcessor::class,
-            description: 'Copy a catalog product. Becomes createAdminCatalogProductCopy in GraphQL.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCatalogProductCopy
 {

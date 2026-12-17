@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Tokenul de autentificare este obligatoriu',
             'invalid-token' => 'Token de autentificare invalid sau expirat',
             'unauthorized-access' => 'Acces neautorizat la coș',
-            'authenticated-only' => 'Doar utilizatorii autentificați își pot prelua coșurile',
             'merge-requires-auth' => 'Îmbinarea coșului de vizitator necesită autentificare',
             'unknown-operation' => 'Operațiune necunoscută asupra coșului',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Această metodă de plată nu acceptă moneda magazinului. Monede acceptate: :currencies.',
             'payment-method-mismatch' => 'Metoda de plată nu corespunde celei salvate în coș.',
             'payment-initiation-failed' => 'Plata nu a putut fi inițiată. Încercați din nou sau alegeți altă metodă de plată.',
-            'paypal-smart-button-payment-flow' => 'Plățile PayPal Smart Button se inițiază cu checkout-payments/initiate și se confirmă cu checkout-payments/confirm, nu se plasează direct.',
+            'paypal-smart-button-payment-flow' => 'Plățile PayPal Smart Button se inițiază cu cart/payments/initiate și se confirmă cu cart/payments/confirm, nu se plasează direct.',
             'payment-reference-not-found' => 'Nu a fost găsită nicio plată pentru această referință.',
             'payment-reference-required' => 'Trimiteți referința returnată la inițierea plății.',
             'payment-no-confirmation' => 'Metoda de plată selectată nu necesită confirmare.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'Tabloul "order" este obligatoriu și nu trebuie să fie gol.',
                 'order-invalid' => 'Fiecare intrare din "order" trebuie să fie un obiect cu id și position.',
                 'id-not-on-product' => 'Imaginea :id nu aparține acestui produs.',
-                'graphql-upload-unsupported' => 'Încărcarea imaginilor prin GraphQL nu este acceptată. Folosiți POST /api/admin/catalog/products/{productId}/images cu multipart/form-data.',
+                'graphql-upload-unsupported' => 'Încărcarea imaginilor prin GraphQL nu este acceptată. Folosiți POST /api/admin/catalog/products/{product_id}/images cu multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'Nu aveți permisiunea de a gestiona videoclipurile produselor.',
                 'upload-failed' => 'Încărcarea videoclipului produsului a eșuat.',
                 'delete-failed' => 'Ștergerea videoclipului produsului a eșuat.',
-                'graphql-upload-unsupported' => 'Încărcarea videoclipurilor prin GraphQL nu este acceptată. Folosiți POST /api/admin/catalog/products/{productId}/videos cu multipart/form-data.',
+                'graphql-upload-unsupported' => 'Încărcarea videoclipurilor prin GraphQL nu este acceptată. Folosiți POST /api/admin/catalog/products/{product_id}/videos cu multipart/form-data.',
             ],
 
             'inventory' => [

@@ -28,8 +28,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: API Tokens'],
-                summary: 'List API tokens',
-                description: 'The API tokens server integrations use, newest first, revoked and expired ones included. Requires `settings.api.tokens`; without `settings.api.tokens.manage_others` only the caller\'s own tokens are listed. The token string itself is never returned, only its last characters (`tokenPreview`). API tokens are created in the admin panel or with `php artisan bagisto-api:api-token:create`.',
+                summary: 'List API Tokens',
+                description: 'The API tokens server integrations use, newest first, revoked and expired ones included. Requires the `settings.api.tokens` permission; without `settings.api.tokens.manage_others` only the caller\'s own tokens are listed. The token string itself is never returned, only its last characters (`tokenPreview`). API tokens are created in the admin panel or with `php artisan bagisto-api:api-token:create`.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page (1-based).', false, schema: [
                         'type' => 'integer',
@@ -61,7 +61,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: API Tokens'],
-                summary: 'API token detail',
+                summary: 'Get an API Token',
                 description: 'One API token, with where it was last used from and the addresses its domain last resolved to. Requires `settings.api.tokens`, and `settings.api.tokens.manage_others` for a token of another admin.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'API token ID.', true, schema: [
@@ -83,7 +83,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
             read: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: API Tokens'],
-                summary: 'Revoke an API token',
+                summary: 'Revoke an API Token',
                 description: 'Revokes the API token; its next request is answered with `401` and `api_token_revoked`. The token stays in the list for the audit trail. Requires `settings.api.tokens.delete`, and `settings.api.tokens.manage_others` for a token of another admin.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'API token ID.', true, schema: [
@@ -120,7 +120,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
             input: AdminSettingsApiTokenRevokeInput::class,
             processor: AdminSettingsApiTokenProcessor::class,
             read: false,
-            description: 'Revoke an API token. Becomes deleteAdminApiToken; requires settings.api.tokens.delete.',
+            description: 'Revoke an API token. Requires settings.api.tokens.delete.',
         ),
     ],
 )]

@@ -36,7 +36,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Themes'],
-                summary: 'Create a theme customization',
+                summary: 'Create a Theme Customization',
                 description: 'Step-1 create: name, sort_order, type, channel_id, theme_code. Per-locale `options` are configured via PUT.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -96,7 +96,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Themes'],
-                summary: 'Update a theme customization',
+                summary: 'Update a Theme Customization',
                 description: 'Updates a theme customization. Pass `locale` + `options` to write per-locale options.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Theme customization ID.', true, schema: ['type' => 'integer']),
@@ -142,7 +142,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Themes'],
-                summary: 'Delete a theme customization',
+                summary: 'Delete a Theme Customization',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Theme customization ID.', true, schema: ['type' => 'integer']),
                 ],
@@ -159,7 +159,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Themes'],
-                summary: 'Theme customization detail',
+                summary: 'Get a Theme Customization',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Theme customization ID.', true, schema: ['type' => 'integer']),
                 ],
@@ -176,8 +176,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Themes'],
-                summary: 'List theme customizations',
-                description: 'Paginated, filterable, sortable list of theme customizations. Returns the standard { data, meta } admin envelope.',
+                summary: 'List Theme Customizations',
+                description: 'Paginated, filterable, sortable list of theme customizations. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -196,7 +196,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
                     ]),
                 ],
                 responses: [
-                    '200' => new Model\Response(description: 'Paginated list in the { data, meta } envelope.'),
+                    '200' => new Model\Response(description: 'Paginated list in a `{ data, meta }` envelope.'),
                 ],
             ),
         ),
@@ -214,7 +214,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin settings theme customizations listing (cursor pagination).',
+            description: 'Lists the theme customizations with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsThemeItemProvider::class,
@@ -224,19 +224,19 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
             name: 'create',
             input: AdminSettingsThemeCreateInput::class,
             processor: AdminSettingsThemeProcessor::class,
-            description: 'Create a theme customization. Becomes createAdminSettingsTheme.',
+            description: 'Create a theme customization.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsThemeUpdateInput::class,
             processor: AdminSettingsThemeProcessor::class,
-            description: 'Update a theme customization. Becomes updateAdminSettingsTheme.',
+            description: 'Update a theme customization.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsThemeUpdateInput::class,
             processor: AdminSettingsThemeProcessor::class,
-            description: 'Delete a theme customization. Becomes deleteAdminSettingsTheme.',
+            description: 'Delete a theme customization.',
         ),
     ],
 )]

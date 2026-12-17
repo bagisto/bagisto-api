@@ -75,7 +75,7 @@ class OrderDetailInvoice
     public ?string $transactionId = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $createdAt = null;
 }

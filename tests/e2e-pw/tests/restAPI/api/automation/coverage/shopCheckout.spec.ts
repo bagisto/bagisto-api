@@ -118,7 +118,7 @@ test.describe('shop checkout payment initiate rest api', () => {
 
     await choosePaymentMethod(request, customer.token, 'stripe');
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_INITIATE, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_INITIATE, {
       method: 'POST',
       data: {},
       headers: bearer(customer.token),
@@ -136,7 +136,7 @@ test.describe('shop checkout payment initiate rest api', () => {
   test('should refuse to start a payment for a cart paying offline', async ({ request }) => {
     const token = await prepareOfflinePaymentCart(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_INITIATE, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_INITIATE, {
       method: 'POST',
       data: {},
       headers: bearer(token),
@@ -146,7 +146,7 @@ test.describe('shop checkout payment initiate rest api', () => {
   });
 
   test('should refuse to start a payment without a bearer token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_INITIATE, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_INITIATE, {
       method: 'POST',
       data: {},
     });
@@ -155,7 +155,7 @@ test.describe('shop checkout payment initiate rest api', () => {
   });
 
   test('should refuse to start a payment for an unknown cart token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_INITIATE, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_INITIATE, {
       method: 'POST',
       data: {},
       headers: bearer(randomUuid()),
@@ -169,7 +169,7 @@ test.describe('shop checkout payment confirm rest api', () => {
   test('should refuse to confirm a cart paying offline', async ({ request }) => {
     const token = await prepareOfflinePaymentCart(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_CONFIRM, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_CONFIRM, {
       method: 'POST',
       data: {},
       headers: bearer(token),
@@ -179,7 +179,7 @@ test.describe('shop checkout payment confirm rest api', () => {
   });
 
   test('should refuse a confirmation without a bearer token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_CONFIRM, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_CONFIRM, {
       method: 'POST',
       data: { sessionId: `cs_test_${uniqueSuffix()}` },
     });
@@ -188,7 +188,7 @@ test.describe('shop checkout payment confirm rest api', () => {
   });
 
   test('should refuse a confirmation for an unknown cart token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_CONFIRM, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_CONFIRM, {
       method: 'POST',
       data: { sessionId: `cs_test_${uniqueSuffix()}` },
       headers: bearer(randomUuid()),
@@ -200,7 +200,7 @@ test.describe('shop checkout payment confirm rest api', () => {
   test('should reject a session that stripe does not report as paid', async ({ request }) => {
     const guest = await createGuestCart(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENTS_CONFIRM, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENTS_CONFIRM, {
       method: 'POST',
       data: { sessionId: `cs_test_${uniqueSuffix()}` },
       headers: bearer(guest.token),

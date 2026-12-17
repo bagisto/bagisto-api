@@ -16,7 +16,7 @@ class ConfigurationTest extends AdminApiTestCase
 
         $query = <<<'GQL'
             query {
-              menuAdminConfigurationMenu {
+              adminConfigurationMenu {
                 slug
                 tree
               }
@@ -28,7 +28,7 @@ class ConfigurationTest extends AdminApiTestCase
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
 
-        $data = $response->json('data.menuAdminConfigurationMenu');
+        $data = $response->json('data.adminConfigurationMenu');
         expect($data)->not->toBeNull();
         expect($data['slug'])->toBeNull();
         expect($data['tree'])->toBeArray();
@@ -46,7 +46,7 @@ class ConfigurationTest extends AdminApiTestCase
 
         $query = <<<'GQL'
             query Q($slug: String) {
-              menuAdminConfigurationMenu(slug: $slug) {
+              adminConfigurationMenu(slug: $slug) {
                 slug
                 tree
               }
@@ -58,7 +58,7 @@ class ConfigurationTest extends AdminApiTestCase
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
 
-        $data = $response->json('data.menuAdminConfigurationMenu');
+        $data = $response->json('data.adminConfigurationMenu');
         expect($data)->not->toBeNull();
         expect($data['slug'])->toBe('sales.order_settings');
         expect($data['tree'])->toBeArray();
@@ -74,7 +74,7 @@ class ConfigurationTest extends AdminApiTestCase
 
         $query = <<<'GQL'
             query {
-              listAdminConfigurationSlug {
+              adminConfigurationSlugs {
                 slugs
               }
             }
@@ -85,7 +85,7 @@ class ConfigurationTest extends AdminApiTestCase
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
 
-        $data = $response->json('data.listAdminConfigurationSlug');
+        $data = $response->json('data.adminConfigurationSlugs');
         expect($data)->not->toBeNull();
         expect($data['slugs'])->toBeArray();
         expect($data['slugs'])->not->toBeEmpty();
@@ -99,7 +99,7 @@ class ConfigurationTest extends AdminApiTestCase
      */
     public function test_slugs_query_requires_authentication(): void
     {
-        $query = 'query { listAdminConfigurationSlug { slugs } }';
+        $query = 'query { adminConfigurationSlugs { slugs } }';
         $response = $this->adminGraphQL($query);
         expect($response->json('errors'))->not->toBeNull();
     }
@@ -161,9 +161,9 @@ class ConfigurationTest extends AdminApiTestCase
         DB::table('core_config')->where('code', 'sales.order_settings.reorder.admin')->delete();
 
         $mutation = <<<'GQL'
-            mutation M($input: createAdminConfigurationUpdateInput!) {
-              createAdminConfigurationUpdate(input: $input) {
-                adminConfigurationUpdate {
+            mutation M($input: updateAdminConfigurationInput!) {
+              updateAdminConfiguration(input: $input) {
+                adminConfiguration {
                   slug
                   success
                 }
@@ -197,9 +197,9 @@ class ConfigurationTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $mutation = <<<'GQL'
-            mutation M($input: createAdminConfigurationUpdateInput!) {
-              createAdminConfigurationUpdate(input: $input) {
-                adminConfigurationUpdate { slug }
+            mutation M($input: updateAdminConfigurationInput!) {
+              updateAdminConfiguration(input: $input) {
+                adminConfiguration { slug }
               }
             }
         GQL;
@@ -223,9 +223,9 @@ class ConfigurationTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $mutation = <<<'GQL'
-            mutation M($input: createAdminConfigurationUpdateInput!) {
-              createAdminConfigurationUpdate(input: $input) {
-                adminConfigurationUpdate { slug }
+            mutation M($input: updateAdminConfigurationInput!) {
+              updateAdminConfiguration(input: $input) {
+                adminConfiguration { slug }
               }
             }
         GQL;
@@ -250,9 +250,9 @@ class ConfigurationTest extends AdminApiTestCase
     public function test_update_requires_authentication(): void
     {
         $mutation = <<<'GQL'
-            mutation M($input: createAdminConfigurationUpdateInput!) {
-              createAdminConfigurationUpdate(input: $input) {
-                adminConfigurationUpdate { slug }
+            mutation M($input: updateAdminConfigurationInput!) {
+              updateAdminConfiguration(input: $input) {
+                adminConfiguration { slug }
               }
             }
         GQL;

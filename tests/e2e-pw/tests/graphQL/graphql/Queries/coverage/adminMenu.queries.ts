@@ -1,14 +1,14 @@
 export const ADMIN_MENU_COVERAGE_QUERY = `
-  query getAdminMenu {
-    getAdminMenu {
+  query adminMenu {
+    adminMenu {
       tree
     }
   }
 `;
 
 export const ADMIN_PERMISSIONS_COVERAGE_QUERY = `
-  query getAdminPermissions {
-    getAdminPermissions {
+  query adminPermissions {
+    adminPermissions {
       permissionType
       permissions
     }
@@ -16,16 +16,16 @@ export const ADMIN_PERMISSIONS_COVERAGE_QUERY = `
 `;
 
 export const ADMIN_CONFIGURATION_SLUGS_COVERAGE_QUERY = `
-  query listAdminConfigurationSlug {
-    listAdminConfigurationSlug {
+  query adminConfigurationSlugs {
+    adminConfigurationSlugs {
       slugs
     }
   }
 `;
 
 export const ADMIN_CONFIGURATION_SLUGS_UNKNOWN_FIELD_QUERY = `
-  query listAdminConfigurationSlug {
-    listAdminConfigurationSlug {
+  query adminConfigurationSlugs {
+    adminConfigurationSlugs {
       slugs
       sections
     }

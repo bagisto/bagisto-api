@@ -27,7 +27,7 @@ class SecurityHeaders
     }
 
     /**
-     * Whether api request.
+     * Tell whether the request is for the API.
      */
     private function isApiRequest(Request $request): bool
     {
@@ -35,7 +35,7 @@ class SecurityHeaders
     }
 
     /**
-     * Add security headers.
+     * Add the security headers to the response.
      */
     private function addSecurityHeaders($response): void
     {
@@ -58,7 +58,7 @@ class SecurityHeaders
     }
 
     /**
-     * Should use hsts.
+     * Tell whether the response should carry Strict-Transport-Security.
      */
     private function shouldUseHSTS(): bool
     {
@@ -67,7 +67,7 @@ class SecurityHeaders
     }
 
     /**
-     * Get cspheader.
+     * The Content-Security-Policy header value, from the configuration or the default.
      */
     private function getCSPHeader(): string
     {
@@ -75,7 +75,7 @@ class SecurityHeaders
             ."script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
             ."style-src 'self' 'unsafe-inline'; "
             ."img-src 'self' data: https:; "
-            ."font-src 'self'; "
+            ."font-src 'self' data:; "
             ."connect-src 'self'; "
             ."frame-ancestors 'none'; "
             ."base-uri 'self'; "

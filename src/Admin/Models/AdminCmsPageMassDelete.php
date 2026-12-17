@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCmsPageMassDeleteInput;
@@ -21,9 +20,9 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageMassDeleteProcessor;
             processor: AdminCmsPageMassDeleteProcessor::class,
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin CMS'],
-                summary: 'Mass delete CMS pages',
-                description: 'Deletes a batch of CMS pages. Non-existent IDs are silently skipped (mirrors monolith).',
+                tags: ['Admin CMS: Pages'],
+                summary: 'Mass Delete CMS Pages',
+                description: 'Deletes a batch of CMS pages. Non-existent IDs are silently skipped.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -60,14 +59,7 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCmsPageMassDeleteInput::class,
-            processor: AdminCmsPageMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of CMS pages. Becomes createAdminCmsPageMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCmsPageMassDelete
 {

@@ -16,11 +16,11 @@ use Webkul\BookingProduct\Models\BookingProductTableSlot as BaseModel;
     operations: [
         new Get(openapi: new Operation(
             tags: ['Product Types'],
-            summary: 'Get a table-type booking slot config by ID',
-            description: 'Public endpoint. Returns the table-type booking slot configuration for the given ID.',
+            summary: 'Get a Table-Type Booking Slot Config by ID',
+            description: 'Returns the table-type booking slot configuration for the given ID.',
             responses: [
                 '200' => new Response(
-                    description: 'Table-type booking slot config',
+                    description: 'Table-type booking slot config.',
                     content: new \ArrayObject([
                         'application/json' => [
                             'example' => [
@@ -44,11 +44,11 @@ use Webkul\BookingProduct\Models\BookingProductTableSlot as BaseModel;
         )),
         new GetCollection(openapi: new Operation(
             tags: ['Product Types'],
-            summary: 'List table-type booking slot configs',
-            description: 'Public endpoint. Returns all table-type booking slot configurations.',
+            summary: 'List Table-Type Booking Slot Configs',
+            description: 'Returns all table-type booking slot configurations.',
             responses: [
                 '200' => new Response(
-                    description: 'List of table-type booking slot configs',
+                    description: 'List of table-type booking slot configs.',
                     content: new \ArrayObject([
                         'application/json' => [
                             'example' => [

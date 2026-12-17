@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionPublishInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionPublishProcessor;
             processor: AdminAppearanceSectionPublishProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Publish staged section edits',
-                description: 'Makes every staged draft (content, status and order) of the theme\'s sections on one channel live on the storefront, and returns the IDs of the sections published. An unknown theme is a 404.',
+                summary: 'Publish Staged Section Edits',
+                description: 'Makes every staged draft (content, status and order) of the theme\'s sections on one channel live on the storefront, and returns the IDs of the sections published. An unknown theme answers `404`.',
                 parameters: [
                     new Model\Parameter('code', 'path', 'Theme code', true, schema: [
                         'type' => 'string',
@@ -71,13 +70,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionPublishProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminAppearanceSectionPublishInput::class,
-            processor: AdminAppearanceSectionPublishProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminAppearanceSectionPublish
 {
@@ -88,6 +81,12 @@ class AdminAppearanceSectionPublish
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?string $theme_code = null;
+
+    /**
+     * The theme code again, which names the theme as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?string $code = null;
 
     /**
      * The channel id.

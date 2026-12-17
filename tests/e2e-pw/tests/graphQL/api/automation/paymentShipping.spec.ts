@@ -3,7 +3,7 @@ import { getGuestCartHeaders } from '../../config/auth';
 import { GET_CHECKOUT_ADDRESSES } from '../../graphql/Queries/checkout.queries';
 import { SHOP_CART_QUERIES } from '../../graphql/Queries/coverage/shopCart.queries';
 import { sendGraphQLRequest } from '../../graphql/helpers/graphqlClient';
-import { expectConnection, graphQLErrorMessages } from '../../graphql/helpers/testSupport';
+import { graphQLErrorMessages } from '../../graphql/helpers/testSupport';
 import {
   SHOP_CART_OFFLINE_PAYMENT_METHODS,
   addCartLine,
@@ -26,9 +26,9 @@ const MESSAGES = {
 };
 
 const SAVE_ADDRESS = `
-  mutation createCheckoutAddress($input: createCheckoutAddressInput!) {
-    createCheckoutAddress(input: $input) {
-      checkoutAddress {
+  mutation saveAddressCart($input: saveAddressCartInput!) {
+    saveAddressCart(input: $input) {
+      cart {
         success
         billingFirstName
         billingEmail
@@ -44,9 +44,9 @@ const SAVE_ADDRESS = `
 `;
 
 const SAVE_SHIPPING_METHOD = `
-  mutation createCheckoutShippingMethod($shippingMethod: String!) {
-    createCheckoutShippingMethod(input: { shippingMethod: $shippingMethod }) {
-      checkoutShippingMethod {
+  mutation setShippingMethodCart($shippingMethod: String!) {
+    setShippingMethodCart(input: { shippingMethod: $shippingMethod }) {
+      cart {
         success
         message
       }
@@ -55,9 +55,9 @@ const SAVE_SHIPPING_METHOD = `
 `;
 
 const SAVE_PAYMENT_METHOD = `
-  mutation createCheckoutPaymentMethod($paymentMethod: String!) {
-    createCheckoutPaymentMethod(input: { paymentMethod: $paymentMethod }) {
-      checkoutPaymentMethod {
+  mutation setPaymentMethodCart($paymentMethod: String!) {
+    setPaymentMethodCart(input: { paymentMethod: $paymentMethod }) {
+      cart {
         success
         message
       }
@@ -66,9 +66,9 @@ const SAVE_PAYMENT_METHOD = `
 `;
 
 const PLACE_ORDER = `
-  mutation createCheckoutOrder {
-    createCheckoutOrder(input: {}) {
-      checkoutOrder {
+  mutation placeOrderCart {
+    placeOrderCart(input: {}) {
+      cart {
         success
         message
         orderId
@@ -111,14 +111,15 @@ async function customerCartWithAddress(request: APIRequestContext): Promise<Reco
 }
 
 test.describe('payment and shipping methods graphql api tests', () => {
-  test('should get checkout addresses collection for the guest cart', async ({ request }) => {
+  test('should get the checkout addresses of the guest cart', async ({ request }) => {
     const headers = await getGuestCartHeaders(request);
     const response = await sendGraphQLRequest(request, GET_CHECKOUT_ADDRESSES, {}, headers);
     expect(response.status()).toBe(200);
 
     const body = await response.json();
-    const connection = expectConnection(body, 'data.collectionGetCheckoutAddresses');
-    expect(Array.isArray(connection.edges)).toBe(true);
+    expectNoErrors(body);
+    expect(body.data.cartAddress.success).toBe(true);
+    expect(body.data.cartAddress.billingFirstName).toBeNull();
   });
 
   test('should save the checkout address on the customer cart', async ({ request }) => {
@@ -132,7 +133,7 @@ test.describe('payment and shipping methods graphql api tests', () => {
 
     expectNoErrors(body);
 
-    const address = body.data.createCheckoutAddress.checkoutAddress;
+    const address = body.data.saveAddressCart.cart;
 
     expect(address.success).toBe(true);
     expect(address.billingFirstName).toBe(billing.billingFirstName);
@@ -148,29 +149,29 @@ test.describe('payment and shipping methods graphql api tests', () => {
   test('should place an order through the shipping and payment method mutations', async ({ request }) => {
     const headers = await customerCartWithAddress(request);
 
-    const rates = await runGraphQL(request, SHOP_CART_QUERIES.collectionShippingRates, {}, headers);
+    const rates = await runGraphQL(request, SHOP_CART_QUERIES.shippingRates, {}, headers);
     expectNoErrors(rates);
 
-    const shippingMethods: string[] = rates.data.collectionShippingRates.map((rate: any) => rate.method).filter(Boolean);
+    const shippingMethods: string[] = rates.data.shippingRates.map((rate: any) => rate.method).filter(Boolean);
     test.skip(shippingMethods.length === 0, 'no shipping carrier is available for a US address');
 
     const shipping = await runGraphQL(request, SAVE_SHIPPING_METHOD, { shippingMethod: shippingMethods[0] }, headers);
     expectNoErrors(shipping);
-    expect(shipping.data.createCheckoutShippingMethod.checkoutShippingMethod).toEqual({
+    expect(shipping.data.setShippingMethodCart.cart).toEqual({
       success: true,
       message: MESSAGES.SHIPPING_METHOD_SAVED,
     });
 
-    const methods = await runGraphQL(request, SHOP_CART_QUERIES.collectionPaymentMethods, {}, headers);
+    const methods = await runGraphQL(request, SHOP_CART_QUERIES.paymentMethods, {}, headers);
     expectNoErrors(methods);
 
-    const available: string[] = methods.data.collectionPaymentMethods.map((method: any) => method.method);
+    const available: string[] = methods.data.paymentMethods.map((method: any) => method.method);
     const offline = SHOP_CART_OFFLINE_PAYMENT_METHODS.find((code) => available.includes(code));
     test.skip(!offline, `no offline payment method is enabled (available: ${available.join(', ')})`);
 
     const payment = await runGraphQL(request, SAVE_PAYMENT_METHOD, { paymentMethod: offline }, headers);
     expectNoErrors(payment);
-    expect(payment.data.createCheckoutPaymentMethod.checkoutPaymentMethod).toEqual({
+    expect(payment.data.setPaymentMethodCart.cart).toEqual({
       success: true,
       message: MESSAGES.PAYMENT_METHOD_SAVED,
     });
@@ -178,7 +179,7 @@ test.describe('payment and shipping methods graphql api tests', () => {
     const order = await runGraphQL(request, PLACE_ORDER, {}, headers);
     expectNoErrors(order);
 
-    const placed = order.data.createCheckoutOrder.checkoutOrder;
+    const placed = order.data.placeOrderCart.cart;
 
     expect(placed.success).toBe(true);
     expect(placed.message).toBe(MESSAGES.ORDER_PLACED);
@@ -193,7 +194,7 @@ test.describe('payment and shipping methods graphql api tests', () => {
     const body = await runGraphQL(request, SAVE_SHIPPING_METHOD, { shippingMethod: 'unknowncarrier_unknown' }, headers);
 
     expect(graphQLErrorMessages(body)).toEqual([MESSAGES.INVALID_SHIPPING_METHOD]);
-    expect(body.data?.createCheckoutShippingMethod ?? null).toBeNull();
+    expect(body.data?.setShippingMethodCart ?? null).toBeNull();
   });
 
   test('should reject a payment method that is not configured', async ({ request }) => {
@@ -202,7 +203,7 @@ test.describe('payment and shipping methods graphql api tests', () => {
     const body = await runGraphQL(request, SAVE_PAYMENT_METHOD, { paymentMethod: 'unknownpayment' }, headers);
 
     expect(graphQLErrorMessages(body)).toEqual([MESSAGES.INVALID_PAYMENT_METHOD]);
-    expect(body.data?.createCheckoutPaymentMethod ?? null).toBeNull();
+    expect(body.data?.setPaymentMethodCart ?? null).toBeNull();
   });
 
   test('should refuse to place an order for an empty guest cart', async ({ request }) => {
@@ -211,6 +212,6 @@ test.describe('payment and shipping methods graphql api tests', () => {
     const body = await runGraphQL(request, PLACE_ORDER, {}, headers);
 
     expect(graphQLErrorMessages(body)).toEqual([MESSAGES.CART_EMPTY]);
-    expect(body.data?.createCheckoutOrder ?? null).toBeNull();
+    expect(body.data?.placeOrderCart ?? null).toBeNull();
   });
 });

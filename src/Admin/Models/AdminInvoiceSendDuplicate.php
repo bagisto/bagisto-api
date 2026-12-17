@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminInvoiceSendDuplicateInput;
@@ -23,8 +22,8 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceSendDuplicateProcessor;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Invoices'],
-                summary: 'Send a duplicate invoice email',
-                description: 'Emails a copy of the invoice. `email` is optional — defaults to the order\'s customer email. Requires `sales.invoices.view`.',
+                summary: 'Send a Duplicate Invoice Email',
+                description: 'Emails a copy of the invoice. `email` is optional — defaults to the order\'s customer email. Requires the `sales.invoices.view` permission.',
                 requestBody: new Model\RequestBody(
                     required: false,
                     content: new \ArrayObject([
@@ -56,14 +55,7 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceSendDuplicateProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminInvoiceSendDuplicateInput::class,
-            processor: AdminInvoiceSendDuplicateProcessor::class,
-            description: 'Send a duplicate invoice email. Becomes createAdminInvoiceSendDuplicate.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminInvoiceSendDuplicate
 {

@@ -16,15 +16,15 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerCompareItemProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/customers/{customerId}/compare-items',
+            uriTemplate: '/customers/{customer_id}/compare-items',
             provider: AdminCustomerCompareItemProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: "Get a customer's compare list",
-                description: 'The products in the customer\'s compare list. An unknown customer is a 404.',
+                summary: "Get a Customer's Compare List",
+                description: 'The products in the customer\'s compare list. An unknown customer answers `404`.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -65,7 +65,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerCompareItemProvider;
 
             args: ['customerId' => [
                 'type' => 'Int!',
-                'description' => 'Customer ID',
+                'description' => 'Customer ID.',
             ]],
         ),
     ]

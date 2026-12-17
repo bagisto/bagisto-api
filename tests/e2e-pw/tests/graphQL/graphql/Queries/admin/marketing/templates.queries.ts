@@ -1,11 +1,3 @@
-export const ADMIN_TEMPLATES_QUERY = `
-  query adminMarketingTemplates($first: Int, $name: String, $status: String) {
-    adminMarketingTemplates(first: $first, name: $name, status: $status) {
-      edges { node { id _id name status } }
-    }
-  }
-`;
-
 export const ADMIN_TEMPLATE_QUERY = `
   query adminMarketingTemplate($id: ID!) {
     adminMarketingTemplate(id: $id) {
@@ -30,10 +22,3 @@ export const ADMIN_TEMPLATE_UPDATE_MUTATION = `
   }
 `;
 
-export const ADMIN_TEMPLATE_DELETE_MUTATION = `
-  mutation deleteAdminMarketingTemplate($input: deleteAdminMarketingTemplateInput!) {
-    deleteAdminMarketingTemplate(input: $input) {
-      adminMarketingTemplate { id }
-    }
-  }
-`;

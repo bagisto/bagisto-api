@@ -18,6 +18,7 @@ use Webkul\BagistoApi\State\Processor\NewsletterUnsubscriptionProcessor;
 
 #[ApiResource(
     routePrefix: '/api/shop',
+    shortName: 'NewsletterSubscription',
     operations: [
         new Post(
             name: 'createNewsletterSubscription',
@@ -32,11 +33,11 @@ use Webkul\BagistoApi\State\Processor\NewsletterUnsubscriptionProcessor;
             normalizationContext: [
                 'groups' => ['mutation'],
             ],
-            description: 'Subscribe to newsletter',
+            description: 'Subscribe to newsletter.',
             openapi: new Operation(
                 tags: ['Newsletter'],
-                summary: 'Subscribe the authenticated customer to the newsletter',
-                description: 'Requires Bearer token. Creates a newsletter subscription for the authenticated customer on the current channel.',
+                summary: 'Subscribe the Authenticated Customer to the Newsletter',
+                description: 'Creates a newsletter subscription for the authenticated customer on the current channel.',
                 requestBody: new RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -92,7 +93,7 @@ use Webkul\BagistoApi\State\Processor\NewsletterUnsubscriptionProcessor;
             ],
             openapi: new Operation(
                 tags: ['Newsletter'],
-                summary: 'Unsubscribe using a newsletter token',
+                summary: 'Unsubscribe Using a Newsletter Token',
                 description: 'Deletes the newsletter subscription associated with the opaque token. Returns a generic success for unknown tokens.',
                 requestBody: new RequestBody(
                     required: true,
@@ -132,7 +133,24 @@ use Webkul\BagistoApi\State\Processor\NewsletterUnsubscriptionProcessor;
             normalizationContext: [
                 'groups' => ['mutation'],
             ],
-            description: 'Subscribe to newsletter',
+            description: 'Subscribe to newsletter.',
+        ),
+        new Mutation(
+            name: 'unsubscribe',
+            args: [
+                'token' => ['type' => 'String', 'description' => 'The opaque unsubscribe token from the newsletter email.'],
+            ],
+            input: UnsubscribeFromNewsletterInput::class,
+            output: SubscribeToNewsletterOutput::class,
+            processor: NewsletterUnsubscriptionProcessor::class,
+            denormalizationContext: [
+                'allow_extra_attributes' => true,
+                'groups' => ['mutation'],
+            ],
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            description: 'Unsubscribe using the opaque newsletter token. Unknown tokens return generic success.',
         ),
     ]
 )]

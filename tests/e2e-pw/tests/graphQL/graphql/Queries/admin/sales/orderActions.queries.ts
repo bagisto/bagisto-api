@@ -1,58 +1,10 @@
 export const ADMIN_REORDER_MUTATION = `
   mutation adminReorder($orderId: String!) {
-    createAdminReorder(input: { orderId: $orderId }) {
-      adminReorder {
+    reorderAdminOrder(input: { orderId: $orderId }) {
+      adminOrder {
         success
         message
         cartId
-      }
-    }
-  }
-`;
-
-export const ADMIN_CANCEL_ORDER_MUTATION = `
-  mutation adminCancelOrder($orderId: Int!) {
-    createAdminCancelOrder(input: { orderId: $orderId }) {
-      adminCancelOrder {
-        id
-        _id
-        status
-      }
-    }
-  }
-`;
-
-export const ADMIN_ORDER_COMMENTS_QUERY = `
-  query adminOrderComments($first: Int, $after: String, $orderId: Int!) {
-    adminOrderComments(first: $first, after: $after, orderId: $orderId) {
-      edges {
-        node {
-          id
-          _id
-          comment
-          customerNotified
-          createdAt
-        }
-        cursor
-      }
-      pageInfo {
-        endCursor
-        hasNextPage
-      }
-    }
-  }
-`;
-
-export const ADMIN_ORDER_COMMENT_CREATE_MUTATION = `
-  mutation adminOrderCommentCreate($orderId: Int!, $comment: String!, $customerNotified: Boolean) {
-    createAdminOrderComment(
-      input: { orderId: $orderId, comment: $comment, customerNotified: $customerNotified }
-    ) {
-      adminOrderComment {
-        id
-        _id
-        comment
-        customerNotified
       }
     }
   }

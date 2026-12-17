@@ -6,10 +6,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Dto\CancelOrderInput;
+use Webkul\BagistoApi\Dto\CancelOrderOutput;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Models\CancelOrder;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\Sales\Repositories\OrderRepository;
 
@@ -19,28 +19,29 @@ class CancelOrderProcessor implements ProcessorInterface
      * Create a new instance.
      */
     public function __construct(
-        private readonly ProcessorInterface $persistProcessor,
         private readonly OrderRepository $orderRepository,
     ) {}
 
     /**
      * Process the cancel order operation.
      */
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        if ($data instanceof CancelOrderInput) {
-            $this->hydrateInputFromContext($data, $context);
+        $data = $data instanceof CancelOrderInput ? $data : new CancelOrderInput;
 
-            return $this->handleCancel($data);
+        if (isset($uriVariables['id'])) {
+            $data->orderId = (int) $uriVariables['id'];
         }
 
-        return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        $this->hydrateInputFromContext($data, $context);
+
+        return $this->handleCancel($data)->toArray();
     }
 
     /**
      * Cancel the order for the authenticated customer.
      */
-    private function handleCancel(CancelOrderInput $input): CancelOrder
+    private function handleCancel(CancelOrderInput $input): CancelOrderOutput
     {
         $customer = CurrentCustomer::user();
 
@@ -64,21 +65,16 @@ class CancelOrderProcessor implements ProcessorInterface
 
         $order->refresh();
 
-        if ($result) {
-            return new CancelOrder(
-                success: true,
-                message: __('bagistoapi::app.graphql.cancel-order.cancel-success'),
-                orderId: $order->id,
-                status: $order->status,
-            );
-        }
+        $output = new CancelOrderOutput;
+        $output->id = $order->id;
+        $output->success = (bool) $result;
+        $output->message = $result
+            ? __('bagistoapi::app.graphql.cancel-order.cancel-success')
+            : __('bagistoapi::app.graphql.cancel-order.cancel-failed');
+        $output->order_id = $order->id;
+        $output->status = $order->status;
 
-        return new CancelOrder(
-            success: false,
-            message: __('bagistoapi::app.graphql.cancel-order.cancel-failed'),
-            orderId: $order->id,
-            status: $order->status,
-        );
+        return $output;
     }
 
     /**

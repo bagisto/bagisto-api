@@ -4,18 +4,18 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\QueryCollection;
-use Webkul\BagistoApi\State\DefaultChannelProvider;
+use ApiPlatform\Metadata\GraphQl\Query;
+use Webkul\BagistoApi\Resolver\DefaultChannelQueryResolver;
 
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'DefaultChannel',
     operations: [],
     graphQlOperations: [
-        new QueryCollection(
-            name: 'collection',
-            description: 'The store\'s default channel with its locales, currencies, inventory sources and root category, as a connection holding one node (none when no default channel is set). The pagination arguments are ignored. Needs the X-STOREFRONT-KEY header.',
-            provider: DefaultChannelProvider::class,
+        new Query(
+            resolver: DefaultChannelQueryResolver::class,
+            args: [],
+            description: 'The store\'s default channel with its locales, currencies, inventory sources and root category. Takes no arguments.',
         ),
     ],
     normalizationContext: [
@@ -79,7 +79,7 @@ class DefaultChannel
     public ?string $timezone = null;
 
     /**
-     * The is maintenance on.
+     * Whether maintenance mode is on.
      */
     #[ApiProperty(writable: false, readable: true)]
     public ?bool $is_maintenance_on = null;
@@ -103,13 +103,13 @@ class DefaultChannel
     public ?int $base_currency_id = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, readable: true)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, readable: true)]
     public ?string $updated_at = null;
@@ -120,7 +120,6 @@ class DefaultChannel
     #[ApiProperty(writable: false, readable: true)]
     public ?string $maintenance_mode_text = null;
 
-    // Nested relationships
     /**
      * The default locale.
      */

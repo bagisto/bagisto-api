@@ -273,9 +273,10 @@ class AppearanceSectionTest extends AdminApiTestCase
         $section = $this->makeSection();
 
         $mutation = <<<'GQL'
-            mutation saveDraft($input: createAdminAppearanceSectionDraftInput!) {
-              createAdminAppearanceSectionDraft(input: $input) {
-                adminAppearanceSectionDraft {
+            mutation saveDraft($input: saveDraftAdminAppearanceSectionInput!) {
+              saveDraftAdminAppearanceSection(input: $input) {
+                adminAppearanceSection {
+                  id
                   sectionId
                   locale
                   hasDraft
@@ -296,8 +297,9 @@ class AppearanceSectionTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.createAdminAppearanceSectionDraft.adminAppearanceSectionDraft');
+        $node = $response->json('data.saveDraftAdminAppearanceSection.adminAppearanceSection');
 
+        expect($node['id'])->toBe('/api/admin/appearance/sections/'.$section->id);
         expect($node['sectionId'])->toBe($section->id);
         expect($node['hasDraft'])->toBeTrue();
     }
@@ -311,9 +313,9 @@ class AppearanceSectionTest extends AdminApiTestCase
         $section = $this->makeSection(['status' => 1]);
 
         $statusMutation = <<<'GQL'
-            mutation stageStatus($input: createAdminAppearanceSectionStatusInput!) {
-              createAdminAppearanceSectionStatus(input: $input) {
-                adminAppearanceSectionStatus {
+            mutation stageStatus($input: updateStatusAdminAppearanceSectionInput!) {
+              updateStatusAdminAppearanceSection(input: $input) {
+                adminAppearanceSection {
                   sectionId
                   draftStatus
                   hasDraft
@@ -330,9 +332,10 @@ class AppearanceSectionTest extends AdminApiTestCase
         ], $admin)->assertOk();
 
         $publishMutation = <<<'GQL'
-            mutation publish($input: createAdminAppearanceSectionPublishInput!) {
-              createAdminAppearanceSectionPublish(input: $input) {
-                adminAppearanceSectionPublish {
+            mutation publish($input: publishSectionsAdminAppearanceThemeInput!) {
+              publishSectionsAdminAppearanceTheme(input: $input) {
+                adminAppearanceTheme {
+                  id
                   themeCode
                   channelId
                   sectionIds
@@ -352,6 +355,7 @@ class AppearanceSectionTest extends AdminApiTestCase
         $response->assertOk();
 
         expect($response->json('errors'))->toBeNull();
+        expect($response->json('data.publishSectionsAdminAppearanceTheme.adminAppearanceTheme.id'))->toBe('/api/admin/appearance/themes/default');
 
         $row = \DB::table('theme_sections')->where('id', $section->id)->first();
 
@@ -459,7 +463,7 @@ class AppearanceSectionTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.createAdminAppearanceSectionDiscard.adminAppearanceSectionDiscard');
+        $node = $response->json('data.discardSectionsAdminAppearanceTheme.adminAppearanceTheme');
 
         expect($node['themeCode'])->toBe('default');
         expect($node['channelId'])->toBe($section->channel_id);
@@ -481,7 +485,7 @@ class AppearanceSectionTest extends AdminApiTestCase
         $response = $this->runDiscard(['code' => 'no-such-theme-'.uniqid()], $admin);
 
         expect($response->json('errors'))->not->toBeNull();
-        expect($response->json('data.createAdminAppearanceSectionDiscard'))->toBeNull();
+        expect($response->json('data.discardSectionsAdminAppearanceTheme'))->toBeNull();
     }
 
     /**
@@ -540,7 +544,7 @@ class AppearanceSectionTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.createAdminAppearanceSectionDuplicate.adminAppearanceSectionDuplicate');
+        $node = $response->json('data.duplicateAdminAppearanceSection.adminAppearanceSection');
 
         expect($node['sourceId'])->toBe($section->id);
         expect($node['sectionId'])->not->toBe($section->id);
@@ -628,7 +632,7 @@ class AppearanceSectionTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.createAdminAppearanceSectionReorder.adminAppearanceSectionReorder');
+        $node = $response->json('data.reorderAdminAppearanceSection.adminAppearanceSection');
 
         expect($node['sectionIds'])->toBe([$content->id, $footer->id]);
         expect($node['message'])->toBe(trans('bagistoapi::app.admin.appearance.section.order-staged'));
@@ -739,9 +743,9 @@ class AppearanceSectionTest extends AdminApiTestCase
     private function stageDraft(Section $section, Admin $admin): void
     {
         $mutation = <<<'GQL'
-            mutation saveDraft($input: createAdminAppearanceSectionDraftInput!) {
-              createAdminAppearanceSectionDraft(input: $input) {
-                adminAppearanceSectionDraft { hasDraft }
+            mutation saveDraft($input: saveDraftAdminAppearanceSectionInput!) {
+              saveDraftAdminAppearanceSection(input: $input) {
+                adminAppearanceSection { hasDraft }
               }
             }
         GQL;
@@ -762,9 +766,9 @@ class AppearanceSectionTest extends AdminApiTestCase
     private function runDiscard(array $input, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation discard($input: createAdminAppearanceSectionDiscardInput!) {
-              createAdminAppearanceSectionDiscard(input: $input) {
-                adminAppearanceSectionDiscard {
+            mutation discard($input: discardSectionsAdminAppearanceThemeInput!) {
+              discardSectionsAdminAppearanceTheme(input: $input) {
+                adminAppearanceTheme {
                   themeCode
                   channelId
                   sectionIds
@@ -783,9 +787,9 @@ class AppearanceSectionTest extends AdminApiTestCase
     private function runDuplicate(int $sectionId, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation duplicate($input: createAdminAppearanceSectionDuplicateInput!) {
-              createAdminAppearanceSectionDuplicate(input: $input) {
-                adminAppearanceSectionDuplicate {
+            mutation duplicate($input: duplicateAdminAppearanceSectionInput!) {
+              duplicateAdminAppearanceSection(input: $input) {
+                adminAppearanceSection {
                   sectionId
                   sourceId
                   name
@@ -805,9 +809,9 @@ class AppearanceSectionTest extends AdminApiTestCase
     private function runReorder(array $sectionIds, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation reorder($input: createAdminAppearanceSectionReorderInput!) {
-              createAdminAppearanceSectionReorder(input: $input) {
-                adminAppearanceSectionReorder {
+            mutation reorder($input: reorderAdminAppearanceSectionInput!) {
+              reorderAdminAppearanceSection(input: $input) {
+                adminAppearanceSection {
                   sectionIds
                   hasDraft
                   message

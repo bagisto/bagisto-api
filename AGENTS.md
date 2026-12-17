@@ -181,16 +181,42 @@ and you get a 404 or wrong data; an untagged Processor cannot be resolved for DI
   camelCase through `OutputOnlySnakeToCamelNameConverter`. A multi-word field that skips this
   returns **null over GraphQL** — always add a GraphQL test that queries a multi-word field.
 
+### Naming
+
+Both surfaces follow one convention; [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations-unreleased)
+lists the renames that introduced it.
+
+- **REST paths** are kebab-case nouns, plural for a collection (`/cart/items`). Create, read, update and
+  delete are the HTTP method on the resource path; any other action is a kebab-case verb after the
+  resource it acts on (`POST /customer-orders/{id}/cancel`, `POST /catalog/attributes/mass-delete`). The
+  bearer's own cart is `/cart`, and the caller's own account is `/customer/...` or `/account`.
+- **Path parameters** are snake_case (`{product_id}`). When the variable is not the class's identifier,
+  map it with `uriVariables` (`'id' => new Link(fromClass: AdminCart::class)`); an action that reads
+  only the path declares `input: false` and `read: false`.
+- **GraphQL queries** are nouns: the default item query (`cart`, `adminAccount`) or collection query.
+- **GraphQL mutations** are `{action}{Resource}`, declared on the resource they act on: `name: 'massDelete'`
+  on `AdminAttribute` becomes `massDeleteAdminAttribute` and answers under `adminAttribute`. A mutation
+  not named `create` gets a required `id` input unless it declares `args`, so list the fields it reads
+  there. The payload `id` is the target's IRI, read from the output's property named like the target's
+  identifier, so give the output that property.
+- **OpenAPI text** reads like the rest of the documents: a `summary` is a Title Case verb phrase
+  (`Get a Channel`, `Export the Sales Report`, `Mass Delete Attributes`) with no final period; a
+  `description` is full sentences that do not repeat the **security** section; a tag is a plural, Title
+  Case name (`Customer Orders`, `Admin Sales: Invoices`). Write a permission as "Requires the `x`
+  permission.", an envelope as "Returns a `{ data, meta }` envelope." and a missing record as "answers
+  `404`".
+
 ### Admin authentication
 
 Two kinds of Bearer token reach the admin surface, over REST and GraphQL alike:
 
-- **Access tokens** for apps that log in. `POST /api/admin/auth/login` (`createAdminLogin`) starts a
+- **Access tokens** for apps that log in. `POST /api/admin/auth/login` (`createAdminApiSession`) starts a
   session (`admin_api_sessions`) and returns a JWT access token (15 minutes by default) and an opaque
   refresh token (`admin_api_refresh_tokens`, 30 days). `POST /api/admin/auth/refresh` rotates both;
   a refresh token presented twice revokes the whole session. Admins with 2FA get a challenge first
   (`/auth/two-factor`). Logout, logout-all, own sessions, forgot and reset password and
-  `PUT /api/admin/account` sit beside them under `src/Admin/Models/Admin{Login,TokenRefresh,…}.php`.
+  `PUT /api/admin/account` sit beside them under `src/Admin/Models/Admin{Login,TokenRefresh,…}.php`;
+  their GraphQL mutations live on `AdminSettingsApiSession` (`createAdminApiSession`, …) and `AdminPassword`.
 - **API tokens** for server integrations, created in the admin panel (*Settings → API Tokens*) or with
   `bagisto-api:api-token:create`, never through the API. Each belongs to one admin, is bound to one
   domain (`DomainBinding`: `dns` or `origin` mode) and may have no expiry. The API only lists, reads
@@ -259,8 +285,8 @@ php schema/tools/build-collection.php            # rebuild the Postman collectio
 ```
 
 `export-schema` scopes each spec to its own surface and refuses to write one that leaks the other.
-The `Validate` workflow rebuilds the collections and fails a push whose committed copies no longer
-match, so regenerate and commit both after any API change.
+The `Validate Collections` workflow rebuilds the collections and fails a push whose committed copies
+no longer match, so regenerate and commit both after any API change.
 
 ### Maintenance
 
@@ -589,12 +615,12 @@ it, ja, nl, pl, pt_BR, ro, ru, sin, tr, uk, zh_CN.
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
-| `pest_tests.yml` | push, pull request | Installs Bagisto v2.5.0, wires the package via a path repository, runs the Pest suites (GraphQL, RestApi, Admin GraphQL/RestApi/Audit/Web, Unit, schema export) in parallel on PHP 8.4 × MySQL 8.0 |
-| `pint_tests.yml` | push, pull request | Runs `pint --test` |
-| `validate.yml` | push, pull request, manual | Rebuilds the Postman collections from the schema and fails if the committed copies differ |
-| `push-to-postman.yml` | push to `main`, manual | Publishes the collections to the Postman workspace when they change |
-| `sync-postman.yml` | release published, manual | Pulls edits made in Postman back into the repository |
-| `bagisto-api-playwright.yml` | push, pull request | Runs the Playwright suites sharded across jobs |
+| `pest-tests.yml` | push, pull request | **Pest Tests**: installs Bagisto v2.5.0, wires the package in through a path repository and runs the Pest suites (shop and admin GraphQL and REST, admin audit and web, package, unit, schema export) in parallel on PHP 8.4 × MySQL 8.0, 8.4 and 9.7, MariaDB 10.11, 11.8 and 12.3, and PostgreSQL 10, 14 and 18 |
+| `pint-tests.yml` | push, pull request | **Pint Tests**: runs `pint --test` with Pint 1.32.1, the version Bagisto 2.5 locks |
+| `playwright-tests.yml` | push, pull request | **Playwright Tests**: installs the package into `packages/Webkul/BagistoApi` and runs the Playwright suites in 4 shards on each database above |
+| `validate.yml` | push, pull request, manual | **Validate Collections**: checks the Postman collections and environment, then rebuilds the collections from the schema and fails if the committed copies differ |
+| `push-to-postman.yml` | push to `main`, manual | **Push Collections to Postman**: publishes the collections to the Postman workspace when they change |
+| `sync-postman.yml` | release published, manual | **Sync Collections from Postman**: pulls edits made in Postman back into the repository |
 
 The Postman jobs skip with a notice while their repository secrets are missing rather than failing
 the build.
@@ -655,7 +681,8 @@ Every list, search, sort and export must behave identically on all three engines
    constant (and none above the class), members ordered by visibility, multi-clause conditions split
    across lines, database access through a repository, output fields snake_case +
    `AcceptsCamelCaseWrites`
-8. A `CHANGELOG.md` entry under `[Unreleased]` for any user-facing change
+8. A `CHANGELOG.md` entry under `## Unreleased` for any user-facing change: one sentence-led
+   bullet, separated from the next by a blank line, in the core changelog's style
 
 ## Further Reading
 

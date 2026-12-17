@@ -132,9 +132,9 @@ class AppearanceThemeTest extends AdminApiTestCase
         \DB::table('channels')->where('id', $channelId)->update(['theme' => null]);
 
         $mutation = <<<'GQL'
-            mutation activateTheme($input: createAdminAppearanceThemeActivateInput!) {
-              createAdminAppearanceThemeActivate(input: $input) {
-                adminAppearanceThemeActivate {
+            mutation activateTheme($input: activateAdminAppearanceThemeInput!) {
+              activateAdminAppearanceTheme(input: $input) {
+                adminAppearanceTheme {
                   code
                   activatedOn
                   message
@@ -153,7 +153,7 @@ class AppearanceThemeTest extends AdminApiTestCase
         $response->assertOk();
 
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.createAdminAppearanceThemeActivate.adminAppearanceThemeActivate.code'))->toBe('default');
+        expect($response->json('data.activateAdminAppearanceTheme.adminAppearanceTheme.code'))->toBe('default');
         expect(\DB::table('channels')->where('id', $channelId)->value('theme'))->toBe('default');
     }
 

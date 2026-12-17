@@ -52,8 +52,8 @@ class MergeCartTest extends GraphQLTestCase
 
         $this->graphQL(<<<'GQL'
             mutation addProduct($productId: Int!, $quantity: Int!) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity }) {
-                addProductInCart { id itemsCount }
+              addItemCart(input: { productId: $productId, quantity: $quantity }) {
+                cart { id itemsCount }
               }
             }
         GQL, [
@@ -89,8 +89,8 @@ class MergeCartTest extends GraphQLTestCase
 
         $mutation = <<<'GQL'
             mutation mergeCart($cartId: Int!) {
-              createMergeCart(input: { cartId: $cartId }) {
-                mergeCart { id success }
+              mergeCart(input: { cartId: $cartId }) {
+                cart { id success }
               }
             }
         GQL;
@@ -312,9 +312,9 @@ class MergeCartTest extends GraphQLTestCase
         ]);
 
         $response = $this->graphQL(<<<'GQL'
-            mutation login($input: createCustomerLoginInput!) {
-              createCustomerLogin(input: $input) {
-                customerLogin { accessToken cartId }
+            mutation login($input: createCustomerSessionInput!) {
+              createCustomerSession(input: $input) {
+                customerSession { accessToken cartId }
               }
             }
         GQL, [
@@ -326,7 +326,7 @@ class MergeCartTest extends GraphQLTestCase
         ], $this->storefrontHeaders());
 
         $this->assertNull($response->json('errors'));
-        $this->assertSame($guestCartId, $response->json('data.createCustomerLogin.customerLogin.cartId'));
+        $this->assertSame($guestCartId, $response->json('data.createCustomerSession.customerSession.cartId'));
         $this->assertSame($customer->id, (int) DB::table('cart')->where('id', $guestCartId)->value('customer_id'));
     }
 
@@ -337,8 +337,8 @@ class MergeCartTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation {
-              createCartToken(input: {}) {
-                cartToken {
+              createCart(input: {}) {
+                cart {
                   id
                   cartToken
                   isGuest
@@ -350,7 +350,7 @@ class MergeCartTest extends GraphQLTestCase
         $response = $this->graphQL($mutation);
         $response->assertSuccessful();
 
-        return $response->json('data.createCartToken.cartToken.cartToken');
+        return $response->json('data.createCart.cart.cartToken');
     }
 
     /**
@@ -378,13 +378,13 @@ class MergeCartTest extends GraphQLTestCase
                 $selectedConfigurableOption: Int
                 $superAttribute: Iterable
             ) {
-              createAddProductInCart(input: {
+              addItemCart(input: {
                 productId: $productId
                 quantity: $quantity
                 selectedConfigurableOption: $selectedConfigurableOption
                 superAttribute: $superAttribute
               }) {
-                addProductInCart {
+                cart {
                   id
                   _id
                   itemsCount
@@ -414,7 +414,7 @@ class MergeCartTest extends GraphQLTestCase
         $response = $this->graphQL($mutation, $variables, $this->guestHeaders($guestToken));
         $response->assertSuccessful();
 
-        return $response->json('data.createAddProductInCart.addProductInCart');
+        return $response->json('data.addItemCart.cart');
     }
 
     /**
@@ -439,8 +439,8 @@ class MergeCartTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation mergeCart($cartId: Int!, $guestCartToken: String) {
-              createMergeCart(input: { cartId: $cartId, guestCartToken: $guestCartToken }) {
-                mergeCart {
+              mergeCart(input: { cartId: $cartId, guestCartToken: $guestCartToken }) {
+                cart {
                   id
                   _id
                   itemsCount
@@ -477,7 +477,7 @@ class MergeCartTest extends GraphQLTestCase
 
         return [
             'response' => $response,
-            'data' => $response->json('data.createMergeCart.mergeCart'),
+            'data' => $response->json('data.mergeCart.cart'),
             'errors' => $response->json('errors'),
         ];
     }

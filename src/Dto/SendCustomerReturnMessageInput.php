@@ -10,14 +10,14 @@ class SendCustomerReturnMessageInput
     /**
      * The return id.
      */
-    #[ApiProperty(description: 'Return (RMA) id the message belongs to')]
+    #[ApiProperty(description: 'Return (RMA) id the message belongs to.')]
     #[Groups(['mutation'])]
     public ?int $return_id = null;
 
     /**
      * The message.
      */
-    #[ApiProperty(description: 'Message body')]
+    #[ApiProperty(description: 'Message body.')]
     #[Groups(['mutation'])]
     public ?string $message = null;
 

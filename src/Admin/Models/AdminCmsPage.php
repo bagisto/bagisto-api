@@ -19,10 +19,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\BagistoApi\Admin\Dto\AdminCmsPageCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCmsPageDetailDto;
 use Webkul\BagistoApi\Admin\Dto\AdminCmsPageListDto;
+use Webkul\BagistoApi\Admin\Dto\AdminCmsPageMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCmsPageUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminCmsPageCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminCmsPageExportProvider;
 use Webkul\BagistoApi\Admin\State\AdminCmsPageItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminCmsPageMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCmsPageProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
 
@@ -38,9 +40,9 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
             processor: AdminCmsPageProcessor::class,
             status: 201,
             openapi: new Model\Operation(
-                tags: ['Admin CMS'],
-                summary: 'Create a new CMS page',
-                description: 'Mirrors Bagisto admin CMS → Pages → Create. Top-level translated fields (page_title, html_content, etc.) are broadcast to every locale by the PageRepository. Validates url_key (required + unique on cms_page_translations + slug regex), page_title, html_content, and channels (non-empty array of existing channel ids).',
+                tags: ['Admin CMS: Pages'],
+                summary: 'Create a New CMS Page',
+                description: 'Works like *CMS → Pages → Create* in the admin panel. Top-level translated fields (page_title, html_content, etc.) are broadcast to every locale by the PageRepository. Validates url_key (required + unique on cms_page_translations + slug regex), page_title, html_content, and channels (non-empty array of existing channel ids).',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -138,9 +140,9 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
             processor: AdminCmsPageProcessor::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin CMS'],
-                summary: 'Update a CMS page (locale-nested)',
-                description: 'Mirrors Bagisto admin CMS → Pages → Edit. Validation is LOCALE-NESTED: `<locale>.url_key`, `<locale>.page_title`, `<locale>.html_content` are required. Top-level: `channels` (required), `locale` (required — names which locale block is being updated). url_key uniqueness excludes the current page.',
+                tags: ['Admin CMS: Pages'],
+                summary: 'Update a CMS Page',
+                description: 'Works like *CMS → Pages → Edit* in the admin panel. Fields are nested by locale: `<locale>.url_key`, `<locale>.page_title`, `<locale>.html_content` are required. Top-level: `channels` (required), `locale` (required — names which locale block is being updated). url_key uniqueness excludes the current page.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'CMS page ID.', true, schema: [
                         'type' => 'integer',
@@ -197,9 +199,9 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
             processor: AdminCmsPageProcessor::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin CMS'],
-                summary: 'Delete a CMS page',
-                description: 'Deletes the CMS page, so its URL stops resolving on the storefront. An unknown ID is a 404.',
+                tags: ['Admin CMS: Pages'],
+                summary: 'Delete a CMS Page',
+                description: 'Deletes the CMS page, so its URL stops resolving on the storefront. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'CMS page ID.', true, schema: [
                         'type' => 'integer',
@@ -218,9 +220,9 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
             provider: AdminCmsPageItemProvider::class,
             output: AdminCmsPageDetailDto::class,
             openapi: new Model\Operation(
-                tags: ['Admin CMS'],
-                summary: 'CMS page detail with all translations + channels',
-                description: 'One CMS page by ID, with the translation of every locale and the channels it is shown on. An unknown ID is a 404.',
+                tags: ['Admin CMS: Pages'],
+                summary: 'Get a CMS Page',
+                description: 'One CMS page by ID, with the translation of every locale and the channels it is shown on. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'CMS page ID.', true, schema: [
                         'type' => 'integer',
@@ -275,9 +277,9 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
             output: AdminCmsPageListDto::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Admin CMS'],
-                summary: 'List CMS pages (datagrid parity)',
-                description: 'Paginated, filterable, sortable CMS pages list mirroring the admin CMS → Pages datagrid.',
+                tags: ['Admin CMS: Pages'],
+                summary: 'List CMS Pages',
+                description: 'A paginated, filterable and sortable list of CMS pages, as in the admin panel\'s *CMS → Pages* grid.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -320,7 +322,7 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of CMS page rows in the { data, meta } envelope.',
+                        description: 'Paginated list of CMS page rows in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -359,9 +361,9 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
                 'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
             ],
             openapi: new Model\Operation(
-                tags: ['Admin CMS'],
-                summary: 'Export CMS pages as csv, xls or xlsx',
-                description: 'Downloads the CMS Pages datagrid as a csv, xls or xlsx file — the same data the admin CMS → Pages "view" listing shows (ID, Page Title, URL Key, Channel, Locale). Honours the same filters as the listing (`id`, `page_title`, `url_key`, `channel`, `locale`). The response is a binary download, not JSON.',
+                tags: ['Admin CMS: Pages'],
+                summary: 'Export CMS Pages as CSV, XLS or XLSX',
+                description: 'Downloads the CMS Pages grid as a CSV, XLS or XLSX file, with the same columns as the admin panel listing (ID, Page Title, URL Key, Channel, Locale). Honours the same filters as the listing (`id`, `page_title`, `url_key`, `channel`, `locale`). The response is a binary download, not JSON.',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: `csv`, `xls` or `xlsx`. Defaults to `csv`.', false, schema: [
                         'type' => 'string',
@@ -414,7 +416,7 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin CMS pages listing (cursor pagination). Mirrors REST GET /api/admin/cms/pages. The translations and channels relations are field-selectable.',
+            description: 'Lists the CMS pages with cursor pagination. The REST form is `GET /api/admin/cms/pages`. The translations and channels relations are field-selectable.',
         ),
         new Query(
             provider: AdminCmsPageItemProvider::class,
@@ -424,19 +426,30 @@ use Webkul\BagistoApi\Admin\State\AdminCmsPageWriteProvider;
             name: 'create',
             input: AdminCmsPageCreateInput::class,
             processor: AdminCmsPageProcessor::class,
-            description: 'Create a new CMS page. Becomes createAdminCmsPage.',
+            description: 'Create a new CMS page.',
         ),
         new Mutation(
             name: 'update',
             input: AdminCmsPageUpdateInput::class,
             processor: AdminCmsPageProcessor::class,
-            description: 'Update a CMS page. Becomes updateAdminCmsPage. Locale-nested payload.',
+            description: 'Update a CMS page. Locale-nested payload.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCmsPageUpdateInput::class,
             processor: AdminCmsPageProcessor::class,
-            description: 'Delete a CMS page. Becomes deleteAdminCmsPage.',
+            description: 'Delete a CMS page.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of CMS page IDs to delete.'],
+            ],
+            input: AdminCmsPageMassDeleteInput::class,
+            output: AdminCmsPageMassDelete::class,
+            read: false,
+            processor: AdminCmsPageMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of CMS pages.',
         ),
     ],
 )]

@@ -19,12 +19,12 @@ use Webkul\Product\Models\ProductCustomizableOption as BaseProductCustomizableOp
     operations: [
         new Get(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'Get a single customizable option by ID',
+                tags: ['Products'],
+                summary: 'Get a Single Customizable Option by ID',
                 description: 'Returns one customizable option (a free-form per-product input field — engraving text, gift wrap, etc.) including its `customizableOptionPrices`, `translation`, and `translations` IRIs. Customizable options are supported on simple and virtual product types only.',
                 responses: [
                     '200' => new Response(
-                        description: 'Customizable option',
+                        description: 'Customizable option.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -46,7 +46,7 @@ use Webkul\Product\Models\ProductCustomizableOption as BaseProductCustomizableOp
                                         ],
                                     ],
 
-                                    'translations' => ['/api/shop/product_customizable_option_translations/1'],
+                                    'translations' => ['/api/shop/product-customizable-option-translations/1'],
                                 ],
                             ],
                         ]),
@@ -63,9 +63,9 @@ use Webkul\Product\Models\ProductCustomizableOption as BaseProductCustomizableOp
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductCustomizableOption',
-    uriTemplate: '/products/{productId}/customizable-options',
+    uriTemplate: '/products/{product_id}/customizable-options',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'customizable_options',
             identifiers: ['id']
@@ -74,12 +74,12 @@ use Webkul\Product\Models\ProductCustomizableOption as BaseProductCustomizableOp
     operations: [
         new GetCollection(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List customizable options for a product',
+                tags: ['Products'],
+                summary: 'List Customizable Options for a Product',
                 description: 'Returns the customizable option set for the given product ID. Each option has a list of price-bearing values.',
                 responses: [
                     '200' => new Response(
-                        description: 'Customizable option collection',
+                        description: 'Customizable option collection.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -102,7 +102,7 @@ use Webkul\Product\Models\ProductCustomizableOption as BaseProductCustomizableOp
                                             ],
                                         ],
 
-                                        'translations' => ['/api/shop/product_customizable_option_translations/1'],
+                                        'translations' => ['/api/shop/product-customizable-option-translations/1'],
                                     ],
                                 ],
                             ],

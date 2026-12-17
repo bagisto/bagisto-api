@@ -88,37 +88,3 @@ export const ADMIN_CUSTOMER_REVIEW_UPDATE = `
   }
 `;
 
-export const ADMIN_CUSTOMER_REVIEW_DELETE = `
-  mutation deleteAdminCustomerReview($id: ID!) {
-    deleteAdminCustomerReview(input: { id: $id }) {
-      adminCustomerReview {
-        id
-      }
-    }
-  }
-`;
-
-export const ADMIN_CUSTOMER_REVIEW_MASS_DELETE = `
-  mutation createAdminCustomerReviewMassDelete($indices: Iterable!) {
-    createAdminCustomerReviewMassDelete(input: { indices: $indices }) {
-      adminCustomerReviewMassDelete {
-        id
-      }
-    }
-  }
-`;
-
-export const ADMIN_CUSTOMER_REVIEW_MASS_UPDATE_STATUS = `
-  mutation createAdminCustomerReviewMassUpdateStatus(
-    $indices: Iterable!
-    $value: String!
-  ) {
-    createAdminCustomerReviewMassUpdateStatus(
-      input: { indices: $indices, value: $value }
-    ) {
-      adminCustomerReviewMassUpdateStatus {
-        id
-      }
-    }
-  }
-`;

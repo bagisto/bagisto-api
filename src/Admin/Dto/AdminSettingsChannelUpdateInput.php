@@ -126,7 +126,7 @@ class AdminSettingsChannelUpdateInput
     public ?string $seo_keywords = null;
 
     /**
-     * The is maintenance on.
+     * Whether maintenance mode is on.
      */
     #[ApiProperty(description: 'Maintenance-mode flag.')]
     #[Groups(['mutation'])]

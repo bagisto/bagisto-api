@@ -49,6 +49,7 @@ class AdminAppearanceSectionDiscardProcessor implements ProcessorInterface
         $result = new AdminAppearanceSectionDiscard;
 
         $result->theme_code = $theme['code'];
+        $result->code = $theme['code'];
         $result->channel_id = (int) $channel->id;
         $result->section_ids = $discarded->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
         $result->message = __('bagistoapi::app.admin.appearance.section.discarded');

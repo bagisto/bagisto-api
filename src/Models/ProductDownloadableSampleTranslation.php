@@ -18,11 +18,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
         new Get(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get a downloadable sample translation by ID',
+                summary: 'Get a Downloadable Sample Translation by ID',
                 description: 'Returns a single locale-specific translation row (`title`) for a downloadable sample. Referenced from `/api/shop/products/{id}/downloadable-samples` responses via the `translations` IRI list.',
                 responses: [
                     '200' => new Response(
-                        description: 'The downloadable sample translation',
+                        description: 'The downloadable sample translation.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -43,11 +43,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
         new GetCollection(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List downloadable sample translations',
+                summary: 'List Downloadable Sample Translations',
                 description: 'Lists all downloadable sample translation rows. Use the parent product\'s `downloadable-samples` sub-resource to scope to one product.',
                 responses: [
                     '200' => new Response(
-                        description: 'List of downloadable sample translations',
+                        description: 'List of downloadable sample translations.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

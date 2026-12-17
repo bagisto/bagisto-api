@@ -50,7 +50,7 @@ class AdminMarketingSearchTermMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminMarketingSearchTermMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.marketing.search-term.mass-deleted');
 

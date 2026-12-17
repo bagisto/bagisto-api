@@ -213,9 +213,9 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
         $missing = $id2 + 9999;
 
         $mutation = <<<'GQL'
-            mutation MD($input: createAdminMarketingCatalogRuleMassDeleteInput!) {
-              createAdminMarketingCatalogRuleMassDelete(input: $input) {
-                adminMarketingCatalogRuleMassDelete {
+            mutation MD($input: massDeleteAdminMarketingCatalogRuleInput!) {
+              massDeleteAdminMarketingCatalogRule(input: $input) {
+                adminMarketingCatalogRule {
                   _id
                   deleted
                   skipped
@@ -231,7 +231,7 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
 
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
-        $node = $response->json('data.createAdminMarketingCatalogRuleMassDelete.adminMarketingCatalogRuleMassDelete');
+        $node = $response->json('data.massDeleteAdminMarketingCatalogRule.adminMarketingCatalogRule');
         expect($node['deleted'])->toEqualCanonicalizing([$id1, $id2]);
         expect($node['skipped'])->toBe([$missing]);
         expect($node['message'])->not()->toBeNull();

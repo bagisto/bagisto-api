@@ -22,8 +22,8 @@ class AuthParityTest extends GraphQLTestCase
         $this->enableGdpr();
 
         $guarded = [
-            'readCustomerProfile' => '{ readCustomerProfile { firstName } }',
-            'getCustomerAddresses' => '{ getCustomerAddresses { edges { node { id } } } }',
+            'customerProfile' => '{ customerProfile { firstName } }',
+            'customerAddresses' => '{ customerAddresses { edges { node { id } } } }',
             'customerAddress' => '{ customerAddress(id: 1) { id } }',
             'customerOrders' => '{ customerOrders { edges { node { id } } } }',
             'customerOrder' => '{ customerOrder(id: 1) { id } }',
@@ -55,7 +55,7 @@ class AuthParityTest extends GraphQLTestCase
             'compareItem' => '{ compareItem(id: 1) { id } }',
             'returnReasons' => '{ returnReasons(resolutionType: "return") { id } }',
             'returnCustomFields' => '{ returnCustomFields { id } }',
-            'collectionPaymentMethods' => '{ collectionPaymentMethods { id } }',
+            'paymentMethods' => '{ paymentMethods { id } }',
         ];
 
         foreach ($guarded as $name => $selection) {
@@ -75,8 +75,8 @@ class AuthParityTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation Logout {
-              createLogout(input: {}) {
-                logout {
+              deleteCurrentCustomerSession(input: {}) {
+                customerSession {
                   success
                   message
                 }
@@ -88,8 +88,8 @@ class AuthParityTest extends GraphQLTestCase
 
         $response->assertOk();
 
-        expect($response->json('data.createLogout.logout.success'))->toBeFalse();
-        expect($response->json('data.createLogout.logout.message'))->not->toBeEmpty();
+        expect($response->json('data.deleteCurrentCustomerSession.customerSession.success'))->toBeFalse();
+        expect($response->json('data.deleteCurrentCustomerSession.customerSession.message'))->not->toBeEmpty();
     }
 
     /**
@@ -203,7 +203,7 @@ class AuthParityTest extends GraphQLTestCase
             'bookingSlots' => '{ bookingSlots(id: '.$bookingProductId.', date: "'.$tomorrow.'") { slotId } }',
             'theme' => '{ theme { id } }',
             'sections' => '{ sections { edges { node { id } } } }',
-            'pageByUrlKeypages' => '{ pageByUrlKeypages(urlKey: "home") { id } }',
+            'page' => '{ page(urlKey: "about-us") { id } }',
             'gdprStatus' => '{ gdprStatus { enabled } }',
             'productReviews' => '{ productReviews { edges { node { id } } } }',
             'productDownloadableLinks' => '{ productDownloadableLinks { edges { node { id } } } }',

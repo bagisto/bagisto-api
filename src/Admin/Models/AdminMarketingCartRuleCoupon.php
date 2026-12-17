@@ -12,8 +12,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCouponCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCouponDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCouponGenerateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCouponMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponCollectionProvider;
+use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponGenerateProcessor;
+use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponWriteProvider;
 
@@ -23,15 +27,15 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponWriteProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/marketing/cart-rules/{cartRuleId}/coupons',
+            uriTemplate: '/marketing/cart-rules/{cart_rule_id}/coupons',
             provider: AdminMarketingCartRuleCouponCollectionProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'List coupons for a cart rule',
-                description: 'The coupon codes of one cart rule with their usage limits, use counts and expiry. An unknown cart rule is a 404.',
+                summary: 'List Coupons for a Cart Rule',
+                description: 'The coupon codes of one cart rule with their usage limits, use counts and expiry. An unknown cart rule answers `404`.',
                 parameters: [
-                    new Model\Parameter('cartRuleId', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('cart_rule_id', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -72,16 +76,16 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponWriteProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/marketing/cart-rules/{cartRuleId}/coupons',
+            uriTemplate: '/marketing/cart-rules/{cart_rule_id}/coupons',
             input: AdminMarketingCartRuleCouponCreateInput::class,
             processor: AdminMarketingCartRuleCouponProcessor::class,
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Create a single coupon code for a cart rule',
-                description: 'Adds one coupon code to the cart rule. `code` is required and must be unique across all coupons; `usage_limit`, `usage_per_customer` and `expired_at` are optional. An unknown cart rule is a 404.',
+                summary: 'Create a Single Coupon Code for a Cart Rule',
+                description: 'Adds one coupon code to the cart rule. `code` is required and must be unique across all coupons; `usage_limit`, `usage_per_customer` and `expired_at` are optional. An unknown cart rule answers `404`.',
                 parameters: [
-                    new Model\Parameter('cartRuleId', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('cart_rule_id', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -147,20 +151,20 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponWriteProvider;
             ),
         ),
         new Delete(
-            uriTemplate: '/marketing/cart-rules/{cartRuleId}/coupons/{id}',
+            uriTemplate: '/marketing/cart-rules/{cart_rule_id}/coupons/{id}',
             provider: AdminMarketingCartRuleCouponWriteProvider::class,
             processor: AdminMarketingCartRuleCouponProcessor::class,
             requirements: [
-                'cartRuleId' => '\d+',
+                'cart_rule_id' => '\d+',
                 'id' => '\d+',
             ],
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Delete a coupon',
-                description: 'Deletes one coupon code of the cart rule. An unknown coupon, or one of another cart rule, is a 404.',
+                summary: 'Delete a Coupon',
+                description: 'Deletes one coupon code of the cart rule. An unknown coupon, or one of another cart rule, answers `404`.',
                 parameters: [
-                    new Model\Parameter('cartRuleId', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('cart_rule_id', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
                     new Model\Parameter('id', 'path', 'Coupon ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
@@ -187,7 +191,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponWriteProvider;
             extraArgs: [
                 'cartRuleId' => [
                     'type' => 'Int!',
-                    'description' => 'Parent cart rule ID',
+                    'description' => 'Parent cart rule ID.',
                 ],
             ],
         ),
@@ -195,13 +199,41 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponWriteProvider;
             name: 'create',
             input: AdminMarketingCartRuleCouponCreateInput::class,
             processor: AdminMarketingCartRuleCouponProcessor::class,
-            description: 'Create a single coupon for a cart rule. Becomes createAdminMarketingCartRuleCoupon.',
+            description: 'Create a single coupon for a cart rule.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingCartRuleCouponDeleteInput::class,
             processor: AdminMarketingCartRuleCouponProcessor::class,
-            description: 'Delete a coupon. Becomes deleteAdminMarketingCartRuleCoupon.',
+            description: 'Delete a coupon.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'cartRuleId' => ['type' => 'Int'],
+                'indices' => ['type' => 'Iterable', 'description' => 'Coupon IDs to delete.'],
+            ],
+            input: AdminMarketingCartRuleCouponMassDeleteInput::class,
+            output: AdminMarketingCartRuleCouponMassDelete::class,
+            read: false,
+            processor: AdminMarketingCartRuleCouponMassDeleteProcessor::class,
+            description: 'Mass-delete coupons for a cart rule.',
+        ),
+        new Mutation(
+            name: 'generate',
+            args: [
+                'cartRuleId' => ['type' => 'Int'],
+                'couponQty' => ['type' => 'Int', 'description' => 'How many codes to generate (1-100).'],
+                'format' => ['type' => 'String', 'description' => 'One of: alphabetic, alphanumeric, numeric.'],
+                'length' => ['type' => 'Int', 'description' => 'Code length between 4 and 30.'],
+                'prefix' => ['type' => 'String', 'description' => 'Optional prefix.'],
+                'suffix' => ['type' => 'String', 'description' => 'Optional suffix.'],
+            ],
+            input: AdminMarketingCartRuleCouponGenerateInput::class,
+            output: AdminMarketingCartRuleCouponGenerate::class,
+            read: false,
+            processor: AdminMarketingCartRuleCouponGenerateProcessor::class,
+            description: 'Bulk-generate coupons for a cart rule.',
         ),
     ],
 )]
@@ -258,19 +290,19 @@ class AdminMarketingCartRuleCoupon
     public ?bool $is_primary = null;
 
     /**
-     * The expired at.
+     * When the coupon expires.
      */
     #[ApiProperty(writable: false)]
     public ?string $expired_at = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

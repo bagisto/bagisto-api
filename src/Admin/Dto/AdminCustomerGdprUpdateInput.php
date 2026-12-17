@@ -17,7 +17,7 @@ class AdminCustomerGdprUpdateInput
     /**
      * The status.
      */
-    #[ApiProperty(description: 'pending | processing | declined | approved | revoked')]
+    #[ApiProperty(description: 'One of `pending`, `processing`, `declined`, `approved` or `revoked`.')]
     #[Groups(['mutation'])]
     public ?string $status = null;
 

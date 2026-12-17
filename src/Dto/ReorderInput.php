@@ -13,7 +13,7 @@ class ReorderInput
      * The ID of the order to reorder.
      */
     #[ApiProperty(
-        description: 'The ID of the order to reorder from',
+        description: 'The ID of the order to reorder from.',
         required: true
     )]
     #[Groups(['mutation'])]

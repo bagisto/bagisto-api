@@ -21,7 +21,7 @@ use Webkul\BagistoApi\State\GdprDataProvider;
             provider: GdprDataProvider::class,
             openapi: new Operation(
                 tags: ['GDPR'],
-                summary: 'Export the authenticated customer data',
+                summary: 'Export the Authenticated Customer Data',
                 description: 'Returns the current customer profile, addresses, and orders. Requires an authenticated customer bearer token and GDPR to be enabled.',
                 responses: [
                     200 => new Response(description: 'The authenticated customer\'s export data.'),

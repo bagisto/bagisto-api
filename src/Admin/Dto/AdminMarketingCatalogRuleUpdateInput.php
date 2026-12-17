@@ -29,7 +29,7 @@ class AdminMarketingCatalogRuleUpdateInput
     public ?string $description = null;
 
     /**
-     * The starts from.
+     * The date the rule starts.
      */
     #[ApiProperty]
     #[Groups(['mutation'])]

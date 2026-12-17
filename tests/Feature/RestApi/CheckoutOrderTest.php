@@ -13,7 +13,7 @@ class CheckoutOrderTest extends RestApiTestCase
     /**
      * The url.
      */
-    private string $url = '/api/shop/checkout-orders';
+    private string $url = '/api/shop/cart/place-order';
 
     /**
      * Test place order requires auth.
@@ -206,7 +206,7 @@ class CheckoutOrderTest extends RestApiTestCase
     {
         $product = $this->createTestProduct()['product'];
 
-        $this->authenticatedPost($customer, '/api/shop/add-product-in-cart', [
+        $this->authenticatedPost($customer, '/api/shop/cart/items', [
             'productId' => $product->id,
             'quantity' => 1,
         ])->assertSuccessful();
@@ -217,7 +217,7 @@ class CheckoutOrderTest extends RestApiTestCase
      */
     private function setCheckoutAddress(Customer $customer): void
     {
-        $this->authenticatedPost($customer, '/api/shop/checkout-addresses', [
+        $this->authenticatedPost($customer, '/api/shop/cart/addresses', [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',
@@ -236,7 +236,7 @@ class CheckoutOrderTest extends RestApiTestCase
      */
     private function setShippingMethod(Customer $customer): void
     {
-        $this->authenticatedPost($customer, '/api/shop/checkout-shipping-methods', [
+        $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
         ])->assertCreated();
     }
@@ -272,7 +272,7 @@ class CheckoutOrderTest extends RestApiTestCase
      */
     private function setPaymentMethod(Customer $customer, string $method = 'cashondelivery'): void
     {
-        $this->authenticatedPost($customer, '/api/shop/checkout-payment-methods', [
+        $this->authenticatedPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => $method,
         ])->assertCreated();
     }

@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Dto\LogoutInput;
@@ -24,8 +23,8 @@ use Webkul\BagistoApi\State\CustomerLogoutAllProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Log out of every session',
-                description: 'Ends every session of the signed-in customer, this one included, on every device; their access and refresh tokens stop working at once. Needs a customer access token.',
+                summary: 'Log Out of Every Session',
+                description: 'Ends every session of the signed-in customer, this one included, on every device; their access and refresh tokens stop working at once.',
                 requestBody: new Model\RequestBody(
                     content: new \ArrayObject([
                         'application/json' => [
@@ -59,15 +58,7 @@ use Webkul\BagistoApi\State\CustomerLogoutAllProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: LogoutInput::class,
-            output: self::class,
-            processor: CustomerLogoutAllProcessor::class,
-            description: 'End every session of the signed-in customer. Becomes createCustomerLogoutAll; needs a customer access token.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class CustomerLogoutAll
 {

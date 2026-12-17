@@ -10,7 +10,7 @@ class AdminRmaReasonUpdateInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'RMA reason IRI, e.g. /api/admin/rma/reasons/3')]
+    #[ApiProperty(description: 'RMA reason IRI, e.g. /api/admin/rma/reasons/3.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 
@@ -40,7 +40,7 @@ class AdminRmaReasonUpdateInput
      *
      * @var array<int,string>|null
      */
-    #[ApiProperty(description: 'One or more of: return, cancel_items')]
+    #[ApiProperty(description: 'One or more of: return, cancel_items.')]
     #[Groups(['mutation'])]
     public ?array $resolution_type = null;
 

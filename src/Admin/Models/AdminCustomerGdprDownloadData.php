@@ -4,11 +4,9 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use Webkul\BagistoApi\Admin\Dto\AdminCustomerGdprDownloadDataInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGdprDownloadDataProcessor;
 
@@ -18,19 +16,19 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprDownloadDataProcessor;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/customers/{customerId}/gdpr-download-data',
+            uriTemplate: '/customers/{customer_id}/gdpr-download-data',
             uriVariables: [
-                'customerId' => new Link(parameterName: 'customerId', fromClass: AdminCustomerGdprDownloadData::class, identifiers: ['id']),
+                'customer_id' => new Link(parameterName: 'customer_id', fromClass: AdminCustomerGdprDownloadData::class, identifiers: ['id']),
             ],
             input: false,
             processor: AdminCustomerGdprDownloadDataProcessor::class,
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Customer GDPR'],
-                summary: 'Download a GDPR data export for a customer',
+                tags: ['Admin Customers: GDPR Requests'],
+                summary: 'Download a GDPR Data Export for a Customer',
                 description: 'Returns a JSON dump of every table referencing the customer\'s id (orders, addresses, reviews, wishlists, notes). No request body — the customer is identified by the path.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -85,14 +83,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprDownloadDataProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCustomerGdprDownloadDataInput::class,
-            processor: AdminCustomerGdprDownloadDataProcessor::class,
-            description: 'Download GDPR data dump. Becomes createAdminCustomerGdprDownloadData.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCustomerGdprDownloadData
 {
@@ -117,7 +108,7 @@ class AdminCustomerGdprDownloadData
     public ?string $customer_email = null;
 
     /**
-     * The generated at.
+     * When it was generated.
      */
     #[ApiProperty(writable: false)]
     public ?string $generated_at = null;

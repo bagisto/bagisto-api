@@ -20,15 +20,15 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductInventoryProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/catalog/products/{productId}/inventories',
+            uriTemplate: '/catalog/products/{product_id}/inventories',
             provider: AdminCatalogProductInventoryProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'List per-source inventory rows for a product',
+                summary: 'List the Inventory of a Product per Source',
                 description: 'Returns one row per inventory_source that has a product_inventories entry for this product. The envelope meta carries totalQty — the sum across all sources.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('product_id', 'path', 'Product ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -65,17 +65,17 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductInventoryProvider;
             ),
         ),
         new Put(
-            uriTemplate: '/catalog/products/{productId}/inventories',
+            uriTemplate: '/catalog/products/{product_id}/inventories',
             input: AdminCatalogProductInventoryUpdateInput::class,
             provider: AdminCatalogProductInventoryProvider::class,
             processor: AdminCatalogProductInventoryProcessor::class,
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: "Bulk-update a product's per-source inventory quantities",
-                description: 'Mirrors Bagisto monolith ProductController::updateInventories. Fires catalog.product.update.before / catalog.product.update.after. Returns the updated listing payload — same shape as GET.',
+                summary: "Update a Product's Inventory per Source",
+                description: 'Fires catalog.product.update.before / catalog.product.update.after. Returns the updated listing payload — same shape as GET.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('product_id', 'path', 'Product ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -152,7 +152,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductInventoryProvider;
             args: [
                 'productId' => [
                     'type' => 'Int!',
-                    'description' => 'Product ID',
+                    'description' => 'Product ID.',
                 ],
             ],
         ),
@@ -161,7 +161,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductInventoryProvider;
             input: AdminCatalogProductInventoryUpdateInput::class,
             output: self::class,
             processor: AdminCatalogProductInventoryProcessor::class,
-            description: 'Bulk-update inventories for a product (becomes updateAdminCatalogProductInventory in GraphQL). API Platform auto-injects `id: ID!` on the input — callers must pass a plausible IRI string (e.g. `/api/admin/catalog/products/{productId}/inventories`); the processor reads productId from the input, not from the IRI. The result is a single row for the first updated source — read `_id`/`sourceId`/`sourceCode`/`sourceName`/`qty`. Do NOT select the IRI `id` field (this is a routeless parent-scoped sub-resource — it has no per-row route and cannot resolve over a mutation payload). Re-query `adminCatalogProductInventories(productId:)` for the full refreshed list.',
+            description: 'Bulk-update inventories for a product (becomes updateAdminCatalogProductInventory in GraphQL). API Platform auto-injects `id: ID!` on the input — callers must pass a plausible IRI string (e.g. `/api/admin/catalog/products/{product_id}/inventories`); the processor reads productId from the input, not from the IRI. The result is a single row for the first updated source — read `_id`/`sourceId`/`sourceCode`/`sourceName`/`qty`. Do NOT select the IRI `id` field (this is a routeless parent-scoped sub-resource — it has no per-row route and cannot resolve over a mutation payload). Re-query `adminCatalogProductInventories(productId:)` for the full refreshed list.',
         ),
     ]
 )]

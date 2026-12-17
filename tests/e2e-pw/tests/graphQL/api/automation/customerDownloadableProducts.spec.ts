@@ -13,9 +13,9 @@ import { e2eFixtures, missingFixtureReason, E2eCustomerFixture } from '../../../
 const UNAUTHENTICATED = 'Unauthenticated. Please login to perform this action';
 
 const LOGIN = `
-  mutation createCustomerLogin($email: String!, $password: String!) {
-    createCustomerLogin(input: { email: $email, password: $password }) {
-      customerLogin {
+  mutation createCustomerSession($email: String!, $password: String!) {
+    createCustomerSession(input: { email: $email, password: $password }) {
+      customerSession {
         token
         success
       }
@@ -38,9 +38,9 @@ async function gql(
 async function customerHeaders(request: APIRequestContext, customer: E2eCustomerFixture): Promise<Record<string, string>> {
   const body = await gql(request, LOGIN, { email: customer.email, password: customer.password });
   expect(body.errors).toBeUndefined();
-  expect(body.data.createCustomerLogin.customerLogin.success).toBe(true);
+  expect(body.data.createCustomerSession.customerSession.success).toBe(true);
 
-  return { Authorization: `Bearer ${body.data.createCustomerLogin.customerLogin.token}` };
+  return { Authorization: `Bearer ${body.data.createCustomerSession.customerSession.token}` };
 }
 
 function nodeIds(connection: any): number[] {

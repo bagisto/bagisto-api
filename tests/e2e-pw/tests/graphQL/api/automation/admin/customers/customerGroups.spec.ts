@@ -26,9 +26,9 @@ const DELETE_GROUP = `
 `;
 
 const MASS_DELETE_GROUPS = `
-  mutation createAdminCustomerGroupMassDelete($indices: Iterable!) {
-    createAdminCustomerGroupMassDelete(input: { indices: $indices }) {
-      adminCustomerGroupMassDelete {
+  mutation massDeleteAdminCustomerGroup($indices: Iterable!) {
+    massDeleteAdminCustomerGroup(input: { indices: $indices }) {
+      adminCustomerGroup {
         deleted
         skipped
         message
@@ -204,7 +204,7 @@ test.describe('admin customer groups graphql api', () => {
     const body = await gql(request, MASS_DELETE_GROUPS, { indices: [a._id, b._id, 1] });
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    const result = body.data.createAdminCustomerGroupMassDelete.adminCustomerGroupMassDelete;
+    const result = body.data.massDeleteAdminCustomerGroup.adminCustomerGroup;
     expect(result.deleted).toEqual([a._id, b._id]);
     expect(result.skipped).toEqual([{ id: 1, reason: SYSTEM_GROUP_UNDELETABLE }]);
     expect(result.message).toBe('Customer groups deleted.');
@@ -217,6 +217,6 @@ test.describe('admin customer groups graphql api', () => {
   test('mass delete rejects empty indices', async ({ request }) => {
     const body = await gql(request, MASS_DELETE_GROUPS, { indices: [] });
 
-    expectGraphQLError(body, 'createAdminCustomerGroupMassDelete', 'At least one customer group id is required.');
+    expectGraphQLError(body, 'massDeleteAdminCustomerGroup', 'At least one customer group id is required.');
   });
 });

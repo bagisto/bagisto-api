@@ -34,7 +34,7 @@ Route::prefix(config('app.admin_url'))
 
                 Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.settings.api_sessions.delete');
 
-                Route::post('revoke-all/{adminId}', 'revokeAll')->whereNumber('adminId')->name('admin.settings.api_sessions.revoke_all');
+                Route::post('revoke-all/{admin_id}', 'revokeAll')->whereNumber('admin_id')->name('admin.settings.api_sessions.revoke_all');
             });
 
         Route::controller(CustomerApiSessionController::class)
@@ -46,7 +46,7 @@ Route::prefix(config('app.admin_url'))
 
                 Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.customers.api_sessions.delete');
 
-                Route::post('revoke-all/{customerId}', 'revokeAll')->whereNumber('customerId')->name('admin.customers.api_sessions.revoke_all');
+                Route::post('revoke-all/{customer_id}', 'revokeAll')->whereNumber('customer_id')->name('admin.customers.api_sessions.revoke_all');
             });
 
         Route::controller(ApiAuditController::class)

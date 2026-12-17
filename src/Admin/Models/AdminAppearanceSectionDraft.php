@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionDraftInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDraftProcessor;
             processor: AdminAppearanceSectionDraftProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Stage edits for a section',
+                summary: 'Stage Edits for a Section',
                 description: 'Holds the options as an unpublished draft for the locale. The storefront keeps drawing the published values until the theme is published.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID', true, schema: ['type' => 'integer']),
@@ -66,13 +65,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDraftProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminAppearanceSectionDraftInput::class,
-            processor: AdminAppearanceSectionDraftProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminAppearanceSectionDraft
 {
@@ -83,6 +76,12 @@ class AdminAppearanceSectionDraft
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?int $section_id = null;
+
+    /**
+     * The section id again, which names the section as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = null;
 
     /**
      * The locale.

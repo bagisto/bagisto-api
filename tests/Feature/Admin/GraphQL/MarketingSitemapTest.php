@@ -184,9 +184,9 @@ class MarketingSitemapTest extends AdminApiTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation Gen($input: createAdminMarketingSitemapGenerateInput!) {
-              createAdminMarketingSitemapGenerate(input: $input) {
-                adminMarketingSitemapGenerate { _id sitemapId }
+            mutation Gen($input: generateAdminMarketingSitemapInput!) {
+              generateAdminMarketingSitemap(input: $input) {
+                adminMarketingSitemap { _id sitemapId }
               }
             }
         GQL;
@@ -196,7 +196,7 @@ class MarketingSitemapTest extends AdminApiTestCase
         ], $admin);
 
         $response->assertOk();
-        expect($response->json('data.createAdminMarketingSitemapGenerate.adminMarketingSitemapGenerate.sitemapId'))->toBe($id);
+        expect($response->json('data.generateAdminMarketingSitemap.adminMarketingSitemap.sitemapId'))->toBe($id);
         $row = DB::table('sitemaps')->where('id', $id)->first();
         expect($row->generated_at)->not->toBeNull();
     }

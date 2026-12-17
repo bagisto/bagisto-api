@@ -73,7 +73,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
         $servers = [
             new Server(
                 url: request()->getBasePath().'/api/'.$endpointType,
-                description: $endpointType === 'shop' ? 'Shop API - Customer-facing endpoints' : 'Admin API - Administrative endpoints'
+                description: $endpointType === 'shop' ? 'Bagisto Shop API' : 'Bagisto Admin API'
             ),
         ];
 
@@ -618,7 +618,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
         $idParam = new Parameter(
             name: 'id',
             in: 'path',
-            description: 'Identifier',
+            description: 'Identifier.',
             required: true,
             deprecated: false,
             allowEmptyValue: false,
@@ -645,7 +645,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
 
         $pdfOp = new Operation(
             operationId: 'downloadCustomerInvoicePdf',
-            tags: ['Customer Order'],
+            tags: ['Customer Orders'],
             responses: [
                 '200' => $this->fileResponse('The invoice PDF, as an attachment named `invoice-<dd-mm-yyyy>.pdf`.', 'application/pdf'),
                 '401' => $missingKey,
@@ -663,14 +663,14 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                     ['not_found' => ApiSchemas::problem(404, 'Not Found', 'Customer invoice with ID "7" not found')],
                 ),
             ],
-            summary: 'Download invoice PDF',
-            description: 'Streams the PDF of one of the customer\'s invoices, rendered by core\'s storefront invoice view. Needs the customer token; an invoice of another customer answers 404.',
+            summary: 'Download Invoice PDF',
+            description: 'Streams the PDF of one of the customer\'s invoices, rendered by core\'s storefront invoice view. Needs the customer token; an invoice of another customer answers `404`.',
             parameters: [$idParam],
         );
 
         $downloadOp = new Operation(
             operationId: 'downloadCustomerDownloadableProduct',
-            tags: ['Customer Order'],
+            tags: ['Customer Orders'],
             responses: [
                 '200' => $this->fileResponse('The purchased file, as an attachment, with its own content type.', 'application/octet-stream'),
                 '401' => $this->plainErrorResponse(
@@ -705,8 +705,8 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                     ],
                 ),
             ],
-            summary: 'Download purchased downloadable product',
-            description: 'Streams the purchased file. Increments `download_used` on each successful call. `{id}` is the `downloadable_link_purchased` row id from `GET /customer-downloadable-products`. Needs the customer token. Errors carry a code in `error`.',
+            summary: 'Download Purchased Downloadable Product',
+            description: 'Streams the purchased file. Increments `download_used` on each successful call. `{id}` is the `downloadable_link_purchased` row id from `GET /customer-downloadable-products`. Errors carry a code in `error`.',
             parameters: [$idParam],
         );
 
@@ -719,13 +719,13 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                 '403' => new Response(description: 'The storefront key is invalid or inactive (`invalid_key`).'),
                 '404' => new Response(description: 'GDPR is disabled.'),
             ],
-            summary: 'Download GDPR data PDF',
+            summary: 'Download GDPR Data PDF',
             description: "Streams the authenticated customer's GDPR data export (profile, addresses and orders) as a PDF rendered by core's GDPR view. Needs the customer token and GDPR enabled.",
         );
 
         $attachmentOp = new Operation(
             operationId: 'downloadCustomerReturnMessageAttachment',
-            tags: ['Customer Return'],
+            tags: ['Customer Returns'],
             responses: [
                 '200' => $this->fileResponse('The file attached to the message, as an attachment under its original name and with its own content type.', 'application/octet-stream'),
                 '401' => $missingKey,
@@ -743,14 +743,14 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                     ['not_found' => ApiSchemas::problem(404, 'Not Found', 'Message attachment not found.')],
                 ),
             ],
-            summary: 'Download a return message attachment',
-            description: 'Streams the file attached to a message on one of the customer\'s returns, as core\'s storefront return page does. `{id}` is the message id from `GET /return-messages`. Needs the customer token; a message on another customer\'s return answers 404.',
+            summary: 'Download a Return Message Attachment',
+            description: 'Streams the file attached to a message on one of the customer\'s returns, as core\'s storefront return page does. `{id}` is the message id from `GET /return-messages`. Needs the customer token; a message on another customer\'s return answers `404`.',
             parameters: [$idParam],
         );
 
         $imageOp = new Operation(
             operationId: 'showCustomerReturnImage',
-            tags: ['Customer Return'],
+            tags: ['Customer Returns'],
             responses: [
                 '200' => $this->fileResponse('The image, inline and with its own content type.', 'application/octet-stream'),
                 '401' => $missingKey,
@@ -768,8 +768,8 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                     ['not_found' => ApiSchemas::problem(404, 'Not Found', 'Return image not found.')],
                 ),
             ],
-            summary: 'Show a return image',
-            description: 'Streams a photo attached to one of the customer\'s returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer\'s return answers 404.',
+            summary: 'Show a Return Image',
+            description: 'Streams a photo attached to one of the customer\'s returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer\'s return answers `404`.',
             parameters: [$idParam],
         );
 

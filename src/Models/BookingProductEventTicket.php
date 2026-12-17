@@ -17,11 +17,11 @@ use Webkul\BookingProduct\Models\BookingProductEventTicket as BaseModel;
     operations: [
         new Get(openapi: new Operation(
             tags: ['Product Types'],
-            summary: 'Get an event-type booking ticket by ID',
-            description: 'Public endpoint. Returns a single event-type booking ticket by its ID.',
+            summary: 'Get an Event-Type Booking Ticket by ID',
+            description: 'Returns a single event-type booking ticket by its ID.',
             responses: [
                 '200' => new Response(
-                    description: 'Event ticket',
+                    description: 'Event ticket.',
 
                     content: new \ArrayObject(['application/json' => ['example' => [
                         'id' => 7,
@@ -33,8 +33,8 @@ use Webkul\BookingProduct\Models\BookingProductEventTicket as BaseModel;
                         'specialPriceTo' => '2026-04-30 12:00:00',
                         'formattedPrice' => '$120.00',
                         'formattedSpecialPrice' => '$115.00',
-                        'translations' => ['/api/booking_product_event_ticket_translations/7'],
-                        'translation' => '/api/booking_product_event_ticket_translations/7',
+                        'translations' => ['/api/shop/booking-product-event-ticket-translations/7'],
+                        'translation' => '/api/shop/booking-product-event-ticket-translations/7',
                     ]]]),
                 ),
                 '404' => new Response(description: 'Event ticket not found.'),
@@ -42,11 +42,11 @@ use Webkul\BookingProduct\Models\BookingProductEventTicket as BaseModel;
         )),
         new GetCollection(openapi: new Operation(
             tags: ['Product Types'],
-            summary: 'List event-type booking tickets',
-            description: 'Public endpoint. Returns the list of event-type booking tickets.',
+            summary: 'List Event-Type Booking Tickets',
+            description: 'Returns the list of event-type booking tickets.',
             responses: [
                 '200' => new Response(
-                    description: 'Event ticket list',
+                    description: 'Event ticket list.',
                     content: new \ArrayObject(['application/json' => ['example' => [[
                         'id' => 7,
                         'bookingProductId' => 2,
@@ -57,8 +57,8 @@ use Webkul\BookingProduct\Models\BookingProductEventTicket as BaseModel;
                         'specialPriceTo' => '2026-04-30 12:00:00',
                         'formattedPrice' => '$120.00',
                         'formattedSpecialPrice' => '$115.00',
-                        'translations' => ['/api/booking_product_event_ticket_translations/7'],
-                        'translation' => '/api/booking_product_event_ticket_translations/7',
+                        'translations' => ['/api/shop/booking-product-event-ticket-translations/7'],
+                        'translation' => '/api/shop/booking-product-event-ticket-translations/7',
                     ]]]]),
                 ),
             ],

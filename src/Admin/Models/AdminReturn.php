@@ -30,8 +30,8 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List RMA (return) requests',
-                description: 'Admin listing of every return request (RMADataGrid parity). Filters: id, order_id, status (title), customer_name, created_at range. Sort: id (default desc), order_id, created_at.',
+                summary: 'List Return Requests',
+                description: 'Admin listing of every return request. Filters: id, order_id, status (title), customer_name, created_at range. Sort: id (default desc), order_id, created_at.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Paginated return requests. Detail-only fields (item/images/availableStatuses/information/messagesCount/canReopen) are null on the listing.',
@@ -83,7 +83,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
             provider: AdminReturnItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Get one RMA request',
+                summary: 'Get One RMA Request',
                 description: 'Full detail of a single return request — the returned item, images, status, the customer/order context, whether it can be reopened, and the list of status transitions the admin may set next. Each image `url` points at `GET /api/admin/rma/requests/images/{id}`, which needs the admin token.',
                 responses: [
                     '200' => new Model\Response(
@@ -156,8 +156,8 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
             deserialize: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Create an RMA request for a customer order',
-                description: 'Admin-side return creation for any order. `rmaQty` is capped server-side by the item\'s returnable/cancelable quantity. Optional image files via multipart `images[]`, or a single `images` file (REST only). Returns the created RMA. Permission: sales.rma.requests.create.',
+                summary: 'Create an RMA Request for a Customer Order',
+                description: 'Admin-side return creation for any order. `rmaQty` is capped server-side by the item\'s returnable/cancelable quantity. Optional image files via multipart `images[]`, or a single `images` file (REST only). Returns the created RMA. Requires the `sales.rma.requests.create` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -321,8 +321,8 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
             read: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Update the status of an RMA request',
-                description: 'Sets the RMA status. Status 5 (received package) creates a refund for the returned item (send `shipping` to include shipping); status 8 (item canceled) cancels the order item and restores its inventory; any other status just updates the status. Adds a status note and notifies the customer. Returns the updated RMA. Permission: sales.rma.requests.',
+                summary: 'Update the Status of an RMA Request',
+                description: 'Sets the RMA status. Status 5 (received package) creates a refund for the returned item (send `shipping` to include shipping); status 8 (item canceled) cancels the order item and restores its inventory; any other status just updates the status. Adds a status note and notifies the customer. Returns the updated RMA. Requires the `sales.rma.requests` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -394,8 +394,8 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
                     ]),
                 ),
                 tags: ['Admin Sales: RMA'],
-                summary: 'Reopen an RMA request',
-                description: 'Reopens a declined/canceled RMA back to pending when store settings allow it (otherwise 422). Empty body. Returns the updated RMA. Permission: sales.rma.requests.',
+                summary: 'Reopen an RMA Request',
+                description: 'Reopens a declined/canceled RMA back to pending when store settings allow it (otherwise `422`). Empty body. Returns the updated RMA. Requires the `sales.rma.requests` permission.',
                 responses: [
                     '201' => new Model\Response(
                         description: 'The reopened return request.',
@@ -434,7 +434,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
         new QueryCollection(
             provider: AdminReturnCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'Every return (RMA) request, as in the admin RMA grid. Filters: `id`, `order_id`, `status` (partial match on the status title) and `customer_name` (partial match). Sortable by id, order_id or created_at. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Needs the `sales.rma.requests` permission.',
+            description: 'Every return (RMA) request, as in the admin RMA grid. Filters: `id`, `order_id`, `status` (partial match on the status title) and `customer_name` (partial match). Sortable by id, order_id or created_at. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.rma.requests` permission.',
             args: [
                 'id' => ['type' => 'Int'],
                 'order_id' => ['type' => 'Int'],
@@ -448,7 +448,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
         ),
         new Query(
             provider: AdminReturnItemProvider::class,
-            description: 'One return request with the returned item, images, status, order and customer context, whether it can be reopened and the statuses the admin may set next. Needs the `sales.rma.requests` permission.',
+            description: 'One return request with the returned item, images, status, order and customer context, whether it can be reopened and the statuses the admin may set next. Requires the `sales.rma.requests` permission.',
         ),
         new Mutation(
             name: 'create',
@@ -567,12 +567,12 @@ class AdminReturn
     public ?int $messages_count = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 }

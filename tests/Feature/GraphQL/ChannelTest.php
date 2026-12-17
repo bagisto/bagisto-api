@@ -845,23 +845,19 @@ class ChannelTest extends GraphQLTestCase
     }
 
     /**
-     * The collectionDefaultChannels query returns the store's default channel with its maintenance flag and root category.
+     * The defaultChannel query returns the store's default channel with its maintenance flag and root category.
      */
-    public function test_collection_default_channels_returns_the_default_channel(): void
+    public function test_default_channel_query_returns_the_default_channel(): void
     {
         $response = $this->graphQL(<<<'GQL'
             query {
-              collectionDefaultChannels {
-                edges {
-                  node {
-                    _id
-                    code
-                    name
-                    timezone
-                    isMaintenanceOn
-                    rootCategoryId
-                  }
-                }
+              defaultChannel {
+                _id
+                code
+                name
+                timezone
+                isMaintenanceOn
+                rootCategoryId
               }
             }
         GQL);
@@ -869,30 +865,25 @@ class ChannelTest extends GraphQLTestCase
         $response->assertOk();
 
         $channel = core()->getDefaultChannel();
-        $edges = $response->json('data.collectionDefaultChannels.edges');
+        $data = $response->json('data.defaultChannel');
 
         expect($response->json('errors'))->toBeNull()
-            ->and($edges)->toHaveCount(1)
-            ->and($edges[0]['node']['_id'])->toBe($channel->id)
-            ->and($edges[0]['node']['code'])->toBe($channel->code)
-            ->and($edges[0]['node']['name'])->toBe($channel->name)
-            ->and($edges[0]['node']['isMaintenanceOn'])->toBe((bool) $channel->is_maintenance_on)
-            ->and($edges[0]['node']['rootCategoryId'])->toBe((int) $channel->root_category_id);
+            ->and($data['_id'])->toBe($channel->id)
+            ->and($data['code'])->toBe($channel->code)
+            ->and($data['name'])->toBe($channel->name)
+            ->and($data['isMaintenanceOn'])->toBe((bool) $channel->is_maintenance_on)
+            ->and($data['rootCategoryId'])->toBe((int) $channel->root_category_id);
     }
 
     /**
-     * The collectionDefaultChannels query rejects a field the type does not have.
+     * The defaultChannel query rejects a field the type does not have.
      */
-    public function test_collection_default_channels_rejects_an_unknown_field(): void
+    public function test_default_channel_query_rejects_an_unknown_field(): void
     {
         $response = $this->graphQL(<<<'GQL'
             query {
-              collectionDefaultChannels {
-                edges {
-                  node {
-                    allowedIps
-                  }
-                }
+              defaultChannel {
+                allowedIps
               }
             }
         GQL);

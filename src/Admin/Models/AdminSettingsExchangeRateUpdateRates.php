@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsExchangeRateUpdateRatesInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateUpdateRatesProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Exchange Rates'],
-                summary: 'Update (auto-sync) exchange rates from the external provider',
-                description: 'Refreshes every non-base currency exchange rate from the configured external rate provider (the admin "Update Rates" action). Takes no body. Provider/network errors return 422 with the provider message.',
+                summary: 'Update Exchange Rates from the Rate Provider',
+                description: 'Refreshes every non-base currency exchange rate from the configured external rate provider (the admin "Update Rates" action). Takes no body. Provider/network errors return `422` with the provider message.',
                 requestBody: new Model\RequestBody(
                     required: false,
                     content: new \ArrayObject([
@@ -55,14 +54,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateUpdateRatesProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminSettingsExchangeRateUpdateRatesInput::class,
-            processor: AdminSettingsExchangeRateUpdateRatesProcessor::class,
-            description: 'Auto-sync exchange rates from the external provider. Becomes createAdminSettingsExchangeRateUpdateRates.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsExchangeRateUpdateRates
 {

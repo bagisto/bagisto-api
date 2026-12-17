@@ -18,9 +18,9 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
     operations: [
         new Get(
             openapi: new Operation(
-                tags: ['Currency'],
-                summary: 'Get a currency by ID',
-                description: 'Returns one store currency. Public endpoint.',
+                tags: ['Currencies'],
+                summary: 'Get a Currency by ID',
+                description: 'Returns one store currency.',
                 responses: [
                     '200' => new Response(
                         description: 'The currency.',
@@ -45,9 +45,9 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
         new GetCollection(
             paginationClientItemsPerPage: true,
             openapi: new Operation(
-                tags: ['Currency'],
-                summary: 'List currencies',
-                description: 'Returns all store currencies. Public endpoint.',
+                tags: ['Currencies'],
+                summary: 'List Currencies',
+                description: 'Returns all store currencies.',
                 responses: [
                     '200' => new Response(
                         description: 'List of currencies.',
@@ -74,11 +74,11 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One currency. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One currency. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Every currency set up in the store, ordered by ID; the current channel\'s currencies are on the channel. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every currency set up in the store, ordered by ID; the current channel\'s currencies are on the channel. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
     ]
 )]

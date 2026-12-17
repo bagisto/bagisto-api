@@ -20,8 +20,8 @@ use Webkul\BagistoApi\Admin\State\AdminReturnableOrderProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List the orders a return can be opened for (RMA create form)',
-                description: 'The order picker of the admin RMA create form (OrderRMADataGrid parity): orders that are not canceled, closed, fraud or pending payment and still hold an item inside its return window with quantity not yet put on a return. Filters: id, increment_id, customer_name, status, method_title, grand_total_from/grand_total_to, created_at_from/created_at_to. Sort: id (default desc), increment_id, customer_name, created_at, grand_total, method_title, status. Returns a `{ data, meta }` envelope. Permission: sales.rma.requests.create.',
+                summary: 'List the Orders a Return Can Be Opened For',
+                description: 'The order picker of the admin RMA create form: orders that are not canceled, closed, fraud or pending payment and still hold an item inside its return window with quantity not yet put on a return. Filters: id, increment_id, customer_name, status, method_title, grand_total_from/grand_total_to, created_at_from/created_at_to. Sort: id (default desc), increment_id, customer_name, created_at, grand_total, method_title, status. Returns a `{ data, meta }` envelope. Requires the `sales.rma.requests.create` permission.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -83,7 +83,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnableOrderProvider;
         new QueryCollection(
             provider: AdminReturnableOrderProvider::class,
             paginationType: 'cursor',
-            description: 'The orders a return can be opened for (the order picker of the admin RMA create form): not canceled, closed, fraud or pending payment, with an item still inside its return window. Filters: `id`, `increment_id` and `customer_name` (partial match), `status`, `method_title`, `grand_total_from`/`_to`, `created_at_from`/`_to`. Sortable by id, increment_id, customer_name, created_at, grand_total, method_title or status. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Needs the `sales.rma.requests.create` permission.',
+            description: 'The orders a return can be opened for (the order picker of the admin RMA create form): not canceled, closed, fraud or pending payment, with an item still inside its return window. Filters: `id`, `increment_id` and `customer_name` (partial match), `status`, `method_title`, `grand_total_from`/`_to`, `created_at_from`/`_to`. Sortable by id, increment_id, customer_name, created_at, grand_total, method_title or status. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.rma.requests.create` permission.',
             args: [
                 'id' => ['type' => 'Int'],
                 'increment_id' => ['type' => 'String'],

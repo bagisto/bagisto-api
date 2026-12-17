@@ -20,8 +20,8 @@ use Webkul\BagistoApi\State\CartCrossSellProvider;
             provider: CartCrossSellProvider::class,
             openapi: new Operation(
                 tags: ['Cart'],
-                summary: 'List cross-sell products for the current cart',
-                description: 'Returns the configured cross-sell products for items in the cart identified by the Bearer token. Products already in the cart are excluded.',
+                summary: 'List Cross-Sell Products for the Current Cart',
+                description: 'Returns the configured cross-sell products for items in the cart identified by the bearer token. Products already in the cart are excluded.',
                 responses: [
                     200 => new Response(description: 'The cart cross-sell product summaries.'),
                     401 => new Response(description: 'A bearer cart token is required.'),
@@ -34,7 +34,7 @@ use Webkul\BagistoApi\State\CartCrossSellProvider;
         new QueryCollection(
             output: ProductSummaryDto::class,
             provider: CartCrossSellProvider::class,
-            description: 'Returns cross-sell products for the cart identified by the Bearer token.',
+            description: 'Returns cross-sell products for the cart identified by the bearer token.',
         ),
     ],
 )]

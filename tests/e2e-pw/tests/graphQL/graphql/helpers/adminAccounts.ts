@@ -37,7 +37,7 @@ export async function signedInAdminRoleId(request: APIRequestContext): Promise<n
 
   expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
-  return Number(body.data.readAdminProfile.roleId);
+  return Number(body.data.adminAccount.roleId);
 }
 
 export async function createTestRole(request: APIRequestContext, permissions: string[]): Promise<number> {
@@ -101,7 +101,7 @@ export async function loginTokens(
 
   expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
-  const pair = body.data.createAdminLogin.adminLogin;
+  const pair = body.data.createAdminApiSession.adminApiSession;
 
   return { accessToken: pair.accessToken, refreshToken: pair.refreshToken, sessionId: Number(pair.session.id) };
 }

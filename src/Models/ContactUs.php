@@ -14,7 +14,7 @@ use Webkul\BagistoApi\State\Processor\ContactUsProcessor;
 
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'ContactUs',
+    shortName: 'ContactMessage',
     operations: [
         new Post(
             name: 'submitContactUs',
@@ -29,11 +29,11 @@ use Webkul\BagistoApi\State\Processor\ContactUsProcessor;
             normalizationContext: [
                 'groups' => ['mutation'],
             ],
-            description: 'Submit a contact us inquiry',
+            description: 'Submit a contact us inquiry.',
             openapi: new Model\Operation(
-                tags: ['ContactUs'],
-                summary: 'Submit a contact us inquiry',
-                description: 'Submits a contact-us inquiry. Public endpoint. `name`, `email` and `message` are required; `contact` (phone) is optional.',
+                tags: ['Contact Us'],
+                summary: 'Submit a Contact Us Inquiry',
+                description: 'Submits a contact-us inquiry. `name`, `email` and `message` are required; `contact` (phone) is optional.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -94,7 +94,13 @@ use Webkul\BagistoApi\State\Processor\ContactUsProcessor;
     ],
     graphQlOperations: [
         new Mutation(
-            name: 'create',
+            name: 'send',
+            args: [
+                'name' => ['type' => 'String', 'description' => 'The sender\'s name.'],
+                'email' => ['type' => 'String', 'description' => 'The sender\'s email.'],
+                'contact' => ['type' => 'String', 'description' => 'The sender\'s phone number.'],
+                'message' => ['type' => 'String', 'description' => 'The message.'],
+            ],
             input: ContactUsInput::class,
             output: ContactUsOutput::class,
             processor: ContactUsProcessor::class,
@@ -105,7 +111,7 @@ use Webkul\BagistoApi\State\Processor\ContactUsProcessor;
             normalizationContext: [
                 'groups' => ['mutation'],
             ],
-            description: 'Submit a contact us inquiry',
+            description: 'Submit a contact us inquiry.',
         ),
     ]
 )]

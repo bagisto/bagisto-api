@@ -24,7 +24,7 @@ class AdminAppearanceSectionUpdateInput
     /**
      * The type.
      */
-    #[ApiProperty(description: 'Section type: image_carousel, product_carousel, category_carousel, footer_links, static_content or services_content')]
+    #[ApiProperty(description: 'Section type: image_carousel, product_carousel, category_carousel, footer_links, static_content or services_content.')]
     #[Groups(['mutation'])]
     public ?string $type = null;
 
@@ -52,14 +52,14 @@ class AdminAppearanceSectionUpdateInput
     /**
      * The status.
      */
-    #[ApiProperty(description: 'Published on/off state')]
+    #[ApiProperty(description: 'Published on/off state.')]
     #[Groups(['mutation'])]
     public ?bool $status = null;
 
     /**
      * The locale.
      */
-    #[ApiProperty(description: 'Locale the options belong to; defaults to the channel locale')]
+    #[ApiProperty(description: 'Locale the options belong to; defaults to the channel locale.')]
     #[Groups(['mutation'])]
     public ?string $locale = null;
 
@@ -68,7 +68,7 @@ class AdminAppearanceSectionUpdateInput
      *
      * @var array<string, mixed>|null
      */
-    #[ApiProperty(description: 'Published options for the locale')]
+    #[ApiProperty(description: 'Published options for the locale.')]
     #[Groups(['mutation'])]
     public ?array $options = null;
 }

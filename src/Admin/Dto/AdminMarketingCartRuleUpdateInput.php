@@ -39,7 +39,7 @@ class AdminMarketingCartRuleUpdateInput
     public ?array $customer_groups = null;
 
     /**
-     * The starts from.
+     * The date the rule starts.
      */
     #[ApiProperty] #[Groups(['mutation'])]
     public ?string $starts_from = null;

@@ -145,34 +145,3 @@ export const ADMIN_CUSTOMER_UPDATE = `
   }
 `;
 
-export const ADMIN_CUSTOMER_DELETE = `
-  mutation deleteAdminCustomer($id: ID!) {
-    deleteAdminCustomer(input: { id: $id }) {
-      adminCustomer {
-        id
-      }
-    }
-  }
-`;
-
-export const ADMIN_CUSTOMER_MASS_DELETE = `
-  mutation createAdminCustomerMassDelete($indices: Iterable!) {
-    createAdminCustomerMassDelete(input: { indices: $indices }) {
-      adminCustomerMassDelete {
-        id
-        _id
-      }
-    }
-  }
-`;
-
-export const ADMIN_CUSTOMER_MASS_UPDATE_STATUS = `
-  mutation createAdminCustomerMassUpdateStatus($indices: Iterable!, $value: Int!) {
-    createAdminCustomerMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminCustomerMassUpdateStatus {
-        id
-        _id
-      }
-    }
-  }
-`;

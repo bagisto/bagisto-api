@@ -5,37 +5,25 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
-use Webkul\BagistoApi\Dto\DeleteAllWishlistsInput;
+use Webkul\BagistoApi\Dto\DeleteAllOutput;
 use Webkul\BagistoApi\Exception\AuthorizationException;
-use Webkul\BagistoApi\Models\DeleteAllWishlists;
 use Webkul\BagistoApi\Models\Wishlist;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 
 class DeleteAllWishlistsProcessor implements ProcessorInterface
 {
     /**
-     * Create a new instance.
-     */
-    public function __construct(
-        private readonly ProcessorInterface $persistProcessor,
-    ) {}
-
-    /**
      * Process delete all wishlists operation.
      */
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        if ($data instanceof DeleteAllWishlistsInput) {
-            return $this->handleDeleteAll();
-        }
-
-        return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        return $this->handleDeleteAll()->toArray();
     }
 
     /**
      * Delete all wishlist items for the authenticated customer.
      */
-    private function handleDeleteAll(): DeleteAllWishlists
+    private function handleDeleteAll(): DeleteAllOutput
     {
         $user = CurrentCustomer::user();
 
@@ -51,7 +39,7 @@ class DeleteAllWishlistsProcessor implements ProcessorInterface
 
         Event::dispatch('customer.wishlist.delete-all.after', $user->id);
 
-        return new DeleteAllWishlists(
+        return new DeleteAllOutput(
             __('bagistoapi::app.graphql.wishlist.delete-all-success'),
             $deletedCount,
             $user->id

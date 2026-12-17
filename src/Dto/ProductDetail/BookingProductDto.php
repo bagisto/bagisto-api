@@ -36,12 +36,12 @@ class BookingProductDto
     public ?bool $available_every_week = null;
 
     /**
-     * The available from.
+     * The date the booking becomes available.
      */
     public ?string $available_from = null;
 
     /**
-     * The available to.
+     * The date the booking stops being available.
      */
     public ?string $available_to = null;
 
@@ -112,8 +112,8 @@ class BookingProductDto
     }
 
     /**
-     * Build a DTO from a Bagisto BookingProduct model with its slot relations
-     * already loaded. Shared between ProductDetailProvider (PDP embed) and.
+     * Build a DTO from a booking product with its slot relations loaded, shared by the product detail
+     * embed and the standalone /booking-products/{id} endpoint.
      */
     public static function fromModel($bookingProduct): self
     {

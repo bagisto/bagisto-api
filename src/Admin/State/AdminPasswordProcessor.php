@@ -25,7 +25,7 @@ class AdminPasswordProcessor implements ProcessorInterface
     {
         $input = $this->authInput($operation, $context);
 
-        if ($operation->getClass() === AdminResetPassword::class) {
+        if (($operation->getOutput()['class'] ?? $operation->getClass()) === AdminResetPassword::class) {
             return $this->reset($input);
         }
 

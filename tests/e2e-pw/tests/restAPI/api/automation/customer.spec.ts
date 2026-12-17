@@ -4,7 +4,7 @@ import { ENDPOINTS } from '../../rest/endpoints/endpoints';
 import { bearer, expectProblem, readJson, uniqueSuffix } from '../../rest/helpers/coverage/shopCart.helpers';
 
 const CUSTOMER_ADDRESSES = '/api/shop/customer-addresses';
-const VERIFY_TOKENS = '/api/shop/verify-tokens';
+const VERIFY_TOKENS = '/api/shop/customer/verify-token';
 
 const MSG = {
   LOGIN_SUCCESS: 'You have logged in successfully',
@@ -83,10 +83,9 @@ async function readProfile(request: APIRequestContext, token: string): Promise<a
   const body = await readJson(response);
 
   expect(response.status(), JSON.stringify(body)).toBe(200);
-  expect(Array.isArray(body)).toBe(true);
-  expect(body).toHaveLength(1);
+  expect(Array.isArray(body)).toBe(false);
 
-  return body[0];
+  return body;
 }
 
 test.describe('customer registration rest api', () => {
@@ -171,7 +170,7 @@ test.describe('customer profile rest api', () => {
   });
 
   test('updates the profile names and reads them back', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_PROFILE_UPDATE(customer.id), {
+    const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_PROFILE, {
       method: 'PUT',
       data: { firstName: 'Updated', lastName: 'Name' },
       headers: bearer(customer.token),
@@ -292,7 +291,7 @@ test.describe('customer password change rest api', () => {
     const customer = await registerCustomer(request);
     const newPassword = `New${uniqueSuffix()}!Aa`;
 
-    const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_PROFILE_UPDATE(customer.id), {
+    const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_PROFILE, {
       method: 'PUT',
       data: { currentPassword: customer.password, password: newPassword, confirmPassword: newPassword },
       headers: bearer(customer.token),
@@ -315,7 +314,7 @@ test.describe('customer password change rest api', () => {
   test('rejects a password change with a wrong current password and keeps the old one', async ({ request }) => {
     const customer = await registerCustomer(request);
 
-    const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_PROFILE_UPDATE(customer.id), {
+    const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_PROFILE, {
       method: 'PUT',
       data: {
         currentPassword: 'definitely-not-the-current-password',

@@ -18,9 +18,9 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
     operations: [
         new GetCollection(
             openapi: new Operation(
-                tags: ['AttributeTranslation'],
-                summary: 'List attribute translations',
-                description: 'Returns the localized names of catalog attributes. Public endpoint.',
+                tags: ['Attributes'],
+                summary: 'List Attribute Translations',
+                description: 'Returns the localized names of catalog attributes.',
                 responses: [
                     '200' => new Response(
                         description: 'Attribute translation collection.',
@@ -42,9 +42,9 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
         ),
         new Get(
             openapi: new Operation(
-                tags: ['AttributeTranslation'],
-                summary: 'Get an attribute translation',
-                description: 'Returns a single attribute translation by its identifier. Public endpoint.',
+                tags: ['Attributes'],
+                summary: 'Get an Attribute Translation',
+                description: 'Returns a single attribute translation by its identifier.',
                 responses: [
                     '200' => new Response(
                         description: 'Attribute translation.',
@@ -69,11 +69,11 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Every attribute translation (one row per attribute and locale), ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every attribute translation (one row per attribute and locale), ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One attribute translation. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One attribute translation. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ],
 )]

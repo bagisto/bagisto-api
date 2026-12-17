@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminResetPasswordInput;
@@ -25,7 +24,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Authentication'],
-                summary: 'Reset a password with the emailed token',
+                summary: 'Reset a Password with the Emailed Token',
                 description: "Sets a new password with the token from the reset email, through core's admin password broker. Every API session of the admin is revoked, and every API token too when *Revoke API Tokens on Password Change* is on; log in again afterwards. Five requests a minute per client address are allowed by default (configurable).",
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -132,15 +131,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminResetPasswordInput::class,
-            output: self::class,
-            processor: AdminPasswordProcessor::class,
-            description: 'Reset an admin password with the emailed token; revokes every API session. Becomes createAdminResetPassword; reachable without a token.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminResetPassword
 {

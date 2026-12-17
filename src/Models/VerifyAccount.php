@@ -4,12 +4,10 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
 use ApiPlatform\OpenApi\Model\Response;
-use Webkul\BagistoApi\Dto\VerifyAccountInput;
 use Webkul\BagistoApi\State\VerifyAccountProcessor;
 
 #[ApiResource(
@@ -17,7 +15,7 @@ use Webkul\BagistoApi\State\VerifyAccountProcessor;
     shortName: 'VerifyAccount',
     operations: [
         new Post(
-            uriTemplate: '/verify-accounts',
+            uriTemplate: '/customer/verify-account',
             processor: VerifyAccountProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -26,7 +24,7 @@ use Webkul\BagistoApi\State\VerifyAccountProcessor;
             ],
             openapi: new Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Verify customer account with email token',
+                summary: 'Verify Customer Account with Email Token',
                 description: 'Verifies customer registration using the email verification token sent upon sign-up.',
                 requestBody: new RequestBody(
                     required: true,
@@ -52,7 +50,7 @@ use Webkul\BagistoApi\State\VerifyAccountProcessor;
                 ),
                 responses: [
                     '201' => new Response(
-                        description: 'Verification result',
+                        description: 'Verification result.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -66,18 +64,7 @@ use Webkul\BagistoApi\State\VerifyAccountProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: VerifyAccountInput::class,
-            output: self::class,
-            processor: VerifyAccountProcessor::class,
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-        ),
-    ]
+    graphQlOperations: [],
 )]
 class VerifyAccount
 {

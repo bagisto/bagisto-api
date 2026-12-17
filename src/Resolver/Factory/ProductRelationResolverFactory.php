@@ -10,8 +10,8 @@ use GraphQL\Type\Definition\ResolveInfo;
 use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\DownloadLinkOutput;
 use Webkul\BagistoApi\Models\Attribute;
+use Webkul\BagistoApi\Models\Cart as CartResource;
 use Webkul\BagistoApi\Models\Product;
-use Webkul\BagistoApi\Models\ReadCart;
 use Webkul\BagistoApi\State\Concerns\ResolvesCursorWindow;
 use Webkul\BagistoApi\State\ProductRelationProvider;
 use Webkul\Checkout\Models\Cart;
@@ -91,7 +91,7 @@ class ProductRelationResolverFactory implements ResolverFactoryInterface
      */
     private function isCartItemsField(?string $resourceClass, ?string $rootClass, ResolveInfo $info, ?array $source): bool
     {
-        $cartClasses = [ReadCart::class, CartData::class];
+        $cartClasses = [CartResource::class, CartData::class];
 
         return (in_array($resourceClass, $cartClasses, true) || in_array($rootClass, $cartClasses, true))
             && $info->fieldName === 'items'
@@ -383,7 +383,8 @@ class ProductRelationResolverFactory implements ResolverFactoryInterface
      */
     private function isSequentialArray(mixed $value): bool
     {
-        return is_array($value) && array_values($value) === $value;
+        return is_array($value)
+            && array_values($value) === $value;
     }
 
     /**

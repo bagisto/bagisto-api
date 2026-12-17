@@ -25,12 +25,12 @@ use Webkul\Product\Models\ProductImageTranslation;
         new GetCollection(
             provider: ProductImageProvider::class,
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List product images (root collection)',
-                description: 'Public endpoint. Returns all product images across the store.',
+                tags: ['Products'],
+                summary: 'List Product Images',
+                description: 'Returns all product images across the store.',
                 responses: [
                     '200' => new Response(
-                        description: 'Product image collection',
+                        description: 'Product image collection.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -55,11 +55,11 @@ use Webkul\Product\Models\ProductImageTranslation;
     graphQlOperations: [
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Product images ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10. Needs the X-STOREFRONT-KEY header.',
+            description: 'Product images ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10.',
             args: [
                 'product_id' => [
                     'type' => 'Int',
-                    'description' => 'Filter by product ID',
+                    'description' => 'Filter by product ID.',
                 ],
             ]
         ),
@@ -73,12 +73,12 @@ use Webkul\Product\Models\ProductImageTranslation;
         new Get(
             provider: ProductImageProvider::class,
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'Get a single product image by ID',
-                description: 'Public endpoint. Returns a single product image.',
+                tags: ['Products'],
+                summary: 'Get a Single Product Image by ID',
+                description: 'Returns a single product image.',
                 responses: [
                     '200' => new Response(
-                        description: 'Product image',
+                        description: 'Product image.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -104,16 +104,16 @@ use Webkul\Product\Models\ProductImageTranslation;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One product image. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One product image. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ]
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductImages',
-    uriTemplate: '/products/{productId}/images',
+    uriTemplate: '/products/{product_id}/images',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'images',
             identifiers: ['id']
@@ -123,12 +123,12 @@ use Webkul\Product\Models\ProductImageTranslation;
         new GetCollection(
             provider: ProductImageProvider::class,
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List images for a product',
+                tags: ['Products'],
+                summary: 'List Images for a Product',
                 description: 'Returns the image collection for the given product ID.',
                 responses: [
                     '200' => new Response(
-                        description: 'Product image collection',
+                        description: 'Product image collection.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -184,8 +184,8 @@ class ProductImage extends BaseProductImage
     }
 
     /**
-     * The alt text of the image, for the current locale.
-     * `alt_text` lives on the translation, and a property that is neither a column nor an.
+     * The image's alt text for the current locale. It lives on the translation, so this accessor puts it
+     * on the resource, returning the value Translatable has already resolved rather than looking it up.
      */
     #[ApiProperty(readable: true, writable: false, description: 'Description of the image for the current locale.')]
     public function getAltTextAttribute(?string $value = null): ?string

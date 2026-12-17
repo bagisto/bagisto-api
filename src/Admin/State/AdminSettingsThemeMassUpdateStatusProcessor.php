@@ -47,7 +47,7 @@ class AdminSettingsThemeMassUpdateStatusProcessor implements ProcessorInterface
         $this->repository->massUpdateStatus(['status' => $value], $ids);
 
         $result = new AdminSettingsThemeMassUpdateStatus;
-        $result->id = 1;
+        $result->id = 0;
         $result->updated = $ids;
         $result->message = __('bagistoapi::app.admin.settings.theme.mass-update-success');
 

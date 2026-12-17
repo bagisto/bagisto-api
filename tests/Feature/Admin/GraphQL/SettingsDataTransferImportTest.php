@@ -170,15 +170,14 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $mutation = <<<'GQL'
-            mutation V($input: validateAdminSettingsDataTransferImportValidateInput!) {
-              validateAdminSettingsDataTransferImportValidate(input: $input) {
-                adminSettingsDataTransferImportValidate { id }
+            mutation V($input: validateAdminSettingsDataTransferImportInput!) {
+              validateAdminSettingsDataTransferImport(input: $input) {
+                adminSettingsDataTransferImport { id }
               }
             }
         GQL;
 
         $response = $this->adminGraphQL($mutation, ['input' => [
-            'id' => '/api/admin/settings/data-transfer/imports/999999/validate',
             'importId' => 999999,
         ]], $admin);
 
@@ -195,15 +194,14 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $id = $this->insertImport(['processed_rows_count' => 0]);
 
         $mutation = <<<'GQL'
-            mutation S($input: startAdminSettingsDataTransferImportStartInput!) {
-              startAdminSettingsDataTransferImportStart(input: $input) {
-                adminSettingsDataTransferImportStart { id }
+            mutation S($input: startAdminSettingsDataTransferImportInput!) {
+              startAdminSettingsDataTransferImport(input: $input) {
+                adminSettingsDataTransferImport { id }
               }
             }
         GQL;
 
         $response = $this->adminGraphQL($mutation, ['input' => [
-            'id' => '/api/admin/settings/data-transfer/imports/'.$id.'/start',
             'importId' => $id,
         ]], $admin);
 
@@ -247,7 +245,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.cancelAdminSettingsDataTransferImportCancel.adminSettingsDataTransferImportCancel');
+        $node = $response->json('data.cancelAdminSettingsDataTransferImport.adminSettingsDataTransferImport');
 
         expect($node['_id'])->toBe($id);
         expect($node['state'])->toBe('cancelled');
@@ -312,7 +310,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.linkAdminSettingsDataTransferImportLink.adminSettingsDataTransferImportLink');
+        $node = $response->json('data.linkAdminSettingsDataTransferImport.adminSettingsDataTransferImport');
 
         expect($node['_id'])->toBe($id);
         expect($node['success'])->toBeTrue();
@@ -337,7 +335,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response = $this->runImportAction('link', $id, $this->createAdmin());
 
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.linkAdminSettingsDataTransferImportLink.adminSettingsDataTransferImportLink.stats.batches'))->toMatchArray([
+        expect($response->json('data.linkAdminSettingsDataTransferImport.adminSettingsDataTransferImport.stats.batches'))->toMatchArray([
             'total' => 1,
             'completed' => 1,
             'remaining' => 0,
@@ -400,7 +398,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.indexAdminSettingsDataTransferImportIndex.adminSettingsDataTransferImportIndex');
+        $node = $response->json('data.indexAdminSettingsDataTransferImport.adminSettingsDataTransferImport');
 
         expect($node['_id'])->toBe($id);
         expect($node['success'])->toBeTrue();
@@ -425,7 +423,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response = $this->runImportAction('index', $id, $this->createAdmin());
 
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.indexAdminSettingsDataTransferImportIndex.adminSettingsDataTransferImportIndex.stats.batches'))->toMatchArray([
+        expect($response->json('data.indexAdminSettingsDataTransferImport.adminSettingsDataTransferImport.stats.batches'))->toMatchArray([
             'total' => 1,
             'completed' => 1,
             'remaining' => 0,
@@ -573,8 +571,8 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
      */
     protected function runImportAction(string $action, int $importId, ?Admin $admin = null, ?string $token = null): TestResponse
     {
-        $operation = $action.'AdminSettingsDataTransferImport'.ucfirst($action);
-        $field = 'adminSettingsDataTransferImport'.ucfirst($action);
+        $operation = $action.'AdminSettingsDataTransferImport';
+        $field = 'adminSettingsDataTransferImport';
         $selection = $action === 'cancel' ? '_id state success message' : '_id state success stats';
 
         $mutation = <<<GQL
@@ -587,7 +585,6 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
 
         return $this->adminGraphQL($mutation, [
             'input' => [
-                'id' => '/api/admin/settings/data-transfer/imports/'.$importId.'/'.$action,
                 'importId' => $importId,
             ],
         ], $admin, $token);

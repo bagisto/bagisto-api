@@ -36,7 +36,7 @@ class CheckoutMessageProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): CheckoutMessageOutput
     {
-        $orderId = (int) ($uriVariables['orderId'] ?? $context['args']['orderId'] ?? request()->route('orderId'));
+        $orderId = (int) ($uriVariables['order_id'] ?? $context['args']['orderId'] ?? request()->route('order_id'));
 
         return $this->provideForOrder($orderId);
     }

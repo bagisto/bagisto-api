@@ -38,7 +38,7 @@ async function addProductAndGetItemId(
   const body = await response.json();
   expect(body.errors, `add-to-cart errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-  const payload = body.data?.createAddProductInCart?.addProductInCart;
+  const payload = body.data?.addItemCart?.cart;
   expect(payload?.success).toBe(true);
 
   const rawItemId = payload?.items?.edges?.[0]?.node?.id;
@@ -57,8 +57,8 @@ test.describe('Cart GraphQL API Tests', () => {
 
   test('Should return a GraphQL validation error for an invalid cart query', async ({ request }) => {
     const invalidQuery = `
-      mutation invalidReadCart {
-        createReadCart(input: { invalid: "value" }) {
+      query invalidCart {
+        cart(invalid: "value") {
           id
         }
       }
@@ -86,23 +86,23 @@ test.describe('Cart GraphQL API Tests', () => {
     const body = await response.json();
     expect(body.errors, `add-to-cart errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-    const payload = body.data?.createAddProductInCart?.addProductInCart;
+    const payload = body.data?.addItemCart?.cart;
     expect(payload?.success).toBe(true);
     expect(payload?.message).toMatch(/added/i);
     expect(payload?.items?.edges?.[0]?.node?.productId).toBe(productId);
   });
 
-  test('Should fetch the current cart using the docs-aligned read cart mutation', async ({ request }) => {
+  test('Should fetch the current cart using the docs-aligned cart query', async ({ request }) => {
     const guestHeaders = await getGuestCartHeaders(request);
     await addProductAndGetItemId(request, guestHeaders);
 
-    const response = await sendGraphQLRequest(request, SHOP_DOCS_QUERIES.createReadCart, {}, guestHeaders);
+    const response = await sendGraphQLRequest(request, SHOP_DOCS_QUERIES.cart, {}, guestHeaders);
     expect(response.status()).toBe(200);
 
     const body = await response.json();
     expect(body.errors, `read-cart errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-    const readCart = body.data?.createReadCart?.readCart;
+    const readCart = body.data?.cart;
     expect(readCart).toBeTruthy();
     expect(readCart.itemsCount).toBeGreaterThan(0);
     expect(readCart.itemsQty).toBeGreaterThan(0);
@@ -124,7 +124,7 @@ test.describe('Cart GraphQL API Tests', () => {
     const body = await response.json();
     expect(body.errors, `update errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-    const payload = body.data?.createUpdateCartItem?.updateCartItem;
+    const payload = body.data?.updateItemCart?.cart;
     expect(payload?.success).toBe(true);
     const updatedItem = payload?.items?.edges?.find((edge: any) => Number(edge?.node?.id) === cartItemId);
     expect(updatedItem?.node?.quantity).toBe(3);
@@ -145,7 +145,7 @@ test.describe('Cart GraphQL API Tests', () => {
     const body = await response.json();
     expect(body.errors, `remove errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-    const payload = body.data?.createRemoveCartItem?.removeCartItem;
+    const payload = body.data?.removeItemCart?.cart;
     expect(payload).toBeTruthy();
     const stillPresent = payload?.items?.edges?.some((edge: any) => Number(edge?.node?.id) === cartItemId);
     expect(stillPresent).toBeFalsy();
@@ -165,7 +165,7 @@ test.describe('Cart GraphQL API Tests', () => {
 
     const applyBody = await applyResponse.json();
     expect(graphQLErrorMessages(applyBody)).toContain('Coupon code is invalid.');
-    expect(applyBody.data?.createApplyCoupon ?? null).toBeNull();
+    expect(applyBody.data?.applyCouponCart ?? null).toBeNull();
 
     const removeResponse = await sendGraphQLRequest(request, REMOVE_COUPON, {}, guestHeaders);
     expect(removeResponse.status()).toBe(200);
@@ -173,7 +173,7 @@ test.describe('Cart GraphQL API Tests', () => {
     const removeBody = await removeResponse.json();
     expect(removeBody.errors, `remove coupon errored: ${graphQLErrorMessages(removeBody).join(' | ')}`).toBeUndefined();
 
-    const removePayload = removeBody.data?.createRemoveCoupon?.removeCoupon;
+    const removePayload = removeBody.data?.removeCouponCart?.cart;
     expect(removePayload).toBeTruthy();
     expect(removePayload.couponCode).toBeNull();
   });
@@ -209,7 +209,7 @@ test.describe('Cart — coupon regressions (2026-05-25)', () => {
     );
     expect(applyResponse.status()).toBe(200);
     const applyBody = await applyResponse.json();
-    const applyPayload = applyBody.data?.createApplyCoupon?.applyCoupon;
+    const applyPayload = applyBody.data?.applyCouponCart?.cart;
 
     if (!applyPayload || applyPayload.success !== true) {
       console.log(`Skipping read-cart coupon assertion — coupon "${COUPON_CODE}" not applicable in this env: ${JSON.stringify(applyBody)}`);
@@ -222,7 +222,7 @@ test.describe('Cart — coupon regressions (2026-05-25)', () => {
     const readBody = await readResponse.json();
     expect(readBody.errors, `read-cart errored: ${graphQLErrorMessages(readBody).join(' | ')}`).toBeUndefined();
 
-    const readCart = readBody.data?.createReadCart?.readCart;
+    const readCart = readBody.data?.cart;
     expect(readCart, `read cart returned no payload: ${JSON.stringify(readBody)}`).toBeTruthy();
     expect(readCart.couponCode).toBe(COUPON_CODE);
   });
@@ -240,7 +240,7 @@ test.describe('Cart — coupon regressions (2026-05-25)', () => {
     expect(response.status()).toBe(200);
 
     const body = await response.json();
-    const payload = body.data?.createApplyCoupon?.applyCoupon;
+    const payload = body.data?.applyCouponCart?.cart;
     if (!payload || (payload.success === false && !payload.couponCode)) {
       console.log(`Skipping applyCoupon success assertion — coupon "${COUPON_CODE}" not applicable: ${JSON.stringify(body)}`);
       test.skip();
@@ -263,7 +263,7 @@ test.describe('Cart — coupon regressions (2026-05-25)', () => {
       guestHeaders
     );
     const applyBody = await applyResponse.json();
-    const applyPayload = applyBody.data?.createApplyCoupon?.applyCoupon;
+    const applyPayload = applyBody.data?.applyCouponCart?.cart;
     if (!applyPayload || applyPayload.success !== true) {
       console.log(`Skipping removeCoupon assertion — coupon "${COUPON_CODE}" couldn't be applied: ${JSON.stringify(applyBody)}`);
       test.skip();
@@ -275,7 +275,7 @@ test.describe('Cart — coupon regressions (2026-05-25)', () => {
 
     const removeBody = await removeResponse.json();
     expect(removeBody.errors, `remove coupon errored: ${graphQLErrorMessages(removeBody).join(' | ')}`).toBeUndefined();
-    const removePayload = removeBody.data?.createRemoveCoupon?.removeCoupon;
+    const removePayload = removeBody.data?.removeCouponCart?.cart;
     expect(removePayload).toBeTruthy();
     expect(removePayload.success).toBe(true);
     expect(typeof removePayload.message === 'string' && removePayload.message.length > 0).toBe(true);
@@ -295,6 +295,6 @@ test.describe('Cart — coupon regressions (2026-05-25)', () => {
 
     const body = await response.json();
     expect(graphQLErrorMessages(body)).toContain('Coupon code is invalid.');
-    expect(body.data?.createApplyCoupon ?? null).toBeNull();
+    expect(body.data?.applyCouponCart ?? null).toBeNull();
   });
 });

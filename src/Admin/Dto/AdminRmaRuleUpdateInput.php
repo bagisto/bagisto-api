@@ -10,7 +10,7 @@ class AdminRmaRuleUpdateInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'RMA rule IRI, e.g. /api/admin/rma/rules/3')]
+    #[ApiProperty(description: 'RMA rule IRI, e.g. /api/admin/rma/rules/3.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 
@@ -38,7 +38,7 @@ class AdminRmaRuleUpdateInput
     /**
      * The return period.
      */
-    #[ApiProperty(description: 'Return window in days')]
+    #[ApiProperty(description: 'Return window in days.')]
     #[Groups(['mutation'])]
     public ?int $return_period = null;
 

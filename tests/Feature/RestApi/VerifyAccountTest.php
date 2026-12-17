@@ -20,7 +20,7 @@ class VerifyAccountTest extends RestApiTestCase
             'token' => $token,
         ]);
 
-        $response = $this->publicPost('/api/shop/verify-accounts', [
+        $response = $this->publicPost('/api/shop/customer/verify-account', [
             'token' => $token,
         ]);
 
@@ -39,7 +39,7 @@ class VerifyAccountTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/verify-accounts', [
+        $response = $this->publicPost('/api/shop/customer/verify-account', [
             'token' => 'nonexistent_token_123',
         ]);
 
@@ -53,7 +53,7 @@ class VerifyAccountTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/verify-accounts', []);
+        $response = $this->publicPost('/api/shop/customer/verify-account', []);
 
         $this->assertFalse($response->json('success'));
     }

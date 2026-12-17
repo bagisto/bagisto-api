@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceThemeActivateInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceThemeActivateProcessor;
             processor: AdminAppearanceThemeActivateProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Themes'],
-                summary: 'Activate a theme on channels',
+                summary: 'Activate a Theme on Channels',
                 description: 'Points the given channels at the theme. Sections belonging to a channel\'s previous theme are left in place but stop being drawn — call the impact endpoint first to see what that affects.',
                 parameters: [
                     new Model\Parameter('code', 'path', 'Theme code', true, schema: [
@@ -71,13 +70,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceThemeActivateProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminAppearanceThemeActivateInput::class,
-            processor: AdminAppearanceThemeActivateProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminAppearanceThemeActivate
 {

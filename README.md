@@ -103,9 +103,9 @@ Fill in only what the collection you are using needs.
 
 Both flows are explained step by step, with diagrams and curl and GraphQL examples, in [`docs/authentication.md`](docs/authentication.md).
 
-**Shop** — fill in `customerEmail` and `customerPassword` and run **REST → Customer Auth → Customer login**. It stores `customerAccessToken`, `customerRefreshToken` and `customerAccessTokenExpiresAt`, every other request sends the access token as the bearer, and before each request the collection refreshes it when it expires within 60 seconds. For a guest cart, run **Create cart token** instead and set the collection's **Authorization** tab to `{{cartToken}}`; the cart and checkout endpoints serve guests and logged-in customers alike, so the token you send decides whose cart you are working on.
+**Shop** — fill in `customerEmail` and `customerPassword` and run **REST → Customer Auth → Log In with Email and Password**. It stores `customerAccessToken`, `customerRefreshToken` and `customerAccessTokenExpiresAt`, every other request sends the access token as the bearer, and before each request the collection refreshes it when it expires within 60 seconds. For a guest cart, run **Create cart token** instead and set the collection's **Authorization** tab to `{{cartToken}}`; the cart and checkout endpoints serve guests and logged-in customers alike, so the token you send decides whose cart you are working on.
 
-**Admin** — fill in `adminEmail` and `adminPassword` and run **REST → Auth → Log in with email and password**. It stores `adminAccessToken`, `adminRefreshToken` and `adminAccessTokenExpiresAt`, and before each request the collection refreshes the access token when it expires within 60 seconds. For an admin with two-factor authentication the login stores a challenge token instead: enter the code in **REST → Auth → Finish a login with a two-factor code** and send it. The **Auth** folder lists its requests in the order a client uses them. To call the API as a server integration instead, paste an API token into `adminApiToken`; it is then sent on every request and nothing is refreshed. See [Admin API Authentication](#admin-api-authentication).
+**Admin** — fill in `adminEmail` and `adminPassword` and run **REST → Auth → Log In with Email and Password**. It stores `adminAccessToken`, `adminRefreshToken` and `adminAccessTokenExpiresAt`, and before each request the collection refreshes the access token when it expires within 60 seconds. For an admin with two-factor authentication the login stores a challenge token instead: enter the code in **REST → Auth → Finish a Login with a Two-Factor Code** and send it. The **Auth** folder lists its requests in the order a client uses them. To call the API as a server integration instead, paste an API token into `adminApiToken`; it is then sent on every request and nothing is refreshed. See [Admin API Authentication](#admin-api-authentication).
 
 ### Keeping them current
 
@@ -184,7 +184,7 @@ async function adminFetch(path, options = {}) {
 }
 ```
 
-An admin with two-factor authentication enabled gets `202` with `twoFactorRequired: true` and a `challengeToken` instead of tokens; send it with the 6-digit `code` (or a `backup_code`) to `POST /api/admin/auth/two-factor` within 5 minutes (configurable) to receive the pair. `POST /api/admin/auth/logout` ends the current session, `POST /api/admin/auth/logout-all` every session of the admin, `GET /api/admin/auth/sessions` lists them and `DELETE /api/admin/auth/sessions/{id}` revokes one. `PUT /api/admin/account` updates the admin's own name, email and password. These five need a login session's access token; an API token gets `403` with `access_token_required`. Forgotten passwords go through `POST /api/admin/auth/forgot-password` and `POST /api/admin/auth/reset-password`, which, like login, two-factor and refresh, need no token. The GraphQL equivalents are `createAdminLogin`, `createAdminTwoFactorVerify`, `createAdminTokenRefresh`, `createAdminLogout`, `createAdminLogoutAll`, `adminSessions`, `deleteAdminSession`, `createAdminAccountUpdate`, `createAdminForgotPassword` and `createAdminResetPassword`, on `/api/admin/graphql`.
+An admin with two-factor authentication enabled gets `202` with `twoFactorRequired: true` and a `challengeToken` instead of tokens; send it with the 6-digit `code` (or a `backup_code`) to `POST /api/admin/auth/two-factor` within 5 minutes (configurable) to receive the pair. `POST /api/admin/auth/logout` ends the current session, `POST /api/admin/auth/logout-all` every session of the admin, `GET /api/admin/auth/sessions` lists them and `DELETE /api/admin/auth/sessions/{id}` revokes one. `PUT /api/admin/account` updates the admin's own name, email and password. These five need a login session's access token; an API token gets `403` with `access_token_required`. Forgotten passwords go through `POST /api/admin/auth/forgot-password` and `POST /api/admin/auth/reset-password`, which, like login, two-factor and refresh, need no token. The GraphQL equivalents are `createAdminApiSession`, `verifyTwoFactorAdminApiSession`, `refreshAdminApiSession`, `deleteCurrentAdminApiSession`, `deleteAllAdminApiSession`, `adminSessions`, `deleteAdminSession`, `updateAdminAccount`, `requestResetAdminPassword` and `resetAdminPassword`, on `/api/admin/graphql`.
 
 ### Server integrations: API tokens
 
@@ -217,7 +217,7 @@ REST bodies carry the code in `error`; GraphQL errors carry it in `extensions.co
 
 ### Customers
 
-Storefront customers follow the same model through `/api/shop`: `POST /api/shop/customer/login` (GraphQL `createCustomerLogin`), registration and social login return an access token and a refresh token, `POST /api/shop/customer/refresh` renews them, and `logout`, `logout-all` and `GET`/`DELETE /api/shop/customer/sessions` end and list sessions. Login takes an optional `guest_cart_token` that merges the guest's cart into the customer's. Every request also carries the storefront key (`X-STOREFRONT-KEY`). Lifetimes and limits are set in **Configuration → API → Customer Authentication**; administrators list and end customer sessions under **Customers → API Sessions**. See [`docs/authentication.md`](docs/authentication.md#customer-login).
+Storefront customers follow the same model through `/api/shop`: `POST /api/shop/customer/login` (GraphQL `createCustomerSession`), registration and social login return an access token and a refresh token, `POST /api/shop/customer/refresh` renews them, and `logout`, `logout-all` and `GET`/`DELETE /api/shop/customer/sessions` end and list sessions. Login takes an optional `guest_cart_token` that merges the guest's cart into the customer's. Every request also carries the storefront key (`X-STOREFRONT-KEY`). Lifetimes and limits are set in **Configuration → API → Customer Authentication**; administrators list and end customer sessions under **Customers → API Sessions**. See [`docs/authentication.md`](docs/authentication.md#customer-login).
 
 ### Signing keys
 
@@ -244,6 +244,7 @@ API tokens signed by an old key keep verifying while its public key is listed th
 - GraphQL Playground (Admin): [Interactive Playground](https://api-demo.bagisto.com/api/admin/graphiql)
 - Release history: see [`CHANGELOG.md`](CHANGELOG.md)
 - Upgrading from 2.4: see [`UPGRADE.md`](UPGRADE.md)
+- Renamed endpoints and operations, old name to new: see [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations-unreleased)
  
 ## Support
 

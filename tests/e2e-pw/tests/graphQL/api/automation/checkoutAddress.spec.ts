@@ -33,13 +33,9 @@ async function addProductAndGetCartId(
   const body = await response.json();
   expect(body.errors, `add-to-cart errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-  const cartId = Number(body.data?.createAddProductInCart?.addProductInCart?._id);
+  const cartId = Number(body.data?.addItemCart?.cart?._id);
   expect(cartId, 'unable to read the cart id from add-to-cart').toBeGreaterThan(0);
   return cartId;
-}
-
-function checkoutAddressIri(cartId: number): string {
-  return `/api/shop/checkout-addresses/${cartId}`;
 }
 
 test.describe('read checkout address graphql api', () => {
@@ -71,16 +67,17 @@ test.describe('read checkout address graphql api', () => {
 
     const saveBody = await saveResponse.json();
     expect(saveBody.errors, `saving the address errored: ${graphQLErrorMessages(saveBody).join(' | ')}`).toBeUndefined();
-    expect(saveBody.data?.createCheckoutAddress?.checkoutAddress?.success).toBe(true);
+    expect(saveBody.data?.saveAddressCart?.cart?.success).toBe(true);
 
-    const response = await sendGraphQLRequest(request, READ_CHECKOUT_ADDRESS, { id: checkoutAddressIri(cartId) }, headers);
+    const response = await sendGraphQLRequest(request, READ_CHECKOUT_ADDRESS, {}, headers);
     expect(response.status()).toBe(200);
 
     const body = await response.json();
     expect(body.errors, `reading the address errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-    const address = body.data?.readCheckoutAddress;
+    const address = body.data?.cartAddress;
     expect(address?.success).toBe(true);
+    expect(address?.id).toBe(String(cartId));
     expect(typeof address?.customerId).toBe('number');
     expect(address?.billingFirstName).toBe(billing.billingFirstName);
     expect(address?.billingLastName).toBe(billing.billingLastName);
@@ -97,14 +94,15 @@ test.describe('read checkout address graphql api', () => {
     const headers = await getGuestCartHeaders(request);
     const cartId = await addProductAndGetCartId(request, headers);
 
-    const response = await sendGraphQLRequest(request, READ_CHECKOUT_ADDRESS, { id: checkoutAddressIri(cartId) }, headers);
+    const response = await sendGraphQLRequest(request, READ_CHECKOUT_ADDRESS, {}, headers);
     expect(response.status()).toBe(200);
 
     const body = await response.json();
     expect(body.errors, `reading the address errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-    const address = body.data?.readCheckoutAddress;
+    const address = body.data?.cartAddress;
     expect(address?.success).toBe(true);
+    expect(address?.id).toBe(String(cartId));
     expect(address?.customerId).toBeNull();
     expect(address?.billingFirstName).toBeNull();
     expect(address?.shippingFirstName).toBeNull();
@@ -112,13 +110,13 @@ test.describe('read checkout address graphql api', () => {
 
   test('should refuse to read a checkout address without a bearer token', async ({ request }) => {
     const headers = await getGuestCartHeaders(request);
-    const cartId = await addProductAndGetCartId(request, headers);
+    await addProductAndGetCartId(request, headers);
 
-    const response = await sendGraphQLRequest(request, READ_CHECKOUT_ADDRESS, { id: checkoutAddressIri(cartId) });
+    const response = await sendGraphQLRequest(request, READ_CHECKOUT_ADDRESS, {});
     expect(response.status()).toBe(200);
 
     const body = await response.json();
     expect(graphQLErrorMessages(body)).toContain('Authentication token is required');
-    expect(body.data?.readCheckoutAddress ?? null).toBeNull();
+    expect(body.data?.cartAddress ?? null).toBeNull();
   });
 });

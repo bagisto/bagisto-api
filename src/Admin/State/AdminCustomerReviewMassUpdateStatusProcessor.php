@@ -64,7 +64,7 @@ class AdminCustomerReviewMassUpdateStatusProcessor implements ProcessorInterface
         }
 
         $result = new AdminCustomerReviewMassUpdateStatus;
-        $result->id = 1;
+        $result->id = 0;
         $result->updated = $updated;
         $result->value = $value;
         $result->message = __('bagistoapi::app.admin.customer.review.mass-update-success');

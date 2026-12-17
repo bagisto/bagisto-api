@@ -10,49 +10,49 @@ class CreateCustomerReturnInput
     /**
      * The order id.
      */
-    #[ApiProperty(description: 'Order id the returned item belongs to')]
+    #[ApiProperty(description: 'Order id the returned item belongs to.')]
     #[Groups(['mutation'])]
     public ?int $order_id = null;
 
     /**
      * The order item id.
      */
-    #[ApiProperty(description: 'Order item id to return')]
+    #[ApiProperty(description: 'Order item id to return.')]
     #[Groups(['mutation'])]
     public ?int $order_item_id = null;
 
     /**
      * The rma qty.
      */
-    #[ApiProperty(description: 'Quantity to return; capped server-side by the returnable quantity')]
+    #[ApiProperty(description: 'Quantity to return; capped server-side by the returnable quantity.')]
     #[Groups(['mutation'])]
     public ?int $rma_qty = null;
 
     /**
      * The resolution type.
      */
-    #[ApiProperty(description: 'return | cancel_items')]
+    #[ApiProperty(description: 'One of `return` or `cancel_items`.')]
     #[Groups(['mutation'])]
     public ?string $resolution_type = null;
 
     /**
      * The rma reason id.
      */
-    #[ApiProperty(description: 'Reason id (from /return-reasons for this resolution type)')]
+    #[ApiProperty(description: 'Reason id (from /return-reasons for this resolution type).')]
     #[Groups(['mutation'])]
     public ?int $rma_reason_id = null;
 
     /**
      * The information.
      */
-    #[ApiProperty(description: 'Free-text detail about the return')]
+    #[ApiProperty(description: 'Free-text detail about the return.')]
     #[Groups(['mutation'])]
     public ?string $information = null;
 
     /**
      * The package condition.
      */
-    #[ApiProperty(description: 'Condition of the package: open | packed')]
+    #[ApiProperty(description: 'Condition of the package: open | packed.')]
     #[Groups(['mutation'])]
     public ?string $package_condition = null;
 
@@ -61,21 +61,21 @@ class CreateCustomerReturnInput
      *
      * @var array<int|string,mixed>|null
      */
-    #[ApiProperty(description: 'Custom field answers keyed by field id (see /return-custom-fields)')]
+    #[ApiProperty(description: 'Custom field answers keyed by field id (see /return-custom-fields).')]
     #[Groups(['mutation'])]
     public ?array $custom_attributes = null;
 
     /**
      * The variant.
      */
-    #[ApiProperty(description: 'Variant product id for configurable products')]
+    #[ApiProperty(description: 'Variant product id for configurable products.')]
     #[Groups(['mutation'])]
     public ?int $variant = null;
 
     /**
      * The agreement.
      */
-    #[ApiProperty(description: 'Must be true to accept the return policy')]
+    #[ApiProperty(description: 'Must be true to accept the return policy.')]
     #[Groups(['mutation'])]
     public ?bool $agreement = null;
 

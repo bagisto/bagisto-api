@@ -49,6 +49,7 @@ class AdminAppearanceSectionDuplicateProcessor implements ProcessorInterface
 
         $result->source_id = (int) $section->id;
         $result->section_id = (int) $copy->id;
+        $result->id = (int) $copy->id;
         $result->name = $copy->name;
         $result->type = $copy->type;
         $result->message = __('bagistoapi::app.admin.appearance.section.duplicated');

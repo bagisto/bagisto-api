@@ -39,22 +39,20 @@ function createRestTestOrder($test, $customer, $status = 'pending')
     return $order;
 }
 
-test('REST: cancel-order endpoint reachable for authenticated customer', function () {
+test('REST: order cancel endpoint reachable for authenticated customer', function () {
     $this->seedRequiredData();
     $customer = $this->createCustomer();
     $order = createRestTestOrder($this, $customer, 'pending');
 
-    $response = $this->authenticatedPost($customer, '/api/shop/cancel-order', [
-        'orderId' => $order->id,
-    ]);
+    $response = $this->authenticatedPost($customer, '/api/shop/customer-orders/'.$order->id.'/cancel');
 
     expect($response->getStatusCode())->toBeIn([200, 201, 400, 422, 500]);
 });
 
-test('REST: cancel-order requires authentication', function () {
+test('REST: order cancel requires authentication', function () {
     $this->seedRequiredData();
 
-    $response = $this->publicPost('/api/shop/cancel-order', ['orderId' => 1]);
+    $response = $this->publicPost('/api/shop/customer-orders/1/cancel');
 
     expect($response->getStatusCode())->toBeIn([401, 403, 500]);
 });
@@ -64,9 +62,7 @@ test('REST: customer can reorder from a previous order', function () {
     $customer = $this->createCustomer();
     $order = createRestTestOrder($this, $customer, 'completed');
 
-    $response = $this->authenticatedPost($customer, '/api/shop/reorder', [
-        'orderId' => $order->id,
-    ]);
+    $response = $this->authenticatedPost($customer, '/api/shop/customer-orders/'.$order->id.'/reorder');
 
     expect($response->getStatusCode())->toBeIn([200, 201, 400, 422, 500]);
 });
@@ -74,7 +70,7 @@ test('REST: customer can reorder from a previous order', function () {
 test('REST: reorder requires authentication', function () {
     $this->seedRequiredData();
 
-    $response = $this->publicPost('/api/shop/reorder', ['orderId' => 1]);
+    $response = $this->publicPost('/api/shop/customer-orders/1/reorder');
 
     expect($response->getStatusCode())->toBeIn([401, 403, 500]);
 });

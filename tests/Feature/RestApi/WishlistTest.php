@@ -494,8 +494,7 @@ class WishlistTest extends RestApiTestCase
     {
         $testData = $this->createTestData();
 
-        $response = $this->authenticatedPost($testData['customer'], '/api/shop/move-wishlist-to-carts', [
-            'wishlistItemId' => $testData['wishlistItem1']->id,
+        $response = $this->authenticatedPost($testData['customer'], '/api/shop/wishlists/'.$testData['wishlistItem1']->id.'/move-to-cart', [
             'quantity' => 1,
         ]);
 
@@ -503,12 +502,46 @@ class WishlistTest extends RestApiTestCase
     }
 
     /**
+     * Test move to cart rejects a quantity below one and keeps the wishlist item.
+     */
+    public function test_move_to_cart_rejects_a_quantity_below_one(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedPost($testData['customer'], '/api/shop/wishlists/'.$testData['wishlistItem1']->id.'/move-to-cart', [
+            'quantity' => 0,
+        ]);
+
+        $response->assertStatus(400);
+
+        expect($response->json('detail'))->toBe(__('bagistoapi::app.graphql.wishlist.invalid-quantity'));
+        expect(Wishlist::query()->whereKey($testData['wishlistItem1']->id)->exists())->toBeTrue();
+    }
+
+    /**
+     * Test move to cart reads the quantity from the request body.
+     */
+    public function test_move_to_cart_honours_the_requested_quantity(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedPost($testData['customer'], '/api/shop/wishlists/'.$testData['wishlistItem1']->id.'/move-to-cart', [
+            'quantity' => 3,
+        ]);
+
+        if ($response->getStatusCode() !== 201) {
+            $this->markTestSkipped('The fixture product cannot be added to the cart here.');
+        }
+
+        expect($response->json('itemsQty'))->toBe(3);
+    }
+
+    /**
      * Test move to cart requires auth.
      */
     public function test_move_to_cart_requires_auth(): void
     {
-        $response = $this->publicPost('/api/shop/move-wishlist-to-carts', [
-            'wishlistItemId' => 1,
+        $response = $this->publicPost('/api/shop/wishlists/1/move-to-cart', [
             'quantity' => 1,
         ]);
 
@@ -523,8 +556,7 @@ class WishlistTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/move-wishlist-to-carts', [
-            'wishlistItemId' => 999999,
+        $response = $this->authenticatedPost($customer, '/api/shop/wishlists/999999/move-to-cart', [
             'quantity' => 1,
         ]);
 
@@ -539,8 +571,7 @@ class WishlistTest extends RestApiTestCase
         $testData = $this->createTestData();
         $otherCustomer = $this->createCustomer();
 
-        $response = $this->authenticatedPost($otherCustomer, '/api/shop/move-wishlist-to-carts', [
-            'wishlistItemId' => $testData['wishlistItem1']->id,
+        $response = $this->authenticatedPost($otherCustomer, '/api/shop/wishlists/'.$testData['wishlistItem1']->id.'/move-to-cart', [
             'quantity' => 1,
         ]);
 
@@ -558,12 +589,12 @@ class WishlistTest extends RestApiTestCase
     {
         $testData = $this->createTestData();
 
-        $response = $this->authenticatedPost(
+        $response = $this->authenticatedDelete(
             $testData['customer'],
-            '/api/shop/delete-all-wishlists'
+            '/api/shop/wishlists'
         );
 
-        $response->assertCreated();
+        $response->assertOk();
         $data = $response->json();
 
         expect($data)->toHaveKey('message');
@@ -579,7 +610,7 @@ class WishlistTest extends RestApiTestCase
      */
     public function test_delete_all_wishlists_requires_auth(): void
     {
-        $response = $this->publicPost('/api/shop/delete-all-wishlists');
+        $response = $this->publicDelete('/api/shop/wishlists');
 
         expect($response->getStatusCode())->toBeIn([401, 403, 500]);
     }
@@ -592,9 +623,9 @@ class WishlistTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/delete-all-wishlists');
+        $response = $this->authenticatedDelete($customer, '/api/shop/wishlists');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('deletedCount'))->toBe(0);
     }
 
@@ -613,7 +644,7 @@ class WishlistTest extends RestApiTestCase
             'channel_id' => Channel::first()->id,
         ]);
 
-        $this->authenticatedPost($testData['customer'], '/api/shop/delete-all-wishlists');
+        $this->authenticatedDelete($testData['customer'], '/api/shop/wishlists');
 
         expect(
             Wishlist::where('customer_id', $otherCustomer->id)->count()

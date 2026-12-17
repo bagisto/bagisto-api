@@ -1,13 +1,5 @@
 // Admin Marketing — URL Rewrites GraphQL operations.
 
-export const ADMIN_URL_REWRITES_QUERY = `
-  query adminMarketingUrlRewrites($first: Int, $entity_type: String, $locale: String) {
-    adminMarketingUrlRewrites(first: $first, entity_type: $entity_type, locale: $locale) {
-      edges { node { id _id entityType requestPath targetPath redirectType locale } }
-    }
-  }
-`;
-
 export const ADMIN_URL_REWRITE_QUERY = `
   query adminMarketingUrlRewrite($id: ID!) {
     adminMarketingUrlRewrite(id: $id) {
@@ -32,18 +24,3 @@ export const ADMIN_URL_REWRITE_UPDATE_MUTATION = `
   }
 `;
 
-export const ADMIN_URL_REWRITE_DELETE_MUTATION = `
-  mutation deleteAdminMarketingUrlRewrite($input: deleteAdminMarketingUrlRewriteInput!) {
-    deleteAdminMarketingUrlRewrite(input: $input) {
-      adminMarketingUrlRewrite { id }
-    }
-  }
-`;
-
-export const ADMIN_URL_REWRITE_MASS_DELETE_MUTATION = `
-  mutation createAdminMarketingUrlRewriteMassDelete($input: createAdminMarketingUrlRewriteMassDeleteInput!) {
-    createAdminMarketingUrlRewriteMassDelete(input: $input) {
-      adminMarketingUrlRewriteMassDelete { id }
-    }
-  }
-`;

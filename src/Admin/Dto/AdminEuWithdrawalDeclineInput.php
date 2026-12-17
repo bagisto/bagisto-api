@@ -10,14 +10,14 @@ class AdminEuWithdrawalDeclineInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'Withdrawal IRI, e.g. /api/admin/eu-withdrawals/3')]
+    #[ApiProperty(description: 'Withdrawal IRI, e.g. /api/admin/eu-withdrawals/3.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 
     /**
      * The declined reason.
      */
-    #[ApiProperty(description: 'Reason the merchant contests entitlement (max 500).')]
+    #[ApiProperty(description: 'Reason the merchant contests entitlement (max `500`).')]
     #[Groups(['mutation'])]
     public ?string $declined_reason = null;
 

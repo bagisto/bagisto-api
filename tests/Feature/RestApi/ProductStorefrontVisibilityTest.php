@@ -141,7 +141,7 @@ class ProductStorefrontVisibilityTest extends RestApiTestCase
     }
 
     /**
-     * Variant of.
+     * Create a variant of the given product that is not visible individually.
      */
     private function variantOf(Product $parent): Product
     {

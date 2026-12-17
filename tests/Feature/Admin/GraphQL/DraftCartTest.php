@@ -13,9 +13,9 @@ class DraftCartTest extends AdminApiTestCase
      * The mutation.
      */
     private string $mutation = <<<'GQL'
-        mutation CreateAdminDraftCart($input: createAdminDraftCartInput!) {
-          createAdminDraftCart(input: $input) {
-            adminDraftCart { id }
+        mutation CreateAdminDraftCart($input: createAdminCartInput!) {
+          createAdminCart(input: $input) {
+            adminCart { id }
           }
         }
     GQL;
@@ -57,9 +57,9 @@ class DraftCartTest extends AdminApiTestCase
         $customer = $this->findOrCreateCustomer();
 
         $mutation = <<<'GQL'
-            mutation CreateAdminDraftCart($input: createAdminDraftCartInput!) {
-              createAdminDraftCart(input: $input) {
-                adminDraftCart { id cartId customerId success message }
+            mutation CreateAdminDraftCart($input: createAdminCartInput!) {
+              createAdminCart(input: $input) {
+                adminCart { id cartId customerId success message }
               }
             }
         GQL;
@@ -68,7 +68,7 @@ class DraftCartTest extends AdminApiTestCase
 
         expect($resp->json('errors'))->toBeNull();
 
-        $node = $resp->json('data.createAdminDraftCart.adminDraftCart');
+        $node = $resp->json('data.createAdminCart.adminCart');
 
         expect($node['cartId'])->toBeInt()->toBeGreaterThan(0);
         expect($node['customerId'])->toBe($customer->id);

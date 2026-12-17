@@ -13,7 +13,7 @@ class CancelOrderInput
      * The ID of the order to cancel.
      */
     #[ApiProperty(
-        description: 'The ID of the order to cancel',
+        description: 'The ID of the order to cancel.',
         required: true
     )]
     #[Groups(['mutation'])]

@@ -23,7 +23,7 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationValuesProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Configuration'],
-                summary: 'Configuration values for one slug',
+                summary: 'Get the Configuration Values of a Slug',
                 description: 'Returns the flat `key → string` map of effective values for every field under the given slug. Falls back to per-field defaults when no `core_config` row exists.',
                 parameters: [
                     new Model\Parameter('slug', 'query', 'Required. `<section>.<group>` slug, e.g. `sales.order_settings`.', true, schema: ['type' => 'string']),
@@ -58,14 +58,12 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationValuesProvider;
     ],
     graphQlOperations: [
         new Query(
-            name: 'values',
             resolver: AdminConfigurationValuesQueryResolver::class,
             args: [
                 'slug' => ['type' => 'String!'],
                 'channel' => ['type' => 'String'],
                 'locale' => ['type' => 'String'],
             ],
-            normalizationContext: ['groups' => ['query']],
             description: 'Returns the effective configuration values for the given slug.',
         ),
     ],

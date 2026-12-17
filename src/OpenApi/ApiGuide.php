@@ -8,92 +8,108 @@ class ApiGuide
      * The Markdown guide at the top of the admin OpenAPI document.
      */
     public const ADMIN = <<<'MARKDOWN'
-Administrative REST API of Bagisto: every admin panel menu, under `/api/admin`. The same operations are available over GraphQL at `POST /api/admin/graphql`.
+The admin REST API of Bagisto covers every menu of the admin panel under `/api/admin`. Every operation is also available over GraphQL at `POST /api/admin/graphql`.
 
 ## Authentication
 
-Every operation takes `Authorization: Bearer <token>`, except the five public sign-in operations (`POST /auth/login`, `/auth/two-factor`, `/auth/refresh`, `/auth/forgot-password` and `/auth/reset-password`). There are two kinds of token, and each operation lists the ones it accepts under **security**:
+Send `Authorization: Bearer <token>` on every request. Only the five sign-in operations are public: `POST /auth/login`, `/auth/two-factor`, `/auth/refresh`, `/auth/forgot-password` and `/auth/reset-password`. Each operation lists the tokens it accepts under **security**.
 
-| Token | For | How to get it | Lifetime |
+| Token | Used by | How to get one | Lifetime |
 |---|---|---|---|
-| `adminAccessToken` | apps that sign in: web, mobile, POS, desktop | `POST /auth/login`, then `POST /auth/refresh` | 15 minutes by default, renewed with a refresh token (30 days by default) |
-| `adminApiToken` | server integrations: ERP, PIM, warehouse | *Settings → API Tokens* in the admin panel, or `php artisan bagisto-api:api-token:create` | until its expiry date, or no expiry |
+| `adminAccessToken` | Apps that sign in: web, mobile, POS and desktop. | `POST /auth/login`, renewed with `POST /auth/refresh`. | 15 minutes by default; the refresh token lasts 30 days. |
+| `adminApiToken` | Server integrations, such as an ERP, a PIM or a warehouse system. | *Settings → API Tokens* in the admin panel, or `php artisan bagisto-api:api-token:create`. | Until its expiry date, if it has one. |
 
-Nothing about permissions is in a token: every request is allowed or refused by the admin's **role permissions**, read on every request, as in the admin panel. The lifetimes, the rate limits and the revocation rules are set in the admin panel under **Configuration → API → Admin Authentication**.
+A token carries no permissions. Every request is checked against the admin's **role permissions**, exactly as in the admin panel. The lifetimes, rate limits and revocation rules are set under **Configuration → API → Admin Authentication**.
 
-### Apps: log in, call, refresh
+### Signing In from an App
 
-1. `POST /auth/login` with `email`, `password` and optionally `device_name` and `client_type` (`web`, `mobile`, `pos`, `desktop`, `other`). The answer (`200`) carries `accessToken`, `expiresIn` (seconds), `accessTokenExpiresAt`, `refreshToken`, `refreshTokenExpiresAt`, the `session`, the `admin` and the role's `permissions`. Each login is its own session.
+1. Call `POST /auth/login` with `email` and `password`, and optionally `device_name` and `client_type` (`web`, `mobile`, `pos`, `desktop` or `other`). The answer carries `accessToken`, `refreshToken` and their expiry times, the `session`, the `admin` and the role's `permissions`.
 2. Send `Authorization: Bearer <accessToken>` on every request.
-3. Before `expiresIn` runs out, or when a request answers `401` with `error: access_token_expired`, call `POST /auth/refresh` with `{ "refresh_token": "<refreshToken>" }` and retry. Every refresh returns a **new pair**: store both, as the old refresh token stops working, and presenting a used refresh token again revokes the whole session.
-4. When the refresh answers `401` with `error: refresh_token_invalid` (expired, used or revoked, or the session reached its absolute lifetime of 90 days by default), log in again.
-5. `POST /auth/logout` ends the session, `POST /auth/logout-all` every session of the admin. `GET /auth/sessions` lists the admin's live sessions and `DELETE /auth/sessions/{id}` revokes one.
+3. When a request answers `401` with `access_token_expired`, call `POST /auth/refresh` with `{ "refresh_token": "<refreshToken>" }`, store the new pair and retry. A refresh token works once; presenting a used one ends the whole session.
+4. When the refresh answers `401` with `refresh_token_invalid`, log in again.
+5. `POST /auth/logout` ends the session, and `POST /auth/logout-all` ends every session of the admin.
 
-Keep both tokens in secure storage, and let only one refresh run at a time: two parallel refreshes with the same refresh token count as reuse and end the session.
+Keep both tokens in secure storage, and run one refresh at a time.
 
-### Two-factor authentication
+### Two-Factor Authentication
 
-An admin with two-factor authentication enabled gets `202` from the login, with `twoFactorRequired: true`, a single-use `challengeToken` valid for 5 minutes, and every token field `null`. Send `{ "challenge_token": "<challengeToken>", "code": "123456" }` (or a `backup_code` instead of `code`) to `POST /auth/two-factor`; its `200` answer is the same token pair as a login. Five wrong codes revoke the challenge (`401 two_factor_challenge_invalid`): log in again.
+When two-factor authentication is on, the login answers `202` with `twoFactorRequired: true` and a `challengeToken` that is valid for 5 minutes. Send it with the 6-digit `code`, or a `backup_code`, to `POST /auth/two-factor` to receive the token pair. Five wrong codes revoke the challenge.
 
-### Server integrations: API tokens
+### API Tokens
 
-An API token acts as one admin user with that admin's role permissions, and works only from the **domain** it is bound to. In the default `dns` mode the request must come from an IP address the domain resolves to; the `origin` mode compares the `Origin` or `Referer` host instead. A request from elsewhere is refused with `403 api_token_domain_mismatch`. There is no login and no refresh: on `401 api_token_expired` or `api_token_revoked`, create a new token. The API lists, reads and revokes API tokens under `/settings/api-tokens` but never creates them. API tokens cannot call the session operations (`/auth/logout`, `/auth/logout-all`, `/auth/sessions`, `/account`), which answer `403 access_token_required`.
+An API token acts as its admin, with that admin's role, and works only from the **domain** it is bound to. In the default `dns` mode, the request must come from an IP address the domain resolves to; in the `origin` mode, the `Origin` or `Referer` host must match. A request from anywhere else answers `403` with `api_token_domain_mismatch`.
 
-### Sessions and revocation
+API tokens are created in the admin panel or the console, never through the API, and they cannot be refreshed: when one answers `401` with `api_token_expired` or `api_token_revoked`, create a new one. They cannot call the session operations (`POST /auth/logout`, `POST /auth/logout-all`, `GET /auth/sessions`, `DELETE /auth/sessions/{id}` and `PUT /account`), which answer `403` with `access_token_required`.
 
-`GET /settings/api-sessions` lists every admin's live sessions, `GET /settings/users/{id}/sessions` one admin's, and `POST /settings/users/{id}/revoke-sessions` ends them all. A password change through `PUT /account` revokes the admin's other sessions when *Revoke Sessions on Password Change* is on (the default), and every API token when *Revoke API Tokens on Password Change* is on. A password reset revokes every session.
+### Sessions
+
+`GET /auth/sessions` lists the caller's sessions, `GET /settings/api-sessions` lists every admin's, and `GET /settings/users/{id}/sessions` lists one admin's. `DELETE /settings/users/{id}/sessions` ends all of an admin's sessions. A password change through `PUT /account` ends the admin's other sessions when *Revoke Sessions on Password Change* is on, which is the default, and a password reset ends them all.
 
 ## Errors
 
-Authentication errors carry a machine-readable code in `error` (`extensions.code` over GraphQL) next to a translated `message`. Other errors are problem documents with `type`, `title`, `status` and `detail`.
+Authentication errors carry a code in `error` (in `extensions.code` over GraphQL) and a translated `message`. Other errors are problem documents with `type`, `title`, `status` and `detail`.
 
-| Status | `error` | Meaning | What to do |
+| Status | Code | Meaning | What to do |
 |---|---|---|---|
-| 401 | `access_token_expired` | The access token passed its expiry | Refresh, then retry |
-| 401 | `refresh_token_invalid` | The refresh token is expired, used or revoked, or the session ended | Log in again |
-| 401 | `unauthenticated` | No token, an invalid token, a revoked session or an inactive admin | Log in again |
-| 401 | `invalid_credentials` | Wrong email or password | Ask again; the message never says which |
-| 401 | `invalid_two_factor_code` / `two_factor_challenge_invalid` | Wrong code / the challenge is used, expired or revoked | Retry the code / log in again |
-| 401 | `api_token_expired` / `api_token_revoked` | The API token can no longer be used | Create a new API token |
-| 403 | `account_inactive` | The admin is inactive | An administrator must activate the account |
-| 403 | `api_token_domain_mismatch` | The API token was used from another domain | Call from the bound domain |
-| 403 | `access_token_required` | An API token called a session operation | Use a login session's access token |
-| 403 | — | The admin's role lacks the permission (problem document) | Grant the permission to the role |
-| 422 | `invalid_current_password`, `password_reset_token_invalid` | A wrong current password, or a reset token that cannot be used | Correct the input |
-| 422 | — | Validation failure (problem document, first message in `detail`) | Correct the input |
-| 429 | `too_many_login_attempts`, `too_many_password_requests`, `rate_limit_exceeded` | Too many failed logins or codes (5 a minute), password requests (5 a minute), or requests (per admin or API token, 60 a minute by default) | Wait for the `Retry-After` seconds |
+| 401 | `access_token_expired` | The access token has expired. | Refresh it, then retry. |
+| 401 | `refresh_token_invalid` | The refresh token is expired, used or revoked. | Log in again. |
+| 401 | `unauthenticated` | The token is missing or invalid, its session was revoked, or the admin is inactive. | Log in again. |
+| 401 | `invalid_credentials` | The email or password is wrong. | Ask again; the message never says which. |
+| 401 | `invalid_two_factor_code` | The two-factor code is wrong. | Retry the code. |
+| 401 | `two_factor_challenge_invalid` | The challenge is used, expired or revoked. | Log in again. |
+| 401 | `api_token_expired`, `api_token_revoked` | The API token can no longer be used. | Create a new API token. |
+| 403 | `account_inactive` | The admin is inactive. | Ask an administrator to activate the account. |
+| 403 | `api_token_domain_mismatch` | The API token was used from another domain. | Call from the bound domain. |
+| 403 | `access_token_required` | An API token called a session operation. | Use a login session's access token. |
+| 403 | — | The admin's role lacks the permission. | Grant the permission to the role. |
+| 422 | `invalid_current_password`, `password_reset_token_invalid` | The current password or the reset token is wrong. | Correct the input. |
+| 422 | — | The input is invalid; `detail` holds the first message. | Correct the input. |
+| 429 | `too_many_login_attempts`, `too_many_password_requests`, `rate_limit_exceeded` | Too many failed attempts or requests. | Wait for the `Retry-After` seconds. |
 MARKDOWN;
 
     /**
      * The Markdown guide at the top of the storefront OpenAPI document.
      */
     public const SHOP = <<<'MARKDOWN'
-Customer-facing REST API of Bagisto: catalog, cart, checkout and the customer account, under `/api/shop`. The same operations are available over GraphQL at `POST /api/graphql`.
+The storefront REST API of Bagisto covers the catalog, cart, checkout and customer account under `/api/shop`. Every operation is also available over GraphQL at `POST /api/graphql`.
 
 ## Authentication
 
-Each operation lists what it needs under **security**:
+Each operation lists what it needs under **security**.
 
 | Scheme | Header | Needed by |
 |---|---|---|
-| `storefrontKey` | `X-STOREFRONT-KEY: <key>` | every operation |
-| `customerToken` | `Authorization: Bearer <customer token>` | the customer account: profile, addresses, orders, invoices, downloads, returns, reviews of your own, wishlist, compare list, GDPR and EU withdrawals |
-| `guestCartToken` | `Authorization: Bearer <cart token>` | the cart and checkout of a guest, as the alternative to `customerToken` |
+| `storefrontKey` | `X-STOREFRONT-KEY: <key>` | Every operation. |
+| `customerToken` | `Authorization: Bearer <accessToken>` | The customer account: profile, addresses, orders, invoices, downloads, returns, reviews, wishlist, compare list, GDPR requests and EU withdrawals. |
+| `guestCartToken` | `Authorization: Bearer <cartToken>` | The cart and checkout of a guest, instead of `customerToken`. |
 
-### Storefront key
+### Storefront Key
 
-Every request carries the storefront key in `X-STOREFRONT-KEY`. Create a key with `php artisan bagisto-api:generate-key` and manage it with `php artisan bagisto-api:key:manage`. A missing key is answered with `401 missing_key`, an invalid or inactive key, or one used from an IP address it does not allow, with `403 invalid_key`, and a key over its rate limit with `429 rate_limit_exceeded` and `Retry-After`.
+Every request carries the storefront key in `X-STOREFRONT-KEY`. Create one with `php artisan bagisto-api:generate-key` and manage it with `php artisan bagisto-api:key:manage`. A missing key answers `401` with `missing_key`; an invalid or inactive key, or one used from an IP address it does not allow, answers `403` with `invalid_key`; and a key over its rate limit answers `429` with `rate_limit_exceeded` and `Retry-After`.
 
 ### Customers
 
-`POST /customer/login` with `email` and `password` (and optionally `device_name` and `client_type`) starts a session on the current channel and returns `accessToken`, a JWT that lasts 15 minutes by default, and `refreshToken`. Registration through `POST /customers` and `POST /customers/social-login` return a pair too. Send the access token as `Authorization: Bearer <accessToken>`. Before it expires, or when a request answers `401` with `access_token_expired`, exchange the refresh token at `POST /customer/refresh` for a new pair: each refresh token works once, and presenting a used one ends the whole session. `POST /customer/logout` ends this session, `POST /customer/logout-all` every session, `GET /customer/sessions` lists them and `DELETE /customer/sessions/{id}` ends one. A failed login answers `401 invalid_credentials`, an inactive or unverified account `403 account_inactive` or `account_unverified`, and too many failed logins `429 too_many_login_attempts` with `Retry-After`. `token` in the login answer repeats the access token for clients of the old flow and will be removed. A request whose customer access token is expired, revoked or forged answers `401` with `access_token_expired` or `unauthenticated` before the operation runs; the login, registration, refresh and password operations never refuse a stale bearer.
+1. Call `POST /customer/login` with `email` and `password`, and optionally `device_name` and `client_type`. The answer carries `accessToken`, which lasts 15 minutes by default, and `refreshToken`. Registration (`POST /customers`) and social login (`POST /customer/social-login`) return the same pair.
+2. Send `Authorization: Bearer <accessToken>` on every customer request.
+3. When a request answers `401` with `access_token_expired`, call `POST /customer/refresh` with the refresh token, store the new pair and retry. A refresh token works once; presenting a used one ends the whole session.
+4. `POST /customer/logout` ends the session, and `POST /customer/logout-all` ends every session. `GET /customer/sessions` lists the sessions, and `DELETE /customer/sessions/{id}` ends one.
 
-### Guests: the cart token
+A failed login answers `401` with `invalid_credentials`, an inactive or unverified account answers `403` with `account_inactive` or `account_unverified`, and too many failed logins answer `429` with `too_many_login_attempts`. An expired, revoked or forged access token answers `401` before the operation runs, except on the login, registration, refresh and password operations, which ignore it. The `token` field of the login answer repeats `accessToken` for older clients and will be removed.
 
-`POST /cart-tokens` without an `Authorization` header creates a guest cart and returns its `cartToken`. Send it as `Authorization: Bearer <cartToken>` on the cart and checkout operations, which accept either a guest cart token or a customer token: the bearer decides whose cart you are working on. Called with a customer token, `POST /cart-tokens` returns the customer's active cart instead. When the guest logs in, send the cart token as `guest_cart_token` on `POST /customer/login` to merge the guest cart into the customer's in the same step (`cartId` in the answer); `POST /merge-carts` with the customer token and the guest's cart token does the same afterwards.
+### Guest Carts
+
+`POST /cart` without an `Authorization` header creates a guest cart and returns its `cartToken`. Send it as `Authorization: Bearer <cartToken>` on the operations under `/cart`; with a customer token instead, they act on the customer's cart. When the guest logs in, send the cart token as `guest_cart_token` on `POST /customer/login` to merge the two carts, or call `POST /cart/merge` afterwards.
 
 ## Errors
 
-Storefront key errors carry a code in `error` (`missing_key`, `invalid_key`, `rate_limit_exceeded`) next to `message`. Other errors are problem documents with `type`, `title`, `status` and `detail`: `401` for a missing or invalid bearer token, `403` when the caller may not act on the resource (some customer operations also answer a missing customer token with `403`), `404` for an unknown or foreign record, `400` or `422` for invalid input.
+Storefront key errors carry a code in `error` and a `message`. Other errors are problem documents with `type`, `title`, `status` and `detail`.
+
+| Status | Meaning |
+|---|---|
+| 400, 422 | The input is invalid; `detail` holds the first message. |
+| 401 | The storefront key or the bearer token is missing, invalid or expired. |
+| 403 | The storefront key is not allowed, or the caller may not act on the resource. |
+| 404 | The record does not exist, or it belongs to another customer. |
+| 429 | Too many requests or failed logins; wait for the `Retry-After` seconds. |
 MARKDOWN;
 }

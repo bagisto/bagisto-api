@@ -150,7 +150,7 @@ export class FixtureSeeder {
   }
 
   private async seedGuestOrder(): Promise<E2eGuestOrderFixture> {
-    const cart = await this.client.shop('/cart-tokens', { method: 'POST', data: {} });
+    const cart = await this.client.shop('/cart', { method: 'POST', data: {} });
 
     const token = cart?.sessionToken ?? cart?.cartToken;
 
@@ -295,7 +295,7 @@ export class FixtureSeeder {
 
     for (const product of products) {
       try {
-        const cart = await this.client.shop('/add-product-in-cart', {
+        const cart = await this.client.shop('/cart/items', {
           method: 'POST',
           token: customer.token,
           data: await cartPayload(Number(product.id)),
@@ -315,7 +315,7 @@ export class FixtureSeeder {
   }
 
   private async checkout(customer: Shopper, productId: number, needsShipping: boolean): Promise<PlacedOrder> {
-    await this.client.shop('/checkout-addresses', {
+    await this.client.shop('/cart/addresses', {
       method: 'POST',
       token: customer.token,
       data: {
@@ -338,7 +338,7 @@ export class FixtureSeeder {
 
     await this.chooseOfflinePaymentMethod(customer);
 
-    const placed = await this.client.shop('/checkout-orders', {
+    const placed = await this.client.shop('/cart/place-order', {
       method: 'POST',
       token: customer.token,
       data: {},
@@ -357,13 +357,13 @@ export class FixtureSeeder {
   }
 
   private async chooseShippingMethod(customer: Shopper): Promise<void> {
-    const rates = FixtureSeeder.list(await this.client.shop('/checkout-shipping-methods', { token: customer.token }));
+    const rates = FixtureSeeder.list(await this.client.shop('/cart/shipping-methods', { token: customer.token }));
 
     const method = rates.find(rate => rate.method === PREFERRED_SHIPPING_METHOD)?.method ?? rates[0]?.method;
 
     FixtureSeeder.require(method, 'the cart offers no shipping method');
 
-    await this.client.shop('/checkout-shipping-methods', {
+    await this.client.shop('/cart/shipping-methods', {
       method: 'POST',
       token: customer.token,
       data: { shippingMethod: method },
@@ -371,7 +371,7 @@ export class FixtureSeeder {
   }
 
   private async chooseOfflinePaymentMethod(customer: Shopper): Promise<void> {
-    const methods = FixtureSeeder.list(await this.client.shop('/payment-methods', { token: customer.token }));
+    const methods = FixtureSeeder.list(await this.client.shop('/cart/payment-methods', { token: customer.token }));
 
     const offered = methods
       .filter(method => method.isAllowed !== false)
@@ -381,7 +381,7 @@ export class FixtureSeeder {
 
     FixtureSeeder.require(method, `no offline payment method is offered (offered: ${offered.join(', ')})`);
 
-    await this.client.shop('/checkout-payment-methods', {
+    await this.client.shop('/cart/payment-methods', {
       method: 'POST',
       token: customer.token,
       data: { paymentMethod: method },

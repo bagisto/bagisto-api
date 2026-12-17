@@ -44,7 +44,7 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the HTTP status code.
      */
     public function getStatusCode(): int
     {
@@ -52,7 +52,7 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the HTTP headers to send with the response.
      */
     public function getHeaders(): array
     {
@@ -60,7 +60,7 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the problem type, derived from the status.
      */
     public function getType(): string
     {
@@ -68,7 +68,7 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the problem title.
      */
     public function getTitle(): ?string
     {
@@ -76,7 +76,7 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the problem status.
      */
     public function getStatus(): ?int
     {
@@ -84,7 +84,7 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the problem detail, which is the exception message.
      */
     public function getDetail(): ?string
     {
@@ -92,7 +92,7 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the problem instance, which this exception does not set.
      */
     public function getInstance(): ?string
     {

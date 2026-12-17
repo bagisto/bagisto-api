@@ -69,7 +69,7 @@ class AdminSettingsExchangeRateMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminSettingsExchangeRateMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.settings.exchange-rate.mass-delete-success');
 

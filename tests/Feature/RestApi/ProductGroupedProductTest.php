@@ -10,7 +10,7 @@ class ProductGroupedProductTest extends RestApiTestCase
     /**
      * The base url.
      */
-    private string $baseUrl = '/api/shop/product_grouped_products';
+    private string $baseUrl = '/api/shop/product-grouped-products';
 
     /**
      * Test get single grouped product.

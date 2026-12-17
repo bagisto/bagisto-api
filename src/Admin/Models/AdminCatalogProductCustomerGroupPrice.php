@@ -23,16 +23,16 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCustomerGroupPriceProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/catalog/products/{productId}/customer-group-prices',
+            uriTemplate: '/catalog/products/{product_id}/customer-group-prices',
             provider: AdminCatalogProductCustomerGroupPriceProvider::class,
             paginationEnabled: false,
-            requirements: ['productId' => '\d+'],
+            requirements: ['product_id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'List customer-group (tier) prices for a product',
-                description: 'Returns every customer-group price row attached to the product, wrapped in the standard admin `{ data, meta }` envelope.',
+                summary: 'List the Customer Group Prices of a Product',
+                description: 'Returns every customer-group price row attached to the product, in a `{ data, meta }` envelope.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 1,
                     ]),
@@ -71,17 +71,17 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCustomerGroupPriceProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/catalog/products/{productId}/customer-group-prices',
+            uriTemplate: '/catalog/products/{product_id}/customer-group-prices',
             input: AdminCatalogProductCustomerGroupPriceCreateInput::class,
             processor: AdminCatalogProductCustomerGroupPriceProcessor::class,
             status: 201,
-            requirements: ['productId' => '\d+'],
+            requirements: ['product_id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Add a customer-group price to a product',
+                summary: 'Add a Customer-Group Price to a Product',
                 description: 'Creates a new tier-price row. `customer_group_id: null` makes the price apply to every customer group. The combination `(qty, customer_group_id)` must be unique per product.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 1,
                     ]),
@@ -144,20 +144,20 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCustomerGroupPriceProvider;
             ),
         ),
         new Put(
-            uriTemplate: '/catalog/products/{productId}/customer-group-prices/{id}',
+            uriTemplate: '/catalog/products/{product_id}/customer-group-prices/{id}',
             input: AdminCatalogProductCustomerGroupPriceUpdateInput::class,
             provider: AdminCatalogProductCustomerGroupPriceProvider::class,
             processor: AdminCatalogProductCustomerGroupPriceProcessor::class,
             requirements: [
-                'productId' => '\d+',
+                'product_id' => '\d+',
                 'id' => '\d+',
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Update a customer-group price row',
+                summary: 'Update a Customer-Group Price Row',
                 description: 'Partially updates the given tier-price row. The new `(qty, customer_group_id)` combination must remain unique for the product.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 1,
                     ]),
@@ -209,20 +209,20 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCustomerGroupPriceProvider;
             ),
         ),
         new Delete(
-            uriTemplate: '/catalog/products/{productId}/customer-group-prices/{id}',
+            uriTemplate: '/catalog/products/{product_id}/customer-group-prices/{id}',
             provider: AdminCatalogProductCustomerGroupPriceProvider::class,
             processor: AdminCatalogProductCustomerGroupPriceProcessor::class,
             requirements: [
-                'productId' => '\d+',
+                'product_id' => '\d+',
                 'id' => '\d+',
             ],
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Delete a customer-group price row',
-                description: 'Deletes one customer-group (tier) price row of the product. An unknown product, or a row that does not belong to it, is a 404.',
+                summary: 'Delete a Customer-Group Price Row',
+                description: 'Deletes one customer-group (tier) price row of the product. An unknown product, or a row that does not belong to it, answers `404`.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 1,
                     ]),
@@ -249,7 +249,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCustomerGroupPriceProvider;
         new QueryCollection(
             provider: AdminCatalogProductCustomerGroupPriceProvider::class,
             paginationEnabled: false,
-            description: 'Every customer-group (tier) price row of product `productId`, ordered by quantity, as a plain list (not paginated). Needs the `catalog.products` permission; an unknown product is an error.',
+            description: 'Every customer-group (tier) price row of product `productId`, ordered by quantity, as a plain list (not paginated). Requires the `catalog.products` permission; an unknown product is an error.',
             extraArgs: [
                 'productId' => ['type' => 'Int!'],
             ],

@@ -14,10 +14,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchSynonymCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchSynonymMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchSynonymUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
 
@@ -33,7 +35,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Create a search synonym',
+                summary: 'Create a Search Synonym',
                 description: 'Creates a group of search synonyms. `name` and `terms` (a comma-separated list) are required.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -85,8 +87,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Update a search synonym',
-                description: 'Updates the synonym group; `name` and `terms` are validated as on create. An unknown ID is a 404.',
+                summary: 'Update a Search Synonym',
+                description: 'Updates the synonym group; `name` and `terms` are validated as on create. An unknown ID answers `404`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -137,8 +139,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Delete a search synonym',
-                description: 'Deletes the search synonym group. An unknown ID is a 404.',
+                summary: 'Delete a Search Synonym',
+                description: 'Deletes the search synonym group. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Search synonym deleted.',
@@ -160,8 +162,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
             provider: AdminMarketingSearchSynonymItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Search synonym detail',
-                description: 'One search synonym group by ID with its name and terms. An unknown ID is a 404.',
+                summary: 'Get a Search Synonym',
+                description: 'One search synonym group by ID with its name and terms. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Single search synonym.',
@@ -187,7 +189,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'List search synonyms',
+                summary: 'List Search Synonyms',
                 description: 'Filters: name (LIKE), terms (LIKE). Sort: id (default desc), name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -211,7 +213,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope.',
+                        description: 'Paginated list in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -251,7 +253,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin marketing search synonyms listing (cursor pagination).',
+            description: 'Lists the search synonyms with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingSearchSynonymItemProvider::class,
@@ -261,19 +263,30 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymWriteProvider;
             name: 'create',
             input: AdminMarketingSearchSynonymCreateInput::class,
             processor: AdminMarketingSearchSynonymProcessor::class,
-            description: 'Create a search synonym. Becomes createAdminMarketingSearchSynonym.',
+            description: 'Create a search synonym.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingSearchSynonymUpdateInput::class,
             processor: AdminMarketingSearchSynonymProcessor::class,
-            description: 'Update a search synonym. Becomes updateAdminMarketingSearchSynonym.',
+            description: 'Update a search synonym.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingSearchSynonymUpdateInput::class,
             processor: AdminMarketingSearchSynonymProcessor::class,
-            description: 'Delete a search synonym. Becomes deleteAdminMarketingSearchSynonym.',
+            description: 'Delete a search synonym.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of search synonym IDs to delete.'],
+            ],
+            input: AdminMarketingSearchSynonymMassDeleteInput::class,
+            output: AdminMarketingSearchSynonymMassDelete::class,
+            read: false,
+            processor: AdminMarketingSearchSynonymMassDeleteProcessor::class,
+            description: 'Mass-delete search synonyms.',
         ),
     ],
 )]
@@ -300,13 +313,13 @@ class AdminMarketingSearchSynonym
     public ?string $terms = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Webkul\BagistoApi\Dto\CheckoutPaymentConfirmationInput;
+use Webkul\BagistoApi\Dto\CheckoutPaymentConfirmationOutput;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Http\Controllers\StripeCheckoutController;
-use Webkul\BagistoApi\Models\CheckoutPaymentConfirmation;
 use Webkul\BagistoApi\Repositories\GuestCartTokensRepository;
 use Webkul\BagistoApi\State\CheckoutPaymentConfirmationProcessor;
 use Webkul\BagistoApi\Tests\RestApiTestCase;
@@ -41,8 +41,8 @@ class CheckoutPaymentConfirmationTest extends RestApiTestCase
         $confirmation = $this->processConfirmation($cartToken, 'cs_test_paid');
 
         expect($confirmation->success)->toBeTrue()
-            ->and($confirmation->cartId)->toBe($cartId)
-            ->and($confirmation->orderId)->toBe('1729');
+            ->and($confirmation->cart_id)->toBe($cartId)
+            ->and($confirmation->order_id)->toBe('1729');
     }
 
     /**
@@ -64,7 +64,7 @@ class CheckoutPaymentConfirmationTest extends RestApiTestCase
 
         $confirmation = $this->processConfirmation($cartToken, 'cs_test_paid');
 
-        expect($confirmation->orderId)->toBe((string) $orderId);
+        expect($confirmation->order_id)->toBe((string) $orderId);
     }
 
     /**
@@ -74,7 +74,7 @@ class CheckoutPaymentConfirmationTest extends RestApiTestCase
     {
         [, $cartToken] = $this->createStripeCart();
 
-        $response = $this->guestPostWithToken('/api/shop/checkout-payments/confirm', $cartToken, []);
+        $response = $this->guestPostWithToken('/api/shop/cart/payments/confirm', $cartToken, []);
 
         $response->assertUnprocessable();
     }
@@ -207,9 +207,9 @@ class CheckoutPaymentConfirmationTest extends RestApiTestCase
     /**
      * Process confirmation.
      */
-    private function processConfirmation(string $cartToken, ?string $sessionId): CheckoutPaymentConfirmation
+    private function processConfirmation(string $cartToken, ?string $sessionId): CheckoutPaymentConfirmationOutput
     {
-        $request = Request::create('/api/shop/checkout-payments/confirm', 'POST');
+        $request = Request::create('/api/shop/cart/payments/confirm', 'POST');
         $request->headers->set('Authorization', 'Bearer '.$cartToken);
         \Illuminate\Support\Facades\Request::swap($request);
 

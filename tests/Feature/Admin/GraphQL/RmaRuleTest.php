@@ -74,8 +74,8 @@ class RmaRuleTest extends AdminApiTestCase
         $b = $this->createRule('B-'.uniqid());
         $mutation = <<<GQL
             mutation {
-              createAdminRmaRuleMassDelete(input: {indices: [{$a}, {$b}]}) {
-                adminRmaRuleMassDelete { deleted message }
+              massDeleteAdminRmaRule(input: {indices: [{$a}, {$b}]}) {
+                adminRmaRule { deleted message }
               }
             }
         GQL;
@@ -99,7 +99,7 @@ class RmaRuleTest extends AdminApiTestCase
 
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.createAdminRmaRuleMassUpdateStatus.adminRmaRuleMassUpdateStatus.updated'))->toBe([$a, $b]);
+        expect($response->json('data.massUpdateStatusAdminRmaRule.adminRmaRule.updated'))->toBe([$a, $b]);
         $this->assertDatabaseHas('rma_rules', [
             'id' => $a,
             'status' => 0,
@@ -181,9 +181,9 @@ class RmaRuleTest extends AdminApiTestCase
     protected function massUpdateRuleStatus(array $input, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation($input: createAdminRmaRuleMassUpdateStatusInput!) {
-              createAdminRmaRuleMassUpdateStatus(input: $input) {
-                adminRmaRuleMassUpdateStatus { updated message }
+            mutation($input: massUpdateStatusAdminRmaRuleInput!) {
+              massUpdateStatusAdminRmaRule(input: $input) {
+                adminRmaRule { updated message }
               }
             }
         GQL;

@@ -215,8 +215,7 @@ class AdminSettingsTaxRateProcessor implements ProcessorInterface
     }
 
     /**
-     * is_zip = true → zip_from + zip_to required.
-     * is_zip = false → zip_code required.
+     * Require zip_from and zip_to for a zip range, or zip_code for a single zip.
      */
     protected function validateConditionalZipRules(array $input): void
     {

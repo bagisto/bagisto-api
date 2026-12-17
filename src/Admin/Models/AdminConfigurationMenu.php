@@ -24,7 +24,7 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationMenuProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Configuration'],
-                summary: 'Configuration menu (schema tree)',
+                summary: 'Get the Configuration Menu',
                 description: 'Returns the merged system_config tree. Use `?slug=<section>.<group>` to scope to one node. `?include_values=true` embeds the effective value per field (uses `?channel=` and `?locale=` for resolution).',
                 parameters: [
                     new Model\Parameter('slug', 'query', 'Optional slug filter, e.g. `sales.order_settings`.', false, schema: ['type' => 'string']),
@@ -84,7 +84,6 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationMenuProvider;
     ],
     graphQlOperations: [
         new Query(
-            name: 'menu',
             resolver: AdminConfigurationMenuQueryResolver::class,
             args: [
                 'slug' => ['type' => 'String'],
@@ -92,7 +91,6 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationMenuProvider;
                 'channel' => ['type' => 'String'],
                 'locale' => ['type' => 'String'],
             ],
-            normalizationContext: ['groups' => ['query']],
             description: 'Returns the configuration menu tree. Optional `slug` scope and `include_values` flag.',
         ),
     ],

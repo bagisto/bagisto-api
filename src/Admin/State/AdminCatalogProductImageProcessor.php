@@ -134,14 +134,14 @@ class AdminCatalogProductImageProcessor implements ProcessorInterface
         }
 
         if ($operation instanceof Delete) {
-            $productId = (int) ($uriVariables['productId'] ?? request()->route('productId') ?? 0);
+            $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
             $imageId = (int) ($uriVariables['id'] ?? request()->route('id') ?? 0);
 
             return $this->toRestResponse($this->handleDelete($productId, $imageId), 200);
         }
 
         if ($operation instanceof Put) {
-            $productId = (int) ($uriVariables['productId'] ?? request()->route('productId') ?? 0);
+            $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
             $imageId = (int) ($uriVariables['id'] ?? request()->route('id') ?? 0);
 
             if ($imageId) {
@@ -163,7 +163,7 @@ class AdminCatalogProductImageProcessor implements ProcessorInterface
         }
 
         if ($operation instanceof Post) {
-            $productId = (int) ($uriVariables['productId'] ?? request()->route('productId') ?? 0);
+            $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
             $file = request()->file('image');
             $position = request()->input('position');
             $position = $position !== null ? (int) $position : null;

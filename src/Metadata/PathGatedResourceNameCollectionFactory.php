@@ -39,6 +39,7 @@ final class PathGatedResourceNameCollectionFactory implements ResourceNameCollec
 
         $path = trim(request()->getPathInfo(), '/');
 
-        return $path === 'api' || str_starts_with($path, 'api/');
+        return $path === 'api'
+            || str_starts_with($path, 'api/');
     }
 }

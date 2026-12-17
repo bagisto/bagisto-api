@@ -38,17 +38,17 @@ function cartProducts(cart: any): Array<{ productId: number; quantity: number }>
   }));
 }
 
-test.describe('shop read get cart token graphql api', () => {
+test.describe('shop cart query graphql api', () => {
   test('should return the guest cart of the bearer token', async ({ request }) => {
     const [productId] = await findSaleableSimpleProducts(request, 1);
     const guest = await createGuestCart(request);
     const line = await addCartLine(request, guest.token, productId, 2);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.readGetCartToken, {}, bearer(guest.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.cart, {}, bearer(guest.token));
 
     expectNoErrors(body);
 
-    const cart = body.data.readGetCartToken.getCartToken;
+    const cart = body.data.cart;
 
     expect(Number(cart._id)).toBe(line.cartId);
     expect(cart.isGuest).toBe(true);
@@ -63,11 +63,11 @@ test.describe('shop read get cart token graphql api', () => {
     const customer = await registerShopCustomer(request);
     const line = await addCartLine(request, customer.token, productId, 1);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.readGetCartToken, {}, bearer(customer.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.cart, {}, bearer(customer.token));
 
     expectNoErrors(body);
 
-    const cart = body.data.readGetCartToken.getCartToken;
+    const cart = body.data.cart;
 
     expect(Number(cart._id)).toBe(line.cartId);
     expect(cart.isGuest).toBe(false);
@@ -76,17 +76,17 @@ test.describe('shop read get cart token graphql api', () => {
   });
 
   test('should refuse to read a cart without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.readGetCartToken);
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.cart);
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.readGetCartToken ?? null).toBeNull();
+    expect(body.data?.cart ?? null).toBeNull();
   });
 
   test('should report an unknown cart token as a missing cart', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.readGetCartToken, {}, bearer(randomUuid()));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.cart, {}, bearer(randomUuid()));
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.CART_NOT_FOUND);
-    expect(body.data?.readGetCartToken ?? null).toBeNull();
+    expect(body.data?.cart ?? null).toBeNull();
   });
 });
 
@@ -100,14 +100,14 @@ test.describe('shop create merge cart graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMergeCart,
+      SHOP_CART_QUERIES.mergeCart,
       { guestCartToken: guest.token, cartId: guestLine.cartId },
       bearer(customer.token)
     );
 
     expectNoErrors(body);
 
-    const cart = body.data.createMergeCart.mergeCart;
+    const cart = body.data.mergeCart.cart;
 
     expect(cart.success).toBe(true);
     expect(cart.message).toBe(SHOP_CART_MESSAGES.GUEST_CART_MERGED);
@@ -115,7 +115,7 @@ test.describe('shop create merge cart graphql api', () => {
     expect(cart.customerId).toBe(customer.id);
     expect(cartProducts(cart)).toEqual([{ productId, quantity: 3 }]);
 
-    const stale = await runGraphQL(request, SHOP_CART_QUERIES.readGetCartToken, {}, bearer(guest.token));
+    const stale = await runGraphQL(request, SHOP_CART_QUERIES.cart, {}, bearer(guest.token));
 
     expect(graphQLErrorMessages(stale)).toContain(SHOP_CART_MESSAGES.CART_NOT_FOUND);
   });
@@ -125,22 +125,22 @@ test.describe('shop create merge cart graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMergeCart,
+      SHOP_CART_QUERIES.mergeCart,
       { guestCartToken: guest.token },
       bearer(guest.token)
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.MERGE_REQUIRES_AUTH);
-    expect(body.data?.createMergeCart ?? null).toBeNull();
+    expect(body.data?.mergeCart ?? null).toBeNull();
   });
 
   test('should refuse a merge without a bearer token', async ({ request }) => {
     const guest = await createGuestCart(request);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createMergeCart, { guestCartToken: guest.token });
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.mergeCart, { guestCartToken: guest.token });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createMergeCart ?? null).toBeNull();
+    expect(body.data?.mergeCart ?? null).toBeNull();
   });
 
   test('should report an unknown guest cart token as not found', async ({ request }) => {
@@ -148,12 +148,12 @@ test.describe('shop create merge cart graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMergeCart,
+      SHOP_CART_QUERIES.mergeCart,
       { guestCartToken: randomUuid() },
       bearer(customer.token)
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.GUEST_CART_NOT_FOUND);
-    expect(body.data?.createMergeCart ?? null).toBeNull();
+    expect(body.data?.mergeCart ?? null).toBeNull();
   });
 });

@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'נדרש אסימון אימות',
             'invalid-token' => 'אסימון אימות לא תקף או שפג תוקפו',
             'unauthorized-access' => 'גישה לא מורשית לעגלה',
-            'authenticated-only' => 'רק משתמשים מאומתים יכולים לאחזר את העגלות שלהם',
             'merge-requires-auth' => 'מיזוג עגלת אורח דורש אימות',
             'unknown-operation' => 'פעולת עגלה לא ידועה',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'אמצעי תשלום זה אינו תומך במטבע החנות. מטבעות נתמכים: :currencies.',
             'payment-method-mismatch' => 'אמצעי התשלום אינו תואם לזה השמור בעגלה.',
             'payment-initiation-failed' => 'לא ניתן היה להתחיל את התשלום. נסו שוב או בחרו אמצעי תשלום אחר.',
-            'paypal-smart-button-payment-flow' => 'תשלומי PayPal Smart Button מתחילים עם checkout-payments/initiate ומאושרים עם checkout-payments/confirm, ואינם מבוצעים ישירות.',
+            'paypal-smart-button-payment-flow' => 'תשלומי PayPal Smart Button מתחילים עם cart/payments/initiate ומאושרים עם cart/payments/confirm, ואינם מבוצעים ישירות.',
             'payment-reference-not-found' => 'לא נמצא תשלום עבור אסמכתה זו.',
             'payment-reference-required' => 'שלחו את האסמכתה שהוחזרה בעת התחלת התשלום.',
             'payment-no-confirmation' => 'אמצעי התשלום שנבחר אינו דורש אישור.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'המערך "order" נדרש ואינו יכול להיות ריק.',
                 'order-invalid' => 'כל רשומה ב-"order" חייבת להיות אובייקט עם id ו-position.',
                 'id-not-on-product' => 'התמונה :id אינה שייכת למוצר זה.',
-                'graphql-upload-unsupported' => 'העלאת תמונות דרך GraphQL אינה נתמכת. השתמש ב-POST /api/admin/catalog/products/{productId}/images עם multipart/form-data.',
+                'graphql-upload-unsupported' => 'העלאת תמונות דרך GraphQL אינה נתמכת. השתמש ב-POST /api/admin/catalog/products/{product_id}/images עם multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'אין לך הרשאה לנהל סרטוני מוצרים.',
                 'upload-failed' => 'העלאת סרטון המוצר נכשלה.',
                 'delete-failed' => 'מחיקת סרטון המוצר נכשלה.',
-                'graphql-upload-unsupported' => 'העלאת סרטונים דרך GraphQL אינה נתמכת. השתמש ב-POST /api/admin/catalog/products/{productId}/videos עם multipart/form-data.',
+                'graphql-upload-unsupported' => 'העלאת סרטונים דרך GraphQL אינה נתמכת. השתמש ב-POST /api/admin/catalog/products/{product_id}/videos עם multipart/form-data.',
             ],
 
             'inventory' => [

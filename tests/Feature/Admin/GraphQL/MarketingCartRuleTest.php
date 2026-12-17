@@ -174,7 +174,7 @@ class MarketingCartRuleTest extends AdminApiTestCase
             ],
         ], $admin);
         $r->assertOk();
-        $count = \DB::table('cart_rules')->where('name', 'like', 'GQL-CREATE-%')->count();
+        $count = \DB::table('cart_rules')->where('name', db_grammar()->caseInsensitiveLike(), 'GQL-CREATE-%')->count();
         $hasErrors = ! empty($r->json('errors'));
         expect($count > 0 || $hasErrors)->toBeTrue();
     }
@@ -280,9 +280,9 @@ class MarketingCartRuleTest extends AdminApiTestCase
         $b = $this->seedRule();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminMarketingCartRuleMassDeleteInput!) {
-              createAdminMarketingCartRuleMassDelete(input: $input) {
-                adminMarketingCartRuleMassDelete { id deleted message }
+            mutation($input: massDeleteAdminMarketingCartRuleInput!) {
+              massDeleteAdminMarketingCartRule(input: $input) {
+                adminMarketingCartRule { id deleted message }
               }
             }
         GQL;

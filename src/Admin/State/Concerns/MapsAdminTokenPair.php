@@ -17,6 +17,7 @@ trait MapsAdminTokenPair
 
         $admin = $session->admin;
 
+        $response->id = (int) $session->id;
         $response->token_type = 'Bearer';
         $response->access_token = $pair->accessToken;
         $response->expires_in = $pair->expiresIn();

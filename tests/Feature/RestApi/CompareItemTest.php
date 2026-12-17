@@ -10,7 +10,7 @@ class CompareItemTest extends RestApiTestCase
     /**
      * The base url.
      */
-    private string $baseUrl = '/api/shop/compare_items';
+    private string $baseUrl = '/api/shop/compare-items';
 
     // ============================================================================
     // GET Collection
@@ -363,12 +363,12 @@ class CompareItemTest extends RestApiTestCase
     {
         $testData = $this->createTestData();
 
-        $response = $this->authenticatedPost(
+        $response = $this->authenticatedDelete(
             $testData['customer'],
-            '/api/shop/delete-all-compare-items'
+            '/api/shop/compare-items'
         );
 
-        $response->assertCreated();
+        $response->assertOk();
         $data = $response->json();
 
         expect($data)->toHaveKey('message');
@@ -384,7 +384,7 @@ class CompareItemTest extends RestApiTestCase
      */
     public function test_delete_all_compare_items_requires_auth(): void
     {
-        $response = $this->publicPost('/api/shop/delete-all-compare-items');
+        $response = $this->publicDelete('/api/shop/compare-items');
 
         expect($response->getStatusCode())->toBeIn([401, 403, 500]);
     }
@@ -397,9 +397,9 @@ class CompareItemTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/delete-all-compare-items');
+        $response = $this->authenticatedDelete($customer, '/api/shop/compare-items');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('deletedCount'))->toBe(0);
     }
 
@@ -417,7 +417,7 @@ class CompareItemTest extends RestApiTestCase
             'product_id' => $otherProduct->id,
         ]);
 
-        $this->authenticatedPost($testData['customer'], '/api/shop/delete-all-compare-items');
+        $this->authenticatedDelete($testData['customer'], '/api/shop/compare-items');
 
         expect(
             CompareItem::where('customer_id', $otherCustomer->id)->count()
@@ -432,9 +432,9 @@ class CompareItemTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/delete-all-compare-items');
+        $response = $this->authenticatedDelete($customer, '/api/shop/compare-items');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('message'))->toBeString();
     }
 

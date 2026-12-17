@@ -21,7 +21,7 @@ class AdminCustomerAddressWriteProvider implements ProviderInterface
 
         $placeholder = new AdminCustomerAddress;
         $placeholder->id = (int) ($uriVariables['id'] ?? 0);
-        $placeholder->customerId = (int) ($uriVariables['customerId'] ?? 0);
+        $placeholder->customerId = (int) ($uriVariables['customer_id'] ?? 0);
 
         return $placeholder;
     }

@@ -31,7 +31,7 @@ class AdminRmaRuleCreateInput
     /**
      * The return period.
      */
-    #[ApiProperty(description: 'Return window in days')]
+    #[ApiProperty(description: 'Return window in days.')]
     #[Groups(['mutation'])]
     public ?int $return_period = null;
 

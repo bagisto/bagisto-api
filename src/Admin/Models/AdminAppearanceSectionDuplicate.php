@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionDuplicateInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDuplicateProcessor;
             processor: AdminAppearanceSectionDuplicateProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Copy a section',
-                description: 'Copies a section and its content into the same theme and channel. The copy is created switched off. Read the copy back with the section endpoint. Needs the `appearance.sections.create` permission; a footer links section cannot be copied (422), as a channel holds only one.',
+                summary: 'Copy a Section',
+                description: 'Copies a section and its content into the same theme and channel. The copy is created switched off. Read the copy back with the section endpoint. Requires the `appearance.sections.create` permission; a footer links section cannot be copied (`422`), as a channel holds only one.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID to copy', true, schema: ['type' => 'integer']),
                 ],
@@ -59,13 +58,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDuplicateProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminAppearanceSectionDuplicateInput::class,
-            processor: AdminAppearanceSectionDuplicateProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminAppearanceSectionDuplicate
 {
@@ -76,6 +69,12 @@ class AdminAppearanceSectionDuplicate
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?int $section_id = null;
+
+    /**
+     * The section id again, which names the section as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = null;
 
     /**
      * The source id.

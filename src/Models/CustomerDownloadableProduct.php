@@ -23,54 +23,54 @@ use Webkul\Sales\Models\DownloadableLinkPurchased;
             uriTemplate: '/customer-downloadable-products',
             provider: CustomerDownloadableProductProvider::class,
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'List the customer\'s downloadable products',
-                description: 'The authenticated customer\'s downloadable-product purchases, newest first, with the remaining downloads and the download URL; `status` filters by exact purchase status. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+                tags: ['Customer Orders'],
+                summary: 'List the Customer\'s Downloadable Products',
+                description: 'The authenticated customer\'s downloadable-product purchases, newest first, with the remaining downloads and the download URL; `status` filters by exact purchase status.',
             ),
         ),
         new Get(
             uriTemplate: '/customer-downloadable-products/{id}',
             provider: CustomerDownloadableProductProvider::class,
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'Get a downloadable-product purchase',
-                description: 'One downloadable-product purchase of the authenticated customer; another customer\'s purchase or an unknown ID is a 404. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+                tags: ['Customer Orders'],
+                summary: 'Get a Downloadable-Product Purchase',
+                description: 'One downloadable-product purchase of the authenticated customer; another customer\'s purchase or an unknown ID answers `404`.',
             ),
         ),
     ],
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One downloadable-product purchase of the authenticated customer; another customer\'s purchase is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One downloadable-product purchase of the authenticated customer; another customer\'s purchase is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerDownloadableProductProvider::class,
-            description: 'The authenticated customer\'s downloadable-product purchases, newest first; `status` filters by exact purchase status. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'The authenticated customer\'s downloadable-product purchases, newest first; `status` filters by exact purchase status. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             paginationType: 'cursor',
             args: [
                 'status' => [
                     'type' => 'String',
-                    'description' => 'Filter by status (available, expired, pending)',
+                    'description' => 'Filter by status (available, expired, pending).',
                 ],
 
                 'first' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the start',
+                    'description' => 'Number of items to return from the start.',
                 ],
 
                 'last' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the end',
+                    'description' => 'Number of items to return from the end.',
                 ],
 
                 'after' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination after',
+                    'description' => 'Cursor to start pagination after.',
                 ],
 
                 'before' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination before',
+                    'description' => 'Cursor to start pagination before.',
                 ],
             ],
         ),
@@ -112,7 +112,7 @@ class CustomerDownloadableProduct extends DownloadableLinkPurchased
     /**
      * Remaining downloads accessor.
      */
-    #[ApiProperty(writable: false, readable: true, description: 'Number of remaining downloads')]
+    #[ApiProperty(writable: false, readable: true, description: 'Number of remaining downloads.')]
     public function getRemainingDownloadsAttribute(): ?int
     {
         if (! $this->download_bought) {
@@ -125,7 +125,7 @@ class CustomerDownloadableProduct extends DownloadableLinkPurchased
     /**
      * The number of the order the product was bought with, as the downloadable products grid shows it.
      */
-    #[ApiProperty(writable: false, readable: true, description: 'Increment ID of the order the product was bought with')]
+    #[ApiProperty(writable: false, readable: true, description: 'Increment ID of the order the product was bought with.')]
     public function getOrderNumberAttribute(): ?string
     {
         $incrementId = $this->order?->increment_id;
@@ -136,7 +136,7 @@ class CustomerDownloadableProduct extends DownloadableLinkPurchased
     /**
      * Download URL for the purchased product file.
      */
-    #[ApiProperty(writable: false, readable: true, description: 'URL to download the purchased file (requires Authorization header)')]
+    #[ApiProperty(writable: false, readable: true, description: 'URL to download the purchased file (requires Authorization header).')]
     public function getDownloadUrlAttribute(): ?string
     {
         return url('/api/shop/customer-downloadable-products/'.$this->id.'/download');
@@ -145,7 +145,7 @@ class CustomerDownloadableProduct extends DownloadableLinkPurchased
     /**
      * Customer relationship.
      */
-    #[ApiProperty(writable: false, description: 'Customer who purchased the downloadable product')]
+    #[ApiProperty(writable: false, description: 'Customer who purchased the downloadable product.')]
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class, 'customer_id');
@@ -154,7 +154,7 @@ class CustomerDownloadableProduct extends DownloadableLinkPurchased
     /**
      * Order relationship.
      */
-    #[ApiProperty(writable: false, description: 'Associated order')]
+    #[ApiProperty(writable: false, description: 'Associated order.')]
     public function order(): BelongsTo
     {
         return $this->belongsTo(CustomerOrder::class, 'order_id');

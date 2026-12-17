@@ -877,8 +877,8 @@ class CompareItemTest extends GraphQLTestCase
 
         $mutation = <<<'GQL'
             mutation DeleteAllCompareItems {
-              createDeleteAllCompareItems(input: {}) {
-                deleteAllCompareItems {
+              deleteAllCompareItem(input: {}) {
+                compareItem {
                   message
                   deletedCount
                 }
@@ -891,7 +891,7 @@ class CompareItemTest extends GraphQLTestCase
         $response->assertOk();
         $response->assertJsonMissingPath('errors');
 
-        $data = $response->json('data.createDeleteAllCompareItems.deleteAllCompareItems');
+        $data = $response->json('data.deleteAllCompareItem.compareItem');
         expect($data)->not()->toBeNull();
         expect($data['deletedCount'])->toBe(2);
         expect($data['message'])->toContain('removed');
@@ -906,8 +906,8 @@ class CompareItemTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation DeleteAllCompareItems {
-              createDeleteAllCompareItems(input: {}) {
-                deleteAllCompareItems {
+              deleteAllCompareItem(input: {}) {
+                compareItem {
                   message
                   deletedCount
                 }
@@ -932,8 +932,8 @@ class CompareItemTest extends GraphQLTestCase
 
         $mutation = <<<'GQL'
             mutation DeleteAllCompareItems {
-              createDeleteAllCompareItems(input: {}) {
-                deleteAllCompareItems {
+              deleteAllCompareItem(input: {}) {
+                compareItem {
                   message
                   deletedCount
                 }
@@ -946,7 +946,7 @@ class CompareItemTest extends GraphQLTestCase
         $response->assertOk();
         $response->assertJsonMissingPath('errors');
 
-        $data = $response->json('data.createDeleteAllCompareItems.deleteAllCompareItems');
+        $data = $response->json('data.deleteAllCompareItem.compareItem');
         expect($data)->not()->toBeNull();
         expect($data['deletedCount'])->toBe(0);
     }

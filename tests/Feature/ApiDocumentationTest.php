@@ -40,7 +40,7 @@ class ApiDocumentationTest extends BagistoApiTest
         'POST /auth/login',
         'POST /auth/two-factor',
         'POST /auth/refresh',
-        'GET /get',
+        'GET /account',
         'GET /auth/sessions',
         'DELETE /auth/sessions/{id}',
         'POST /auth/logout',
@@ -48,12 +48,13 @@ class ApiDocumentationTest extends BagistoApiTest
         'POST /auth/forgot-password',
         'POST /auth/reset-password',
         'PUT /account',
+        'DELETE /account',
         'GET /settings/api-tokens',
         'GET /settings/api-tokens/{id}',
         'DELETE /settings/api-tokens/{id}',
         'GET /settings/api-sessions',
         'GET /settings/users/{id}/sessions',
-        'POST /settings/users/{id}/revoke-sessions',
+        'DELETE /settings/users/{id}/sessions',
     ];
 
     /**
@@ -221,7 +222,7 @@ class ApiDocumentationTest extends BagistoApiTest
             expect($guide)
                 ->toContain('POST /customer/login')
                 ->toContain('refresh')
-                ->toContain('POST /cart-tokens');
+                ->toContain('`POST /cart`');
 
             $missing = array_values(array_filter(
                 ['missing_key', 'invalid_key', 'rate_limit_exceeded'],

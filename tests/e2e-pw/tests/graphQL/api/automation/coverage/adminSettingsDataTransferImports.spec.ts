@@ -37,23 +37,23 @@ type ImportAction = 'validate' | 'start' | 'link' | 'index';
 const ACTIONS: Record<ImportAction, { mutation: string; field: string; payload: string }> = {
   validate: {
     mutation: ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_VALIDATE_MUTATION,
-    field: 'validateAdminSettingsDataTransferImportValidate',
-    payload: 'adminSettingsDataTransferImportValidate',
+    field: 'validateAdminSettingsDataTransferImport',
+    payload: 'adminSettingsDataTransferImport',
   },
   start: {
     mutation: ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_START_MUTATION,
-    field: 'startAdminSettingsDataTransferImportStart',
-    payload: 'adminSettingsDataTransferImportStart',
+    field: 'startAdminSettingsDataTransferImport',
+    payload: 'adminSettingsDataTransferImport',
   },
   link: {
     mutation: ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_LINK_MUTATION,
-    field: 'linkAdminSettingsDataTransferImportLink',
-    payload: 'adminSettingsDataTransferImportLink',
+    field: 'linkAdminSettingsDataTransferImport',
+    payload: 'adminSettingsDataTransferImport',
   },
   index: {
     mutation: ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_INDEX_MUTATION,
-    field: 'indexAdminSettingsDataTransferImportIndex',
-    payload: 'adminSettingsDataTransferImportIndex',
+    field: 'indexAdminSettingsDataTransferImport',
+    payload: 'adminSettingsDataTransferImport',
   },
 };
 
@@ -131,7 +131,7 @@ async function productIdsBySku(request: APIRequestContext, sku: string): Promise
 async function runAction(request: APIRequestContext, action: ImportAction, importId: number) {
   const { mutation, field, payload } = ACTIONS[action];
   const resp = await sendAdminGraphQLRequest(request, mutation, {
-    input: { id: ADMIN_SETTINGS_IMPORT_IRI(importId, action), importId },
+    input: { importId },
   });
   expect(resp.status()).toBe(200);
   const body = await resp.json();
@@ -266,7 +266,7 @@ test.describe('admin settings data transfer import graphql refusals', () => {
       const resp = await sendGraphQLRequest(
         request,
         ACTIONS[action].mutation,
-        { input: { id: ADMIN_SETTINGS_IMPORT_IRI(UNKNOWN_ID, action), importId: UNKNOWN_ID } },
+        { input: { importId: UNKNOWN_ID } },
         {},
         env.adminGraphqlEndpoint,
       );

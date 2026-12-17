@@ -72,7 +72,7 @@ class AdminCatalogProductMassUpdateStatusProcessor implements ProcessorInterface
         }
 
         $result = new AdminCatalogProductMassUpdateStatus;
-        $result->id = 1;
+        $result->id = 0;
         $result->updated = $updated;
         $result->message = __('bagistoapi::app.admin.product.mass-update-status-success');
 

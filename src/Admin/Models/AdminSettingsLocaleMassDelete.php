@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsLocaleMassDeleteInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Locales'],
-                summary: 'Mass delete locales',
+                summary: 'Mass Delete Locales',
                 description: 'Deletes a batch of locales. Non-existent IDs are silently skipped; locales that are last-remaining or channel defaults are skipped with a reason in the response.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -60,14 +59,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminSettingsLocaleMassDeleteInput::class,
-            processor: AdminSettingsLocaleMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of locales. Becomes createAdminSettingsLocaleMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsLocaleMassDelete
 {

@@ -4,10 +4,9 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use Webkul\BagistoApi\Admin\Dto\AdminPlaceOrderInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
 
@@ -17,15 +16,19 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/orders/place/{cartId}',
+            uriTemplate: '/carts/{id}/place-order',
+            uriVariables: [
+                'id' => new Link(fromClass: AdminCart::class),
+            ],
             input: false,
+            read: false,
             processor: AdminPlaceOrderProcessor::class,
             openapi: new Model\Operation(
-                tags: ['Admin: Customer Order creation'],
-                summary: 'Place an order from a draft cart',
-                description: "Finalises the given draft cart into an order. Mirrors the monolith `admin.sales.orders.store` flow. Returns 409 if a prerequisite (addresses / shipping / payment method) is missing, and 422 if the payment method is not in `['cashondelivery', 'moneytransfer']`.",
+                tags: ['Admin Sales: Order Creation'],
+                summary: 'Place an Order from a Draft Cart',
+                description: "Finalises the given draft cart into an order. Answers `409` if a prerequisite (addresses / shipping / payment method) is missing, and `422` if the payment method is not in `['cashondelivery', 'moneytransfer']`.",
                 parameters: [
-                    new Model\Parameter('cartId', 'path', 'Draft Cart ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('id', 'path', 'Draft Cart ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(required: false),
                 responses: [
@@ -48,15 +51,7 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminPlaceOrderInput::class,
-            output: self::class,
-            processor: AdminPlaceOrderProcessor::class,
-            description: 'Finalise a draft cart into an order.',
-        ),
-    ]
+    graphQlOperations: []
 )]
 class AdminPlaceOrder
 {
@@ -67,6 +62,12 @@ class AdminPlaceOrder
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?int $order_id = null;
+
+    /**
+     * The id of the cart the order was placed from, which names it as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = null;
 
     /**
      * The increment id.

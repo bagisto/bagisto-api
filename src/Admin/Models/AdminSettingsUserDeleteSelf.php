@@ -4,8 +4,7 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
-use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsUserDeleteSelfInput;
 use Webkul\BagistoApi\Admin\State\AdminSettingsUserDeleteSelfProcessor;
@@ -15,15 +14,19 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserDeleteSelfProcessor;
     shortName: 'AdminSettingsUserDeleteSelf',
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new Post(
-            uriTemplate: '/settings/users/delete-self',
+        new Delete(
+            uriTemplate: '/account',
+            uriVariables: [],
             input: AdminSettingsUserDeleteSelfInput::class,
+            output: self::class,
+            read: false,
+            deserialize: false,
             processor: AdminSettingsUserDeleteSelfProcessor::class,
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Settings: Users'],
-                summary: 'Delete your own admin account (password-confirmed)',
-                description: 'Deletes the authenticated admin (the owner of the calling token) after re-confirming their password. Refuses if this is the last remaining admin (400) or the password is wrong (422).',
+                tags: ['Admin Authentication'],
+                summary: 'Delete My Account',
+                description: 'Deletes the authenticated admin (the owner of the calling token) after re-confirming their password. Refuses if this is the last remaining admin (`400`) or the password is wrong (`422`).',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -60,14 +63,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserDeleteSelfProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminSettingsUserDeleteSelfInput::class,
-            processor: AdminSettingsUserDeleteSelfProcessor::class,
-            description: 'Delete your own admin account (password-confirmed). Becomes createAdminSettingsUserDeleteSelf.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsUserDeleteSelf
 {

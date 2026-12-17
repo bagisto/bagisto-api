@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportActionInput;
@@ -23,8 +22,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportActionProcessor
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Validate an import',
-                description: 'Validates the uploaded file and returns is_valid plus the refreshed import. Permission: settings.data_transfer.imports.import.',
+                summary: 'Validate an Import',
+                description: 'Validates the uploaded file and returns is_valid plus the refreshed import. Requires the `settings.data_transfer.imports.import` permission.',
                 requestBody: new Model\RequestBody(required: false, content: new \ArrayObject([
                     'application/json' => [
                         'schema' => ['type' => 'object'],
@@ -40,14 +39,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportActionProcessor
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'validate',
-            input: AdminSettingsDataTransferImportActionInput::class,
-            processor: AdminSettingsDataTransferImportActionProcessor::class,
-            description: 'Validate an import.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsDataTransferImportValidate
 {

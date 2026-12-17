@@ -23,29 +23,29 @@ use Webkul\Sales\Models\OrderItem;
             uriTemplate: '/customer-order-shipment-items/{id}',
             provider: CustomerOrderShipmentItemProvider::class,
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'Get a shipped item of the customer',
-                description: 'One shipped item of the authenticated customer\'s shipments; any other item or an unknown ID is a 404. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+                tags: ['Customer Orders'],
+                summary: 'Get a Shipped Item of the Customer',
+                description: 'One shipped item of the authenticated customer\'s shipments; any other item or an unknown ID answers `404`.',
             ),
         ),
         new GetCollection(
             uriTemplate: '/customer-order-shipment-items',
             provider: CustomerOrderShipmentItemProvider::class,
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'List the customer\'s shipped items',
-                description: 'Shipped items across the authenticated customer\'s shipments, newest first. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+                tags: ['Customer Orders'],
+                summary: 'List the Customer\'s Shipped Items',
+                description: 'Shipped items across the authenticated customer\'s shipments, newest first.',
             ),
         ),
     ],
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One shipped item of the authenticated customer\'s shipments; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One shipped item of the authenticated customer\'s shipments; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerOrderShipmentItemProvider::class,
-            description: 'Shipped items across the authenticated customer\'s shipments, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`; `last` and `before` are ignored. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'Shipped items across the authenticated customer\'s shipments, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`; `last` and `before` are ignored.',
         ),
     ],
 )]

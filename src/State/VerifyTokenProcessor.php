@@ -18,19 +18,19 @@ class VerifyTokenProcessor implements ProcessorInterface
     {
         $defaultResponse = [
             'id' => 0,
-            'firstName' => '',
-            'lastName' => '',
+            'first_name' => '',
+            'last_name' => '',
             'email' => '',
-            'isValid' => false,
+            'is_valid' => false,
             'message' => '',
         ];
 
         $isRestPost = $operation instanceof Post;
-        $isGraphQlCreate = $operation->getName() === 'create';
+        $isGraphQlVerify = $operation->getName() === 'verify';
 
         if (
             ! $isRestPost
-            && ! $isGraphQlCreate
+            && ! $isGraphQlVerify
         ) {
             $defaultResponse['message'] = __('bagistoapi::app.graphql.token-verification.invalid-operation');
 
@@ -75,12 +75,12 @@ class VerifyTokenProcessor implements ProcessorInterface
 
             return $this->output([
                 'id' => $customer->id,
-                'firstName' => $customer->first_name,
-                'lastName' => $customer->last_name,
+                'first_name' => $customer->first_name,
+                'last_name' => $customer->last_name,
                 'email' => $customer->email,
-                'isValid' => true,
-                'sessionId' => (int) $session->id,
-                'sessionExpiresAt' => $session->expires_at?->toIso8601String(),
+                'is_valid' => true,
+                'session_id' => (int) $session->id,
+                'session_expires_at' => $session->expires_at?->toIso8601String(),
                 'message' => __('bagistoapi::app.graphql.token-verification.token-is-valid'),
             ]);
 

@@ -147,7 +147,7 @@ test.describe('shop product bundle options graphql', () => {
 
   test('should return a single bundle option with its option products', async ({ request }) => {
     const body = await shopQuery(request, SHOP_CATALOG_QUERIES.productBundleOption, {
-      id: `/api/shop/product_bundle_options/${optionId}`,
+      id: `/api/shop/product-bundle-options/${optionId}`,
     });
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
@@ -163,7 +163,7 @@ test.describe('shop product bundle options graphql', () => {
 
   test('should report an error for a bundle option that does not exist', async ({ request }) => {
     const body = await shopQuery(request, SHOP_CATALOG_QUERIES.productBundleOption, {
-      id: '/api/shop/product_bundle_options/999999999',
+      id: '/api/shop/product-bundle-options/999999999',
     });
 
     expect(graphQLErrorMessages(body).length).toBeGreaterThan(0);
@@ -262,7 +262,7 @@ test.describe('shop product grouped products graphql', () => {
 
   test('should return a single grouped product member by its iri', async ({ request }) => {
     const body = await shopQuery(request, SHOP_CATALOG_QUERIES.productGroupedProduct, {
-      id: `/api/shop/product_grouped_products/${rowId}`,
+      id: `/api/shop/product-grouped-products/${rowId}`,
     });
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
@@ -274,7 +274,7 @@ test.describe('shop product grouped products graphql', () => {
 
   test('should report an error for a grouped product member that does not exist', async ({ request }) => {
     const body = await shopQuery(request, SHOP_CATALOG_QUERIES.productGroupedProduct, {
-      id: '/api/shop/product_grouped_products/999999999',
+      id: '/api/shop/product-grouped-products/999999999',
     });
 
     expect(graphQLErrorMessages(body).length).toBeGreaterThan(0);
@@ -285,11 +285,11 @@ test.describe('shop product grouped products graphql', () => {
 test.describe('shop catalog product types graphql without a storefront key', () => {
   const operations = [
     { label: 'the bundle option connection', query: SHOP_CATALOG_QUERIES.productBundleOptions, variables: { first: 1 } },
-    { label: 'a single bundle option', query: SHOP_CATALOG_QUERIES.productBundleOption, variables: { id: '/api/shop/product_bundle_options/1' } },
+    { label: 'a single bundle option', query: SHOP_CATALOG_QUERIES.productBundleOption, variables: { id: '/api/shop/product-bundle-options/1' } },
     { label: 'the bundle option product connection', query: SHOP_CATALOG_QUERIES.productBundleOptionProducts, variables: { first: 1 } },
     { label: 'a single bundle option product', query: SHOP_CATALOG_QUERIES.productBundleOptionProduct, variables: { id: '/api/shop/product-bundle-option-products/1' } },
     { label: 'the grouped product connection', query: SHOP_CATALOG_QUERIES.productGroupedProducts, variables: { first: 1 } },
-    { label: 'a single grouped product member', query: SHOP_CATALOG_QUERIES.productGroupedProduct, variables: { id: '/api/shop/product_grouped_products/1' } },
+    { label: 'a single grouped product member', query: SHOP_CATALOG_QUERIES.productGroupedProduct, variables: { id: '/api/shop/product-grouped-products/1' } },
   ];
 
   for (const { label, query, variables } of operations) {

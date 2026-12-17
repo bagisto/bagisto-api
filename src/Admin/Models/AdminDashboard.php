@@ -24,7 +24,7 @@ use Webkul\BagistoApi\Admin\State\AdminDashboardProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Dashboard'],
-                summary: 'Admin dashboard statistics',
+                summary: 'Get the Dashboard Statistics',
                 description: 'Returns aggregate stats from `Webkul\\Admin\\Helpers\\Dashboard`. Use `?type=` to choose the stat group; `?start=` + `?end=` (ISO dates) to bound the window; `?channel=` (channel code) to filter by channel.',
                 parameters: [
                     new Model\Parameter('type', 'query', 'Stat group: over-all (default), today, stock-threshold-products, total-sales, top-selling-products, top-customers.', false, schema: [

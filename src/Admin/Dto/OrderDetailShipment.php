@@ -55,7 +55,7 @@ class OrderDetailShipment
     public ?string $inventorySourceName = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $createdAt = null;
 }

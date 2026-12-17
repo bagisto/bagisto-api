@@ -19,7 +19,7 @@ class AdminCustomerReviewMassUpdateStatusInput
     /**
      * The value.
      */
-    #[ApiProperty(description: 'pending|approved|disapproved')]
+    #[ApiProperty(description: 'One of `pending`, `approved` or `disapproved`.')]
     #[Groups(['mutation'])]
     public ?string $value = null;
 }

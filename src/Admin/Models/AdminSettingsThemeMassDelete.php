@@ -4,6 +4,7 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsThemeMassDeleteInput;
@@ -48,7 +49,14 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [],
+    graphQlOperations: [
+        new Mutation(
+            name: 'create',
+            input: AdminSettingsThemeMassDeleteInput::class,
+            processor: AdminSettingsThemeMassDeleteProcessor::class,
+            description: 'Mass-delete theme customizations.',
+        ),
+    ],
 )]
 class AdminSettingsThemeMassDelete
 {

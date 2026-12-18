@@ -463,7 +463,6 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
                 'addressId' => ['type' => 'Int!', 'description' => 'The ID of the address to delete.'],
             ],
             input: CustomerAddressInput::class,
-            output: CustomerAddressInput::class,
             processor: CustomerAddressTokenProcessor::class,
             description: 'Delete one of the authenticated customer\'s addresses.',
         ),

@@ -423,8 +423,8 @@ Every operation in both tables is implemented:
 
 | Before | After |
 |---|---|
-| `create{Resource}MassDelete`, e.g. `createAdminAttributeMassDelete` | `massDelete{Resource}`, e.g. `massDeleteAdminAttribute` (22 resources) |
-| `create{Resource}MassUpdateStatus`, e.g. `createAdminCustomerMassUpdateStatus` | `massUpdateStatus{Resource}`, e.g. `massUpdateStatusAdminCustomer` (10 resources) |
+| `create{Resource}MassDelete`, e.g. `createAdminAttributeMassDelete` | `massDelete{Resource}`, e.g. `massDeleteAdminAttribute` (21 resources) |
+| `create{Resource}MassUpdateStatus`, e.g. `createAdminCustomerMassUpdateStatus` | `massUpdateStatus{Resource}`, e.g. `massUpdateStatusAdminCustomer` (9 resources) |
 | `createAdminCatalogProductCopy` | `copyAdminCatalogProduct` |
 | `createAdminMarketingCampaignSend` | `sendAdminMarketingCampaign` |
 | `createAdminInvoiceSendDuplicate` | `sendDuplicateAdminInvoice` |

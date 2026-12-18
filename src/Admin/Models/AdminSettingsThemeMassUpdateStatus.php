@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsThemeMassUpdateStatusInput;
@@ -55,14 +54,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassUpdateStatusProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminSettingsThemeMassUpdateStatusInput::class,
-            processor: AdminSettingsThemeMassUpdateStatusProcessor::class,
-            description: 'Mass-update status of theme customizations.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsThemeMassUpdateStatus
 {

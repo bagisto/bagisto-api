@@ -16,10 +16,14 @@ use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsThemeCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsThemeMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsThemeMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsThemeRestDto;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsThemeUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminSettingsThemeCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminSettingsThemeItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminSettingsThemeMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsThemeProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
 
@@ -237,6 +241,29 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsThemeWriteProvider;
             input: AdminSettingsThemeUpdateInput::class,
             processor: AdminSettingsThemeProcessor::class,
             description: 'Delete a theme customization.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of theme customization IDs to delete.'],
+            ],
+            input: AdminSettingsThemeMassDeleteInput::class,
+            output: AdminSettingsThemeMassDelete::class,
+            read: false,
+            processor: AdminSettingsThemeMassDeleteProcessor::class,
+            description: 'Mass-delete theme customizations.',
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of theme customization IDs.'],
+                'value' => ['type' => 'Int', 'description' => 'New status value (0 or 1).'],
+            ],
+            input: AdminSettingsThemeMassUpdateStatusInput::class,
+            output: AdminSettingsThemeMassUpdateStatus::class,
+            read: false,
+            processor: AdminSettingsThemeMassUpdateStatusProcessor::class,
+            description: 'Mass-update status of theme customizations.',
         ),
     ],
 )]

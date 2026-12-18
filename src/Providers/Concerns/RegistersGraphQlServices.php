@@ -62,7 +62,6 @@ use Webkul\BagistoApi\Resolver\UrlResolverQueryResolver;
 use Webkul\BagistoApi\Resolver\WishlistQueryResolver;
 use Webkul\BagistoApi\Routing\CustomIriConverter;
 use Webkul\BagistoApi\State\ProductRelationProvider;
-use Webkul\BagistoApi\Support\CoreCapabilities;
 
 trait RegistersGraphQlServices
 {
@@ -106,13 +105,11 @@ trait RegistersGraphQlServices
 
         $this->app->singleton(AdminConfigurationSchemaResolver::class);
         $this->app->tag(AdminConfigurationMenuQueryResolver::class, QueryItemResolverInterface::class);
-        if (app(CoreCapabilities::class)->hasAppearanceSections()) {
-            $this->app->tag(ThemeQueryResolver::class, QueryItemResolverInterface::class);
-            $this->app->tag(AdminAppearanceThemeQueryResolver::class, QueryItemResolverInterface::class);
-            $this->app->tag(AdminAppearanceThemeImpactQueryResolver::class, QueryItemResolverInterface::class);
-            $this->app->tag(AdminAppearanceSectionFieldsQueryResolver::class, QueryItemResolverInterface::class);
-            $this->app->tag(AdminAppearanceSectionPreviewQueryResolver::class, QueryItemResolverInterface::class);
-        }
+        $this->app->tag(ThemeQueryResolver::class, QueryItemResolverInterface::class);
+        $this->app->tag(AdminAppearanceThemeQueryResolver::class, QueryItemResolverInterface::class);
+        $this->app->tag(AdminAppearanceThemeImpactQueryResolver::class, QueryItemResolverInterface::class);
+        $this->app->tag(AdminAppearanceSectionFieldsQueryResolver::class, QueryItemResolverInterface::class);
+        $this->app->tag(AdminAppearanceSectionPreviewQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(AdminConfigurationValuesQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(AdminConfigurationSlugQueryResolver::class, QueryItemResolverInterface::class);
         $this->app->tag(AdminMenuQueryResolver::class, QueryItemResolverInterface::class);

@@ -186,7 +186,6 @@ class AppearanceThemeTest extends AdminApiTestCase
     {
         parent::setUp();
 
-        $this->skipUnlessCoreSupports($this->core()->hasAppearanceSections(), 'Appearance sections');
     }
 
     /**

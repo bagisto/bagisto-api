@@ -89,7 +89,6 @@ use Webkul\BagistoApi\Admin\Models\AdminSettingsLocale;
 use Webkul\BagistoApi\Admin\Models\AdminSettingsRole;
 use Webkul\BagistoApi\Admin\Models\AdminSettingsTaxCategory;
 use Webkul\BagistoApi\Admin\Models\AdminSettingsTaxRate;
-use Webkul\BagistoApi\Admin\Models\AdminSettingsTheme;
 use Webkul\BagistoApi\Admin\Models\AdminSettingsUser;
 use Webkul\BagistoApi\Admin\Models\AdminSettingsUserSession;
 use Webkul\BagistoApi\Admin\Models\AdminShipment;
@@ -193,7 +192,6 @@ class AdminReadPermissions
         AdminSettingsApiToken::class => 'settings.api.tokens',
         AdminSettingsTaxCategory::class => 'settings.taxes.tax_categories',
         AdminSettingsTaxRate::class => 'settings.taxes.tax_rates',
-        AdminSettingsTheme::class => 'settings.themes',
         AdminSettingsDataTransferImport::class => 'settings.data_transfer.imports',
         AdminSettingsDataTransferImportDownload::class => 'settings.data_transfer.imports.import',
         AdminSettingsDataTransferImportStats::class => 'settings.data_transfer.imports.import',

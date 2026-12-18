@@ -8,8 +8,6 @@ use Webkul\Attribute\Models\AttributeFamily;
 use Webkul\Core\Rules\Regex;
 use Webkul\Marketing\Models\Template;
 use Webkul\Product\Models\ProductImageTranslation;
-use Webkul\Theme\Models\Section;
-use Webkul\Theme\Repositories\SectionRepository;
 
 class CoreCapabilities
 {
@@ -19,18 +17,6 @@ class CoreCapabilities
      * @var array<string, bool>
      */
     protected array $resolved = [];
-
-    /**
-     * Theme customizations became theme sections in 2.4.10.
-     */
-    public function hasAppearanceSections(): bool
-    {
-        return $this->remember(
-            'appearance-sections',
-            fn () => class_exists(Section::class)
-                && class_exists(SectionRepository::class)
-        );
-    }
 
     /**
      * Product images carry a translated `alt_text` from 2.4.10.

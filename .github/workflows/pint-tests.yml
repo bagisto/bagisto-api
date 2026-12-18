@@ -31,7 +31,7 @@ jobs:
           tools: composer:v2
 
       - name: Install Pint
-        run: composer require --dev laravel/pint:1.32.1 --no-interaction --no-progress --no-scripts
+        run: composer require laravel/pint
 
       - name: Run Pint
         run: vendor/bin/pint --test

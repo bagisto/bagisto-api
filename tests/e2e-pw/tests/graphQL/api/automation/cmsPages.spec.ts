@@ -60,6 +60,6 @@ test.describe('cms pages graphql api tests', () => {
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.data?.page ?? null).toBeNull();
-    expect(body.errors[0].message).toBe('Field "page" argument "id" of type "ID!" is required but not provided.');
+    expect(body.errors[0].message).toBe('Page ID is required');
   });
 });

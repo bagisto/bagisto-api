@@ -84,7 +84,7 @@ Both transports are covered: requests are foldered `REST/` and `GraphQL/` under 
 | `customerAccessToken` | Shop | Filled in by the customer login, registration, social login and refresh requests |
 | `customerRefreshToken` | Shop | Filled in by the same requests |
 | `customerAccessTokenExpiresAt` | Shop | Filled in by the same requests |
-| `cartToken` | Shop | Filled in by the Create cart token request |
+| `cartToken` | Shop | Filled in by the Create a Cart request |
 | `adminEmail` | Admin | An admin user's email, for the login request |
 | `adminPassword` | Admin | That admin's password |
 | `adminAccessToken` | Admin | Filled in by the login, two-factor and refresh requests |
@@ -103,7 +103,7 @@ Fill in only what the collection you are using needs.
 
 Both flows are explained step by step, with diagrams and curl and GraphQL examples, in [`docs/authentication.md`](docs/authentication.md).
 
-**Shop** — fill in `customerEmail` and `customerPassword` and run **REST → Customer Auth → Log In with Email and Password**. It stores `customerAccessToken`, `customerRefreshToken` and `customerAccessTokenExpiresAt`, every other request sends the access token as the bearer, and before each request the collection refreshes it when it expires within 60 seconds. For a guest cart, run **Create cart token** instead and set the collection's **Authorization** tab to `{{cartToken}}`; the cart and checkout endpoints serve guests and logged-in customers alike, so the token you send decides whose cart you are working on.
+**Shop** — fill in `customerEmail` and `customerPassword` and run **REST → Customer Auth → Log In with Email and Password**. It stores `customerAccessToken`, `customerRefreshToken` and `customerAccessTokenExpiresAt`, every other request sends the access token as the bearer, and before each request the collection refreshes it when it expires within 60 seconds. For a guest cart, run **REST → Cart → Create a Cart** instead and set the collection's **Authorization** tab to `{{cartToken}}`; the cart and checkout endpoints serve guests and logged-in customers alike, so the token you send decides whose cart you are working on.
 
 **Admin** — fill in `adminEmail` and `adminPassword` and run **REST → Auth → Log In with Email and Password**. It stores `adminAccessToken`, `adminRefreshToken` and `adminAccessTokenExpiresAt`, and before each request the collection refreshes the access token when it expires within 60 seconds. For an admin with two-factor authentication the login stores a challenge token instead: enter the code in **REST → Auth → Finish a Login with a Two-Factor Code** and send it. The **Auth** folder lists its requests in the order a client uses them. To call the API as a server integration instead, paste an API token into `adminApiToken`; it is then sent on every request and nothing is refreshed. See [Admin API Authentication](#admin-api-authentication).
 

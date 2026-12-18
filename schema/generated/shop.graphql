@@ -6923,7 +6923,12 @@ input deleteCustomerAddressInput {
 "Delete one of the authenticated customer's addresses."
 type deleteCustomerAddressPayload {
   clientMutationId: String
-  customerAddress: CustomerAddress
+  customerAddress: deleteCustomerAddressPayloadData
+}
+
+"Delete one of the authenticated customer's addresses."
+type deleteCustomerAddressPayloadData implements Node {
+  id: ID!
 }
 
 "Cancel a pending order of the authenticated customer."

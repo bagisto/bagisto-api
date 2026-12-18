@@ -100,7 +100,6 @@ export const ENDPOINTS = {
   MUTATIONS_CREATE_CART: '/api/mutations/create-cart',
   MUTATIONS_ADD_TO_CART: '/api/mutations/add-to-cart',
   CART_CREATE_ALT: '/api/carts',
-  CART_ITEM: (id: number | string) => `/api/cart_items/${id}`,
 
   // ── COUNTRIES ───────────────────────────────────────────────
   COUNTRIES: '/api/shop/countries',

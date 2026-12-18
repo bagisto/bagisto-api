@@ -137,7 +137,7 @@ On Bagisto 2.5, flag fields such as customer `status`, `isVerified` and `isSuspe
 
 ## 6. Theme endpoints
 
-On Bagisto v2.5.0 the theme endpoints are `/api/admin/appearance/themes`, `/api/admin/appearance/sections`, `/api/shop/sections` and `/api/shop/theme`, and they need the `appearance.*` permissions. The installer in step 3 clears the caches, so this set is picked up.
+On Bagisto v2.5.0 the theme endpoints are `/api/admin/appearance/themes`, the admin section operations under `/api/admin/appearance/sections/`, `/api/shop/sections` and `/api/shop/theme`, and they need the `appearance.*` permissions. The installer in step 3 clears the caches, so this set is picked up.
 
 ## 7. Admin uploads and rich text (unreleased)
 
@@ -253,19 +253,17 @@ Path parameter names change from camelCase to snake_case in the OpenAPI document
 | `{productId}` | `{product_id}` |
 | `{customerId}` | `{customer_id}` |
 | `{orderId}` | `{order_id}` |
-| `{cartId}` | `{cart_id}` |
 | `{attributeId}` | `{attribute_id}` |
 | `{optionId}` | `{option_id}` |
 | `{cartRuleId}` | `{cart_rule_id}` |
-| `{sourceId}` | `{source_id}` |
 | `{reviewId}` | `{review_id}` |
 
 Two admin paths also name their variable after the resource the operation acts on, as the rest of their resource does. Their URLs do not change:
 
 | Before | After |
 |---|---|
-| `GET /api/admin/carts/{cart_id}/payment-methods`, `/shipping-methods` | `GET /api/admin/carts/{id}/payment-methods`, `/shipping-methods` |
-| `POST /api/admin/catalog/products/{source_id}/copy` | `POST /api/admin/catalog/products/{id}/copy` |
+| `GET /api/admin/carts/{cartId}/payment-methods`, `/shipping-methods` | `GET /api/admin/carts/{id}/payment-methods`, `/shipping-methods` |
+| `POST /api/admin/catalog/products/{sourceId}/copy` | `POST /api/admin/catalog/products/{id}/copy` |
 
 ### Storefront REST
 

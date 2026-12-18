@@ -741,7 +741,7 @@ class CustomerAddressTest extends GraphQLTestCase
         $response->assertOk();
 
         expect($response->json('errors'))->toBeNull()
-            ->and($response->json('data.deleteCustomerAddress.customerAddress.id'))->toBe((string) $addressId);
+            ->and($response->json('data.deleteCustomerAddress.customerAddress.id'))->toBe('/api/shop/customer-addresses/'.$addressId);
 
         $this->assertDatabaseMissing('addresses', ['id' => $addressId]);
     }

@@ -12152,7 +12152,7 @@
                                         "body": {
                                             "mode": "graphql",
                                             "graphql": {
-                                                "query": "mutation DeleteCustomerAddress($input: deleteCustomerAddressInput!) {\n  deleteCustomerAddress(input: $input) {\n    clientMutationId\n    customerAddress {\n      _id\n      additional\n      address\n      addressType\n      cartId\n      city\n      companyName\n      country\n      createdAt\n      defaultAddress\n      email\n      firstName\n      gender\n      id\n      lastName\n      name\n      orderId\n      parentAddressId\n      phone\n      postcode\n      state\n      updatedAt\n      useForShipping\n      vatId\n    }\n  }\n}\n",
+                                                "query": "mutation DeleteCustomerAddress($input: deleteCustomerAddressInput!) {\n  deleteCustomerAddress(input: $input) {\n    clientMutationId\n    customerAddress {\n      id\n    }\n  }\n}\n",
                                                 "variables": "{\n    \"input\": {\n        \"addressId\": 1\n    }\n}"
                                             }
                                         },

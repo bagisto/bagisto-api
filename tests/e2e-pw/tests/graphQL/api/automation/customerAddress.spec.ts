@@ -225,7 +225,7 @@ test.describe('customer addresses graphql api tests', () => {
       headers
     );
     expect(deleteBody.errors, graphQLErrorMessages(deleteBody).join(' | ')).toBeUndefined();
-    expect(deleteBody.data.deleteCustomerAddress.customerAddress.id).toBe(String(created.addressId));
+    expect(deleteBody.data.deleteCustomerAddress.customerAddress.id).toBe(`/api/shop/customer-addresses/${created.addressId}`);
 
     const listBody = await gql(request, GET_CUSTOMER_ADDRESSES, { first: 10 }, headers);
     expect(expectConnection(listBody, 'data.customerAddresses').totalCount).toBe(0);

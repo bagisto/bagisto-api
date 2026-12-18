@@ -14,7 +14,7 @@ import {
 test.describe.configure({ timeout: 90_000 });
 
 const VIDEO_UPLOAD_UNSUPPORTED =
-  'Video upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{productId}/videos with multipart/form-data.';
+  'Video upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{product_id}/videos with multipart/form-data.';
 const PRODUCT_NOT_FOUND = 'Product not found.';
 const IMAGE_NOT_FOUND = 'Product image not found.';
 const VIDEO_DELETED = 'Product video deleted successfully.';

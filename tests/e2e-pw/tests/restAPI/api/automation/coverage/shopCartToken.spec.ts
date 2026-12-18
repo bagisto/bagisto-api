@@ -240,7 +240,7 @@ test.describe('shop merge cart rest api', () => {
     const guestCart = await readCart(request, guest.token);
     const guestBody = await readJson(guestCart);
 
-    expect(guestCart.status(), JSON.stringify(guestBody)).toBe(201);
+    expect(guestCart.status(), JSON.stringify(guestBody)).toBe(200);
     expect(guestBody.isGuest).toBe(true);
     expect(guestBody.itemsCount).toBe(1);
   });

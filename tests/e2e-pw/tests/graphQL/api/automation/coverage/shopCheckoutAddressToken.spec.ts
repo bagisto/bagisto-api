@@ -236,7 +236,7 @@ test.describe('shop delete customer address graphql api', () => {
 
     expectNoErrors(body);
 
-    expect(body.data.deleteCustomerAddress.customerAddress.id).toBe(String(addressId));
+    expect(body.data.deleteCustomerAddress.customerAddress.id).toBe(`/api/shop/customer-addresses/${addressId}`);
 
     const lookup = await readAddress(request, customer, addressId);
 

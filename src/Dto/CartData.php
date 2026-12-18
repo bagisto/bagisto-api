@@ -456,7 +456,7 @@ class CartData
         $items = $cart->items()
             ->with(['product'])
             ->get()
-            ->map(fn ($item) => CartItemData::fromModel($item));
+            ->map(fn ($item) => (array) CartItemData::fromModel($item));
 
         $data->items = $items->toArray();
 

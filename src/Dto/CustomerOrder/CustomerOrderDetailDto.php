@@ -334,12 +334,12 @@ class CustomerOrderDetailDto
     public ?string $applied_cart_rule_ids = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 

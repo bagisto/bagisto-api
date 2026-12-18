@@ -58,11 +58,17 @@ final class ScopedSchemaBuilder implements SchemaBuilderInterface
     ): ResourceNameCollectionFactoryInterface {
         return new class($inner, $adminScope) implements ResourceNameCollectionFactoryInterface
         {
+            /**
+             * Create a new scoped name factory.
+             */
             public function __construct(
                 private readonly ResourceNameCollectionFactoryInterface $inner,
                 private readonly bool $adminScope,
             ) {}
 
+            /**
+             * Keep API Platform's own resources and those of the requested scope.
+             */
             public function create(): ResourceNameCollection
             {
                 $keep = [];

@@ -6,15 +6,25 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\Metadata\GraphQl\QueryCollection;
+use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
+use ApiPlatform\OpenApi\Model\Parameter;
+use ApiPlatform\OpenApi\Model\Response;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Webkul\BagistoApi\Dto\CancelOrderInput;
+use Webkul\BagistoApi\Dto\CancelOrderOutput;
 use Webkul\BagistoApi\Dto\CustomerOrder\CustomerOrderDetailDto;
 use Webkul\BagistoApi\Dto\CustomerOrder\CustomerOrderListDto;
+use Webkul\BagistoApi\Dto\ReorderInput;
+use Webkul\BagistoApi\Dto\ReorderOutput;
+use Webkul\BagistoApi\State\CancelOrderProcessor;
 use Webkul\BagistoApi\State\CustomerOrderProvider;
+use Webkul\BagistoApi\State\ReorderProcessor;
 use Webkul\Sales\Models\RefundProxy;
 use Webkul\Sales\Repositories\OrderRepository;
 
@@ -29,9 +39,9 @@ use Webkul\Sales\Repositories\OrderRepository;
             output: CustomerOrderListDto::class,
             normalizationContext: ['skip_null_values' => false],
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'List the customer\'s orders',
-                description: 'Orders placed by the authenticated customer, newest first; `status` filters by exact order status. `per_page` (default 10, at most 50) and `page` select the page. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+                tags: ['Customer Orders'],
+                summary: 'List the Customer\'s Orders',
+                description: 'Orders placed by the authenticated customer, newest first; `status` filters by exact order status. `per_page` (default 10, at most 50) and `page` select the page.',
             ),
         ),
         new Get(
@@ -40,47 +50,151 @@ use Webkul\Sales\Repositories\OrderRepository;
             output: CustomerOrderDetailDto::class,
             normalizationContext: ['skip_null_values' => false],
             openapi: new Operation(
-                tags: ['Customer Order'],
-                summary: 'Get an order of the customer',
-                description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments; another customer\'s order or an unknown ID is a 404. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+                tags: ['Customer Orders'],
+                summary: 'Get an Order of the Customer',
+                description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments; another customer\'s order or an unknown ID answers `404`.',
+            ),
+        ),
+        new Post(
+            uriTemplate: '/customer-orders/{id}/cancel',
+            requirements: ['id' => '\d+'],
+            input: false,
+            output: CancelOrderOutput::class,
+            read: false,
+            processor: CancelOrderProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            openapi: new Operation(
+                tags: ['Customer Orders'],
+                summary: 'Cancel an Order of the Customer',
+                description: 'Cancels a pending order of the authenticated customer. `success` is false when core refuses to cancel it.',
+                parameters: [
+                    new Parameter('id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                ],
+                responses: [
+                    '201' => new Response(
+                        description: 'The result of the cancellation.',
+                        content: new \ArrayObject([
+                            'application/json' => [
+                                'example' => [
+                                    'id' => 411,
+                                    'success' => true,
+                                    'message' => 'Order has been canceled successfully',
+                                    'orderId' => 411,
+                                    'status' => 'canceled',
+                                ],
+                            ],
+                        ]),
+                    ),
+                    '404' => new Response(description: 'The order is not one of the customer\'s.'),
+                ],
+            ),
+        ),
+        new Post(
+            uriTemplate: '/customer-orders/{id}/reorder',
+            requirements: ['id' => '\d+'],
+            input: false,
+            output: ReorderOutput::class,
+            read: false,
+            processor: ReorderProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            openapi: new Operation(
+                tags: ['Customer Orders'],
+                summary: 'Reorder an Order of the Customer',
+                description: 'Adds the items of an order of the authenticated customer to their cart, the way the storefront\'s reorder does. `itemsAddedCount` says how many were added.',
+                parameters: [
+                    new Parameter('id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                ],
+                responses: [
+                    '201' => new Response(
+                        description: 'The items added to the cart.',
+                        content: new \ArrayObject([
+                            'application/json' => [
+                                'example' => [
+                                    'id' => 411,
+                                    'success' => true,
+                                    'message' => '2 item(s) from your previous order have been added to your cart',
+                                    'orderId' => 411,
+                                    'itemsAddedCount' => 2,
+                                ],
+                            ],
+                        ]),
+                    ),
+                    '404' => new Response(description: 'The order is not one of the customer\'s.'),
+                ],
             ),
         ),
     ],
     graphQlOperations: [
         new Query(
             provider: CustomerOrderProvider::class,
-            description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments; any other order is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments; any other order is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerOrderProvider::class,
-            description: 'Orders placed by the authenticated customer, newest first; `status` filters by exact order status. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'Orders placed by the authenticated customer, newest first; `status` filters by exact order status. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             paginationType: 'cursor',
             args: [
                 'status' => [
                     'type' => 'String',
-                    'description' => 'Filter orders by status (pending, processing, completed, canceled, closed, fraud)',
+                    'description' => 'Filter orders by status (pending, processing, completed, canceled, closed, fraud).',
                 ],
 
                 'first' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the start',
+                    'description' => 'Number of items to return from the start.',
                 ],
 
                 'last' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the end',
+                    'description' => 'Number of items to return from the end.',
                 ],
 
                 'after' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination after',
+                    'description' => 'Cursor to start pagination after.',
                 ],
 
                 'before' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination before',
+                    'description' => 'Cursor to start pagination before.',
                 ],
             ],
+        ),
+        new Mutation(
+            name: 'cancel',
+            args: [
+                'orderId' => [
+                    'type' => 'Int!',
+                    'description' => 'The ID of the order to cancel.',
+                ],
+            ],
+            input: CancelOrderInput::class,
+            output: CancelOrderOutput::class,
+            processor: CancelOrderProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            description: 'Cancel a pending order of the authenticated customer.',
+        ),
+        new Mutation(
+            name: 'reorder',
+            args: [
+                'orderId' => [
+                    'type' => 'Int!',
+                    'description' => 'The ID of the order whose items to add to the cart.',
+                ],
+            ],
+            input: ReorderInput::class,
+            output: ReorderOutput::class,
+            processor: ReorderProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            description: 'Add the items of an order of the authenticated customer to their cart.',
         ),
     ],
 )]
@@ -207,7 +321,7 @@ class CustomerOrder extends Model
     /**
      * Customer full name computed from first + last name.
      */
-    #[ApiProperty(writable: false, description: 'Customer full name')]
+    #[ApiProperty(writable: false, description: 'Customer full name.')]
     public function getCustomerFullNameAttribute(): string
     {
         return $this->customer_first_name.' '.$this->customer_last_name;

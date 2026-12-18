@@ -10,9 +10,9 @@ test.describe.configure({ timeout: 120_000 });
 const FILE_TOKEN_INVALID_MESSAGE = 'The uploaded file reference is invalid or has expired. Upload the file again.';
 
 const ADD_WITH_FILE_OPTION = `
-  mutation createAddProductInCart($input: createAddProductInCartInput!) {
-    createAddProductInCart(input: $input) {
-      addProductInCart {
+  mutation addItemCart($input: addItemCartInput!) {
+    addItemCart(input: $input) {
+      cart {
         success
         itemsCount
       }
@@ -91,6 +91,6 @@ test.describe('customizable option file upload graphql api', () => {
     const body = await response.json();
 
     expect(graphQLErrorMessages(body)).toEqual([FILE_TOKEN_INVALID_MESSAGE]);
-    expect(body.data?.createAddProductInCart ?? null).toBeNull();
+    expect(body.data?.addItemCart ?? null).toBeNull();
   });
 });

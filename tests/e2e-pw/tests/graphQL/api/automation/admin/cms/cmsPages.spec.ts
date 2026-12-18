@@ -33,9 +33,9 @@ const PAGE_DELETE = `
 `;
 
 const PAGE_MASS_DELETE = `
-  mutation createAdminCmsPageMassDelete($indices: Iterable!) {
-    createAdminCmsPageMassDelete(input: { indices: $indices }) {
-      adminCmsPageMassDelete { deleted message }
+  mutation massDeleteAdminCmsPage($indices: Iterable!) {
+    massDeleteAdminCmsPage(input: { indices: $indices }) {
+      adminCmsPage { deleted message }
     }
   }
 `;
@@ -168,7 +168,7 @@ test.describe('admin cms pages graphql api', () => {
   test('mass-delete removes the freshly created page', async ({ request }) => {
     const page = await createPage(request);
 
-    const result = dataOf(await gql(request, PAGE_MASS_DELETE, { indices: [page._id] }), 'createAdminCmsPageMassDelete').adminCmsPageMassDelete;
+    const result = dataOf(await gql(request, PAGE_MASS_DELETE, { indices: [page._id] }), 'massDeleteAdminCmsPage').adminCmsPage;
     expect(result).toEqual({ deleted: [page._id], message: MASS_DELETED });
     created = [];
 

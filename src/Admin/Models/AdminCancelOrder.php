@@ -4,10 +4,8 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use Webkul\BagistoApi\Admin\Dto\AdminCancelOrderInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\Dto\OrderDetailRestDto;
 use Webkul\BagistoApi\Admin\State\AdminCancelOrderProcessor;
@@ -23,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminCancelOrderProcessor;
             processor: AdminCancelOrderProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Cancel an order',
+                summary: 'Cancel an Order',
                 description: 'Cancels every cancellable item on the order and returns the updated `OrderDetail`. Gated by the same conditions as the admin UI (open status, qty_to_cancel, `sales.orders.cancel` permission).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
@@ -45,14 +43,7 @@ use Webkul\BagistoApi\Admin\State\AdminCancelOrderProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCancelOrderInput::class,
-            processor: AdminCancelOrderProcessor::class,
-            description: 'Cancel an order and return the updated order summary.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCancelOrder
 {

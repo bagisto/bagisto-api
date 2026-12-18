@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaReasonMassUpdateStatusInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassUpdateStatusProcessor;
             processor: AdminRmaReasonMassUpdateStatusProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Mass-update RMA reason status',
-                description: 'Permission: sales.rma.reasons.edit.',
+                summary: 'Mass Update RMA Reason Status',
+                description: 'Requires the `sales.rma.reasons.edit` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -65,9 +64,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassUpdateStatusProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(name: 'create', input: AdminRmaReasonMassUpdateStatusInput::class, processor: AdminRmaReasonMassUpdateStatusProcessor::class),
-    ],
+    graphQlOperations: [],
 )]
 class AdminRmaReasonMassUpdateStatus
 {

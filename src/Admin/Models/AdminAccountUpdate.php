@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAccountUpdateInput;
@@ -28,7 +27,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Authentication'],
-                summary: 'Update my account',
+                summary: 'Update My Account',
                 description: "Updates the signed-in admin's name, email and password, as the admin panel's *My Account* screen does; `currentPassword` is always required. Changing the password revokes the admin's other sessions (the current one stays signed in) when *Revoke Sessions on Password Change* is on, and every API token when *Revoke API Tokens on Password Change* is on. Needs a login session access token, not an API token.",
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -132,15 +131,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminAccountUpdateInput::class,
-            output: self::class,
-            processor: AdminAccountUpdateProcessor::class,
-            description: "Update the signed-in admin's name, email and password; currentPassword is required. Becomes createAdminAccountUpdate; needs a login session access token.",
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminAccountUpdate
 {

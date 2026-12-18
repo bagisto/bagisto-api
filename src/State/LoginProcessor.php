@@ -5,7 +5,6 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Str;
 use Webkul\BagistoApi\Dto\LoginInput;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Models\CustomerLogin;
@@ -45,11 +44,6 @@ class LoginProcessor implements ProcessorInterface
 
         $customer = $pair->session->customer;
 
-        if (empty($customer->api_token)) {
-            $customer->api_token = Str::random(80);
-            $customer->save();
-        }
-
         $deviceToken = $this->pick([$data->deviceToken, $input['deviceToken'] ?? null, request()->input('device_token'), request()->input('deviceToken')]);
 
         if ($deviceToken) {
@@ -63,7 +57,6 @@ class LoginProcessor implements ProcessorInterface
 
         $output->id = (int) $customer->id;
         $output->_id = (int) $customer->id;
-        $output->api_token = $customer->api_token;
         $output->token = $pair->accessToken;
         $output->cart_id = $pair->mergedCartId;
         $output->success = true;

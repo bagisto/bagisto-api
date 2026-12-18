@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsExchangeRateMassDeleteInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Exchange Rates'],
-                summary: 'Mass delete exchange rates',
+                summary: 'Mass Delete Exchange Rates',
                 description: 'Deletes a batch of exchange rates. Non-existent IDs are silently skipped.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -60,14 +59,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminSettingsExchangeRateMassDeleteInput::class,
-            processor: AdminSettingsExchangeRateMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of exchange rates. Becomes createAdminSettingsExchangeRateMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsExchangeRateMassDelete
 {

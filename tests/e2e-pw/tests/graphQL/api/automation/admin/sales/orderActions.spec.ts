@@ -31,8 +31,8 @@ const MESSAGES = {
 
 const CANCEL_ORDER = `
   mutation adminCancelOrder($orderId: Int!) {
-    createAdminCancelOrder(input: { orderId: $orderId }) {
-      adminCancelOrder {
+    cancelAdminOrder(input: { orderId: $orderId }) {
+      adminOrder {
         _id
         orderId
         status
@@ -110,7 +110,7 @@ test.describe('admin order actions graphql api', () => {
 
     expectNoErrors(body);
 
-    const reorder = body.data.createAdminReorder.adminReorder;
+    const reorder = body.data.reorderAdminOrder.adminOrder;
 
     expect(reorder.success).toBe(true);
     expect(reorder.message).toBe(MESSAGES.REORDER_SUCCESS);
@@ -119,7 +119,7 @@ test.describe('admin order actions graphql api', () => {
   });
 
   test('should report an unknown order on reorder', async ({ request }) => {
-    expectRefused(await runAdmin(request, ADMIN_REORDER_MUTATION, { orderId: String(UNKNOWN_ID) }), MESSAGES.ORDER_NOT_FOUND, 'createAdminReorder');
+    expectRefused(await runAdmin(request, ADMIN_REORDER_MUTATION, { orderId: String(UNKNOWN_ID) }), MESSAGES.ORDER_NOT_FOUND, 'reorderAdminOrder');
   });
 
   test('should cancel a pending order once', async ({ request }) => {
@@ -128,7 +128,7 @@ test.describe('admin order actions graphql api', () => {
     const body = await runAdmin(request, CANCEL_ORDER, { orderId: order.orderId });
     expectNoErrors(body);
 
-    expect(body.data.createAdminCancelOrder.adminCancelOrder).toEqual({
+    expect(body.data.cancelAdminOrder.adminOrder).toEqual({
       _id: order.orderId,
       orderId: order.orderId,
       status: 'canceled',
@@ -136,11 +136,11 @@ test.describe('admin order actions graphql api', () => {
       message: MESSAGES.CANCEL_SUCCESS,
     });
 
-    expectRefused(await runAdmin(request, CANCEL_ORDER, { orderId: order.orderId }), MESSAGES.NOTHING_TO_CANCEL, 'createAdminCancelOrder');
+    expectRefused(await runAdmin(request, CANCEL_ORDER, { orderId: order.orderId }), MESSAGES.NOTHING_TO_CANCEL, 'cancelAdminOrder');
   });
 
   test('should report an unknown order on cancel', async ({ request }) => {
-    expectRefused(await runAdmin(request, CANCEL_ORDER, { orderId: UNKNOWN_ID }), MESSAGES.ORDER_NOT_FOUND, 'createAdminCancelOrder');
+    expectRefused(await runAdmin(request, CANCEL_ORDER, { orderId: UNKNOWN_ID }), MESSAGES.ORDER_NOT_FOUND, 'cancelAdminOrder');
   });
 
   test('should add a comment to the order and list it', async ({ request }) => {

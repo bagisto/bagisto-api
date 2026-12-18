@@ -240,9 +240,9 @@ class CatalogProductTest extends AdminApiTestCase
         $b = $this->createBaseProduct('simple');
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCatalogProductMassDeleteInput!) {
-              createAdminCatalogProductMassDelete(input: $input) {
-                adminCatalogProductMassDelete { _id }
+            mutation($input: massDeleteAdminCatalogProductInput!) {
+              massDeleteAdminCatalogProduct(input: $input) {
+                adminCatalogProduct { _id }
               }
             }
         GQL;
@@ -264,9 +264,9 @@ class CatalogProductTest extends AdminApiTestCase
     {
         $admin = $this->createAdmin();
         $mutation = <<<'GQL'
-            mutation($input: createAdminCatalogProductMassDeleteInput!) {
-              createAdminCatalogProductMassDelete(input: $input) {
-                adminCatalogProductMassDelete { _id }
+            mutation($input: massDeleteAdminCatalogProductInput!) {
+              massDeleteAdminCatalogProduct(input: $input) {
+                adminCatalogProduct { _id }
               }
             }
         GQL;
@@ -286,9 +286,9 @@ class CatalogProductTest extends AdminApiTestCase
         $this->insertProductFlat($a, ['status' => 1]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCatalogProductMassUpdateStatusInput!) {
-              createAdminCatalogProductMassUpdateStatus(input: $input) {
-                adminCatalogProductMassUpdateStatus { _id }
+            mutation($input: massUpdateStatusAdminCatalogProductInput!) {
+              massUpdateStatusAdminCatalogProduct(input: $input) {
+                adminCatalogProduct { _id }
               }
             }
         GQL;
@@ -313,9 +313,9 @@ class CatalogProductTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $missingId = (int) \DB::table('products')->max('id') + 1000;
         $mutation = <<<'GQL'
-            mutation($input: createAdminCatalogProductMassUpdateStatusInput!) {
-              createAdminCatalogProductMassUpdateStatus(input: $input) {
-                adminCatalogProductMassUpdateStatus { _id }
+            mutation($input: massUpdateStatusAdminCatalogProductInput!) {
+              massUpdateStatusAdminCatalogProduct(input: $input) {
+                adminCatalogProduct { _id }
               }
             }
         GQL;
@@ -339,9 +339,9 @@ class CatalogProductTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $product = $this->createBaseProduct('simple');
         $mutation = <<<'GQL'
-            mutation($input: createAdminCatalogProductMassUpdateStatusInput!) {
-              createAdminCatalogProductMassUpdateStatus(input: $input) {
-                adminCatalogProductMassUpdateStatus { _id }
+            mutation($input: massUpdateStatusAdminCatalogProductInput!) {
+              massUpdateStatusAdminCatalogProduct(input: $input) {
+                adminCatalogProduct { _id }
               }
             }
         GQL;
@@ -366,9 +366,9 @@ class CatalogProductTest extends AdminApiTestCase
         $product = $this->createBaseProduct('simple');
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCatalogProductCopyInput!) {
-              createAdminCatalogProductCopy(input: $input) {
-                adminCatalogProductCopy { _id sku type success message }
+            mutation($input: copyAdminCatalogProductInput!) {
+              copyAdminCatalogProduct(input: $input) {
+                adminCatalogProduct { _id sku type success message }
               }
             }
         GQL;
@@ -380,7 +380,7 @@ class CatalogProductTest extends AdminApiTestCase
         $response->assertOk();
         $this->assertNull($response->json('errors'));
 
-        $newId = (int) $response->json('data.createAdminCatalogProductCopy.adminCatalogProductCopy._id');
+        $newId = (int) $response->json('data.copyAdminCatalogProduct.adminCatalogProduct._id');
         if ($newId === 0) {
             $count = \DB::table('products')->where('id', '>', $product->id)->count();
             $this->assertGreaterThan(0, $count, 'A new product row should exist after copy.');
@@ -404,9 +404,9 @@ class CatalogProductTest extends AdminApiTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCatalogProductCopyInput!) {
-              createAdminCatalogProductCopy(input: $input) {
-                adminCatalogProductCopy { _id }
+            mutation($input: copyAdminCatalogProductInput!) {
+              copyAdminCatalogProduct(input: $input) {
+                adminCatalogProduct { _id }
               }
             }
         GQL;

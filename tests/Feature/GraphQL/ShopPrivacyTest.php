@@ -17,9 +17,9 @@ class ShopPrivacyTest extends GraphQLTestCase
         $email = 'gql-unsubscribe-'.uniqid().'@example.com';
 
         $subscribe = $this->graphQL(<<<'GQL'
-            mutation createNewsletter($email: String!) {
-              createNewsletter(input: {customerEmail: $email}) {
-                newsletter { success }
+            mutation createNewsletterSubscription($email: String!) {
+              createNewsletterSubscription(input: {customerEmail: $email}) {
+                newsletterSubscription { success }
               }
             }
             GQL, ['email' => $email]);
@@ -30,16 +30,16 @@ class ShopPrivacyTest extends GraphQLTestCase
         $token = (string) DB::table('subscribers_list')->where('email', $email)->value('token');
 
         $response = $this->graphQL(<<<'GQL'
-            mutation createNewsletterUnsubscription($token: String!) {
-              createNewsletterUnsubscription(input: {token: $token}) {
-                newsletterUnsubscription { success }
+            mutation unsubscribeNewsletterSubscription($token: String!) {
+              unsubscribeNewsletterSubscription(input: {token: $token}) {
+                newsletterSubscription { success }
               }
             }
             GQL, ['token' => $token]);
 
         $response->assertOk();
         expect($response->json('errors'))->toBeNull()
-            ->and($response->json('data.createNewsletterUnsubscription.newsletterUnsubscription.success'))->toBeTrue()
+            ->and($response->json('data.unsubscribeNewsletterSubscription.newsletterSubscription.success'))->toBeTrue()
             ->and(DB::table('subscribers_list')->where('email', $email)->exists())->toBeFalse();
     }
 

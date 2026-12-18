@@ -144,7 +144,7 @@ test.describe('customizable option file upload rest api', () => {
     const product = await createFileOptionProduct(request);
 
     try {
-      const resp = await sendRestRequest(request, ENDPOINTS.ADD_PRODUCT_TO_CART, {
+      const resp = await sendRestRequest(request, ENDPOINTS.CART_ITEMS, {
         method: 'POST',
         headers: bearer(customer.token),
         data: {

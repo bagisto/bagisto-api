@@ -3,7 +3,6 @@
 namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminTwoFactorVerifyInput;
@@ -24,7 +23,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Authentication'],
-                summary: 'Finish a login with a two-factor code',
+                summary: 'Finish a Login with a Two-Factor Code',
                 description: 'Exchanges the `challengeToken` of a `202` login, with the 6-digit authenticator `code` or a `backupCode`, for the access and refresh token pair. A challenge works once and for 5 minutes by default; five wrong codes revoke it, and five wrong codes a minute for the same admin (configurable) lock further codes for that minute. A code from an already used time window is refused, and a backup code is used up.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -84,7 +83,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
                         ]),
                     ),
                     '403' => new Model\Response(
-                        description: 'The admin is inactive although the challenge is still valid (`account_inactive`): only when the status changed without the admin model\'s events, since a normal deactivation revokes the challenge and answers 401.',
+                        description: 'The admin is inactive although the challenge is still valid (`account_inactive`): only when the status changed without the admin model\'s events, since a normal deactivation revokes the challenge and answers `401`.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'schema' => ['$ref' => ApiSchemas::AUTH_ERROR_REF],
@@ -125,14 +124,6 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminTwoFactorVerifyInput::class,
-            output: self::class,
-            processor: AdminTwoFactorVerifyProcessor::class,
-            description: 'Finish a login that returned twoFactorRequired with an authenticator code or a backup code. Becomes createAdminTwoFactorVerify; reachable without a token.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminTwoFactorVerify extends AdminAuthTokenResponse {}

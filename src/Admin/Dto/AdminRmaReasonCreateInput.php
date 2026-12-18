@@ -33,7 +33,7 @@ class AdminRmaReasonCreateInput
      *
      * @var array<int,string>|null
      */
-    #[ApiProperty(description: 'One or more of: return, cancel_items')]
+    #[ApiProperty(description: 'One or more of: return, cancel_items.')]
     #[Groups(['mutation'])]
     public ?array $resolution_type = null;
 

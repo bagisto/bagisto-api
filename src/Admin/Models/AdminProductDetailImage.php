@@ -60,8 +60,8 @@ class AdminProductDetailImage extends Model
     }
 
     /**
-     * The alt text stored for the current locale.
-     * Read straight off the translation table rather than through the translatable model,.
+     * The alt text stored for the current locale, read from the translation table because the connection's
+     * bare Eloquent parent does not carry the translatable model.
      */
     #[ApiProperty(writable: false)]
     public function getAltTextAttribute(): ?string

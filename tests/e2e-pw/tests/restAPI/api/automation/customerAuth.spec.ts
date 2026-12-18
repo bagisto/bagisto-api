@@ -174,8 +174,7 @@ test.describe('customer authentication rest api', () => {
     expect(Number(body.cartId)).toBe(guestCartId);
 
     const customerCart = await readJson(await sendRestRequest(request, '/api/shop/cart', {
-      method: 'POST',
-      data: {},
+      method: 'GET',
       headers: bearer(body.accessToken),
     }));
 

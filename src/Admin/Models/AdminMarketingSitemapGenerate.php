@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSitemapGenerateInput;
@@ -24,7 +23,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapGenerateProcessor;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Regenerate a sitemap',
+                summary: 'Regenerate a Sitemap',
                 description: 'Walks every public Category / Product / Page and (re)writes the XML files under the public disk.',
                 requestBody: new Model\RequestBody(
                     required: false,
@@ -69,14 +68,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapGenerateProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminMarketingSitemapGenerateInput::class,
-            processor: AdminMarketingSitemapGenerateProcessor::class,
-            description: 'Regenerate a sitemap. Becomes createAdminMarketingSitemapGenerate.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminMarketingSitemapGenerate
 {
@@ -119,7 +111,7 @@ class AdminMarketingSitemapGenerate
     public ?array $generated_sitemaps = null;
 
     /**
-     * The generated at.
+     * When it was generated.
      */
     #[ApiProperty(writable: false)]
     public ?string $generated_at = null;

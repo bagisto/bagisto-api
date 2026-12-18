@@ -18,9 +18,15 @@ use ApiPlatform\OpenApi\Model\Response;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\CreateWishlistInput;
+use Webkul\BagistoApi\Dto\DeleteAllOutput;
+use Webkul\BagistoApi\Dto\DeleteAllWishlistsInput;
 use Webkul\BagistoApi\Dto\DeleteWishlistInput;
+use Webkul\BagistoApi\Dto\MoveWishlistToCartInput;
 use Webkul\BagistoApi\Resolver\WishlistQueryResolver;
+use Webkul\BagistoApi\State\DeleteAllWishlistsProcessor;
+use Webkul\BagistoApi\State\MoveWishlistToCartProcessor;
 use Webkul\BagistoApi\State\WishlistItemProvider;
 use Webkul\BagistoApi\State\WishlistProcessor;
 use Webkul\BagistoApi\State\WishlistProvider;
@@ -33,7 +39,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
             normalizationContext: ['groups' => ['wishlist:read', 'product:list'], 'skip_null_values' => false],
             openapi: new Operation(
                 tags: ['Wishlist'],
-                summary: 'Get a wishlist item by ID',
+                summary: 'Get a Wishlist Item by ID',
                 description: 'Returns one wishlist item owned by the authenticated customer, with the `product`, `customer` and `channel` embedded as IRIs.',
                 responses: [
                     '200' => new Response(
@@ -60,7 +66,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
             normalizationContext: ['groups' => ['wishlist:read', 'product:list'], 'skip_null_values' => false],
             openapi: new Operation(
                 tags: ['Wishlist'],
-                summary: 'List the customer\'s wishlist items',
+                summary: 'List the Customer\'s Wishlist Items',
                 description: 'Returns every wishlist item for the authenticated customer in the current channel. Each row embeds `product`, `customer` and `channel` as IRIs.',
                 responses: [
                     '200' => new Response(
@@ -109,10 +115,10 @@ use Webkul\BagistoApi\State\WishlistProvider;
             processor: WishlistProcessor::class,
             openapi: new Operation(
                 tags: ['Wishlist'],
-                summary: 'Create a wishlist item',
+                summary: 'Create a Wishlist Item',
                 description: 'Add a product to the customer\'s wishlist.',
                 requestBody: new RequestBody(
-                    description: 'Wishlist item details',
+                    description: 'Wishlist item details.',
                     required: true,
                     content: new \ArrayObject([
                         'application/json' => [
@@ -159,8 +165,8 @@ use Webkul\BagistoApi\State\WishlistProvider;
             processor: WishlistProcessor::class,
             openapi: new Operation(
                 tags: ['Wishlist'],
-                summary: 'Remove a wishlist item',
-                description: 'Removes the wishlist item by ID. Returns 204 No Content on success.',
+                summary: 'Remove a Wishlist Item',
+                description: 'Removes the wishlist item by ID. Returns `204` No Content on success.',
                 responses: [
                     '204' => new Response(description: 'Wishlist item removed. No content.'),
                     '404' => new Response(description: 'Wishlist item not found or not owned by the caller.'),
@@ -173,10 +179,10 @@ use Webkul\BagistoApi\State\WishlistProvider;
             processor: WishlistProcessor::class,
             openapi: new Operation(
                 tags: ['Wishlist'],
-                summary: 'Toggle a product in wishlist',
+                summary: 'Toggle a Product in Wishlist',
                 description: 'Add product to wishlist if not present, or remove if already present.',
                 requestBody: new RequestBody(
-                    description: 'Toggle wishlist item',
+                    description: 'Toggle wishlist item.',
                     required: true,
                     content: new \ArrayObject([
                         'application/json' => [
@@ -220,15 +226,94 @@ use Webkul\BagistoApi\State\WishlistProvider;
                 ],
             ),
         ),
+        new Post(
+            uriTemplate: '/wishlists/{id}/move-to-cart',
+            requirements: ['id' => '\d+'],
+            input: MoveWishlistToCartInput::class,
+            output: CartData::class,
+            read: false,
+            processor: MoveWishlistToCartProcessor::class,
+            denormalizationContext: [
+                'allow_extra_attributes' => true,
+            ],
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            openapi: new Operation(
+                tags: ['Wishlist'],
+                summary: 'Move a Wishlist Item to the Cart',
+                description: 'Moves the wishlist item into the authenticated customer\'s active cart and removes it from the wishlist. Returns the updated cart.',
+                parameters: [
+                    new Parameter('id', 'path', 'Wishlist item ID', true, schema: ['type' => 'integer']),
+                ],
+                requestBody: new RequestBody(
+                    required: false,
+                    content: new \ArrayObject([
+                        'application/json' => [
+                            'schema' => [
+                                'type' => 'object',
+
+                                'properties' => [
+                                    'quantity' => [
+                                        'type' => 'integer',
+                                        'example' => 1,
+                                        'description' => 'Quantity to add to cart (defaults to 1).',
+                                    ],
+                                ],
+                            ],
+
+                            'example' => [
+                                'quantity' => 1,
+                            ],
+                        ],
+                    ]),
+                ),
+                responses: [
+                    '201' => new Response(description: 'Item moved to cart. Returns the updated cart.'),
+                    '404' => new Response(description: 'Wishlist item not found or not owned by the caller.'),
+                ],
+            ),
+        ),
+        new Delete(
+            uriTemplate: '/wishlists',
+            uriVariables: [],
+            status: 200,
+            output: DeleteAllOutput::class,
+            read: false,
+            deserialize: false,
+            processor: DeleteAllWishlistsProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            openapi: new Operation(
+                tags: ['Wishlist'],
+                summary: 'Delete All Wishlist Items',
+                description: 'Removes every wishlist item of the authenticated customer and returns how many were removed.',
+                responses: [
+                    '200' => new Response(
+                        description: 'All wishlist items removed.',
+                        content: new \ArrayObject([
+                            'application/json' => [
+                                'example' => [
+                                    'id' => 1533,
+                                    'message' => 'All wishlist items have been removed successfully',
+                                    'deletedCount' => 1,
+                                ],
+                            ],
+                        ]),
+                    ),
+                ],
+            ),
+        ),
     ],
     graphQlOperations: [
         new Query(
             resolver: WishlistQueryResolver::class,
-            description: 'One wishlist item of the authenticated customer on the current channel; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One wishlist item of the authenticated customer on the current channel; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: WishlistProvider::class,
-            description: 'The authenticated customer\'s wishlist on the current channel. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'The authenticated customer\'s wishlist on the current channel. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page.',
             paginationType: 'cursor',
             extraArgs: [
                 'sort' => ['type' => 'String'],
@@ -257,6 +342,38 @@ use Webkul\BagistoApi\State\WishlistProvider;
             name: 'delete',
             input: DeleteWishlistInput::class,
             processor: WishlistProcessor::class,
+        ),
+        new Mutation(
+            name: 'moveToCart',
+            args: [
+                'wishlistItemId' => [
+                    'type' => 'Int!',
+                    'description' => 'ID of the wishlist item to move to cart.',
+                ],
+
+                'quantity' => [
+                    'type' => 'Int',
+                    'description' => 'Quantity of the item to add to cart (defaults to 1).',
+                ],
+            ],
+            input: MoveWishlistToCartInput::class,
+            output: CartData::class,
+            processor: MoveWishlistToCartProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            description: 'Move a wishlist item of the authenticated customer to their cart and return the cart.',
+        ),
+        new Mutation(
+            name: 'deleteAll',
+            args: [],
+            input: DeleteAllWishlistsInput::class,
+            output: DeleteAllOutput::class,
+            processor: DeleteAllWishlistsProcessor::class,
+            normalizationContext: [
+                'groups' => ['mutation'],
+            ],
+            description: 'Remove every wishlist item of the authenticated customer.',
         ),
     ],
 )]
@@ -329,7 +446,7 @@ class Wishlist extends \Webkul\Customer\Models\Wishlist
     /**
      * Product relationship for API.
      */
-    #[ApiProperty(writable: false, description: 'Associated product')]
+    #[ApiProperty(writable: false, description: 'Associated product.')]
     #[Groups(['wishlist:read'])]
     public function product(): BelongsTo
     {
@@ -339,7 +456,7 @@ class Wishlist extends \Webkul\Customer\Models\Wishlist
     /**
      * Customer relationship for API.
      */
-    #[ApiProperty(writable: false, description: 'Customer who added the item')]
+    #[ApiProperty(writable: false, description: 'Customer who added the item.')]
     #[Groups(['wishlist:read'])]
     public function customer(): BelongsTo
     {
@@ -349,7 +466,7 @@ class Wishlist extends \Webkul\Customer\Models\Wishlist
     /**
      * Channel relationship for API.
      */
-    #[ApiProperty(writable: false, description: 'Channel where item was added')]
+    #[ApiProperty(writable: false, description: 'Channel where item was added.')]
     #[Groups(['wishlist:read'])]
     public function channel(): BelongsTo
     {

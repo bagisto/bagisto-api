@@ -81,9 +81,14 @@ export const ADMIN_CUSTOMER_GDPR_UPDATE = `
   }
 `;
 
-export const ADMIN_CUSTOMER_GDPR_DELETE = `
-  mutation deleteAdminCustomerGdprRequest($id: ID!) {
-    deleteAdminCustomerGdprRequest(input: { id: $id }) {
+export const ADMIN_CUSTOMER_GDPR_PROCESS = `
+  mutation processAdminCustomerGdprRequest(
+    $requestId: String!
+    $message: String
+  ) {
+    processAdminCustomerGdprRequest(
+      input: { requestId: $requestId, message: $message }
+    ) {
       adminCustomerGdprRequest {
         id
       }
@@ -91,25 +96,10 @@ export const ADMIN_CUSTOMER_GDPR_DELETE = `
   }
 `;
 
-export const ADMIN_CUSTOMER_GDPR_PROCESS = `
-  mutation createAdminCustomerGdprProcess(
-    $requestId: String!
-    $message: String
-  ) {
-    createAdminCustomerGdprProcess(
-      input: { requestId: $requestId, message: $message }
-    ) {
-      adminCustomerGdprProcess {
-        id
-      }
-    }
-  }
-`;
-
 export const ADMIN_CUSTOMER_GDPR_DOWNLOAD_DATA = `
-  mutation createAdminCustomerGdprDownloadData($customerId: Int!) {
-    createAdminCustomerGdprDownloadData(input: { customerId: $customerId }) {
-      adminCustomerGdprDownloadData {
+  mutation downloadGdprDataAdminCustomer($customerId: Int!) {
+    downloadGdprDataAdminCustomer(input: { customerId: $customerId }) {
+      adminCustomer {
         id
         _id
         customerId

@@ -21,7 +21,6 @@ use Webkul\BagistoApi\Metadata\AccessorReturnTypePropertyMetadataFactory;
 use Webkul\BagistoApi\Metadata\DatabaseIndependentColumnTypePropertyMetadataFactory;
 use Webkul\BagistoApi\Metadata\PathGatedResourceNameCollectionFactory;
 use Webkul\BagistoApi\Metadata\SourceDocblockPropertyMetadataFactory;
-use Webkul\BagistoApi\Metadata\VersionGatedResourceNameCollectionFactory;
 use Webkul\BagistoApi\OpenApi\SplitOpenApiFactory;
 use Webkul\BagistoApi\Providers\ApiStateBindingsServiceProvider;
 use Webkul\BagistoApi\Repositories\GuestCartTokensRepository;
@@ -80,10 +79,6 @@ trait RegistersCoreServices
 
         $this->app->extend(OpenApiFactoryInterface::class, function ($openApiFactory) {
             return new SplitOpenApiFactory($openApiFactory);
-        });
-
-        $this->app->extend(ResourceNameCollectionFactoryInterface::class, function ($inner, $app) {
-            return new VersionGatedResourceNameCollectionFactory($inner, $app->make(CoreCapabilities::class));
         });
 
         $this->app->extend(ResourceNameCollectionFactoryInterface::class, function ($inner) {

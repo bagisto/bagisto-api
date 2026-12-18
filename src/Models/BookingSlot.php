@@ -21,8 +21,8 @@ use Webkul\BagistoApi\State\BookingSlotProvider;
             paginationEnabled: false,
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get available booking slots for a product on a specific date',
-                description: 'Mirrors the GraphQL bookingSlots query. Routes the booking product to its type-specific helper (default | appointment | rental | event | table). Flat types return [{slotId, from, to, timestamp, qty}]; rental returns [{slotId, time, slots: [{from, to, timestamp, qty}]}].',
+                summary: 'Get Available Booking Slots for a Product on a Specific Date',
+                description: 'The REST form of the GraphQL `bookingSlots` query. Routes the booking product to its type-specific helper (default | appointment | rental | event | table). Flat types return [{slotId, from, to, timestamp, qty}]; rental returns [{slotId, time, slots: [{from, to, timestamp, qty}]}].',
                 parameters: [
                     new Parameter(
                         name: 'id',
@@ -74,17 +74,17 @@ use Webkul\BagistoApi\State\BookingSlotProvider;
             args: [
                 'id' => [
                     'type' => 'Int!',
-                    'description' => 'The booking product ID',
+                    'description' => 'The booking product ID.',
                 ],
 
                 'date' => [
                     'type' => 'String!',
-                    'description' => 'The date for which to get slots (YYYY-MM-DD)',
+                    'description' => 'The date for which to get slots (YYYY-MM-DD).',
                 ],
             ],
             provider: BookingSlotProvider::class,
             paginationEnabled: false,
-            description: 'Get available booking slots for a product on a specific date',
+            description: 'Get available booking slots for a product on a specific date.',
         ),
     ]
 )]

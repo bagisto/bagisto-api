@@ -21,7 +21,7 @@ use Webkul\Customer\Models\CustomerAddress as AddressModel;
 class CustomerAddressTokenProcessor implements ProcessorInterface
 {
     /**
-     * Route the token address mutation to add, update or delete.
+     * Route an address operation to add, update or delete.
      */
     public function process(
         mixed $data,
@@ -56,12 +56,15 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
             throw new AuthenticationException(__('bagistoapi::app.graphql.address.invalid-token'));
         }
 
-        $isDeleteOperation = ($operation->getShortName() ?? '') === 'DeleteCustomerAddress'
-            || $operationName === 'createDelete'
-            || $operation instanceof Delete;
-
-        if ($isDeleteOperation) {
+        if (
+            $operation instanceof Delete
+            || $operationName === 'delete'
+        ) {
             return $this->handleDelete($customer, $data);
+        }
+
+        if ($operationName === 'update') {
+            return $this->handleUpdate($customer, $data);
         }
 
         if (
@@ -134,8 +137,8 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
     }
 
     /**
-     * first_name, last_name, address and city are NOT NULL on the addresses table,
-     * so a missing value would surface as a database error rather than a rejection.
+     * Reject a missing first name, last name, address or city, whose columns are NOT NULL,
+     * so the request fails validation instead of raising a database error.
      */
     private function assertRequiredFields(CustomerAddressInput $data): void
     {

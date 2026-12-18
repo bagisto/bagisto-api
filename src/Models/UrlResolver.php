@@ -24,9 +24,9 @@ use Webkul\BagistoApi\State\UrlResolverProvider;
             paginationEnabled: false,
             normalizationContext: ['skip_null_values' => false],
             openapi: new Operation(
-                tags: ['Catalog'],
-                summary: 'Resolve a storefront URL',
-                description: 'Tells a headless storefront what a path is, in the order the storefront checks it: a category slug, a product URL key (only a visible, enabled product), the last segment of a nested category path (a 301), then a URL rewrite. `type` is `category`, `product`, `redirect` or `home`. A path nothing matches answers 404. Returned as a list of one entry.',
+                tags: ['URL Resolver'],
+                summary: 'Resolve a Storefront URL',
+                description: 'Tells a headless storefront what a path is, in the order the storefront checks it: a category slug, a product URL key (only a visible, enabled product), the last segment of a nested category path (a 301), then a URL rewrite. `type` is `category`, `product`, `redirect` or `home`. A path nothing matches answers `404`. Returned as a list of one entry.',
                 parameters: [
                     new Parameter('path', 'query', 'The path, without the domain, for example `men/shirts` or `/nike-shoes`.', true, schema: ['type' => 'string', 'example' => 'nike-shoes']),
                 ],
@@ -72,7 +72,7 @@ class UrlResolver
     /**
      * What the path is: category, product, redirect or home.
      */
-    #[ApiProperty(writable: false, description: 'category, product, redirect or home.')]
+    #[ApiProperty(writable: false, description: 'One of `category`, `product`, `redirect` or `home`.')]
     #[Groups(['query'])]
     public ?string $type = null;
 

@@ -1,12 +1,14 @@
 import { test, expect, APIRequestContext } from '@playwright/test';
 import { getCustomerAuthHeaders } from '../../config/auth';
 import {
-  CREATE_ADD_UPDATE_CUSTOMER_ADDRESS,
-  CREATE_ADD_UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY,
+  CREATE_CUSTOMER_ADDRESS,
+  CREATE_CUSTOMER_ADDRESS_WITH_COMPANY,
   GET_CUSTOMER_ADDRESSES,
   GET_CUSTOMER_ADDRESSES_MINIMAL,
   GET_CUSTOMER_ADDRESSES_PAGINATED,
   GET_CUSTOMER_ADDRESSES_WITH_COMPANY,
+  UPDATE_CUSTOMER_ADDRESS,
+  UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY,
 } from '../../graphql/Queries/customerAddress.queries';
 import { sendGraphQLRequest } from '../../graphql/helpers/graphqlClient';
 import { expectConnection, graphQLErrorMessages } from '../../graphql/helpers/testSupport';
@@ -29,11 +31,10 @@ const READ_CUSTOMER_ADDRESS = `
 `;
 
 const DELETE_CUSTOMER_ADDRESS_RETURNING_ID = `
-  mutation deleteCustomerAddress($input: createDeleteCustomerAddressInput!) {
-    createDeleteCustomerAddress(input: $input) {
-      deleteCustomerAddress {
-        addressId
-        city
+  mutation deleteCustomerAddress($input: deleteCustomerAddressInput!) {
+    deleteCustomerAddress(input: $input) {
+      customerAddress {
+        id
       }
     }
   }
@@ -72,10 +73,10 @@ async function createAddress(
   headers: Record<string, string>,
   overrides: Record<string, any> = {}
 ): Promise<any> {
-  const body = await gql(request, CREATE_ADD_UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY, { input: addressInput(overrides) }, headers);
+  const body = await gql(request, CREATE_CUSTOMER_ADDRESS_WITH_COMPANY, { input: addressInput(overrides) }, headers);
   expect(body.errors, graphQLErrorMessages(body).join(' | ')).toBeUndefined();
 
-  const created = body.data.createAddUpdateCustomerAddress.addUpdateCustomerAddress;
+  const created = body.data.createCustomerAddress.customerAddress;
   expect(created.addressId).toBeGreaterThan(0);
 
   return created;
@@ -87,7 +88,7 @@ test.describe('customer addresses graphql api tests', () => {
     const created = await createAddress(request, headers, { city: 'Listville' });
 
     const body = await gql(request, GET_CUSTOMER_ADDRESSES, { first: 10 }, headers);
-    const connection = expectConnection(body, 'data.getCustomerAddresses');
+    const connection = expectConnection(body, 'data.customerAddresses');
 
     expect(connection.totalCount).toBe(1);
     expect(connection.edges).toHaveLength(1);
@@ -149,7 +150,7 @@ test.describe('customer addresses graphql api tests', () => {
 
     const firstPage = expectConnection(
       await gql(request, GET_CUSTOMER_ADDRESSES_PAGINATED, { first: 1, after: null }, headers),
-      'data.getCustomerAddresses'
+      'data.customerAddresses'
     );
     expect(firstPage.totalCount).toBe(2);
     expect(firstPage.edges).toHaveLength(1);
@@ -157,7 +158,7 @@ test.describe('customer addresses graphql api tests', () => {
 
     const secondPage = expectConnection(
       await gql(request, GET_CUSTOMER_ADDRESSES_PAGINATED, { first: 1, after: firstPage.pageInfo.endCursor }, headers),
-      'data.getCustomerAddresses'
+      'data.customerAddresses'
     );
     expect(secondPage.edges).toHaveLength(1);
     expect(secondPage.pageInfo.hasNextPage).toBe(false);
@@ -172,7 +173,7 @@ test.describe('customer addresses graphql api tests', () => {
 
     const connection = expectConnection(
       await gql(request, GET_CUSTOMER_ADDRESSES_MINIMAL, { first: 5 }, headers),
-      'data.getCustomerAddresses'
+      'data.customerAddresses'
     );
     expect(connection.totalCount).toBe(1);
     expect(connection.edges[0].node.city).toBe('Minimal City');
@@ -187,7 +188,7 @@ test.describe('customer addresses graphql api tests', () => {
 
     const connection = expectConnection(
       await gql(request, GET_CUSTOMER_ADDRESSES_WITH_COMPANY, { first: 5 }, headers),
-      'data.getCustomerAddresses'
+      'data.customerAddresses'
     );
     expect(connection.totalCount).toBe(1);
     expect(connection.edges[0].node.companyName).toBe(company);
@@ -198,9 +199,9 @@ test.describe('customer addresses graphql api tests', () => {
     const headers = await getCustomerAuthHeaders(request);
     const input = addressInput();
 
-    const createBody = await gql(request, CREATE_ADD_UPDATE_CUSTOMER_ADDRESS, { input }, headers);
+    const createBody = await gql(request, CREATE_CUSTOMER_ADDRESS, { input }, headers);
     expect(createBody.errors, graphQLErrorMessages(createBody).join(' | ')).toBeUndefined();
-    const created = createBody.data.createAddUpdateCustomerAddress.addUpdateCustomerAddress;
+    const created = createBody.data.createCustomerAddress.customerAddress;
     expect(created.addressId).toBeGreaterThan(0);
     expect(created.city).toBe('New York');
     expect(created.address1).toBe('123 Main Street');
@@ -208,12 +209,12 @@ test.describe('customer addresses graphql api tests', () => {
 
     const updateBody = await gql(
       request,
-      CREATE_ADD_UPDATE_CUSTOMER_ADDRESS,
+      UPDATE_CUSTOMER_ADDRESS,
       { input: { ...input, addressId: created.addressId, city: 'Boston' } },
       headers
     );
     expect(updateBody.errors, graphQLErrorMessages(updateBody).join(' | ')).toBeUndefined();
-    const updated = updateBody.data.createAddUpdateCustomerAddress.addUpdateCustomerAddress;
+    const updated = updateBody.data.updateCustomerAddress.customerAddress;
     expect(updated.addressId).toBe(created.addressId);
     expect(updated.city).toBe('Boston');
 
@@ -224,11 +225,10 @@ test.describe('customer addresses graphql api tests', () => {
       headers
     );
     expect(deleteBody.errors, graphQLErrorMessages(deleteBody).join(' | ')).toBeUndefined();
-    expect(deleteBody.data.createDeleteCustomerAddress.deleteCustomerAddress.addressId).toBe(created.addressId);
-    expect(deleteBody.data.createDeleteCustomerAddress.deleteCustomerAddress.city).toBe('Boston');
+    expect(deleteBody.data.deleteCustomerAddress.customerAddress.id).toBe(`/api/shop/customer-addresses/${created.addressId}`);
 
     const listBody = await gql(request, GET_CUSTOMER_ADDRESSES, { first: 10 }, headers);
-    expect(expectConnection(listBody, 'data.getCustomerAddresses').totalCount).toBe(0);
+    expect(expectConnection(listBody, 'data.customerAddresses').totalCount).toBe(0);
   });
 
   test('should refuse to delete an address that is not the customer\'s', async ({ request }) => {
@@ -242,17 +242,17 @@ test.describe('customer addresses graphql api tests', () => {
       { input: { addressId: created.addressId } },
       otherHeaders
     );
-    expect(body.data?.createDeleteCustomerAddress ?? null).toBeNull();
+    expect(body.data?.deleteCustomerAddress ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([ADDRESS_NOT_FOUND]);
 
     const ownerList = await gql(request, GET_CUSTOMER_ADDRESSES, { first: 10 }, ownerHeaders);
-    expect(expectConnection(ownerList, 'data.getCustomerAddresses').totalCount).toBe(1);
+    expect(expectConnection(ownerList, 'data.customerAddresses').totalCount).toBe(1);
   });
 
   test('should refuse an address mutation without a customer token', async ({ request }) => {
-    const body = await gql(request, CREATE_ADD_UPDATE_CUSTOMER_ADDRESS, { input: addressInput() });
+    const body = await gql(request, CREATE_CUSTOMER_ADDRESS, { input: addressInput() });
 
-    expect(body.data?.createAddUpdateCustomerAddress ?? null).toBeNull();
+    expect(body.data?.createCustomerAddress ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([ADDRESS_AUTH_REQUIRED]);
   });
 });
@@ -266,7 +266,7 @@ test.describe('customer address company name regression', () => {
 
     const response = await sendGraphQLRequest(
       request,
-      CREATE_ADD_UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY,
+      CREATE_CUSTOMER_ADDRESS_WITH_COMPANY,
       { input: addressInput({ companyName: company }) },
       headers
     );
@@ -275,7 +275,7 @@ test.describe('customer address company name regression', () => {
     const body = await response.json();
     expect(body.errors, `create address errored: ${graphQLErrorMessages(body).join(' | ')}`).toBeUndefined();
 
-    const payload = body.data?.createAddUpdateCustomerAddress?.addUpdateCustomerAddress;
+    const payload = body.data?.createCustomerAddress?.customerAddress;
     expect(payload, `address create returned no payload: ${JSON.stringify(body)}`).toBeTruthy();
     expect(payload.companyName).toBe(company);
   });
@@ -288,13 +288,13 @@ test.describe('customer address company name regression', () => {
 
     const createResponse = await sendGraphQLRequest(
       request,
-      CREATE_ADD_UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY,
+      CREATE_CUSTOMER_ADDRESS_WITH_COMPANY,
       { input: baseInput },
       headers
     );
     expect(createResponse.status()).toBe(200);
     const createBody = await createResponse.json();
-    const created = createBody.data?.createAddUpdateCustomerAddress?.addUpdateCustomerAddress;
+    const created = createBody.data?.createCustomerAddress?.customerAddress;
     expect(created, `address create failed: ${JSON.stringify(createBody)}`).toBeTruthy();
     expect(created.companyName).toBe(originalCompany);
 
@@ -303,7 +303,7 @@ test.describe('customer address company name regression', () => {
 
     const updateResponse = await sendGraphQLRequest(
       request,
-      CREATE_ADD_UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY,
+      UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY,
       { input: { ...baseInput, addressId, companyName: newCompany } },
       headers
     );
@@ -311,7 +311,7 @@ test.describe('customer address company name regression', () => {
     const updateBody = await updateResponse.json();
     expect(updateBody.errors, `update errored: ${graphQLErrorMessages(updateBody).join(' | ')}`).toBeUndefined();
 
-    const updated = updateBody.data?.createAddUpdateCustomerAddress?.addUpdateCustomerAddress;
+    const updated = updateBody.data?.updateCustomerAddress?.customerAddress;
     expect(updated, `address update returned no payload: ${JSON.stringify(updateBody)}`).toBeTruthy();
     expect(updated.companyName).toBe(newCompany);
   });

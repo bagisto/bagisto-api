@@ -32,8 +32,8 @@ class AdminCatalogProductInventoryProvider implements ProviderInterface
     }
 
     /**
-     * Build the listing payload for a product, computing totalQty for the
-     * envelope normalizer. Exposed as a public method so the processor can.
+     * Build the listing payload for a product, computing totalQty for the envelope normalizer; public so
+     * the processor can reuse it after a write.
      */
     public function buildPayload(Product $product): AdminCatalogProductInventoryPaginator
     {
@@ -64,10 +64,10 @@ class AdminCatalogProductInventoryProvider implements ProviderInterface
      */
     protected function resolveProductId(array $uriVariables, array $context): int
     {
-        $raw = $uriVariables['productId']
+        $raw = $uriVariables['product_id']
             ?? $context['args']['input']['productId']
             ?? $context['args']['productId']
-            ?? request()->route('productId')
+            ?? request()->route('product_id')
             ?? request()->input('productId')
             ?? 0;
 

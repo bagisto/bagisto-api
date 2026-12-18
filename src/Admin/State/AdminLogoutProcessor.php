@@ -25,8 +25,9 @@ class AdminLogoutProcessor implements ProcessorInterface
     {
         $credential = $this->sessionCredential();
 
-        if ($operation->getClass() === AdminLogoutAll::class) {
+        if (($operation->getOutput()['class'] ?? $operation->getClass()) === AdminLogoutAll::class) {
             $result = new AdminLogoutAll;
+            $result->id = (int) $credential->session->id;
             $result->revoked = $this->authService->logoutAll($credential->admin, $credential->session, request());
             $result->success = true;
             $result->message = __('bagistoapi::app.admin.auth.sessions.logged-out-all');
@@ -37,6 +38,7 @@ class AdminLogoutProcessor implements ProcessorInterface
         $this->authService->logout($credential->admin, $credential->session, request());
 
         $result = new AdminLogout;
+        $result->id = (int) $credential->session->id;
         $result->success = true;
         $result->message = __('bagistoapi::app.admin.auth.sessions.logged-out');
 

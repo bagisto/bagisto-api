@@ -350,9 +350,9 @@ class CustomerTest extends AdminApiTestCase
         $b = $this->seedCustomer();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCustomerMassDeleteInput!) {
-              createAdminCustomerMassDelete(input: $input) {
-                adminCustomerMassDelete { _id }
+            mutation($input: massDeleteAdminCustomerInput!) {
+              massDeleteAdminCustomer(input: $input) {
+                adminCustomer { _id }
               }
             }
         GQL;
@@ -371,9 +371,9 @@ class CustomerTest extends AdminApiTestCase
         $c = $this->seedCustomer(['status' => 1]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCustomerMassUpdateStatusInput!) {
-              createAdminCustomerMassUpdateStatus(input: $input) {
-                adminCustomerMassUpdateStatus { _id }
+            mutation($input: massUpdateStatusAdminCustomerInput!) {
+              massUpdateStatusAdminCustomer(input: $input) {
+                adminCustomer { _id }
               }
             }
         GQL;

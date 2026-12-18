@@ -30,7 +30,7 @@ class AdminAuthTest extends AdminApiTestCase
     /**
      * The REST profile path, used to prove a token works.
      */
-    protected const PROFILE = '/api/admin/get';
+    protected const PROFILE = '/api/admin/account';
 
     // ========================================================================
     // Login
@@ -738,10 +738,10 @@ class AdminAuthTest extends AdminApiTestCase
         $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.sessions']);
         $manager = $this->createAdminWithRolePermissions(['settings', 'settings.api', 'settings.api.sessions', 'settings.api.sessions.delete']);
 
-        $this->adminPost($viewer, "/api/admin/settings/users/{$target->id}/revoke-sessions")->assertForbidden();
+        $this->deleteJson("/api/admin/settings/users/{$target->id}/sessions", [], $this->adminHeaders($viewer))->assertForbidden();
         $this->withBearer('GET', self::PROFILE, $token)->assertOk();
 
-        $this->adminPost($manager, "/api/admin/settings/users/{$target->id}/revoke-sessions")->assertOk();
+        $this->deleteJson("/api/admin/settings/users/{$target->id}/sessions", [], $this->adminHeaders($manager))->assertOk();
         $this->withBearer('GET', self::PROFILE, $token)->assertStatus(401);
 
         $this->assertSame(

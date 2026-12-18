@@ -8,6 +8,7 @@ use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Str;
 use Webkul\BagistoApi\Dto\CheckoutPaymentConfirmationInput;
+use Webkul\BagistoApi\Dto\CheckoutPaymentConfirmationOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
@@ -16,7 +17,6 @@ use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\Http\Controllers\PaypalSmartButtonCheckoutController;
 use Webkul\BagistoApi\Http\Controllers\RazorpayCheckoutController;
 use Webkul\BagistoApi\Http\Controllers\StripeCheckoutController;
-use Webkul\BagistoApi\Models\CheckoutPaymentConfirmation;
 use Webkul\BagistoApi\Repositories\GuestCartTokensRepository;
 use Webkul\BagistoApi\State\Concerns\ResolvesCheckoutCart;
 use Webkul\BagistoApi\State\Concerns\ValidatesCheckoutCart;
@@ -58,7 +58,7 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
         Operation $operation,
         array $uriVariables = [],
         array $context = []
-    ): CheckoutPaymentConfirmation {
+    ): CheckoutPaymentConfirmationOutput {
         $request = Request::instance() ?? ($context['request'] ?? null);
 
         if ($sessionId = $this->input($data, $request, $context, 'sessionId')) {
@@ -110,7 +110,7 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
      * Verify a paid Stripe checkout session against the bearer's cart and return its order, placing it
      * through core's settlement only when neither the webhook nor an earlier call has placed it yet.
      */
-    protected function confirmStripeSession(string $sessionId, mixed $request): CheckoutPaymentConfirmation
+    protected function confirmStripeSession(string $sessionId, mixed $request): CheckoutPaymentConfirmationOutput
     {
         $token = $request ? TokenHeaderFacade::getAuthorizationBearerToken($request) : null;
 
@@ -202,18 +202,19 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
     /**
      * The confirmation of an order that exists; a PayPal Standard order stays pending until PayPal's IPN records the payment.
      */
-    protected function confirmed(OrderContract $order, ?int $cartId = null): CheckoutPaymentConfirmation
+    protected function confirmed(OrderContract $order, ?int $cartId = null): CheckoutPaymentConfirmationOutput
     {
         $paid = $order->payment?->method !== 'paypal_standard'
             || $this->orderTransactionRepository->findOneWhere(['order_id' => $order->id]);
 
-        $confirmation = new CheckoutPaymentConfirmation;
+        $confirmation = new CheckoutPaymentConfirmationOutput;
         $confirmation->success = (bool) $paid;
-        $confirmation->cartId = $cartId ?? (int) $order->cart_id;
-        $confirmation->orderId = (string) $order->id;
-        $confirmation->orderIncrementId = (string) $order->increment_id;
+        $confirmation->cart_id = $cartId ?? (int) $order->cart_id;
+        $confirmation->id = $confirmation->cart_id;
+        $confirmation->order_id = (string) $order->id;
+        $confirmation->order_increment_id = (string) $order->increment_id;
         $confirmation->status = $order->status;
-        $confirmation->paymentStatus = $paid ? 'success' : 'pending';
+        $confirmation->payment_status = $paid ? 'success' : 'pending';
         $confirmation->message = $paid
             ? __('bagistoapi::app.graphql.checkout.payment-confirmed')
             : __('bagistoapi::app.graphql.checkout.payment-awaiting-confirmation');
@@ -224,11 +225,12 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
     /**
      * The confirmation of a payment the gateway has not reported yet, so no order exists.
      */
-    protected function pending(CartContract $cart): CheckoutPaymentConfirmation
+    protected function pending(CartContract $cart): CheckoutPaymentConfirmationOutput
     {
-        $confirmation = new CheckoutPaymentConfirmation;
-        $confirmation->cartId = (int) $cart->id;
-        $confirmation->paymentStatus = 'pending';
+        $confirmation = new CheckoutPaymentConfirmationOutput;
+        $confirmation->id = (int) $cart->id;
+        $confirmation->cart_id = (int) $cart->id;
+        $confirmation->payment_status = 'pending';
         $confirmation->message = __('bagistoapi::app.graphql.checkout.payment-pending');
 
         return $confirmation;

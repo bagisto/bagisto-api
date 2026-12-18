@@ -66,13 +66,13 @@ class AdminCatalogProductRestDto
     public ?string $formatted_special_price = null;
 
     /**
-     * The special price from.
+     * The date the special price starts.
      */
     #[ApiProperty(writable: false)]
     public ?string $special_price_from = null;
 
     /**
-     * The special price to.
+     * The date the special price ends.
      */
     #[ApiProperty(writable: false)]
     public ?string $special_price_to = null;
@@ -210,13 +210,13 @@ class AdminCatalogProductRestDto
     public ?bool $new = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

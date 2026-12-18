@@ -40,9 +40,9 @@ const TOGGLE_WITH_MESSAGE = `
 `;
 
 const MOVE_TO_CART = `
-  mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-    moveWishlistToCart(input: $input) {
-      wishlistToCart {
+  mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+    moveToCartWishlist(input: $input) {
+      wishlist {
         success
         message
         itemsQty
@@ -220,7 +220,7 @@ test.describe('wishlist graphql api tests', () => {
     const body = await runGraphQL(request, MOVE_TO_CART, { input: { wishlistItemId: itemId, quantity: 1 } }, headers);
     expectNoErrors(body);
 
-    expect(body.data.moveWishlistToCart.wishlistToCart).toEqual({
+    expect(body.data.moveToCartWishlist.wishlist).toEqual({
       success: true,
       message: MESSAGES.MOVED_TO_CART,
       itemsQty: 1,
@@ -234,7 +234,7 @@ test.describe('wishlist graphql api tests', () => {
     const body = await runGraphQL(request, MOVE_TO_CART, { input: { wishlistItemId: 999999999, quantity: 1 } }, headers);
 
     expect(graphQLErrorMessages(body)).toEqual([MESSAGES.NOT_FOUND]);
-    expect(body.data?.moveWishlistToCart ?? null).toBeNull();
+    expect(body.data?.moveToCartWishlist ?? null).toBeNull();
   });
 
   test('should delete one wishlist item of the customer', async ({ request }) => {
@@ -259,7 +259,7 @@ test.describe('wishlist graphql api tests', () => {
     const body = await runGraphQL(request, DELETE_ALL_WISHLISTS, {}, headers);
     expectNoErrors(body);
 
-    expect(body.data.createDeleteAllWishlists.deleteAllWishlists).toEqual({
+    expect(body.data.deleteAllWishlist.wishlist).toEqual({
       message: MESSAGES.DELETE_ALL_SUCCESS,
       deletedCount: 2,
     });

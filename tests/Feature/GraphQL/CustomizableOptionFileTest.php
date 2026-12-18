@@ -40,7 +40,7 @@ class CustomizableOptionFileTest extends GraphQLTestCase
             $this->fail('GraphQL errors while adding file option to cart: '.json_encode($json['errors']));
         }
 
-        $data = $response->json('data.createAddProductInCart.addProductInCart');
+        $data = $response->json('data.addItemCart.cart');
 
         expect((bool) ($data['success'] ?? false))->toBeTrue();
         expect((int) ($data['itemsCount'] ?? 0))->toBeGreaterThan(0);
@@ -118,7 +118,7 @@ class CustomizableOptionFileTest extends GraphQLTestCase
 
         $added->assertSuccessful();
         expect($added->json('errors'))->toBeNull()
-            ->and((bool) $added->json('data.createAddProductInCart.addProductInCart.success'))->toBeTrue();
+            ->and((bool) $added->json('data.addItemCart.cart.success'))->toBeTrue();
     }
 
     /**
@@ -224,19 +224,19 @@ class CustomizableOptionFileTest extends GraphQLTestCase
     private function addToCartMutation(): string
     {
         return <<<'GQL'
-            mutation createAddProductInCart(
+            mutation addItemCart(
               $productId: Int!
               $quantity: Int!
               $customizableOptions: Iterable
             ) {
-              createAddProductInCart(
+              addItemCart(
                 input: {
                   productId: $productId
                   quantity: $quantity
                   customizableOptions: $customizableOptions
                 }
               ) {
-                addProductInCart {
+                cart {
                   success
                   itemsCount
                 }

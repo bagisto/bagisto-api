@@ -48,13 +48,13 @@ class AdminCartGuard
     public static function resolveId(array $uriVariables, array $context): int|string|null
     {
         return $uriVariables['id']
-            ?? $uriVariables['cartId']
+            ?? $uriVariables['cart_id']
             ?? $context['args']['cartId']
             ?? $context['args']['input']['cartId']
             ?? $context['args']['id']
             ?? $context['args']['input']['id']
             ?? request()->route('id')
-            ?? request()->route('cartId')
+            ?? request()->route('cart_id')
             ?? request()->input('cartId')
             ?? request()->input('id')
             ?? null;

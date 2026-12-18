@@ -63,36 +63,36 @@ class CheckoutAddressProvider implements ProviderInterface
         $output = new CheckoutAddressOutput;
 
         $output->id = $cart->id;
-        $output->cartToken = $this->resolveCartToken($cart);
-        $output->customerId = $cart->customer_id;
+        $output->cart_token = $this->resolveCartToken($cart);
+        $output->customer_id = $cart->customer_id;
 
         $billingAddress = $cart->billing_address;
         if ($billingAddress) {
-            $output->billingFirstName = $billingAddress->first_name;
-            $output->billingLastName = $billingAddress->last_name;
-            $output->billingEmail = $billingAddress->email;
-            $output->billingCompanyName = $billingAddress->company_name;
-            $output->billingVatId = $billingAddress->vat_id;
-            $output->billingAddress = $billingAddress->address;
-            $output->billingCountry = $billingAddress->country;
-            $output->billingState = $billingAddress->state;
-            $output->billingCity = $billingAddress->city;
-            $output->billingPostcode = $billingAddress->postcode;
-            $output->billingPhoneNumber = $billingAddress->phone;
+            $output->billing_first_name = $billingAddress->first_name;
+            $output->billing_last_name = $billingAddress->last_name;
+            $output->billing_email = $billingAddress->email;
+            $output->billing_company_name = $billingAddress->company_name;
+            $output->billing_vat_id = $billingAddress->vat_id;
+            $output->billing_address = $billingAddress->address;
+            $output->billing_country = $billingAddress->country;
+            $output->billing_state = $billingAddress->state;
+            $output->billing_city = $billingAddress->city;
+            $output->billing_postcode = $billingAddress->postcode;
+            $output->billing_phone_number = $billingAddress->phone;
         }
 
         $shippingAddress = $cart->shipping_address;
         if ($shippingAddress) {
-            $output->shippingFirstName = $shippingAddress->first_name;
-            $output->shippingLastName = $shippingAddress->last_name;
-            $output->shippingEmail = $shippingAddress->email;
-            $output->shippingCompanyName = $shippingAddress->company_name;
-            $output->shippingAddress = $shippingAddress->address;
-            $output->shippingCountry = $shippingAddress->country;
-            $output->shippingState = $shippingAddress->state;
-            $output->shippingCity = $shippingAddress->city;
-            $output->shippingPostcode = $shippingAddress->postcode;
-            $output->shippingPhoneNumber = $shippingAddress->phone;
+            $output->shipping_first_name = $shippingAddress->first_name;
+            $output->shipping_last_name = $shippingAddress->last_name;
+            $output->shipping_email = $shippingAddress->email;
+            $output->shipping_company_name = $shippingAddress->company_name;
+            $output->shipping_address = $shippingAddress->address;
+            $output->shipping_country = $shippingAddress->country;
+            $output->shipping_state = $shippingAddress->state;
+            $output->shipping_city = $shippingAddress->city;
+            $output->shipping_postcode = $shippingAddress->postcode;
+            $output->shipping_phone_number = $shippingAddress->phone;
         }
 
         $output->success = true;

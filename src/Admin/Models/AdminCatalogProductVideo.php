@@ -18,7 +18,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductVideoProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/catalog/products/{productId}/videos',
+            uriTemplate: '/catalog/products/{product_id}/videos',
             inputFormats: ['multipart' => ['multipart/form-data']],
             processor: AdminCatalogProductVideoProcessor::class,
             status: 201,
@@ -27,10 +27,10 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductVideoProvider;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Upload a product video',
+                summary: 'Upload a Product Video',
                 description: 'Uploads a new video for the given product. Send as multipart/form-data with `video` containing the file (mp4, webm, ogg). Optional `position`.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -79,17 +79,17 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductVideoProvider;
             ),
         ),
         new Delete(
-            uriTemplate: '/catalog/products/{productId}/videos/{id}',
+            uriTemplate: '/catalog/products/{product_id}/videos/{id}',
             provider: AdminCatalogProductVideoProvider::class,
             processor: AdminCatalogProductVideoProcessor::class,
             requirements: ['id' => '\d+'],
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Delete a product video',
+                summary: 'Delete a Product Video',
                 description: 'Deletes the DB row and removes the file from public storage.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Parent product ID.', true, schema: [
+                    new Model\Parameter('product_id', 'path', 'Parent product ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 12,
                     ]),
@@ -118,13 +118,13 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductVideoProvider;
             name: 'create',
             input: AdminCatalogProductVideoDeleteInput::class,
             processor: AdminCatalogProductVideoProcessor::class,
-            description: 'Placeholder for createAdminCatalogProductVideo — binary upload is REST-only. Use POST /api/admin/catalog/products/{productId}/videos.',
+            description: 'Placeholder for createAdminCatalogProductVideo — binary upload is REST-only. Use POST /api/admin/catalog/products/{product_id}/videos.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCatalogProductVideoDeleteInput::class,
             processor: AdminCatalogProductVideoProcessor::class,
-            description: 'Delete a product video. Becomes deleteAdminCatalogProductVideo.',
+            description: 'Delete a product video.',
         ),
     ],
 )]

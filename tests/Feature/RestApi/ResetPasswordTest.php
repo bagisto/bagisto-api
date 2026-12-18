@@ -23,7 +23,7 @@ class ResetPasswordTest extends RestApiTestCase
 
         $token = Password::broker('customers')->createToken($customer);
 
-        $response = $this->publicPost('/api/shop/reset-passwords', [
+        $response = $this->publicPost('/api/shop/customer/reset-password', [
             'token' => $token,
             'email' => $customer->email,
             'password' => 'new-password-123',
@@ -49,7 +49,7 @@ class ResetPasswordTest extends RestApiTestCase
             'password' => Hash::make('old-password-123'),
         ]);
 
-        $response = $this->publicPost('/api/shop/reset-passwords', [
+        $response = $this->publicPost('/api/shop/customer/reset-password', [
             'token' => 'invalid-token-xyz',
             'email' => $customer->email,
             'password' => 'new-password-123',
@@ -73,7 +73,7 @@ class ResetPasswordTest extends RestApiTestCase
 
         $token = Password::broker('customers')->createToken($customer);
 
-        $response = $this->publicPost('/api/shop/reset-passwords', [
+        $response = $this->publicPost('/api/shop/customer/reset-password', [
             'token' => $token,
             'email' => $customer->email,
             'password' => 'new-password-123',
@@ -99,9 +99,9 @@ class ResetPasswordTest extends RestApiTestCase
         $second = $this->customerTokenPair($customer);
         $other = $this->customerTokenPair($this->createCustomer());
 
-        $this->getJson('/api/shop/customer-profile', $this->bearerHeaders($first->accessToken))->assertOk();
+        $this->getJson('/api/shop/customer/profile', $this->bearerHeaders($first->accessToken))->assertOk();
 
-        $this->publicPost('/api/shop/reset-passwords', [
+        $this->publicPost('/api/shop/customer/reset-password', [
             'token' => Password::broker('customers')->createToken($customer),
             'email' => $customer->email,
             'password' => 'new-password-123',
@@ -112,7 +112,7 @@ class ResetPasswordTest extends RestApiTestCase
         $this->assertSame(CustomerApiSession::REVOKED_PASSWORD_RESET, $second->session->fresh()->revoked_reason);
         $this->assertNull($other->session->fresh()->revoked_at);
 
-        $this->getJson('/api/shop/customer-profile', $this->bearerHeaders($first->accessToken))
+        $this->getJson('/api/shop/customer/profile', $this->bearerHeaders($first->accessToken))
             ->assertStatus(401)
             ->assertJsonPath('error', 'unauthenticated');
 

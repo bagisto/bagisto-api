@@ -16,11 +16,11 @@ use Webkul\BookingProduct\Models\BookingProductRentalSlot as BaseModel;
     operations: [
         new Get(openapi: new Operation(
             tags: ['Product Types'],
-            summary: 'Get a rental-type booking slot config by ID',
-            description: 'Public endpoint. Returns a single rental-type booking slot config by its ID.',
+            summary: 'Get a Rental-Type Booking Slot Config by ID',
+            description: 'Returns a single rental-type booking slot config by its ID.',
             responses: [
                 '200' => new Response(
-                    description: 'Rental slot config',
+                    description: 'Rental slot config.',
 
                     content: new \ArrayObject(['application/json' => ['example' => [
                         'id' => 1,
@@ -39,11 +39,11 @@ use Webkul\BookingProduct\Models\BookingProductRentalSlot as BaseModel;
         )),
         new GetCollection(openapi: new Operation(
             tags: ['Product Types'],
-            summary: 'List rental-type booking slot configs',
-            description: 'Public endpoint. Returns the list of rental-type booking slot configs.',
+            summary: 'List Rental-Type Booking Slot Configs',
+            description: 'Returns the list of rental-type booking slot configs.',
             responses: [
                 '200' => new Response(
-                    description: 'Rental slot config list',
+                    description: 'Rental slot config list.',
                     content: new \ArrayObject(['application/json' => ['example' => [[
                         'id' => 1,
                         'bookingProductId' => 4,

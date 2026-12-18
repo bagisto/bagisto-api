@@ -10,7 +10,7 @@ use Webkul\BagistoApi\State\FilterableAttributesProvider;
 
 #[ApiResource(
     shortName: 'CategoryAttributeFilter',
-    description: 'Attribute Filters for the category or product grid page',
+    description: 'Attribute Filters for the category or product grid page.',
     routePrefix: '/api/shop',
     normalizationContext: ['skip_null_values' => false],
     operations: [
@@ -19,15 +19,15 @@ use Webkul\BagistoApi\State\FilterableAttributesProvider;
             provider: FilterableAttributesProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Category'],
-                summary: 'List the filterable attributes of a category',
-                description: 'Returns the attributes of the storefront filter panel for a category, with their options and the price range of its products in the requested currency. With no category, every attribute marked filterable is returned. Public endpoint.',
+                tags: ['Categories'],
+                summary: 'List the Filterable Attributes of a Category',
+                description: 'Returns the attributes of the storefront filter panel for a category, with their options and the price range of its products in the requested currency. With no category, every attribute marked filterable is returned.',
                 parameters: [
                     new Model\Parameter(
                         name: 'category_id',
                         in: 'query',
                         required: false,
-                        description: 'Category ID. Answers 404 when the category does not exist.',
+                        description: 'Category ID. Answers `404` when the category does not exist.',
                         schema: ['type' => 'integer', 'example' => 2],
                     ),
                     new Model\Parameter(
@@ -77,7 +77,7 @@ use Webkul\BagistoApi\State\FilterableAttributesProvider;
             args: [
                 'categoryId' => [
                     'type' => 'Int',
-                    'description' => 'Category ID; takes precedence over categorySlug',
+                    'description' => 'Category ID; takes precedence over categorySlug.',
                 ],
 
                 'categorySlug' => [
@@ -87,22 +87,22 @@ use Webkul\BagistoApi\State\FilterableAttributesProvider;
 
                 'first' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the start',
+                    'description' => 'Number of items to return from the start.',
                 ],
 
                 'last' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the end',
+                    'description' => 'Number of items to return from the end.',
                 ],
 
                 'after' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination after',
+                    'description' => 'Cursor to start pagination after.',
                 ],
 
                 'before' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination before',
+                    'description' => 'Cursor to start pagination before.',
                 ],
             ],
         ),

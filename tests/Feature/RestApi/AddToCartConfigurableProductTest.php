@@ -12,12 +12,12 @@ class AddToCartConfigurableProductTest extends RestApiTestCase
     /**
      * The cart tokens url.
      */
-    private string $cartTokensUrl = '/api/shop/cart-tokens';
+    private string $cartTokensUrl = '/api/shop/cart';
 
     /**
      * The add product url.
      */
-    private string $addProductUrl = '/api/shop/add-product-in-cart';
+    private string $addProductUrl = '/api/shop/cart/items';
 
     /**
      * Test add configurable product to cart as guest.

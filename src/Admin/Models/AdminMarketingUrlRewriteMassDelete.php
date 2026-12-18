@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingUrlRewriteMassDeleteInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Mass delete URL rewrites',
-                description: 'Deletes a batch of URL rewrites. Non-existent IDs are silently skipped (mirrors monolith).',
+                summary: 'Mass Delete URL Rewrites',
+                description: 'Deletes a batch of URL rewrites. Non-existent IDs are silently skipped.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -61,14 +60,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminMarketingUrlRewriteMassDeleteInput::class,
-            processor: AdminMarketingUrlRewriteMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of URL rewrites. Becomes createAdminMarketingUrlRewriteMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminMarketingUrlRewriteMassDelete
 {

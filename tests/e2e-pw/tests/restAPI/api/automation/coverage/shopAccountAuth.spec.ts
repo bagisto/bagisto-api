@@ -50,8 +50,8 @@ async function expectProfileReadable(request: APIRequestContext, customer: Regis
   const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE, { headers: bearer(customer.token) });
   expect(response.status()).toBe(200);
   const body = await response.json();
-  expect(Array.isArray(body)).toBe(true);
-  expect(body[0].email).toBe(customer.email);
+  expect(Array.isArray(body)).toBe(false);
+  expect(body.email).toBe(customer.email);
 }
 
 async function expectTokenRejected(request: APIRequestContext, token: string): Promise<void> {
@@ -95,8 +95,8 @@ test.describe('shop account profile delete rest api', () => {
   test('should delete the account when the current password is given', async ({ request }) => {
     const customer = await registerCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE_DELETE(customer.id), {
-      method: 'POST',
+    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE, {
+      method: 'DELETE',
       data: { password: customer.password },
       headers: bearer(customer.token),
     });
@@ -121,8 +121,8 @@ test.describe('shop account profile delete rest api', () => {
   test('should keep the account when the password is wrong', async ({ request }) => {
     const customer = await registerCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE_DELETE(customer.id), {
-      method: 'POST',
+    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE, {
+      method: 'DELETE',
       data: { password: 'Wrong-Passw0rd!' },
       headers: bearer(customer.token),
     });
@@ -137,8 +137,8 @@ test.describe('shop account profile delete rest api', () => {
   test('should require the password to delete the account', async ({ request }) => {
     const customer = await registerCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE_DELETE(customer.id), {
-      method: 'POST',
+    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE, {
+      method: 'DELETE',
       data: {},
       headers: bearer(customer.token),
     });
@@ -153,8 +153,8 @@ test.describe('shop account profile delete rest api', () => {
   test('should refuse an account delete without a bearer token', async ({ request }) => {
     const customer = await registerCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE_DELETE(customer.id), {
-      method: 'POST',
+    const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_PROFILE, {
+      method: 'DELETE',
       data: { password: customer.password },
     });
 

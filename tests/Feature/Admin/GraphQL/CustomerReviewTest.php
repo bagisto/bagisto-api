@@ -300,9 +300,9 @@ class CustomerReviewTest extends AdminApiTestCase
         $r2 = $this->seedReview();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCustomerReviewMassDeleteInput!) {
-              createAdminCustomerReviewMassDelete(input: $input) {
-                adminCustomerReviewMassDelete { _id deleted }
+            mutation($input: massDeleteAdminCustomerReviewInput!) {
+              massDeleteAdminCustomerReview(input: $input) {
+                adminCustomerReview { _id deleted }
               }
             }
         GQL;
@@ -324,9 +324,9 @@ class CustomerReviewTest extends AdminApiTestCase
         $r2 = $this->seedReview(['status' => 'pending']);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCustomerReviewMassUpdateStatusInput!) {
-              createAdminCustomerReviewMassUpdateStatus(input: $input) {
-                adminCustomerReviewMassUpdateStatus { _id value }
+            mutation($input: massUpdateStatusAdminCustomerReviewInput!) {
+              massUpdateStatusAdminCustomerReview(input: $input) {
+                adminCustomerReview { _id value }
               }
             }
         GQL;

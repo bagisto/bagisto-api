@@ -22,7 +22,7 @@ class AdminProfileProvider implements ProviderInterface
             throw new AuthenticationException(__('bagistoapi::app.admin.profile.unauthenticated'));
         }
 
-        return [self::toArray($admin, AdminAuthHelper::credential())];
+        return self::toArray($admin, AdminAuthHelper::credential());
     }
 
     /**

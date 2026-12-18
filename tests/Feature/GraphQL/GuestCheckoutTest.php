@@ -15,7 +15,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query checkoutShippingRates {
-              collectionShippingRates {
+              shippingRates {
                 _id
                 id
                 code
@@ -31,7 +31,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.collectionShippingRates');
+        $data = $response->json('data.shippingRates');
 
         $this->assertNotNull($data, 'shipping rates response is null');
         $this->assertIsArray($data, 'shipping rates is not an array');
@@ -46,7 +46,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query checkoutPaymentMethods {
-              collectionPaymentMethods {
+              paymentMethods {
                 id
                 _id
                 method
@@ -62,7 +62,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.collectionPaymentMethods');
+        $data = $response->json('data.paymentMethods');
 
         $this->assertNotNull($data, 'payment methods response is null');
         $this->assertIsArray($data, 'payment methods is not an array');
@@ -80,7 +80,7 @@ class GuestCheckoutTest extends GraphQLTestCase
         $headers = $this->guestHeaders($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutAddress(
+            mutation saveAddressCart(
                 $billingFirstName: String!
                 $billingLastName: String!
                 $billingEmail: String!
@@ -92,7 +92,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                 $billingPhoneNumber: String!
                 $useForShipping: Boolean
             ) {
-              createCheckoutAddress(
+              saveAddressCart(
                 input: {
                   billingFirstName: $billingFirstName
                   billingLastName: $billingLastName
@@ -106,7 +106,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                   useForShipping: $useForShipping
                 }
               ) {
-                checkoutAddress {
+                cart {
                   _id
                   success
                   message
@@ -144,7 +144,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCheckoutAddress.checkoutAddress');
+        $data = $response->json('data.saveAddressCart.cart');
 
         $this->assertNotNull($data, 'checkout address response is null');
         $this->assertArrayHasKey('_id', $data);
@@ -161,8 +161,8 @@ class GuestCheckoutTest extends GraphQLTestCase
         $this->addProductToCart($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutAddress {
-              createCheckoutAddress(
+            mutation saveAddressCart {
+              saveAddressCart(
                 input: {
                   billingFirstName: "John"
                   billingLastName: "Doe"
@@ -176,7 +176,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                   useForShipping: true
                 }
               ) {
-                checkoutAddress {
+                cart {
                   success
                   cartToken
                 }
@@ -190,7 +190,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $this->assertNull($response->json('errors'));
 
-        $data = $response->json('data.createCheckoutAddress.checkoutAddress');
+        $data = $response->json('data.saveAddressCart.cart');
 
         $this->assertTrue($data['success']);
         $this->assertSame($token, $data['cartToken']);
@@ -210,15 +210,15 @@ class GuestCheckoutTest extends GraphQLTestCase
         $headers = $this->guestHeaders($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutShippingMethod(
+            mutation setShippingMethodCart(
                 $shippingMethod: String!
             ) {
-              createCheckoutShippingMethod(
+              setShippingMethodCart(
                 input: {
                   shippingMethod: $shippingMethod
                 }
               ) {
-                checkoutShippingMethod {
+                cart {
                   success
                   id
                   message
@@ -235,7 +235,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCheckoutShippingMethod.checkoutShippingMethod');
+        $data = $response->json('data.setShippingMethodCart.cart');
 
         $this->assertNotNull($data, 'checkout shipping method response is null');
         $this->assertArrayHasKey('success', $data);
@@ -255,13 +255,13 @@ class GuestCheckoutTest extends GraphQLTestCase
         $headers = $this->guestHeaders($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutPaymentMethod(
+            mutation setPaymentMethodCart(
                 $paymentMethod: String!,
                 $successUrl: String,
                 $failureUrl: String,
                 $cancelUrl: String
             ) {
-              createCheckoutPaymentMethod(
+              setPaymentMethodCart(
                 input: {
                     paymentMethod: $paymentMethod,
                     paymentSuccessUrl: $successUrl,
@@ -269,7 +269,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                     paymentCancelUrl: $cancelUrl
                 }
               ) {
-                checkoutPaymentMethod {
+                cart {
                   success
                   message
                   paymentGatewayUrl
@@ -290,7 +290,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCheckoutPaymentMethod.checkoutPaymentMethod');
+        $data = $response->json('data.setPaymentMethodCart.cart');
 
         $this->assertNotNull($data, 'checkout payment method response is null');
         $this->assertArrayHasKey('success', $data);
@@ -311,9 +311,9 @@ class GuestCheckoutTest extends GraphQLTestCase
         $headers = $this->guestHeaders($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutOrder {
-              createCheckoutOrder(input:{}) {
-                checkoutOrder {
+            mutation placeOrderCart {
+              placeOrderCart(input:{}) {
+                cart {
                   id
                   orderId
                 }
@@ -325,7 +325,7 @@ class GuestCheckoutTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCheckoutOrder.checkoutOrder');
+        $data = $response->json('data.placeOrderCart.cart');
 
         $this->assertNotNull($data, 'checkout order response is null');
         $this->assertArrayHasKey('id', $data);
@@ -341,7 +341,7 @@ class GuestCheckoutTest extends GraphQLTestCase
         $this->addProductToCart($token);
 
         $mutation = <<<'GQL'
-            mutation createCheckoutAddress(
+            mutation saveAddressCart(
                 $billingFirstName: String!
                 $billingLastName: String!
                 $billingEmail: String!
@@ -360,7 +360,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                 $shippingPostcode: String
                 $shippingPhoneNumber: String
             ) {
-              createCheckoutAddress(
+              saveAddressCart(
                 input: {
                   billingFirstName: $billingFirstName
                   billingLastName: $billingLastName
@@ -382,7 +382,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                   useForShipping: false
                 }
               ) {
-                checkoutAddress {
+                cart {
                   _id
                   success
                   billingFirstName
@@ -414,7 +414,7 @@ class GuestCheckoutTest extends GraphQLTestCase
         ], $this->guestHeaders($token));
 
         $response->assertSuccessful();
-        $data = $response->json('data.createCheckoutAddress.checkoutAddress');
+        $data = $response->json('data.saveAddressCart.cart');
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
         $this->assertSame('John', $data['billingFirstName'] ?? null);
@@ -427,7 +427,7 @@ class GuestCheckoutTest extends GraphQLTestCase
     public function test_set_checkout_address_without_token_returns_error(): void
     {
         $mutation = <<<'GQL'
-            mutation createCheckoutAddress(
+            mutation saveAddressCart(
                 $billingFirstName: String!
                 $billingEmail: String!
                 $billingAddress: String!
@@ -437,7 +437,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                 $billingPostcode: String!
                 $billingPhoneNumber: String!
             ) {
-              createCheckoutAddress(
+              saveAddressCart(
                 input: {
                   billingFirstName: $billingFirstName
                   billingLastName: "Doe"
@@ -451,7 +451,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                   useForShipping: true
                 }
               ) {
-                checkoutAddress {
+                cart {
                   success
                 }
               }
@@ -483,9 +483,9 @@ class GuestCheckoutTest extends GraphQLTestCase
         $this->setCheckoutAddress($token);
 
         $mutation = <<<'GQL'
-            mutation createCheckoutShippingMethod($shippingMethod: String!) {
-              createCheckoutShippingMethod(input: {shippingMethod: $shippingMethod}) {
-                checkoutShippingMethod {
+            mutation setShippingMethodCart($shippingMethod: String!) {
+              setShippingMethodCart(input: {shippingMethod: $shippingMethod}) {
+                cart {
                   success
                   message
                 }
@@ -507,9 +507,9 @@ class GuestCheckoutTest extends GraphQLTestCase
     public function test_set_shipping_method_without_token_returns_error(): void
     {
         $mutation = <<<'GQL'
-            mutation createCheckoutShippingMethod($shippingMethod: String!) {
-              createCheckoutShippingMethod(input: {shippingMethod: $shippingMethod}) {
-                checkoutShippingMethod {
+            mutation setShippingMethodCart($shippingMethod: String!) {
+              setShippingMethodCart(input: {shippingMethod: $shippingMethod}) {
+                cart {
                   success
                 }
               }
@@ -533,9 +533,9 @@ class GuestCheckoutTest extends GraphQLTestCase
         $this->setShippingMethod($token);
 
         $mutation = <<<'GQL'
-            mutation createCheckoutPaymentMethod($paymentMethod: String!) {
-              createCheckoutPaymentMethod(input: {paymentMethod: $paymentMethod}) {
-                checkoutPaymentMethod {
+            mutation setPaymentMethodCart($paymentMethod: String!) {
+              setPaymentMethodCart(input: {paymentMethod: $paymentMethod}) {
+                cart {
                   success
                   message
                 }
@@ -557,9 +557,9 @@ class GuestCheckoutTest extends GraphQLTestCase
     public function test_set_payment_method_without_token_returns_error(): void
     {
         $mutation = <<<'GQL'
-            mutation createCheckoutPaymentMethod($paymentMethod: String!) {
-              createCheckoutPaymentMethod(input: {paymentMethod: $paymentMethod}) {
-                checkoutPaymentMethod {
+            mutation setPaymentMethodCart($paymentMethod: String!) {
+              setPaymentMethodCart(input: {paymentMethod: $paymentMethod}) {
+                cart {
                   success
                 }
               }
@@ -578,9 +578,9 @@ class GuestCheckoutTest extends GraphQLTestCase
     public function test_place_order_without_token_returns_error(): void
     {
         $mutation = <<<'GQL'
-            mutation createCheckoutOrder {
-              createCheckoutOrder(input:{}) {
-                checkoutOrder {
+            mutation placeOrderCart {
+              placeOrderCart(input:{}) {
+                cart {
                   id
                   orderId
                 }
@@ -602,9 +602,9 @@ class GuestCheckoutTest extends GraphQLTestCase
         $token = $this->getGuestCartToken();
 
         $mutation = <<<'GQL'
-            mutation createCheckoutOrder {
-              createCheckoutOrder(input:{}) {
-                checkoutOrder {
+            mutation placeOrderCart {
+              placeOrderCart(input:{}) {
+                cart {
                   id
                   orderId
                 }
@@ -627,9 +627,9 @@ class GuestCheckoutTest extends GraphQLTestCase
         $this->addProductToCart($token);
 
         $mutation = <<<'GQL'
-            mutation createCheckoutOrder {
-              createCheckoutOrder(input:{}) {
-                checkoutOrder {
+            mutation placeOrderCart {
+              placeOrderCart(input:{}) {
+                cart {
                   id
                   orderId
                 }
@@ -654,9 +654,9 @@ class GuestCheckoutTest extends GraphQLTestCase
         $this->setShippingMethod($token);
 
         $mutation = <<<'GQL'
-            mutation createCheckoutOrder {
-              createCheckoutOrder(input:{}) {
-                checkoutOrder {
+            mutation placeOrderCart {
+              placeOrderCart(input:{}) {
+                cart {
                   id
                   orderId
                 }
@@ -677,8 +677,8 @@ class GuestCheckoutTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation createCart {
-              createCartToken(input: {}) {
-                cartToken {
+              createCart(input: {}) {
+                cart {
                   id
                   _id
                   cartToken
@@ -713,7 +713,7 @@ class GuestCheckoutTest extends GraphQLTestCase
         $response = $this->graphQL($mutation);
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCartToken.cartToken');
+        $data = $response->json('data.createCart.cart');
 
         $this->assertNotNull($data, 'cartToken response is null');
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -743,9 +743,9 @@ class GuestCheckoutTest extends GraphQLTestCase
         $product = $productData['product'];
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $quantity: Int!) {
-              createAddProductInCart(input: {productId: $productId, quantity: $quantity}) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $quantity: Int!) {
+              addItemCart(input: {productId: $productId, quantity: $quantity}) {
+                cart {
                   id
                   itemsCount
                 }
@@ -771,7 +771,7 @@ class GuestCheckoutTest extends GraphQLTestCase
         $headers = $this->guestHeaders($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutAddress(
+            mutation saveAddressCart(
                 $billingFirstName: String!
                 $billingLastName: String!
                 $billingEmail: String!
@@ -783,7 +783,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                 $billingPhoneNumber: String!
                 $useForShipping: Boolean
             ) {
-              createCheckoutAddress(
+              saveAddressCart(
                 input: {
                   billingFirstName: $billingFirstName
                   billingLastName: $billingLastName
@@ -797,7 +797,7 @@ class GuestCheckoutTest extends GraphQLTestCase
                   useForShipping: $useForShipping
                 }
               ) {
-                checkoutAddress {
+                cart {
                   _id
                   success
                 }
@@ -829,15 +829,15 @@ class GuestCheckoutTest extends GraphQLTestCase
         $headers = $this->guestHeaders($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutShippingMethod(
+            mutation setShippingMethodCart(
                 $shippingMethod: String!
             ) {
-              createCheckoutShippingMethod(
+              setShippingMethodCart(
                 input: {
                   shippingMethod: $shippingMethod
                 }
               ) {
-                checkoutShippingMethod {
+                cart {
                   success
                 }
               }
@@ -859,15 +859,15 @@ class GuestCheckoutTest extends GraphQLTestCase
         $headers = $this->guestHeaders($token);
 
         $query = <<<'GQL'
-            mutation createCheckoutPaymentMethod(
+            mutation setPaymentMethodCart(
                 $paymentMethod: String!
             ) {
-              createCheckoutPaymentMethod(
+              setPaymentMethodCart(
                 input: {
                     paymentMethod: $paymentMethod
                 }
               ) {
-                checkoutPaymentMethod {
+                cart {
                   success
                 }
               }

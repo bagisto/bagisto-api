@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCouponGenerateInput;
@@ -17,16 +16,16 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponGenerateProcessor;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/marketing/cart-rules/{cartRuleId}/coupons/generate',
+            uriTemplate: '/marketing/cart-rules/{cart_rule_id}/coupons/generate',
             input: AdminMarketingCartRuleCouponGenerateInput::class,
             processor: AdminMarketingCartRuleCouponGenerateProcessor::class,
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Bulk-generate coupons for a cart rule',
+                summary: 'Generate Coupons for a Cart Rule',
                 description: 'Generates `coupon_qty` random codes of the given format and length, optionally with prefix/suffix. Inherits usage_limit/usage_per_customer/expired_at from the parent cart rule.',
                 parameters: [
-                    new Model\Parameter('cartRuleId', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('cart_rule_id', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -106,14 +105,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponGenerateProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminMarketingCartRuleCouponGenerateInput::class,
-            processor: AdminMarketingCartRuleCouponGenerateProcessor::class,
-            description: 'Bulk-generate coupons for a cart rule. Becomes createAdminMarketingCartRuleCouponGenerate.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminMarketingCartRuleCouponGenerate
 {

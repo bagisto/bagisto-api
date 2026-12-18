@@ -26,8 +26,8 @@ use Webkul\BagistoApi\Models\CustomerApiSession;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers: API Sessions'],
-                summary: 'List every active storefront customer session',
-                description: 'Every live storefront login session of every customer, newest first, with where each was last used from. Requires `customers.api_sessions`.',
+                summary: 'List Every Active Storefront Customer Session',
+                description: 'Every live storefront login session of every customer, newest first, with where each was last used from. Requires the `customers.api_sessions` permission.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page (1-based).', false, schema: [
                         'type' => 'integer',
@@ -51,16 +51,16 @@ use Webkul\BagistoApi\Models\CustomerApiSession;
             ),
         ),
         new GetCollection(
-            uriTemplate: '/customers/{customerId}/api-sessions',
+            uriTemplate: '/customers/{customer_id}/api-sessions',
             provider: AdminCustomerApiSessionCollectionProvider::class,
             paginationEnabled: false,
-            requirements: ['customerId' => '\d+'],
+            requirements: ['customer_id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Customers: API Sessions'],
-                summary: "List a customer's active storefront sessions",
-                description: 'The live storefront login sessions of one customer, newest first. Requires `customers.api_sessions`.',
+                summary: "List a Customer's Active Storefront Sessions",
+                description: 'The live storefront login sessions of one customer, newest first. Requires the `customers.api_sessions` permission.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID.', true, schema: [
+                    new Model\Parameter('customer_id', 'path', 'Customer ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 1529,
                     ]),
@@ -92,8 +92,8 @@ use Webkul\BagistoApi\Models\CustomerApiSession;
             read: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers: API Sessions'],
-                summary: 'Revoke a customer session',
-                description: 'Ends one live storefront session of a customer; its access and refresh tokens stop working at once. Requires `customers.api_sessions.delete`.',
+                summary: 'Revoke a Customer Session',
+                description: 'Ends one live storefront session of a customer; its access and refresh tokens stop working at once. Requires the `customers.api_sessions.delete` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Session ID.', true, schema: [
                         'type' => 'integer',
@@ -124,7 +124,7 @@ use Webkul\BagistoApi\Models\CustomerApiSession;
             input: AdminSessionRevokeInput::class,
             processor: AdminCustomerApiSessionProcessor::class,
             read: false,
-            description: 'End one storefront customer session. Becomes deleteAdminCustomerApiSession; requires customers.api_sessions.delete.',
+            description: 'End one storefront customer session. Requires customers.api_sessions.delete.',
         ),
     ],
 )]

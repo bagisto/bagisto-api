@@ -11,10 +11,10 @@ class CategoryTreeTest extends RestApiTestCase
     /**
      * The url.
      */
-    private string $url = '/api/shop/category-trees';
+    private string $url = '/api/shop/categories/tree';
 
     // ============================================================================
-    // GET /category-trees (No ParentId)
+    // GET /categories/tree (No ParentId)
     // ============================================================================
 
     /**
@@ -166,7 +166,7 @@ class CategoryTreeTest extends RestApiTestCase
     }
 
     // ============================================================================
-    // GET /category-trees?parentId={id}
+    // GET /categories/tree?parentId={id}
     // ============================================================================
 
     /**
@@ -329,8 +329,8 @@ class CategoryTreeTest extends RestApiTestCase
     }
 
     /**
-     * Regression — Bug 3 (e2e wave 2026-05-25):
-     * CategoryTreeProvider read $category->url straight from the core model,.
+     * Test that a category with a null slug serialises: the core url accessor returned a UrlGenerator
+     * that made the serializer read the session and fail with a 400, so the provider now uses a string.
      */
     public function test_tree_handles_categories_with_null_slug(): void
     {

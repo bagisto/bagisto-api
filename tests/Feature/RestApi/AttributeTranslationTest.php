@@ -10,7 +10,7 @@ class AttributeTranslationTest extends RestApiTestCase
     /**
      * The base url.
      */
-    private string $baseUrl = '/api/shop/attribute_translations';
+    private string $baseUrl = '/api/shop/attribute-translations';
 
     /**
      * Test get collection.

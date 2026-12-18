@@ -363,8 +363,8 @@ class AdminSettingsChannelProcessor implements ProcessorInterface
     }
 
     /**
-     * Build the array `ChannelRepository::create/update` expects.
-     * Translatable broadcast: top-level scalars (name, description, seo_*,.
+     * Build the array `ChannelRepository::create/update` expects, broadcasting top-level translatable
+     * scalars to every locale and applying the `translations` per-locale overrides on top.
      */
     protected function buildRepositoryPayload(array $input, bool $isCreate): array
     {

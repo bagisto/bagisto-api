@@ -19,163 +19,161 @@ class CheckoutAddressOutput
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $cartToken = null;
+    public ?string $cart_token = null;
 
     /**
      * The customer id.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?int $customerId = null;
+    public ?int $customer_id = null;
 
-    // Billing Address
     /**
      * The billing first name.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingFirstName = null;
+    public ?string $billing_first_name = null;
 
     /**
      * The billing last name.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingLastName = null;
+    public ?string $billing_last_name = null;
 
     /**
      * The billing email.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingEmail = null;
+    public ?string $billing_email = null;
 
     /**
      * The billing company name.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingCompanyName = null;
+    public ?string $billing_company_name = null;
 
     /**
      * The billing VAT id.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingVatId = null;
+    public ?string $billing_vat_id = null;
 
     /**
      * The billing address.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingAddress = null;
+    public ?string $billing_address = null;
 
     /**
      * The billing country.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingCountry = null;
+    public ?string $billing_country = null;
 
     /**
      * The billing state.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingState = null;
+    public ?string $billing_state = null;
 
     /**
      * The billing city.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingCity = null;
+    public ?string $billing_city = null;
 
     /**
      * The billing postcode.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingPostcode = null;
+    public ?string $billing_postcode = null;
 
     /**
      * The billing phone number.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $billingPhoneNumber = null;
+    public ?string $billing_phone_number = null;
 
-    // Shipping Address
     /**
      * The shipping first name.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingFirstName = null;
+    public ?string $shipping_first_name = null;
 
     /**
      * The shipping last name.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingLastName = null;
+    public ?string $shipping_last_name = null;
 
     /**
      * The shipping email.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingEmail = null;
+    public ?string $shipping_email = null;
 
     /**
      * The shipping company name.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingCompanyName = null;
+    public ?string $shipping_company_name = null;
 
     /**
      * The shipping address.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingAddress = null;
+    public ?string $shipping_address = null;
 
     /**
      * The shipping country.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingCountry = null;
+    public ?string $shipping_country = null;
 
     /**
      * The shipping state.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingState = null;
+    public ?string $shipping_state = null;
 
     /**
      * The shipping city.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingCity = null;
+    public ?string $shipping_city = null;
 
     /**
      * The shipping postcode.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingPostcode = null;
+    public ?string $shipping_postcode = null;
 
     /**
      * The shipping phone number.
      */
     #[Groups(['query', 'mutation'])]
     #[ApiProperty(readable: true, writable: false)]
-    public ?string $shippingPhoneNumber = null;
+    public ?string $shipping_phone_number = null;
 
     /**
      * The success.

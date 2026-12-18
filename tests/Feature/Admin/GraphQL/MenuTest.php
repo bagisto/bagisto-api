@@ -17,7 +17,7 @@ class MenuTest extends AdminApiTestCase
 
         $query = <<<'GQL'
             query {
-              getAdminMenu {
+              adminMenu {
                 id
                 tree
               }
@@ -28,7 +28,7 @@ class MenuTest extends AdminApiTestCase
 
         $response->assertOk();
 
-        $data = $response->json('data.getAdminMenu');
+        $data = $response->json('data.adminMenu');
         expect($data)->not->toBeNull();
         expect($data['tree'])->toBeArray()->and($data['tree'])->not->toBeEmpty();
 
@@ -52,13 +52,13 @@ class MenuTest extends AdminApiTestCase
         $admin = $this->createAdmin(['role_id' => $role->id]);
         $token = $this->adminAccessToken($admin);
 
-        $query = 'query { getAdminMenu { tree } }';
+        $query = 'query { adminMenu { tree } }';
 
         $response = $this->adminGraphQL($query, [], $admin, $token);
 
         $response->assertOk();
 
-        $tree = $response->json('data.getAdminMenu.tree');
+        $tree = $response->json('data.adminMenu.tree');
         expect($tree)->toBeArray();
 
         $keys = collect($tree)->pluck('key')->all();
@@ -71,8 +71,8 @@ class MenuTest extends AdminApiTestCase
      */
     public function test_admin_menu_query_requires_authentication(): void
     {
-        $response = $this->adminGraphQL('query { getAdminMenu { tree } }');
+        $response = $this->adminGraphQL('query { adminMenu { tree } }');
 
-        expect($response->json('data.getAdminMenu') ?? null)->toBeNull();
+        expect($response->json('data.adminMenu') ?? null)->toBeNull();
     }
 }

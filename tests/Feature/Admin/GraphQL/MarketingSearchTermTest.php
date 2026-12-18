@@ -170,9 +170,9 @@ class MarketingSearchTermTest extends AdminApiTestCase
         $b = $this->seedSearchTerm();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminMarketingSearchTermMassDeleteInput!) {
-              createAdminMarketingSearchTermMassDelete(input: $input) {
-                adminMarketingSearchTermMassDelete { id }
+            mutation($input: massDeleteAdminMarketingSearchTermInput!) {
+              massDeleteAdminMarketingSearchTerm(input: $input) {
+                adminMarketingSearchTerm { id }
               }
             }
         GQL;

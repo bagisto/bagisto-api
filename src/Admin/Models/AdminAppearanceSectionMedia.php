@@ -23,8 +23,8 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionMediaProcessor;
             processor: AdminAppearanceSectionMediaProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Upload media for a section',
-                description: 'Stores one image or video against the section and returns the path to record in its options. Send `multipart/form-data` with a `file` field. Needs the `appearance.sections.edit` permission.',
+                summary: 'Upload Media for a Section',
+                description: 'Stores one image or video against the section and returns the path to record in its options. Send `multipart/form-data` with a `file` field. Requires the `appearance.sections.edit` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID', true, schema: ['type' => 'integer']),
                 ],
@@ -86,7 +86,7 @@ class AdminAppearanceSectionMedia
     public ?string $path = null;
 
     /**
-     * image or video.
+     * The media type: image or video.
      */
     public ?string $type = null;
 

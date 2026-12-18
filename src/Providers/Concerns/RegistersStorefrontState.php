@@ -7,7 +7,6 @@ use ApiPlatform\State\Pagination\Pagination;
 use Webkul\BagistoApi\Services\Cart\GuestCartMerger;
 use Webkul\BagistoApi\State\AttributeCollectionProvider;
 use Webkul\BagistoApi\State\AttributeOptionCollectionProvider;
-use Webkul\BagistoApi\State\CancelOrderProcessor;
 use Webkul\BagistoApi\State\CartTokenProcessor;
 use Webkul\BagistoApi\State\CheckoutProcessor;
 use Webkul\BagistoApi\State\CompareItemProcessor;
@@ -25,14 +24,11 @@ use Webkul\BagistoApi\State\CustomerProfileProcessor;
 use Webkul\BagistoApi\State\CustomerReturnMessageProcessor;
 use Webkul\BagistoApi\State\CustomerReturnProcessor;
 use Webkul\BagistoApi\State\CustomerReviewProvider;
-use Webkul\BagistoApi\State\DeleteAllCompareItemsProcessor;
-use Webkul\BagistoApi\State\DeleteAllWishlistsProcessor;
 use Webkul\BagistoApi\State\DownloadableLinksProvider;
 use Webkul\BagistoApi\State\DownloadableSamplesProvider;
 use Webkul\BagistoApi\State\EuWithdrawalProcessor;
 use Webkul\BagistoApi\State\FilterableAttributesProvider;
 use Webkul\BagistoApi\State\GdprRequestProvider;
-use Webkul\BagistoApi\State\GetCheckoutAddressCollectionProvider;
 use Webkul\BagistoApi\State\GroupedProductsProvider;
 use Webkul\BagistoApi\State\LoginProcessor;
 use Webkul\BagistoApi\State\LogoutProcessor;
@@ -42,7 +38,6 @@ use Webkul\BagistoApi\State\ProductRelationFlagResolver;
 use Webkul\BagistoApi\State\ProductRelationProvider;
 use Webkul\BagistoApi\State\ProductReviewProcessor;
 use Webkul\BagistoApi\State\ProductReviewProvider;
-use Webkul\BagistoApi\State\ReorderProcessor;
 use Webkul\BagistoApi\State\WishlistProcessor;
 use Webkul\BagistoApi\State\WishlistProvider;
 use Webkul\BagistoApi\Support\CartOptionFileStaging;
@@ -115,31 +110,6 @@ trait RegistersStorefrontState
             );
         });
 
-        $this->app->singleton(DeleteAllWishlistsProcessor::class, function ($app) {
-            return new DeleteAllWishlistsProcessor(
-                $app->make(PersistProcessor::class)
-            );
-        });
-
-        $this->app->singleton(DeleteAllCompareItemsProcessor::class, function ($app) {
-            return new DeleteAllCompareItemsProcessor(
-                $app->make(PersistProcessor::class)
-            );
-        });
-
-        $this->app->singleton(CancelOrderProcessor::class, function ($app) {
-            return new CancelOrderProcessor(
-                $app->make(PersistProcessor::class),
-                $app->make('Webkul\Sales\Repositories\OrderRepository')
-            );
-        });
-
-        $this->app->singleton(ReorderProcessor::class, function ($app) {
-            return new ReorderProcessor(
-                $app->make(PersistProcessor::class)
-            );
-        });
-
         $this->app->singleton(CustomerReturnProcessor::class, function ($app) {
             return new CustomerReturnProcessor(
                 $app->make(PersistProcessor::class),
@@ -180,12 +150,6 @@ trait RegistersStorefrontState
      */
     protected function registerStorefrontProviders(): void
     {
-        $this->app->singleton(GetCheckoutAddressCollectionProvider::class, function ($app) {
-            return new GetCheckoutAddressCollectionProvider(
-                $app->make('ApiPlatform\State\Pagination\Pagination')
-            );
-        });
-
         $this->app->singleton(WishlistProvider::class, function ($app) {
             return new WishlistProvider(
                 $app->make(Pagination::class)

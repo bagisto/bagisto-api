@@ -184,7 +184,7 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
 
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.createAdminMarketingUrlRewriteMassDelete.adminMarketingUrlRewriteMassDelete.deleted'))->toBe([$a, $b]);
+        expect($response->json('data.massDeleteAdminMarketingUrlRewrite.adminMarketingUrlRewrite.deleted'))->toBe([$a, $b]);
         $this->assertDatabaseMissing('url_rewrites', ['id' => $a]);
         $this->assertDatabaseMissing('url_rewrites', ['id' => $b]);
     }
@@ -255,9 +255,9 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
     protected function massDeleteRewrites(array $indices, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation($input: createAdminMarketingUrlRewriteMassDeleteInput!) {
-              createAdminMarketingUrlRewriteMassDelete(input: $input) {
-                adminMarketingUrlRewriteMassDelete { deleted message }
+            mutation($input: massDeleteAdminMarketingUrlRewriteInput!) {
+              massDeleteAdminMarketingUrlRewrite(input: $input) {
+                adminMarketingUrlRewrite { deleted message }
               }
             }
         GQL;

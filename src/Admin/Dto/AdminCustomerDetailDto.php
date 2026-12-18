@@ -91,12 +91,12 @@ class AdminCustomerDetailDto
     public ?float $total_amount_spent = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 

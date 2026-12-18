@@ -80,22 +80,3 @@ export const ADMIN_CUSTOMER_GROUP_UPDATE = `
   }
 `;
 
-export const ADMIN_CUSTOMER_GROUP_DELETE = `
-  mutation deleteAdminCustomerGroup($id: ID!) {
-    deleteAdminCustomerGroup(input: { id: $id }) {
-      adminCustomerGroup {
-        id
-      }
-    }
-  }
-`;
-
-export const ADMIN_CUSTOMER_GROUP_MASS_DELETE = `
-  mutation createAdminCustomerGroupMassDelete($indices: Iterable!) {
-    createAdminCustomerGroupMassDelete(input: { indices: $indices }) {
-      adminCustomerGroupMassDelete {
-        id
-      }
-    }
-  }
-`;

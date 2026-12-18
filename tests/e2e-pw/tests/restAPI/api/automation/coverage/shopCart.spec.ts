@@ -101,7 +101,7 @@ test.describe('shop remove cart items rest api', () => {
     const first = await addCartLine(request, guest.token, firstProductId, 1);
     await addCartLine(request, guest.token, secondProductId, 1);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.REMOVE_CART_ITEMS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MASS_DELETE, {
       method: 'POST',
       data: { itemIds: [first.itemId] },
       headers: bearer(guest.token),
@@ -119,7 +119,7 @@ test.describe('shop remove cart items rest api', () => {
     const guest = await createGuestCart(request);
     const line = await addCartLine(request, guest.token, productId, 2);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.REMOVE_CART_ITEMS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MASS_DELETE, {
       method: 'POST',
       data: { itemIds: [line.itemId] },
       headers: bearer(guest.token),
@@ -136,7 +136,7 @@ test.describe('shop remove cart items rest api', () => {
     const guest = await createGuestCart(request);
     await addCartLine(request, guest.token, productId, 1);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.REMOVE_CART_ITEMS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MASS_DELETE, {
       method: 'POST',
       data: { itemIds: [] },
       headers: bearer(guest.token),
@@ -150,7 +150,7 @@ test.describe('shop remove cart items rest api', () => {
   });
 
   test('should refuse to remove items without a bearer token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.REMOVE_CART_ITEMS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MASS_DELETE, {
       method: 'POST',
       data: { itemIds: [1] },
     });
@@ -159,7 +159,7 @@ test.describe('shop remove cart items rest api', () => {
   });
 
   test('should report an unknown cart token as a missing cart', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.REMOVE_CART_ITEMS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MASS_DELETE, {
       method: 'POST',
       data: { itemIds: [1] },
       headers: bearer(randomUuid()),
@@ -175,7 +175,7 @@ test.describe('shop remove cart items rest api', () => {
     const intruder = await createGuestCart(request);
     await addCartLine(request, intruder.token, productId, 1);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.REMOVE_CART_ITEMS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MASS_DELETE, {
       method: 'POST',
       data: { itemIds: [ownerLine.itemId] },
       headers: bearer(intruder.token),
@@ -200,7 +200,7 @@ test.describe('shop move cart items to wishlist rest api', () => {
     const customer = await registerShopCustomer(request);
     const line = await addCartLine(request, customer.token, productId, 1);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_TO_WISHLISTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MOVE_TO_WISHLIST, {
       method: 'POST',
       data: { itemIds: [line.itemId], quantities: [1] },
       headers: bearer(customer.token),
@@ -218,7 +218,7 @@ test.describe('shop move cart items to wishlist rest api', () => {
     const customer = await registerShopCustomer(request);
     await addCartLine(request, customer.token, productId, 1);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_TO_WISHLISTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MOVE_TO_WISHLIST, {
       method: 'POST',
       data: { itemIds: [], quantities: [] },
       headers: bearer(customer.token),
@@ -233,7 +233,7 @@ test.describe('shop move cart items to wishlist rest api', () => {
   });
 
   test('should refuse to move items without a bearer token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_TO_WISHLISTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MOVE_TO_WISHLIST, {
       method: 'POST',
       data: { itemIds: [1], quantities: [1] },
     });
@@ -247,7 +247,7 @@ test.describe('shop move cart items to wishlist rest api', () => {
     const ownerLine = await addCartLine(request, owner.token, productId, 1);
     const intruder = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MOVE_TO_WISHLISTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MOVE_TO_WISHLIST, {
       method: 'POST',
       data: { itemIds: [ownerLine.itemId], quantities: [1] },
       headers: bearer(intruder.token),

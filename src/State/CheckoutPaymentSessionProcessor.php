@@ -5,9 +5,9 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Webkul\BagistoApi\Dto\CheckoutPaymentSessionInput;
+use Webkul\BagistoApi\Dto\CheckoutPaymentSessionOutput;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Http\Controllers\PaypalSmartButtonCheckoutController;
-use Webkul\BagistoApi\Models\CheckoutPaymentSession;
 use Webkul\BagistoApi\Services\PaypalStandardReturnUrl;
 use Webkul\BagistoApi\State\Concerns\ResolvesCheckoutCart;
 use Webkul\BagistoApi\State\Concerns\ValidatesCheckoutCart;
@@ -40,7 +40,7 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
         Operation $operation,
         array $uriVariables = [],
         array $context = []
-    ): CheckoutPaymentSession {
+    ): CheckoutPaymentSessionOutput {
         $cart = $this->resolveCheckoutCart();
 
         $this->assertCartHasNoErrors();
@@ -62,7 +62,7 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
             throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.payment-not-online'), 422);
         }
 
-        $session = new CheckoutPaymentSession;
+        $session = new CheckoutPaymentSessionOutput;
         $session->method = $method;
         $session->type = self::ONLINE_METHODS[$method];
 
@@ -85,13 +85,14 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
         }
 
         $session->success = true;
-        $session->cartId = (int) $cart->id;
+        $session->id = (int) $cart->id;
+        $session->cart_id = (int) $cart->id;
         $session->reference = (string) $cart->id;
         $session->message = __('bagistoapi::app.graphql.checkout.payment-started');
 
         if ($session->type !== 'sdk') {
-            $session->successUrl = route('shop.checkout.onepage.success');
-            $session->failureUrl = route('shop.checkout.cart.index');
+            $session->success_url = route('shop.checkout.onepage.success');
+            $session->failure_url = route('shop.checkout.cart.index');
         }
 
         return $session;
@@ -100,7 +101,7 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
     /**
      * Open a Stripe Checkout Session, whose return core's Stripe success route turns into the order.
      */
-    protected function startStripe(CheckoutPaymentSession $session, CartContract $cart): void
+    protected function startStripe(CheckoutPaymentSessionOutput $session, CartContract $cart): void
     {
         $stripe = $this->gateway('stripe');
 
@@ -108,14 +109,14 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
 
         $checkoutSession = $stripe->createCheckoutSession($cart);
 
-        $session->sessionId = (string) $checkoutSession->id;
-        $session->redirectUrl = $this->requireValue($checkoutSession->url);
+        $session->session_id = (string) $checkoutSession->id;
+        $session->redirect_url = $this->requireValue($checkoutSession->url);
     }
 
     /**
      * Start a PhonePe payment, whose return core's PhonePe callback turns into the order.
      */
-    protected function startPhonePe(CheckoutPaymentSession $session, CartContract $cart): void
+    protected function startPhonePe(CheckoutPaymentSessionOutput $session, CartContract $cart): void
     {
         $phonePe = $this->gateway('phonepe');
 
@@ -123,13 +124,13 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
 
         $this->assertCurrency($phonePe->isCurrencySupported($this->baseCurrency($cart)), $phonePe->getSupportedCurrencies());
 
-        $session->redirectUrl = $this->requireValue($phonePe->initiatePayment($cart));
+        $session->redirect_url = $this->requireValue($phonePe->initiatePayment($cart));
     }
 
     /**
      * Start a PayGlocal payment, whose return core's PayGlocal callback turns into the order.
      */
-    protected function startPayGlocal(CheckoutPaymentSession $session, CartContract $cart): void
+    protected function startPayGlocal(CheckoutPaymentSessionOutput $session, CartContract $cart): void
     {
         $payGlocal = $this->gateway('payglocal');
 
@@ -142,13 +143,13 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
 
         $response = $payGlocal->initiatePayment($cart, $payGlocal->generateMerchantTxnId($cart->id));
 
-        $session->redirectUrl = $this->requireValue($response['redirectUrl'] ?? null);
+        $session->redirect_url = $this->requireValue($response['redirectUrl'] ?? null);
     }
 
     /**
      * Build the PayU form, whose return core's PayU success route turns into the order.
      */
-    protected function startPayU(CheckoutPaymentSession $session, CartContract $cart): void
+    protected function startPayU(CheckoutPaymentSessionOutput $session, CartContract $cart): void
     {
         $payU = $this->gateway('payu');
 
@@ -156,21 +157,21 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
 
         $this->assertCurrency($payU->isCurrencySupported($this->baseCurrency($cart)), $payU->getSupportedCurrencies());
 
-        $session->formAction = $payU->getPaymentUrl();
-        $session->formFields = $payU->getPaymentData($cart);
+        $session->form_action = $payU->getPaymentUrl();
+        $session->form_fields = $payU->getPaymentData($cart);
     }
 
     /**
      * Build the PayPal Standard form, returning to the API's own pages because core's return page reads the session cart.
      */
-    protected function startPaypalStandard(CheckoutPaymentSession $session, CartContract $cart): void
+    protected function startPaypalStandard(CheckoutPaymentSessionOutput $session, CartContract $cart): void
     {
         $paypal = $this->gateway('paypal_standard');
 
         $this->assertConfigured((bool) $paypal->getConfigData('business_account'));
 
-        $session->formAction = $paypal->getPaypalUrl();
-        $session->formFields = array_merge($paypal->getFormFields(), [
+        $session->form_action = $paypal->getPaypalUrl();
+        $session->form_fields = array_merge($paypal->getFormFields(), [
             'return' => PaypalStandardReturnUrl::success((int) $cart->id),
             'cancel_return' => PaypalStandardReturnUrl::cancel((int) $cart->id),
         ]);
@@ -179,7 +180,7 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
     /**
      * Create the Razorpay order and return the options the Razorpay checkout opens with.
      */
-    protected function startRazorpay(CheckoutPaymentSession $session, CartContract $cart): void
+    protected function startRazorpay(CheckoutPaymentSessionOutput $session, CartContract $cart): void
     {
         $razorpay = $this->gateway('razorpay');
 
@@ -187,13 +188,13 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
 
         $this->assertCurrency($razorpay->isCurrencySupported($this->baseCurrency($cart)), $razorpay->getSupportedCurrencies());
 
-        $session->sdkData = $razorpay->preparePaymentData($cart, $razorpay->createOrder($cart));
+        $session->sdk_data = $razorpay->preparePaymentData($cart, $razorpay->createOrder($cart));
     }
 
     /**
      * Create the PayPal order and return what the PayPal SDK needs to show the payment for approval.
      */
-    protected function startPaypalSmartButton(CheckoutPaymentSession $session, CartContract $cart): void
+    protected function startPaypalSmartButton(CheckoutPaymentSessionOutput $session, CartContract $cart): void
     {
         $smartButton = $this->gateway('paypal_smart_button');
 
@@ -212,7 +213,7 @@ class CheckoutPaymentSessionProcessor implements ProcessorInterface
 
         $paypalOrder = app(PaypalSmartButtonCheckoutController::class)->createFor($cart);
 
-        $session->sdkData = [
+        $session->sdk_data = [
             'orderId' => $this->requireValue($paypalOrder['id'] ?? null),
             'clientId' => $smartButton->getConfigData('client_id'),
             'currency' => $cart->cart_currency_code,

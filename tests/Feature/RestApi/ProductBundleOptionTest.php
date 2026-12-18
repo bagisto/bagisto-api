@@ -10,7 +10,7 @@ class ProductBundleOptionTest extends RestApiTestCase
     /**
      * The base url.
      */
-    private string $baseUrl = '/api/shop/product_bundle_options';
+    private string $baseUrl = '/api/shop/product-bundle-options';
 
     /**
      * Test get single bundle option.

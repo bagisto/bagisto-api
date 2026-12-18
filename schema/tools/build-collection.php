@@ -55,21 +55,9 @@ final class CollectionBuilder
      */
     private const TAG_ALIASES = [
         'shop' => [
-            'AddUpdateCustomerAddress' => 'Customer Address',
-            'CustomerAddressToken' => 'Customer Address',
-            'DeleteCustomerAddress' => 'Customer Address',
-            'GetCustomerAddress' => 'Customer Address',
-            'GetCustomerAddresses' => 'Customer Address',
-            'CategoryAttributeFilter' => 'Category',
-            'DefaultChannel' => 'Channel',
-            'DownloadableProductDownloadLink' => 'Customer Order',
-            'EstimateShipping' => 'Checkout',
-            'MutationCheckoutAddress' => 'Checkout',
-            'ShippingRates' => 'Checkout',
-            'GetCartToken' => 'Cart',
+            'DefaultChannel' => 'Channels',
+            'DownloadableProductDownloadLink' => 'Customer Orders',
             'GdprDataPdf' => 'GDPR',
-            'MoveToWishlist' => 'Wishlist',
-            'NewsletterUnsubscription' => 'Newsletter',
             'Customer Authentication' => 'Customer Auth',
         ],
 
@@ -117,9 +105,9 @@ final class CollectionBuilder
         '/customer/login',
         '/customer/refresh',
         '/customers',
-        '/customers/social-login',
-        '/forgot-passwords',
-        '/reset-passwords',
+        '/customer/social-login',
+        '/customer/forgot-password',
+        '/customer/reset-password',
     ];
 
     /**
@@ -129,7 +117,7 @@ final class CollectionBuilder
         'POST /auth/login',
         'POST /auth/two-factor',
         'POST /auth/refresh',
-        'GET /get',
+        'GET /account',
         'GET /auth/sessions',
         'DELETE /auth/sessions/:id',
         'POST /auth/logout',
@@ -137,43 +125,45 @@ final class CollectionBuilder
         'POST /auth/forgot-password',
         'POST /auth/reset-password',
         'PUT /account',
-        'readAdminProfile',
+        'DELETE /account',
+        'adminAccount',
         'adminSessions',
-        'createAdminLogin',
-        'createAdminTwoFactorVerify',
-        'createAdminTokenRefresh',
+        'createAdminApiSession',
+        'verifyTwoFactorAdminApiSession',
+        'refreshAdminApiSession',
         'deleteAdminSession',
-        'createAdminLogout',
-        'createAdminLogoutAll',
-        'createAdminForgotPassword',
-        'createAdminResetPassword',
-        'createAdminAccountUpdate',
+        'deleteCurrentAdminApiSession',
+        'deleteAllAdminApiSession',
+        'requestResetAdminPassword',
+        'resetAdminPassword',
+        'updateAdminAccount',
+        'deleteAdminAccount',
         'POST /customers',
         'POST /customer/login',
-        'POST /customers/social-login',
+        'POST /customer/social-login',
         'POST /customer/refresh',
-        'POST /verify-tokens',
+        'POST /customer/verify-token',
         'GET /customer/sessions',
         'DELETE /customer/sessions/:id',
         'POST /customer/logout',
         'POST /customer/logout-all',
-        'POST /forgot-passwords',
-        'POST /reset-passwords',
-        'POST /verification-emails',
-        'POST /verify-accounts',
+        'POST /customer/forgot-password',
+        'POST /customer/reset-password',
+        'POST /customer/verification-email',
+        'POST /customer/verify-account',
         'createCustomer',
-        'createCustomerLogin',
-        'createSocialLogin',
-        'createCustomerTokenRefresh',
-        'createVerifyToken',
+        'createCustomerSession',
+        'createSocialCustomerSession',
+        'refreshCustomerSession',
+        'verifyCustomerSession',
         'customerSessions',
         'deleteCustomerSession',
-        'createLogout',
-        'createCustomerLogoutAll',
-        'createForgotPassword',
-        'createResetPassword',
-        'createResendVerificationEmail',
-        'createVerifyAccount',
+        'deleteCurrentCustomerSession',
+        'deleteAllCustomerSession',
+        'requestResetCustomerPassword',
+        'resetCustomerPassword',
+        'resendCustomerVerification',
+        'confirmCustomerVerification',
     ];
 
     /**
@@ -256,13 +246,13 @@ Storefront endpoints for the [Bagisto](https://bagisto.com) e-commerce platform 
 | `storefrontKey` | `STOREFRONT_PLAYGROUND_KEY` in `.env` (written by the installer), or `php artisan bagisto-api:generate-key` |
 | `customerEmail` / `customerPassword` | Any storefront customer account |
 
-3. Run **REST → Customer Auth → Customer login**. It saves `customerAccessToken`, `customerRefreshToken` and `customerAccessTokenExpiresAt` to the environment, and every other request sends the access token as the bearer. Registration and social login save the pair the same way.
+3. Run **REST → Customer Auth → Log In with Email and Password**. It saves `customerAccessToken`, `customerRefreshToken` and `customerAccessTokenExpiresAt` to the environment, and every other request sends the access token as the bearer. Registration and social login save the pair the same way.
 
 The access token is a JWT that lasts 15 minutes by default. Before each request the collection renews it through `POST /api/shop/customer/refresh` when it expires within 60 seconds, so you only log in again once the refresh token (30 days by default) or the session (90 days) ends. A refresh token works once: presenting a used one ends the whole session. A refused login is an HTTP error with a code: `401 invalid_credentials`, `403 account_inactive` or `account_unverified`, `429 too_many_login_attempts`. **Customer Auth** lists its requests in the order a client uses them. The full authentication guide is [docs/authentication.md](https://github.com/bagisto/bagisto-api/blob/main/docs/authentication.md).
 
 ## Shopping as a guest
 
-Guest carts authenticate with a cart token instead of a customer token. Run **Create cart token** with `customerAccessToken` empty (or the request's **Authorization** set to *No Auth*) — it saves `cartToken` to the environment. Called with a customer token, it returns the customer's own cart instead.
+Guest carts authenticate with a cart token instead of a customer token. Run **Create a Cart** with `customerAccessToken` empty (or the request's **Authorization** set to *No Auth*) — it saves `cartToken` to the environment. Called with a customer token, it returns the customer's own cart instead.
 
 To act as that guest, send `{{cartToken}}` as the bearer: change it on the collection's **Authorization** tab, or override it on the individual request. Leave it as `{{customerAccessToken}}` for logged-in flows. The cart and checkout endpoints serve both, so which token you send is what decides whose cart you are working on. To keep the guest cart when the guest logs in, put `{{cartToken}}` into the login's `guest_cart_token`: the answer's `cartId` is the customer's cart the guest cart was merged into.
 
@@ -291,7 +281,7 @@ The full authentication guide, with sequence diagrams, curl and GraphQL examples
 1. Select the **Bagisto** environment (top right). Import it first if it is not in your workspace. One environment serves both the admin and the storefront collection.
 2. Choose how to authenticate.
 
-**As an app (login and refresh).** Set `adminEmail` and `adminPassword`, then run **REST → Auth → Log in with email and password**. It saves `adminAccessToken`, `adminRefreshToken` and `adminAccessTokenExpiresAt` to the environment. The access token lasts 15 minutes by default; before each request the collection renews it through `POST /api/admin/auth/refresh` when it expires within 60 seconds, so you only log in again once the refresh token or the session ends.
+**As an app (login and refresh).** Set `adminEmail` and `adminPassword`, then run **REST → Auth → Log In with Email and Password**. It saves `adminAccessToken`, `adminRefreshToken` and `adminAccessTokenExpiresAt` to the environment. The access token lasts 15 minutes by default; before each request the collection renews it through `POST /api/admin/auth/refresh` when it expires within 60 seconds, so you only log in again once the refresh token or the session ends.
 
 **With two-factor authentication.** When the admin has it enabled, the login answers `202` with `twoFactorRequired: true` and a `challengeToken` instead of tokens. The login request stores the challenge token in the collection variable `adminChallengeToken`; put the 6-digit code (or a `backup_code` instead of `code`) into the **Auth** two-factor request and send it within 5 minutes. It saves the tokens the same way.
 
@@ -313,11 +303,11 @@ Authorization: Bearer eyJhbGciOiJFUzI1NiIsImtpZCI6Ii4uLiIsInR5cCI6IkpXVCJ9...
 
 ## The login flow
 
-1. **Auth → Log in** returns the access token, the refresh token, the session, the admin and the role's `permissions`.
+1. **Auth → Log In with Email and Password** returns the access token, the refresh token, the session, the admin and the role's `permissions`.
 2. Every request sends the access token. When it expires, a request answers `401` with `error: access_token_expired`.
-3. **Auth → Refresh** exchanges the refresh token for a **new pair**. The old refresh token stops working, and presenting it again is treated as theft: the whole session is revoked and every later refresh answers `refresh_token_invalid`. Run one refresh at a time.
+3. **Auth → Refresh the Access Token** exchanges the refresh token for a **new pair**. The old refresh token stops working, and presenting it again is treated as theft: the whole session is revoked and every later refresh answers `refresh_token_invalid`. Run one refresh at a time.
 4. On `401 refresh_token_invalid` (expired, used or revoked, or the session reached its absolute lifetime, 90 days by default), log in again.
-5. **Auth → Log out** ends the session, **Log out of every session** ends all of the admin's sessions, and the sessions requests list and revoke them one by one. These, and **Update my account**, need a login session's access token; an API token gets `403 access_token_required`.
+5. **Auth → Log Out of the Current Session** ends the session, **Log Out of Every Session** ends all of the admin's sessions, and the sessions requests list and revoke them one by one. These, and **Update My Account**, need a login session's access token; an API token gets `403 access_token_required`.
 
 The lifetimes, rate limits and revocation rules are set in the admin panel under **Configuration → API → Admin Authentication**.
 
@@ -861,11 +851,11 @@ MD;
                 : null;
         }
 
-        if (in_array($path, ['/customer/login', '/customer/refresh', '/customers', '/customers/social-login'], true)) {
+        if (in_array($path, ['/customer/login', '/customer/refresh', '/customers', '/customer/social-login'], true)) {
             return [$this->customerTokenScript('pm.response.json()')];
         }
 
-        if ($path !== '/cart-tokens') {
+        if ($path !== '/cart') {
             return null;
         }
 
@@ -992,7 +982,7 @@ MD;
                     "const path = '/' + pm.request.url.getPath().replace(/^\\/+/, '');",
                     "const isTokenRequest = {$tokenPaths}.some(tokenPath => path.endsWith(tokenPath));",
                     "const graphQlQuery = String(pm.request.body?.graphql?.query || pm.request.body?.raw || '');",
-                    'const isPublicMutation = /createAdmin(Login|TwoFactorVerify|TokenRefresh|ForgotPassword|ResetPassword)\b/.test(graphQlQuery);',
+                    'const isPublicMutation = /\b(createAdminApiSession|verifyTwoFactorAdminApiSession|refreshAdminApiSession|requestResetAdminPassword|resetAdminPassword)\b/.test(graphQlQuery);',
                     '',
                     'function expiresAt(token) {',
                     '    try {',
@@ -1056,7 +1046,7 @@ MD;
                     "const path = '/' + pm.request.url.getPath().replace(/^\\/+/, '');",
                     "const isTokenRequest = {$tokenPaths}.some(tokenPath => path.endsWith('/api/shop' + tokenPath));",
                     "const graphQlQuery = String(pm.request.body?.graphql?.query || pm.request.body?.raw || '');",
-                    'const isPublicMutation = /create(CustomerLogin|CustomerTokenRefresh|Customer|SocialLogin|ForgotPassword|ResetPassword)\\b/.test(graphQlQuery);',
+                    'const isPublicMutation = /\\b(createCustomerSession|refreshCustomerSession|createCustomer|createSocialCustomerSession|requestResetCustomerPassword|resetCustomerPassword)\\b/.test(graphQlQuery);',
                     '',
                     'function expiresAt(token) {',
                     '    try {',
@@ -1337,30 +1327,30 @@ MD;
     private function overrideVariables(string $field, array $variables): array
     {
         return match ($field) {
-            'createCustomerLogin' => ['input' => [
+            'createCustomerSession' => ['input' => [
                 'email' => '{{customerEmail}}',
                 'password' => '{{customerPassword}}',
                 'deviceName' => 'Postman',
                 'clientType' => 'other',
             ]] + $variables,
 
-            'createCustomerTokenRefresh' => ['input' => [
+            'refreshCustomerSession' => ['input' => [
                 'refreshToken' => '{{customerRefreshToken}}',
             ]] + $variables,
 
-            'createAdminLogin' => ['input' => [
+            'createAdminApiSession' => ['input' => [
                 'email' => '{{adminEmail}}',
                 'password' => '{{adminPassword}}',
                 'deviceName' => 'Postman',
                 'clientType' => 'other',
             ]] + $variables,
 
-            'createAdminTwoFactorVerify' => ['input' => [
+            'verifyTwoFactorAdminApiSession' => ['input' => [
                 'challengeToken' => '{{adminChallengeToken}}',
                 'code' => '123456',
             ]] + $variables,
 
-            'createAdminTokenRefresh' => ['input' => [
+            'refreshAdminApiSession' => ['input' => [
                 'refreshToken' => '{{adminRefreshToken}}',
             ]] + $variables,
 
@@ -1618,20 +1608,20 @@ MD;
     private function graphQlTokenScript(string $field): ?array
     {
         return match ($field) {
-            'createCustomerLogin' => [$this->customerTokenScript('pm.response.json()?.data?.createCustomerLogin?.customerLogin')],
-            'createCustomerTokenRefresh' => [$this->customerTokenScript('pm.response.json()?.data?.createCustomerTokenRefresh?.customerTokenRefresh')],
+            'createCustomerSession' => [$this->customerTokenScript('pm.response.json()?.data?.createCustomerSession?.customerSession')],
+            'refreshCustomerSession' => [$this->customerTokenScript('pm.response.json()?.data?.refreshCustomerSession?.customerSession')],
             'createCustomer' => [$this->customerTokenScript('pm.response.json()?.data?.createCustomer?.customer')],
-            'createSocialLogin' => [$this->customerTokenScript('pm.response.json()?.data?.createSocialLogin?.socialLogin')],
-            'createCartToken' => [$this->script([
-                'const data = pm.response.json()?.data?.createCartToken?.cartToken;',
+            'createSocialCustomerSession' => [$this->customerTokenScript('pm.response.json()?.data?.createSocialCustomerSession?.customerSession')],
+            'createCart' => [$this->script([
+                'const data = pm.response.json()?.data?.createCart?.cart;',
                 '',
                 'if (data?.cartToken) {',
                 "    pm.environment.set('cartToken', data.cartToken);",
                 '}',
             ])],
-            'createAdminLogin' => [$this->adminTokenScript('pm.response.json()?.data?.createAdminLogin?.adminLogin')],
-            'createAdminTwoFactorVerify' => [$this->adminTokenScript('pm.response.json()?.data?.createAdminTwoFactorVerify?.adminTwoFactorVerify')],
-            'createAdminTokenRefresh' => [$this->adminTokenScript('pm.response.json()?.data?.createAdminTokenRefresh?.adminTokenRefresh')],
+            'createAdminApiSession' => [$this->adminTokenScript('pm.response.json()?.data?.createAdminApiSession?.adminApiSession')],
+            'verifyTwoFactorAdminApiSession' => [$this->adminTokenScript('pm.response.json()?.data?.verifyTwoFactorAdminApiSession?.adminApiSession')],
+            'refreshAdminApiSession' => [$this->adminTokenScript('pm.response.json()?.data?.refreshAdminApiSession?.adminApiSession')],
             default => null,
         };
     }

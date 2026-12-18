@@ -81,7 +81,7 @@ class AdminSettingsLocaleMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminSettingsLocaleMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->skipped = $skipped;
         $result->message = __('bagistoapi::app.admin.settings.locale.mass-delete-success');

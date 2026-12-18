@@ -21,8 +21,8 @@ use Webkul\BagistoApi\State\ReturnableOrderProvider;
             uriTemplate: '/returnable-orders',
             provider: ReturnableOrderProvider::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'List the orders a return can still be raised against',
+                tags: ['Customer Returns'],
+                summary: 'List the Orders a Return Can Still Be Raised Against',
                 description: 'The authenticated customer\'s orders that can start a return — the set the storefront shows first in the New Request flow. An order appears while it holds at least one item that was placed with returns allowed, is inside its return window, and has quantity left after everything already returned. Canceled, closed, fraud and pending-payment orders never appear. Pick an order from here, then call /returnable-items?order_id= for the items and their quantity caps.',
                 parameters: [
                     new Parameter('increment_id', 'query', 'Filter by order number (partial match).', false, schema: ['type' => 'string']),
@@ -61,7 +61,7 @@ use Webkul\BagistoApi\State\ReturnableOrderProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: ReturnableOrderProvider::class,
-            description: 'The authenticated customer\'s orders a return can still be opened for (not canceled, closed, fraud or pending payment, with an item inside its return window and quantity left), as a plain list (not paginated). Filters: `incrementId` (partial match) and `status`. `sort` is `created_at` (default), `increment_id` or `grand_total`; `order` is `asc` or `desc` (default). Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'The authenticated customer\'s orders a return can still be opened for (not canceled, closed, fraud or pending payment, with an item inside its return window and quantity left), as a plain list (not paginated). Filters: `incrementId` (partial match) and `status`. `sort` is `created_at` (default), `increment_id` or `grand_total`; `order` is `asc` or `desc` (default).',
             extraArgs: [
                 'incrementId' => [
                     'type' => 'String',
@@ -145,7 +145,7 @@ class ReturnableOrder
     public ?int $returnable_qty = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 }

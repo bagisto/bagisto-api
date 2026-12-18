@@ -200,7 +200,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         $headers = array_merge($this->bearer($login->json('accessToken')), ['X-Channel' => $channel->code]);
 
-        $this->getJson('/api/shop/customer-profile', $headers)->assertOk();
+        $this->getJson('/api/shop/customer/profile', $headers)->assertOk();
 
         $this->forgetCurrentChannel();
 
@@ -218,7 +218,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         $customerToken = $this->customerAccessToken($this->createCustomer());
 
-        $this->getJson('/api/admin/get', ['Authorization' => 'Bearer '.$customerToken])->assertStatus(401);
+        $this->getJson('/api/admin/account', ['Authorization' => 'Bearer '.$customerToken])->assertStatus(401);
     }
 
     /**
@@ -581,7 +581,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
      */
     protected function profileWith(string $token): TestResponse
     {
-        return $this->getJson('/api/shop/customer-profile', $this->bearer($token));
+        return $this->getJson('/api/shop/customer/profile', $this->bearer($token));
     }
 
     /**

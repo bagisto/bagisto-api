@@ -33,7 +33,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Create a marketing event',
+                summary: 'Create a Marketing Event',
                 description: 'Creates a marketing event that campaigns can be scheduled on. `name`, `description` and `date` are required.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -91,8 +91,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Update a marketing event',
-                description: 'Updates the marketing event; `name`, `description` and `date` are validated as on create. An unknown ID is a 404.',
+                summary: 'Update a Marketing Event',
+                description: 'Updates the marketing event; `name`, `description` and `date` are validated as on create. An unknown ID answers `404`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -149,8 +149,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Delete a marketing event',
-                description: 'Deletes the marketing event. An event a campaign still uses is refused with 400; an unknown ID is a 404.',
+                summary: 'Delete a Marketing Event',
+                description: 'Deletes the marketing event. An event a campaign still uses is refused with `400`; an unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Marketing event deleted.',
@@ -170,8 +170,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
             provider: AdminMarketingEventItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Marketing event detail',
-                description: 'One marketing event by ID with its name, description and date. An unknown ID is a 404.',
+                summary: 'Get a Marketing Event',
+                description: 'One marketing event by ID with its name, description and date. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Single marketing event.',
@@ -198,7 +198,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'List marketing events',
+                summary: 'List Marketing Events',
                 description: 'Filters: name (LIKE), date_from, date_to. Sort: id (default desc), name, date.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -223,7 +223,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope.',
+                        description: 'Paginated list in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -265,7 +265,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin marketing events listing (cursor pagination).',
+            description: 'Lists the marketing events with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingEventItemProvider::class,
@@ -275,19 +275,19 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingEventWriteProvider;
             name: 'create',
             input: AdminMarketingEventCreateInput::class,
             processor: AdminMarketingEventProcessor::class,
-            description: 'Create a marketing event. Becomes createAdminMarketingEvent.',
+            description: 'Create a marketing event.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingEventUpdateInput::class,
             processor: AdminMarketingEventProcessor::class,
-            description: 'Update a marketing event. Becomes updateAdminMarketingEvent.',
+            description: 'Update a marketing event.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingEventUpdateInput::class,
             processor: AdminMarketingEventProcessor::class,
-            description: 'Delete a marketing event. Becomes deleteAdminMarketingEvent.',
+            description: 'Delete a marketing event.',
         ),
     ],
 )]
@@ -320,13 +320,13 @@ class AdminMarketingEvent
     public ?string $date = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

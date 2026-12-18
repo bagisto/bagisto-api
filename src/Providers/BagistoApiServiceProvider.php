@@ -81,7 +81,6 @@ use Webkul\BagistoApi\Http\Controllers\ReturnMessageAttachmentController;
 use Webkul\BagistoApi\Http\Controllers\SwaggerUIController;
 use Webkul\BagistoApi\Http\Middleware\EnforceAdminApiAuth;
 use Webkul\BagistoApi\Http\Middleware\EnforceCustomerApiAuth;
-use Webkul\BagistoApi\Http\Middleware\EnsureJsonContentType;
 use Webkul\BagistoApi\Http\Middleware\LogApiRequests;
 use Webkul\BagistoApi\Http\Middleware\SecurityHeaders;
 use Webkul\BagistoApi\Http\Middleware\SetAdminApiAuditContext;
@@ -320,9 +319,6 @@ class BagistoApiServiceProvider extends ServiceProvider
         Route::get('/api/graphiql', GraphQLPlaygroundController::class)
             ->name('bagistoapi.graphql_playground');
 
-        Route::get('/api/graphql', GraphQLPlaygroundController::class)
-            ->name('bagistoapi.api_graphql_playground');
-
         Route::get('/api/admin/graphiql', AdminGraphQLPlaygroundController::class)
             ->name('bagistoapi.admin_graphql_playground');
 
@@ -348,12 +344,12 @@ class BagistoApiServiceProvider extends ServiceProvider
             ->name('bagistoapi.customer_gdpr_data_pdf');
 
         Route::middleware('web')->group(function () {
-            Route::get('/api/checkout/paypal-standard/{cartId}/{signature}/success', [PaypalStandardReturnController::class, 'success'])
-                ->where('cartId', '[0-9]+')
+            Route::get('/api/checkout/paypal-standard/{cart_id}/{signature}/success', [PaypalStandardReturnController::class, 'success'])
+                ->where('cart_id', '[0-9]+')
                 ->name('bagistoapi.paypal_standard.success');
 
-            Route::get('/api/checkout/paypal-standard/{cartId}/{signature}/cancel', [PaypalStandardReturnController::class, 'cancel'])
-                ->where('cartId', '[0-9]+')
+            Route::get('/api/checkout/paypal-standard/{cart_id}/{signature}/cancel', [PaypalStandardReturnController::class, 'cancel'])
+                ->where('cart_id', '[0-9]+')
                 ->name('bagistoapi.paypal_standard.cancel');
         });
 
@@ -407,12 +403,11 @@ class BagistoApiServiceProvider extends ServiceProvider
     }
 
     /**
-     * Add the JSON content type, customer token and customer throttle middleware to the global HTTP kernel stack.
+     * Add the customer token and customer throttle middleware to the global HTTP kernel stack.
      */
     protected function registerGlobalMiddleware(): void
     {
         $kernel = $this->app->make(Kernel::class);
-        $kernel->prependMiddleware(EnsureJsonContentType::class);
 
         $kernel->pushMiddleware(EnforceCustomerApiAuth::class);
 

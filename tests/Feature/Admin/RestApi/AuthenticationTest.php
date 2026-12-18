@@ -14,7 +14,7 @@ class AuthenticationTest extends AdminApiTestCase
         $admin = $this->createAdmin(['name' => 'API Profile Admin']);
         $token = $this->adminAccessToken($admin);
 
-        $response = $this->adminGet($admin, '/api/admin/get', $token);
+        $response = $this->adminGet($admin, '/api/admin/account', $token);
 
         $response->assertOk();
 
@@ -31,7 +31,7 @@ class AuthenticationTest extends AdminApiTestCase
      */
     public function test_get_profile_requires_bearer_token(): void
     {
-        $response = $this->publicGet('/api/admin/get');
+        $response = $this->publicGet('/api/admin/account');
 
         $this->assertSame(401, $response->getStatusCode());
     }
@@ -46,7 +46,7 @@ class AuthenticationTest extends AdminApiTestCase
 
         $admin->forceFill(['status' => 0])->save();
 
-        $response = $this->getJson('/api/admin/get', [
+        $response = $this->getJson('/api/admin/account', [
             'Authorization' => 'Bearer '.$token,
         ]);
 
@@ -58,7 +58,7 @@ class AuthenticationTest extends AdminApiTestCase
      */
     public function test_get_profile_rejects_garbage_bearer_token(): void
     {
-        $response = $this->getJson('/api/admin/get', [
+        $response = $this->getJson('/api/admin/account', [
             'Authorization' => 'Bearer not-a-real-token',
         ]);
 

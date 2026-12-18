@@ -21,7 +21,7 @@ class AdminCatalogProductVideoProvider implements ProviderInterface
 
         $placeholder = new AdminCatalogProductVideo;
         $placeholder->id = isset($uriVariables['id']) ? (int) $uriVariables['id'] : 0;
-        $placeholder->product_id = isset($uriVariables['productId']) ? (int) $uriVariables['productId'] : null;
+        $placeholder->product_id = isset($uriVariables['product_id']) ? (int) $uriVariables['product_id'] : null;
 
         return $placeholder;
     }

@@ -29,14 +29,14 @@ class AdminSettingsTaxRateCreateInput
     public ?string $zip_code = null;
 
     /**
-     * The zip from.
+     * The first zip code of the range.
      */
     #[ApiProperty(description: 'Start of zip range. Required when is_zip is true.')]
     #[Groups(['mutation'])]
     public ?string $zip_from = null;
 
     /**
-     * The zip to.
+     * The last zip code of the range.
      */
     #[ApiProperty(description: 'End of zip range. Required when is_zip is true.')]
     #[Groups(['mutation'])]

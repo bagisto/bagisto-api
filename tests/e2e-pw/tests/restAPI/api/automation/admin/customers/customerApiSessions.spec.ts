@@ -81,8 +81,7 @@ test.describe('admin customer api sessions rest api', () => {
     const sessions = await signedInCustomer(request, 2);
 
     const response = await sendAdminRequest(request, ADMIN_CUSTOMERS.CUSTOMER_REVOKE_API_SESSIONS(sessions[0].id), {
-      method: 'POST',
-      data: {},
+      method: 'DELETE',
     });
     const body = await response.json();
 

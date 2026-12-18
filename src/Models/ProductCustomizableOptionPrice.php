@@ -18,12 +18,12 @@ use Webkul\Product\Models\ProductCustomizableOptionPrice as BaseProductCustomiza
     operations: [
         new Get(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'Get a customizable option price by ID',
+                tags: ['Products'],
+                summary: 'Get a Customizable Option Price by ID',
                 description: 'Returns a single price-bearing value for a customizable option. Referenced from `/api/shop/products/{id}/customizable-options` responses via the `customizableOptionPrices` IRI list.',
                 responses: [
                     '200' => new Response(
-                        description: 'Customizable option price',
+                        description: 'Customizable option price.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -44,12 +44,12 @@ use Webkul\Product\Models\ProductCustomizableOptionPrice as BaseProductCustomiza
         ),
         new GetCollection(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List customizable option prices',
+                tags: ['Products'],
+                summary: 'List Customizable Option Prices',
                 description: 'Lists all customizable option price rows. Use the parent product\'s `customizable-options` sub-resource to scope to one option.',
                 responses: [
                     '200' => new Response(
-                        description: 'Customizable option price collection',
+                        description: 'Customizable option price collection.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

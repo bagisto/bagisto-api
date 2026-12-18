@@ -14,10 +14,14 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaStatusCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminRmaStatusMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminRmaStatusMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaStatusUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminRmaStatusCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminRmaStatusItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminRmaStatusMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminRmaStatusMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminRmaStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
 
@@ -32,7 +36,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List RMA statuses',
+                summary: 'List RMA Statuses',
                 description: 'Custom return statuses. Filters: title (LIKE), status. Sort: id (default desc), title. Default statuses cannot be deleted.',
                 responses: [
                     '200' => new Model\Response(
@@ -74,8 +78,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
             provider: AdminRmaStatusItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Get an RMA status',
-                description: 'One RMA status by ID, default or custom. An unknown ID is a 404.',
+                summary: 'Get an RMA Status',
+                description: 'One RMA status by ID, default or custom. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The RMA status.',
@@ -103,8 +107,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
             processor: AdminRmaStatusProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Create an RMA status',
-                description: 'Title must be unique. Permission: sales.rma.statuses.create.',
+                summary: 'Create an RMA Status',
+                description: 'Title must be unique. Requires the `sales.rma.statuses.create` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -163,8 +167,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
             processor: AdminRmaStatusProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Update an RMA status',
-                description: 'Partial update. Permission: sales.rma.statuses.edit.',
+                summary: 'Update an RMA Status',
+                description: 'Partial update. Requires the `sales.rma.statuses.edit` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -221,8 +225,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
             processor: AdminRmaStatusProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Delete an RMA status',
-                description: 'Only non-default statuses can be deleted (422 otherwise). Permission: sales.rma.statuses.delete.',
+                summary: 'Delete an RMA Status',
+                description: 'Only non-default statuses can be deleted (`422` otherwise). Requires the `sales.rma.statuses.delete` permission.',
                 responses: [
                     '204' => new Model\Response(description: 'The RMA status was deleted. No body is returned.'),
                     '403' => new Model\Response(description: 'Admin role lacks sales.rma.statuses.delete.'),
@@ -236,7 +240,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
         new QueryCollection(
             provider: AdminRmaStatusCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'The return statuses, default and custom. Filters: `title` (partial match), `status` (0 or 1). Sortable by id or title. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Needs the `sales.rma.statuses` permission.',
+            description: 'The return statuses, default and custom. Filters: `title` (partial match), `status` (0 or 1). Sortable by id or title. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.rma.statuses` permission.',
             args: [
                 'title' => ['type' => 'String'],
                 'status' => ['type' => 'Int'],
@@ -248,11 +252,32 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusWriteProvider;
         ),
         new Query(
             provider: AdminRmaStatusItemProvider::class,
-            description: 'One RMA status. Needs the `sales.rma.statuses` permission.',
+            description: 'One RMA status. Requires the `sales.rma.statuses` permission.',
         ),
         new Mutation(name: 'create', input: AdminRmaStatusCreateInput::class, processor: AdminRmaStatusProcessor::class),
         new Mutation(name: 'update', input: AdminRmaStatusUpdateInput::class, processor: AdminRmaStatusProcessor::class),
         new Mutation(name: 'delete', input: AdminRmaStatusUpdateInput::class, processor: AdminRmaStatusProcessor::class),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'RMA status ids.'],
+            ],
+            input: AdminRmaStatusMassDeleteInput::class,
+            output: AdminRmaStatusMassDelete::class,
+            read: false,
+            processor: AdminRmaStatusMassDeleteProcessor::class,
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'RMA status ids.'],
+                'value' => ['type' => 'Int', 'description' => 'New status: 0 or 1.'],
+            ],
+            input: AdminRmaStatusMassUpdateStatusInput::class,
+            output: AdminRmaStatusMassUpdateStatus::class,
+            read: false,
+            processor: AdminRmaStatusMassUpdateStatusProcessor::class,
+        ),
     ],
 )]
 class AdminRmaStatus
@@ -291,12 +316,12 @@ class AdminRmaStatus
     public ?string $message = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 }

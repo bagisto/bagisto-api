@@ -14,10 +14,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsLocaleCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsLocaleMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsLocaleUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
 
@@ -33,7 +35,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Locales'],
-                summary: 'Create a new locale',
+                summary: 'Create a New Locale',
                 description: 'Creates a locale. Code must be unique and consist of lowercase letters/digits.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -100,7 +102,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Locales'],
-                summary: 'Update a locale',
+                summary: 'Update a Locale',
                 description: 'Updates a locale. Code uniqueness excludes self.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Locale ID.', true, schema: [
@@ -172,7 +174,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Locales'],
-                summary: 'Delete a locale',
+                summary: 'Delete a Locale',
                 description: 'Refuses if this is the only remaining locale or if a channel uses it as its default locale.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Locale ID.', true, schema: [
@@ -200,8 +202,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Locales'],
-                summary: 'Locale detail',
-                description: 'One locale with its code, name, text direction and logo. Needs the `settings.locales` permission.',
+                summary: 'Get a Locale',
+                description: 'One locale with its code, name, text direction and logo. Requires the `settings.locales` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Locale ID.', true, schema: [
                         'type' => 'integer',
@@ -236,8 +238,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Locales'],
-                summary: 'List locales',
-                description: 'Paginated, filterable, sortable list of locales. Returns the standard { data, meta } admin envelope.',
+                summary: 'List Locales',
+                description: 'Paginated, filterable, sortable list of locales. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -276,7 +278,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope.',
+                        description: 'Paginated list in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -330,7 +332,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin settings locales listing (cursor pagination).',
+            description: 'Lists the locales with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsLocaleItemProvider::class,
@@ -340,19 +342,30 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsLocaleWriteProvider;
             name: 'create',
             input: AdminSettingsLocaleCreateInput::class,
             processor: AdminSettingsLocaleProcessor::class,
-            description: 'Create a new locale. Becomes createAdminSettingsLocale.',
+            description: 'Create a new locale.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsLocaleUpdateInput::class,
             processor: AdminSettingsLocaleProcessor::class,
-            description: 'Update a locale. Becomes updateAdminSettingsLocale.',
+            description: 'Update a locale.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsLocaleUpdateInput::class,
             processor: AdminSettingsLocaleProcessor::class,
-            description: 'Delete a locale. Becomes deleteAdminSettingsLocale.',
+            description: 'Delete a locale.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of locale IDs to delete.'],
+            ],
+            input: AdminSettingsLocaleMassDeleteInput::class,
+            output: AdminSettingsLocaleMassDelete::class,
+            read: false,
+            processor: AdminSettingsLocaleMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of locales.',
         ),
     ],
 )]
@@ -397,13 +410,13 @@ class AdminSettingsLocale
     public ?string $logo_url = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

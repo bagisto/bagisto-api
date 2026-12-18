@@ -41,12 +41,6 @@ class PageProvider implements ProviderInterface
      */
     private function provideForGraphQL(Operation $operation, array $uriVariables, array $context): mixed
     {
-        $name = $operation->getName();
-
-        if ($name === 'pageByUrlKey') {
-            return null;
-        }
-
         $isItem = $operation instanceof Get;
 
         if ($isItem) {
@@ -152,7 +146,7 @@ class PageProvider implements ProviderInterface
     private function formatTranslation($translation): array
     {
         return [
-            'id' => '/api/shop/page_translations/'.$translation->id,
+            'id' => '/api/shop/page-translations/'.$translation->id,
             '_id' => $translation->id,
             'pageTitle' => $translation->page_title,
             'urlKey' => $translation->url_key,

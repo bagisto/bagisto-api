@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaRuleMassUpdateStatusInput;
@@ -18,8 +17,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaRuleMassUpdateStatusProcessor;
     operations: [
         new Post(uriTemplate: '/rma/rules/mass-update-status', input: AdminRmaRuleMassUpdateStatusInput::class, processor: AdminRmaRuleMassUpdateStatusProcessor::class, openapi: new Model\Operation(
             tags: ['Admin Sales: RMA'],
-            summary: 'Mass-update RMA rule status',
-            description: 'Permission: sales.rma.rules.edit.',
+            summary: 'Mass Update RMA Rule Status',
+            description: 'Requires the `sales.rma.rules.edit` permission.',
             requestBody: new Model\RequestBody(
                 required: true,
                 content: new \ArrayObject([
@@ -60,9 +59,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaRuleMassUpdateStatusProcessor;
             ],
         )),
     ],
-    graphQlOperations: [
-        new Mutation(name: 'create', input: AdminRmaRuleMassUpdateStatusInput::class, processor: AdminRmaRuleMassUpdateStatusProcessor::class),
-    ],
+    graphQlOperations: [],
 )]
 class AdminRmaRuleMassUpdateStatus
 {

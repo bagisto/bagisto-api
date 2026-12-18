@@ -29,12 +29,12 @@ async function subscribe(
 
 function expectSubscribed(body: any): void {
   expect(body.errors, graphQLErrorMessages(body).join(' | ')).toBeUndefined();
-  expect(body.data.createNewsletter.newsletter).toEqual({ success: true, message: MESSAGES.SUBSCRIBED });
+  expect(body.data.createNewsletterSubscription.newsletterSubscription).toEqual({ success: true, message: MESSAGES.SUBSCRIBED });
 }
 
 function expectRefused(body: any, message: string): void {
   expect(graphQLErrorMessages(body)).toEqual([message]);
-  expect(body.data?.createNewsletter ?? null).toBeNull();
+  expect(body.data?.createNewsletterSubscription ?? null).toBeNull();
 }
 
 test.describe('newsletter graphql api tests', () => {

@@ -28,17 +28,17 @@ const COUPON_CREATE_MUTATION = `
 `;
 
 const COUPON_GENERATE_MUTATION = `
-  mutation createAdminMarketingCartRuleCouponGenerate($input: createAdminMarketingCartRuleCouponGenerateInput!) {
-    createAdminMarketingCartRuleCouponGenerate(input: $input) {
-      adminMarketingCartRuleCouponGenerate { cartRuleId generated coupons success message }
+  mutation generateAdminMarketingCartRuleCoupon($input: generateAdminMarketingCartRuleCouponInput!) {
+    generateAdminMarketingCartRuleCoupon(input: $input) {
+      adminMarketingCartRuleCoupon { cartRuleId generated coupons success message }
     }
   }
 `;
 
 const COUPON_MASS_DELETE_MUTATION = `
-  mutation createAdminMarketingCartRuleCouponMassDelete($input: createAdminMarketingCartRuleCouponMassDeleteInput!) {
-    createAdminMarketingCartRuleCouponMassDelete(input: $input) {
-      adminMarketingCartRuleCouponMassDelete { cartRuleId deleted skipped success message }
+  mutation massDeleteAdminMarketingCartRuleCoupon($input: massDeleteAdminMarketingCartRuleCouponInput!) {
+    massDeleteAdminMarketingCartRuleCoupon(input: $input) {
+      adminMarketingCartRuleCoupon { cartRuleId deleted skipped success message }
     }
   }
 `;
@@ -157,8 +157,8 @@ test.describe('admin marketing cart rule coupons graphql', () => {
       await gql(request, COUPON_GENERATE_MUTATION, {
         input: { cartRuleId: rule._id, length: 10, format: 'alphanumeric', prefix: 'GQL', suffix: '', couponQty: 3 },
       }),
-      'createAdminMarketingCartRuleCouponGenerate',
-    ).adminMarketingCartRuleCouponGenerate;
+      'generateAdminMarketingCartRuleCoupon',
+    ).adminMarketingCartRuleCoupon;
     expect(result).toEqual(expect.objectContaining({
       cartRuleId: rule._id,
       generated: 3,
@@ -186,7 +186,7 @@ test.describe('admin marketing cart rule coupons graphql', () => {
   test('mass-delete empty indices is rejected', async ({ request }) => {
     const body = await gql(request, COUPON_MASS_DELETE_MUTATION, { input: { cartRuleId: rule._id, indices: [] } });
     expect(firstError(body)).toBe('The indices field is required and must be a non-empty array of coupon IDs.');
-    expect(body.data?.createAdminMarketingCartRuleCouponMassDelete ?? null).toBeNull();
+    expect(body.data?.massDeleteAdminMarketingCartRuleCoupon ?? null).toBeNull();
   });
 
   test('mass-delete removes the rule coupons and skips ids it does not own', async ({ request }) => {
@@ -198,8 +198,8 @@ test.describe('admin marketing cart rule coupons graphql', () => {
 
     const result = dataOf(
       await gql(request, COUPON_MASS_DELETE_MUTATION, { input: { cartRuleId: rule._id, indices: [coupon._id, 999999999] } }),
-      'createAdminMarketingCartRuleCouponMassDelete',
-    ).adminMarketingCartRuleCouponMassDelete;
+      'massDeleteAdminMarketingCartRuleCoupon',
+    ).adminMarketingCartRuleCoupon;
     expect(result).toEqual({
       cartRuleId: rule._id,
       deleted: 1,

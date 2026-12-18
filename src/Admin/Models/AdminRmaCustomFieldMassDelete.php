@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaCustomFieldMassDeleteInput;
@@ -18,8 +17,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldMassDeleteProcessor;
     operations: [
         new Post(uriTemplate: '/rma/custom-fields/mass-delete', input: AdminRmaCustomFieldMassDeleteInput::class, processor: AdminRmaCustomFieldMassDeleteProcessor::class, openapi: new Model\Operation(
             tags: ['Admin Sales: RMA'],
-            summary: 'Mass-delete RMA custom fields',
-            description: 'Permission: sales.rma.custom-fields.delete.',
+            summary: 'Mass Delete RMA Custom Fields',
+            description: 'Requires the `sales.rma.custom-fields.delete` permission.',
             requestBody: new Model\RequestBody(
                 required: true,
                 content: new \ArrayObject([
@@ -54,9 +53,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldMassDeleteProcessor;
             ],
         )),
     ],
-    graphQlOperations: [
-        new Mutation(name: 'create', input: AdminRmaCustomFieldMassDeleteInput::class, processor: AdminRmaCustomFieldMassDeleteProcessor::class),
-    ],
+    graphQlOperations: [],
 )]
 class AdminRmaCustomFieldMassDelete
 {

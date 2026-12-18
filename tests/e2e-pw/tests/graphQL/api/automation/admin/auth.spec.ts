@@ -45,7 +45,7 @@ test.describe('admin auth graphql api', () => {
     }
   });
 
-  test('createAdminLogin is public and returns a token pair', async ({ request }) => {
+  test('createAdminApiSession is public and returns a token pair', async ({ request }) => {
     const response = await login(request, admin!, { deviceName: 'e2e tablet', clientType: 'pos' });
 
     expect(response.status()).toBe(200);
@@ -54,7 +54,7 @@ test.describe('admin auth graphql api', () => {
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
-    const pair = body.data.createAdminLogin.adminLogin;
+    const pair = body.data.createAdminApiSession.adminApiSession;
 
     expect(pair.tokenType).toBe('Bearer');
     expect(pair.accessToken.split('.')).toHaveLength(3);
@@ -62,7 +62,7 @@ test.describe('admin auth graphql api', () => {
     expect(pair.session.clientType).toBe('pos');
     expect(pair.session.name).toBe('e2e tablet');
 
-    const profile = (await (await asBearer(request, pair.accessToken, ADMIN_PROFILE)).json()).data.readAdminProfile;
+    const profile = (await (await asBearer(request, pair.accessToken, ADMIN_PROFILE)).json()).data.adminAccount;
 
     expect(profile.email).toBe(admin!.email);
     expect(profile.tokenKind).toBe('session');
@@ -93,8 +93,8 @@ test.describe('admin auth graphql api', () => {
   test('a document mixing a public mutation with a protected field is refused', async ({ request }) => {
     const response = await sendPublicAdminGraphQLRequest(request, `
       mutation {
-        createAdminLogin(input: { email: "${admin!.email}", password: "${admin!.password}" }) { adminLogin { accessToken } }
-        createAdminLogoutAll(input: {}) { adminLogoutAll { revoked } }
+        createAdminApiSession(input: { email: "${admin!.email}", password: "${admin!.password}" }) { adminApiSession { accessToken } }
+        deleteAllAdminApiSession(input: {}) { adminApiSession { revoked } }
       }
     `);
 
@@ -111,7 +111,7 @@ test.describe('admin auth graphql api', () => {
 
     expect(rotated.errors, JSON.stringify(rotated.errors)).toBeUndefined();
 
-    const pair = rotated.data.createAdminTokenRefresh.adminTokenRefresh;
+    const pair = rotated.data.refreshAdminApiSession.adminApiSession;
 
     expect(pair.refreshToken).not.toBe(first.refreshToken);
     expect(pair.session.id).toBe(first.sessionId);
@@ -134,13 +134,13 @@ test.describe('admin auth graphql api', () => {
 
     const logout = await (await asBearer(request, first.accessToken, ADMIN_LOGOUT)).json();
 
-    expect(logout.data.createAdminLogout.adminLogout.success).toBe(true);
+    expect(logout.data.deleteCurrentAdminApiSession.adminApiSession.success).toBe(true);
     expect((await asBearer(request, first.accessToken, ADMIN_PROFILE)).status()).toBe(401);
     expect((await asBearer(request, second.accessToken, ADMIN_PROFILE)).status()).toBe(200);
 
     const all = await (await asBearer(request, second.accessToken, ADMIN_LOGOUT_ALL)).json();
 
-    expect(all.data.createAdminLogoutAll.adminLogoutAll.revoked).toBe(2);
+    expect(all.data.deleteAllAdminApiSession.adminApiSession.revoked).toBe(2);
     expect((await asBearer(request, third.accessToken, ADMIN_PROFILE)).status()).toBe(401);
   });
 
@@ -201,7 +201,7 @@ test.describe('admin auth graphql api', () => {
     }
   });
 
-  test('readAdminProfile without a bearer token is rejected', async ({ request }) => {
+  test('adminAccount without a bearer token is rejected', async ({ request }) => {
     const response = await sendPublicAdminGraphQLRequest(request, ADMIN_PROFILE);
 
     expect(response.status()).toBe(401);
@@ -212,6 +212,6 @@ test.describe('admin auth graphql api', () => {
     const body = await (await sendAdminGraphQLRequest(request, ADMIN_PROFILE)).json();
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    expect(body.data.readAdminProfile.email).toBe(env.adminEmail);
+    expect(body.data.adminAccount.email).toBe(env.adminEmail);
   });
 });

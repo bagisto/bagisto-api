@@ -191,7 +191,7 @@ class DomainBindingTest extends BagistoApiTest
      */
     protected function request(string $ip, array $server = []): Request
     {
-        return Request::create('/api/admin/get', 'GET', server: array_merge(['REMOTE_ADDR' => $ip], $server));
+        return Request::create('/api/admin/account', 'GET', server: array_merge(['REMOTE_ADDR' => $ip], $server));
     }
 
     /**

@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportActionInput;
@@ -23,8 +22,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportActionProcessor
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Link an import batch',
-                description: 'Links the next processed batch and returns stats + the refreshed import. Permission: settings.data_transfer.imports.import.',
+                summary: 'Link an Import Batch',
+                description: 'Links the next processed batch and returns stats + the refreshed import. Requires the `settings.data_transfer.imports.import` permission.',
                 requestBody: new Model\RequestBody(required: false, content: new \ArrayObject([
                     'application/json' => [
                         'schema' => ['type' => 'object'],
@@ -41,14 +40,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportActionProcessor
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'link',
-            input: AdminSettingsDataTransferImportActionInput::class,
-            processor: AdminSettingsDataTransferImportActionProcessor::class,
-            description: 'Link an import batch.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsDataTransferImportLink
 {

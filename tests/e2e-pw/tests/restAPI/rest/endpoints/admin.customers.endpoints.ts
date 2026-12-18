@@ -27,7 +27,7 @@ export const ADMIN_CUSTOMERS = {
   CUSTOMER_API_SESSIONS: (customerId: number | string) =>
     `/api/admin/customers/${customerId}/api-sessions`,
   CUSTOMER_REVOKE_API_SESSIONS: (customerId: number | string) =>
-    `/api/admin/customers/${customerId}/revoke-api-sessions`,
+    `/api/admin/customers/${customerId}/api-sessions`,
 
   // ── Customer groups ────────────────────────────────────────────
   GROUPS: '/api/admin/customers/groups',

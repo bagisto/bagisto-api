@@ -701,8 +701,8 @@ class ProductQueryTest extends GraphQLTestCase
     }
 
     /**
-     * url_key is a per-locale (translatable) attribute. A product's slug may
-     * exist only in a non-current locale; resolving `product(urlKey:)` must.
+     * Test that `product(urlKey:)` finds a URL key stored only in a non-current locale
+     * rather than returning 404.
      */
     public function test_product_resolves_by_url_key_stored_only_in_another_locale(): void
     {
@@ -835,6 +835,9 @@ class ProductQueryTest extends GraphQLTestCase
             ->and($rest->json('color'))->toBe((string) $option->label);
     }
 
+    /**
+     * Test that reading a select attribute does not overwrite its stored option.
+     */
     public function test_select_attribute_read_does_not_overwrite_the_stored_option(): void
     {
         $this->seedRequiredData();

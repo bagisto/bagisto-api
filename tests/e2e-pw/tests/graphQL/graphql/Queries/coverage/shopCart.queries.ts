@@ -22,52 +22,50 @@ const CART_FIELDS = `
 `;
 
 export const SHOP_CART_QUERIES = {
-  readGetCartToken: `
-    mutation readGetCartToken {
-      readGetCartToken(input: { id: "current" }) {
-        getCartToken {
+  cart: `
+    query cart {
+      cart {
+        ${CART_FIELDS}
+      }
+    }
+  `,
+
+  mergeCart: `
+    mutation mergeCart($guestCartToken: String, $cartId: Int) {
+      mergeCart(input: { guestCartToken: $guestCartToken, cartId: $cartId }) {
+        cart {
           ${CART_FIELDS}
         }
       }
     }
   `,
 
-  createMergeCart: `
-    mutation createMergeCart($guestCartToken: String, $cartId: Int) {
-      createMergeCart(input: { guestCartToken: $guestCartToken, cartId: $cartId }) {
-        mergeCart {
+  removeItemsCart: `
+    mutation removeItemsCart($itemIds: Iterable!) {
+      removeItemsCart(input: { itemIds: $itemIds }) {
+        cart {
           ${CART_FIELDS}
         }
       }
     }
   `,
 
-  createRemoveCartItems: `
-    mutation createRemoveCartItems($itemIds: Iterable!) {
-      createRemoveCartItems(input: { itemIds: $itemIds }) {
-        removeCartItems {
+  moveItemsToWishlistCart: `
+    mutation moveItemsToWishlistCart($itemIds: Iterable!, $quantities: Iterable) {
+      moveItemsToWishlistCart(input: { itemIds: $itemIds, quantities: $quantities }) {
+        cart {
           ${CART_FIELDS}
         }
       }
     }
   `,
 
-  createMoveToWishlist: `
-    mutation createMoveToWishlist($itemIds: Iterable!, $quantities: Iterable) {
-      createMoveToWishlist(input: { itemIds: $itemIds, quantities: $quantities }) {
-        moveToWishlist {
-          ${CART_FIELDS}
-        }
-      }
-    }
-  `,
-
-  createEstimateShipping: `
-    mutation createEstimateShipping($country: String, $state: String, $postcode: String, $shippingMethod: String) {
-      createEstimateShipping(
+  estimateShippingCart: `
+    mutation estimateShippingCart($country: String, $state: String, $postcode: String, $shippingMethod: String) {
+      estimateShippingCart(
         input: { country: $country, state: $state, postcode: $postcode, shippingMethod: $shippingMethod }
       ) {
-        estimateShipping {
+        cart {
           ${CART_FIELDS}
         }
       }
@@ -100,9 +98,9 @@ export const SHOP_CART_QUERIES = {
     }
   `,
 
-  collectionPaymentMethods: `
-    query collectionPaymentMethods {
-      collectionPaymentMethods {
+  paymentMethods: `
+    query paymentMethods {
+      paymentMethods {
         id
         method
         title
@@ -112,9 +110,9 @@ export const SHOP_CART_QUERIES = {
     }
   `,
 
-  collectionShippingRates: `
-    query collectionShippingRates {
-      collectionShippingRates {
+  shippingRates: `
+    query shippingRates {
+      shippingRates {
         id
         code
         method
@@ -127,10 +125,10 @@ export const SHOP_CART_QUERIES = {
     }
   `,
 
-  createCheckoutPaymentSession: `
-    mutation createCheckoutPaymentSession {
-      createCheckoutPaymentSession(input: {}) {
-        checkoutPaymentSession {
+  initiatePaymentCart: `
+    mutation initiatePaymentCart {
+      initiatePaymentCart(input: {}) {
+        cart {
           success
           cartId
           sessionId
@@ -141,10 +139,10 @@ export const SHOP_CART_QUERIES = {
     }
   `,
 
-  createCheckoutPaymentConfirmation: `
-    mutation createCheckoutPaymentConfirmation($sessionId: String) {
-      createCheckoutPaymentConfirmation(input: { sessionId: $sessionId }) {
-        checkoutPaymentConfirmation {
+  confirmPaymentCart: `
+    mutation confirmPaymentCart($sessionId: String) {
+      confirmPaymentCart(input: { sessionId: $sessionId }) {
+        cart {
           success
           cartId
           orderId
@@ -154,19 +152,20 @@ export const SHOP_CART_QUERIES = {
     }
   `,
 
-  createMutationCheckoutAddress: `
-    mutation createMutationCheckoutAddress($input: createMutationCheckoutAddressInput!) {
-      createMutationCheckoutAddress(input: $input) {
-        mutationCheckoutAddress {
+  saveAddressCart: `
+    mutation saveAddressCart($input: saveAddressCartInput!) {
+      saveAddressCart(input: $input) {
+        cart {
           id
         }
       }
     }
   `,
 
-  readCheckoutAddress: `
-    query readCheckoutAddress($id: ID!) {
-      readCheckoutAddress(id: $id) {
+  cartAddress: `
+    query cartAddress {
+      cartAddress {
+        id
         customerId
         billingFirstName
         billingLastName
@@ -184,10 +183,10 @@ export const SHOP_CART_QUERIES = {
     }
   `,
 
-  createCustomerAddressToken: `
-    mutation createCustomerAddressToken($input: createCustomerAddressTokenInput!) {
-      createCustomerAddressToken(input: $input) {
-        customerAddressToken {
+  createCustomerAddress: `
+    mutation createCustomerAddress($input: createCustomerAddressInput!) {
+      createCustomerAddress(input: $input) {
+        customerAddress {
           addressId
           firstName
           lastName
@@ -203,27 +202,37 @@ export const SHOP_CART_QUERIES = {
     }
   `,
 
-  readCustomerAddressToken: `
-    query readCustomerAddressToken($id: ID!) {
-      readCustomerAddressToken(id: $id) {
+  updateCustomerAddress: `
+    mutation updateCustomerAddress($input: updateCustomerAddressInput!) {
+      updateCustomerAddress(input: $input) {
+        customerAddress {
+          addressId
+          firstName
+          city
+        }
+      }
+    }
+  `,
+
+  customerAddress: `
+    query customerAddress($id: ID!) {
+      customerAddress(id: $id) {
         id
-        addressId
+        _id
         firstName
         lastName
-        address1
+        address
         city
         postcode
       }
     }
   `,
 
-  createDeleteCustomerAddressToken: `
-    mutation createDeleteCustomerAddressToken($id: ID!, $addressId: Int) {
-      createDeleteCustomerAddressToken(input: { id: $id, addressId: $addressId }) {
-        customerAddressToken {
-          addressId
-          firstName
-          city
+  deleteCustomerAddress: `
+    mutation deleteCustomerAddress($addressId: Int!) {
+      deleteCustomerAddress(input: { addressId: $addressId }) {
+        customerAddress {
+          id
         }
       }
     }

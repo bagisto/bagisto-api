@@ -30,11 +30,11 @@ class EnforceAdminApiAuth
      * The admin GraphQL mutations reachable without a token.
      */
     public const PUBLIC_GRAPHQL_MUTATIONS = [
-        'createAdminLogin',
-        'createAdminTwoFactorVerify',
-        'createAdminTokenRefresh',
-        'createAdminForgotPassword',
-        'createAdminResetPassword',
+        'createAdminApiSession',
+        'verifyTwoFactorAdminApiSession',
+        'refreshAdminApiSession',
+        'requestResetAdminPassword',
+        'resetAdminPassword',
     ];
 
     /**

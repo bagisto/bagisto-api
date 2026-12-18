@@ -68,7 +68,7 @@ class AdminCatalogProductMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminCatalogProductMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.product.mass-delete-success');
 

@@ -12,7 +12,7 @@ class AdminRmaStatusMassDeleteInput
      *
      * @var array<int,int>|null
      */
-    #[ApiProperty(description: 'RMA status ids')]
+    #[ApiProperty(description: 'RMA status ids.')]
     #[Groups(['mutation'])]
     public ?array $indices = null;
 

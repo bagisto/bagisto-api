@@ -1,32 +1,54 @@
 {
+    "addItemCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
+    },
+    "applyCouponCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
+    },
     "attribute": {
         "kind": "query",
-        "tag": "Attribute",
+        "tag": "Attributes",
         "resource": "Webkul\\BagistoApi\\Models\\Attribute"
     },
     "attributeOption": {
         "kind": "query",
-        "tag": "Attribute",
+        "tag": "Attributes",
         "resource": "Webkul\\BagistoApi\\Models\\AttributeOption"
     },
     "attributeOptions": {
         "kind": "query",
-        "tag": "Attribute",
+        "tag": "Attributes",
         "resource": "Webkul\\BagistoApi\\Models\\AttributeOption"
     },
     "attributeTranslation": {
         "kind": "query",
-        "tag": "AttributeTranslation",
+        "tag": "Attributes",
         "resource": "Webkul\\BagistoApi\\Models\\AttributeTranslation"
     },
     "attributeTranslations": {
         "kind": "query",
-        "tag": "AttributeTranslation",
+        "tag": "Attributes",
         "resource": "Webkul\\BagistoApi\\Models\\AttributeTranslation"
     },
     "attributes": {
         "kind": "query",
-        "tag": "Attribute",
+        "tag": "Attributes",
         "resource": "Webkul\\BagistoApi\\Models\\Attribute"
     },
     "bookingSlots": {
@@ -34,9 +56,14 @@
         "tag": "Product Types",
         "resource": "Webkul\\BagistoApi\\Models\\BookingSlot"
     },
+    "cancelCustomerOrder": {
+        "kind": "mutation",
+        "tag": "Customer Orders",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerOrder"
+    },
     "cancelCustomerReturn": {
         "kind": "mutation",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn",
         "example": {
             "order_id": 12,
@@ -50,6 +77,16 @@
             "agreement": true
         }
     },
+    "cart": {
+        "kind": "query",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart"
+    },
+    "cartAddress": {
+        "kind": "query",
+        "tag": "Checkout",
+        "resource": "Webkul\\BagistoApi\\Models\\CartAddress"
+    },
     "cartCrossSells": {
         "kind": "query",
         "tag": "Cart",
@@ -57,27 +94,27 @@
     },
     "categories": {
         "kind": "query",
-        "tag": "Category",
+        "tag": "Categories",
         "resource": "Webkul\\BagistoApi\\Models\\Category"
     },
     "category": {
         "kind": "query",
-        "tag": "Category",
+        "tag": "Categories",
         "resource": "Webkul\\BagistoApi\\Models\\Category"
     },
     "categoryAttributeFilters": {
         "kind": "query",
-        "tag": "Category",
+        "tag": "Categories",
         "resource": "Webkul\\BagistoApi\\Models\\Filter\\Attribute"
     },
     "channel": {
         "kind": "query",
-        "tag": "Channel",
+        "tag": "Channels",
         "resource": "Webkul\\BagistoApi\\Models\\Channel"
     },
     "channels": {
         "kind": "query",
-        "tag": "Channel",
+        "tag": "Channels",
         "resource": "Webkul\\BagistoApi\\Models\\Channel"
     },
     "checkoutMessage": {
@@ -87,7 +124,7 @@
     },
     "closeCustomerReturn": {
         "kind": "mutation",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn",
         "example": {
             "order_id": 12,
@@ -101,179 +138,71 @@
             "agreement": true
         }
     },
-    "collectionDefaultChannels": {
-        "kind": "query",
-        "tag": "DefaultChannel",
-        "resource": "Webkul\\BagistoApi\\Models\\DefaultChannel"
-    },
-    "collectionGetCheckoutAddresses": {
-        "kind": "query",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\GetCheckoutAddress"
-    },
-    "collectionPaymentMethods": {
-        "kind": "query",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\PaymentMethods"
-    },
-    "collectionShippingRates": {
-        "kind": "query",
-        "tag": "ShippingRates",
-        "resource": "Webkul\\BagistoApi\\Models\\ShippingRates"
-    },
     "compareAttributes": {
         "kind": "query",
-        "tag": "CompareItem",
+        "tag": "Compare Items",
         "resource": "Webkul\\BagistoApi\\Models\\CompareAttribute"
     },
     "compareItem": {
         "kind": "query",
-        "tag": "CompareItem",
+        "tag": "Compare Items",
         "resource": "Webkul\\BagistoApi\\Models\\CompareItem"
     },
     "compareItems": {
         "kind": "query",
-        "tag": "CompareItem",
+        "tag": "Compare Items",
         "resource": "Webkul\\BagistoApi\\Models\\CompareItem"
     },
-    "countries": {
-        "kind": "query",
-        "tag": "Country",
-        "resource": "Webkul\\BagistoApi\\Models\\Country"
+    "confirmCustomerVerification": {
+        "kind": "mutation",
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerVerification"
     },
-    "country": {
-        "kind": "query",
-        "tag": "Country",
-        "resource": "Webkul\\BagistoApi\\Models\\Country"
-    },
-    "countryState": {
-        "kind": "query",
-        "tag": "CountryState",
-        "resource": "Webkul\\BagistoApi\\Models\\CountryState"
-    },
-    "countryStates": {
-        "kind": "query",
-        "tag": "CountryState",
-        "resource": "Webkul\\BagistoApi\\Models\\CountryState"
-    },
-    "createAddProductInCart": {
+    "confirmPaymentCart": {
         "kind": "mutation",
         "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\AddProductInCart",
-        "example": {
-            "productId": 1,
-            "quantity": 1
-        }
-    },
-    "createAddUpdateCustomerAddress": {
-        "kind": "mutation",
-        "tag": "AddUpdateCustomerAddress",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddressAddUpdate"
-    },
-    "createApplyCoupon": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\ApplyCoupon",
-        "example": {
-            "couponCode": "DISCOUNT20"
-        }
-    },
-    "createCancelOrder": {
-        "kind": "mutation",
-        "tag": "Customer Order",
-        "resource": "Webkul\\BagistoApi\\Models\\CancelOrder",
-        "example": {
-            "orderId": 411
-        }
-    },
-    "createCartToken": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\CartToken",
-        "example": {
-            "createNew": true
-        }
-    },
-    "createCheckoutAddress": {
-        "kind": "mutation",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\CheckoutAddress",
-        "example": {
-            "billingFirstName": "John",
-            "billingLastName": "Doe",
-            "billingEmail": "john@example.com",
-            "billingCompanyName": "",
-            "billingVatId": "",
-            "billingAddress": "123 Main St",
-            "billingCity": "Los Angeles",
-            "billingCountry": "US",
-            "billingState": "CA",
-            "billingPostcode": "90001",
-            "billingPhoneNumber": "2125551234",
-            "useForShipping": true,
-            "shippingFirstName": "Jane",
-            "shippingLastName": "Doe",
-            "shippingEmail": "jane@example.com",
-            "shippingCompanyName": "",
-            "shippingAddress": "456 Oak Ave",
-            "shippingCity": "San Francisco",
-            "shippingCountry": "US",
-            "shippingState": "CA",
-            "shippingPostcode": "94102",
-            "shippingPhoneNumber": "4155559876"
-        }
-    },
-    "createCheckoutOrder": {
-        "kind": "mutation",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\CheckoutOrder"
-    },
-    "createCheckoutPaymentConfirmation": {
-        "kind": "mutation",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\CheckoutPaymentConfirmation",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
             "reference": "12"
         }
     },
-    "createCheckoutPaymentMethod": {
-        "kind": "mutation",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\CheckoutPaymentMethod",
-        "example": {
-            "paymentMethod": "moneytransfer"
-        }
+    "countries": {
+        "kind": "query",
+        "tag": "Countries",
+        "resource": "Webkul\\BagistoApi\\Models\\Country"
     },
-    "createCheckoutPaymentSession": {
-        "kind": "mutation",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\CheckoutPaymentSession"
+    "country": {
+        "kind": "query",
+        "tag": "Countries",
+        "resource": "Webkul\\BagistoApi\\Models\\Country"
     },
-    "createCheckoutShippingMethod": {
+    "countryState": {
+        "kind": "query",
+        "tag": "Countries",
+        "resource": "Webkul\\BagistoApi\\Models\\CountryState"
+    },
+    "countryStates": {
+        "kind": "query",
+        "tag": "Countries",
+        "resource": "Webkul\\BagistoApi\\Models\\CountryState"
+    },
+    "createCart": {
         "kind": "mutation",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\CheckoutShippingMethod",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
             "shippingMethod": "flatrate_flatrate"
         }
     },
     "createCompareItem": {
         "kind": "mutation",
-        "tag": "CompareItem",
+        "tag": "Compare Items",
         "resource": "Webkul\\BagistoApi\\Models\\CompareItem",
         "example": {
             "product_id": 1
-        }
-    },
-    "createContactUs": {
-        "kind": "mutation",
-        "tag": "ContactUs",
-        "resource": "Webkul\\BagistoApi\\Models\\ContactUs",
-        "example": {
-            "name": "John Doe",
-            "email": "john@example.com",
-            "contact": "1234567890",
-            "message": "Do you ship internationally?"
         }
     },
     "createCustomer": {
@@ -288,48 +217,28 @@
             "confirmPassword": "Password123!"
         }
     },
-    "createCustomerAddressToken": {
+    "createCustomerAddress": {
         "kind": "mutation",
-        "tag": "CustomerAddressToken",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddressToken"
-    },
-    "createCustomerLogin": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerLogin",
+        "tag": "Customer Addresses",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddress",
         "example": {
-            "email": "john@example.com",
-            "password": "Password123!",
-            "device_name": "iPhone 15",
-            "client_type": "mobile"
-        }
-    },
-    "createCustomerLogoutAll": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerLogoutAll"
-    },
-    "createCustomerProfileDelete": {
-        "kind": "mutation",
-        "tag": "Customer",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerProfileDelete",
-        "example": {
-            "password": "current-password"
-        }
-    },
-    "createCustomerProfileUpdate": {
-        "kind": "mutation",
-        "tag": "Customer",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerProfileUpdate",
-        "example": {
+            "company_name": "Acme Inc.",
             "first_name": "Api",
-            "last_name": "DocUpdated",
-            "phone": "9998887777"
+            "last_name": "Addr",
+            "vat_id": "GB123456789",
+            "address": "123 Main St",
+            "city": "New York",
+            "state": "NY",
+            "country": "US",
+            "postcode": "10001",
+            "phone": "1234567890",
+            "email": "api@example.com",
+            "default_address": true
         }
     },
     "createCustomerReturn": {
         "kind": "mutation",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn",
         "example": {
             "order_id": 12,
@@ -345,20 +254,17 @@
     },
     "createCustomerReturnMessage": {
         "kind": "mutation",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturnMessage",
         "example": {
             "return_id": 12,
             "message": "Photo of the damaged zipper attached."
         }
     },
-    "createCustomerTokenRefresh": {
+    "createCustomerSession": {
         "kind": "mutation",
         "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerTokenRefresh",
-        "example": {
-            "refresh_token": "88|7c1f4e2a9b..."
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerSession"
     },
     "createCustomizableOptionFile": {
         "kind": "mutation",
@@ -369,62 +275,23 @@
             "option_id": 11
         }
     },
-    "createDeleteAllCompareItems": {
-        "kind": "mutation",
-        "tag": "CompareItem",
-        "resource": "Webkul\\BagistoApi\\Models\\DeleteAllCompareItems"
-    },
-    "createDeleteAllWishlists": {
-        "kind": "mutation",
-        "tag": "Wishlist",
-        "resource": "Webkul\\BagistoApi\\Models\\DeleteAllWishlists"
-    },
-    "createDeleteCustomerAddress": {
-        "kind": "mutation",
-        "tag": "DeleteCustomerAddress",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddressDelete"
-    },
-    "createDeleteCustomerAddressToken": {
-        "kind": "mutation",
-        "tag": "CustomerAddressToken",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddressToken"
-    },
     "createDownloadableProductDownloadLink": {
         "kind": "mutation",
         "tag": "DownloadableProductDownloadLink",
         "resource": "Webkul\\BagistoApi\\Models\\DownloadableProductDownloadLink"
     },
-    "createEstimateShipping": {
-        "kind": "mutation",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\EstimateShipping",
-        "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
-        }
-    },
     "createEuWithdrawal": {
         "kind": "mutation",
-        "tag": "EU Withdrawal",
+        "tag": "EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Models\\EuWithdrawal",
         "example": {
             "order_id": 12,
             "reason_text": "Changed my mind."
         }
     },
-    "createForgotPassword": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\ForgotPassword",
-        "example": {
-            "email": "john@example.com"
-        }
-    },
     "createGdprRequest": {
         "kind": "mutation",
-        "tag": "GDPR Requests",
+        "tag": "GDPR",
         "resource": "Webkul\\BagistoApi\\Models\\GdprRequest",
         "example": {
             "type": "delete",
@@ -433,7 +300,7 @@
     },
     "createGuestEuWithdrawal": {
         "kind": "mutation",
-        "tag": "EU Withdrawal",
+        "tag": "EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Models\\GuestEuWithdrawal",
         "example": {
             "order_increment_id": "1000123",
@@ -449,40 +316,7 @@
             "image": "red-sneaker.jpg"
         }
     },
-    "createLogout": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerLogout"
-    },
-    "createMergeCart": {
-        "kind": "mutation",
-        "tag": "MergeCart",
-        "resource": "Webkul\\BagistoApi\\Models\\MergeCart",
-        "example": {
-            "guest_cart_token": "2f1c6f7e-5a0b-4c1e-9d0a-1b2c3d4e5f60"
-        }
-    },
-    "createMoveToWishlist": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\MoveToWishlist",
-        "example": {
-            "itemIds": [
-                1,
-                2
-            ],
-            "quantities": [
-                1,
-                2
-            ]
-        }
-    },
-    "createMutationCheckoutAddress": {
-        "kind": "mutation",
-        "tag": "MutationCheckoutAddress",
-        "resource": "Webkul\\BagistoApi\\Models\\MutationCheckoutAddress"
-    },
-    "createNewsletter": {
+    "createNewsletterSubscription": {
         "kind": "mutation",
         "tag": "Newsletter",
         "resource": "Webkul\\BagistoApi\\Models\\Newsletter",
@@ -490,14 +324,9 @@
             "customerEmail": "jane@example.com"
         }
     },
-    "createNewsletterUnsubscription": {
-        "kind": "mutation",
-        "tag": "NewsletterUnsubscription",
-        "resource": "Webkul\\BagistoApi\\Models\\NewsletterUnsubscription"
-    },
     "createProductReview": {
         "kind": "mutation",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductReview",
         "example": {
             "product_id": 1,
@@ -507,92 +336,10 @@
             "name": "John Doe"
         }
     },
-    "createReadCart": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\ReadCart"
-    },
-    "createRemoveCartItem": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\RemoveCartItem",
-        "example": {
-            "cartItemId": 1
-        }
-    },
-    "createRemoveCartItems": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\RemoveCartItems",
-        "example": {
-            "itemIds": [
-                1,
-                2
-            ]
-        }
-    },
-    "createRemoveCoupon": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\RemoveCoupon"
-    },
-    "createReorderOrder": {
-        "kind": "mutation",
-        "tag": "Customer Order",
-        "resource": "Webkul\\BagistoApi\\Models\\ReorderOrder",
-        "example": {
-            "orderId": 411
-        }
-    },
-    "createResendVerificationEmail": {
+    "createSocialCustomerSession": {
         "kind": "mutation",
         "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\ResendVerificationEmail",
-        "example": {
-            "email": "john@example.com"
-        }
-    },
-    "createResetPassword": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\ResetPassword",
-        "example": {
-            "token": "a1b2c3d4e5...",
-            "email": "john@example.com",
-            "password": "NewPassword123!",
-            "password_confirmation": "NewPassword123!"
-        }
-    },
-    "createSocialLogin": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\SocialLogin",
-        "example": {
-            "provider": "google",
-            "idToken": "eyJhbGciOi…"
-        }
-    },
-    "createUpdateCartItem": {
-        "kind": "mutation",
-        "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\UpdateCartItem",
-        "example": {
-            "cartItemId": 1,
-            "quantity": 3
-        }
-    },
-    "createVerifyAccount": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\VerifyAccount",
-        "example": {
-            "token": "64-char-token-here"
-        }
-    },
-    "createVerifyToken": {
-        "kind": "mutation",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\VerifyToken"
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerSession"
     },
     "createWishlist": {
         "kind": "mutation",
@@ -604,97 +351,102 @@
     },
     "currencies": {
         "kind": "query",
-        "tag": "Currency",
+        "tag": "Currencies",
         "resource": "Webkul\\BagistoApi\\Models\\Currency"
     },
     "currency": {
         "kind": "query",
-        "tag": "Currency",
+        "tag": "Currencies",
         "resource": "Webkul\\BagistoApi\\Models\\Currency"
-    },
-    "customer": {
-        "kind": "query",
-        "tag": "Customer Authentication",
-        "resource": "Webkul\\BagistoApi\\Models\\Customer"
     },
     "customerAddress": {
         "kind": "query",
-        "tag": "Customer Address",
+        "tag": "Customer Addresses",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddress"
+    },
+    "customerAddresses": {
+        "kind": "query",
+        "tag": "Customer Addresses",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerAddress"
     },
     "customerDownloadableProduct": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerDownloadableProduct"
     },
     "customerDownloadableProducts": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerDownloadableProduct"
     },
     "customerInvoice": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerInvoice"
     },
     "customerInvoices": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerInvoice"
     },
     "customerOrder": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerOrder"
     },
     "customerOrderShipment": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerOrderShipment"
     },
     "customerOrderShipmentItem": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerOrderShipmentItem"
     },
     "customerOrderShipmentItems": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerOrderShipmentItem"
     },
     "customerOrderShipments": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerOrderShipment"
     },
     "customerOrders": {
         "kind": "query",
-        "tag": "Customer Order",
+        "tag": "Customer Orders",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerOrder"
+    },
+    "customerProfile": {
+        "kind": "query",
+        "tag": "Customer Profile",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerProfile"
     },
     "customerReturn": {
         "kind": "query",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn"
     },
     "customerReturnMessages": {
         "kind": "query",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturnMessage"
     },
     "customerReturns": {
         "kind": "query",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn"
     },
     "customerReview": {
         "kind": "query",
-        "tag": "Customer Review",
+        "tag": "Customer Reviews",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReview"
     },
     "customerReviews": {
         "kind": "query",
-        "tag": "Customer Review",
+        "tag": "Customer Reviews",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReview"
     },
     "customerSessions": {
@@ -702,12 +454,70 @@
         "tag": "Customer Authentication",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerSession"
     },
-    "deleteCompareItem": {
+    "defaultChannel": {
+        "kind": "query",
+        "tag": "DefaultChannel",
+        "resource": "Webkul\\BagistoApi\\Models\\DefaultChannel"
+    },
+    "deleteAllCompareItem": {
         "kind": "mutation",
-        "tag": "CompareItem",
+        "tag": "Compare Items",
         "resource": "Webkul\\BagistoApi\\Models\\CompareItem",
         "example": {
             "product_id": 1
+        }
+    },
+    "deleteAllCustomerSession": {
+        "kind": "mutation",
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerSession"
+    },
+    "deleteAllWishlist": {
+        "kind": "mutation",
+        "tag": "Wishlist",
+        "resource": "Webkul\\BagistoApi\\Models\\Wishlist",
+        "example": {
+            "productId": 1
+        }
+    },
+    "deleteCompareItem": {
+        "kind": "mutation",
+        "tag": "Compare Items",
+        "resource": "Webkul\\BagistoApi\\Models\\CompareItem",
+        "example": {
+            "product_id": 1
+        }
+    },
+    "deleteCurrentCustomerSession": {
+        "kind": "mutation",
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerSession"
+    },
+    "deleteCustomerAddress": {
+        "kind": "mutation",
+        "tag": "Customer Addresses",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddress",
+        "example": {
+            "company_name": "Acme Inc.",
+            "first_name": "Api",
+            "last_name": "Addr",
+            "vat_id": "GB123456789",
+            "address": "123 Main St",
+            "city": "New York",
+            "state": "NY",
+            "country": "US",
+            "postcode": "10001",
+            "phone": "1234567890",
+            "email": "api@example.com",
+            "default_address": true
+        }
+    },
+    "deleteCustomerProfile": {
+        "kind": "mutation",
+        "tag": "Customer Profile",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerProfile",
+        "example": {
+            "password": "current-password"
         }
     },
     "deleteCustomerSession": {
@@ -717,7 +527,7 @@
     },
     "deleteGdprRequest": {
         "kind": "mutation",
-        "tag": "GDPR Requests",
+        "tag": "GDPR",
         "resource": "Webkul\\BagistoApi\\Models\\GdprRequest",
         "example": {
             "type": "delete",
@@ -726,7 +536,7 @@
     },
     "deleteProductReview": {
         "kind": "mutation",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductReview",
         "example": {
             "product_id": 1,
@@ -744,19 +554,30 @@
             "productId": 1
         }
     },
+    "estimateShippingCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
+    },
     "euWithdrawal": {
         "kind": "query",
-        "tag": "EU Withdrawal",
+        "tag": "EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Models\\EuWithdrawal"
     },
     "euWithdrawalStatus": {
         "kind": "query",
-        "tag": "EU Withdrawal",
+        "tag": "EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Models\\EuWithdrawalStatus"
     },
     "euWithdrawals": {
         "kind": "query",
-        "tag": "EU Withdrawal",
+        "tag": "EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Models\\EuWithdrawal"
     },
     "gdprData": {
@@ -771,81 +592,122 @@
     },
     "gdprRequest": {
         "kind": "query",
-        "tag": "GDPR Requests",
+        "tag": "GDPR",
         "resource": "Webkul\\BagistoApi\\Models\\GdprRequest"
     },
     "gdprRequests": {
         "kind": "query",
-        "tag": "GDPR Requests",
+        "tag": "GDPR",
         "resource": "Webkul\\BagistoApi\\Models\\GdprRequest"
     },
     "gdprStatus": {
         "kind": "query",
-        "tag": "GDPR Requests",
+        "tag": "GDPR",
         "resource": "Webkul\\BagistoApi\\Models\\GdprStatus"
-    },
-    "getCustomerAddresses": {
-        "kind": "query",
-        "tag": "GetCustomerAddresses",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddressGetAll"
     },
     "guestEuWithdrawalConfirmation": {
         "kind": "query",
-        "tag": "EU Withdrawal",
+        "tag": "EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Models\\GuestEuWithdrawalConfirmation"
+    },
+    "initiatePaymentCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "paymentMethod": "moneytransfer"
+        }
     },
     "locale": {
         "kind": "query",
-        "tag": "Locale",
+        "tag": "Locales",
         "resource": "Webkul\\BagistoApi\\Models\\Locale"
     },
     "locales": {
         "kind": "query",
-        "tag": "Locale",
+        "tag": "Locales",
         "resource": "Webkul\\BagistoApi\\Models\\Locale"
     },
-    "moveWishlistToCart": {
+    "mergeCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
+    },
+    "moveItemsToWishlistCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
+    },
+    "moveToCartWishlist": {
         "kind": "mutation",
         "tag": "Wishlist",
-        "resource": "Webkul\\BagistoApi\\Models\\MoveWishlistToCart",
+        "resource": "Webkul\\BagistoApi\\Models\\Wishlist",
         "example": {
-            "wishlistItemId": 202,
             "quantity": 1
         }
     },
     "page": {
         "kind": "query",
-        "tag": "CMS Page",
-        "resource": "Webkul\\BagistoApi\\Models\\Page"
-    },
-    "pageByUrlKeypages": {
-        "kind": "query",
-        "tag": "CMS Page",
+        "tag": "CMS Pages",
         "resource": "Webkul\\BagistoApi\\Models\\Page"
     },
     "pageTranslation": {
         "kind": "query",
-        "tag": "CMS Page Translation",
+        "tag": "CMS Pages",
         "resource": "Webkul\\BagistoApi\\Models\\PageTranslation"
     },
     "pageTranslations": {
         "kind": "query",
-        "tag": "CMS Page Translation",
+        "tag": "CMS Pages",
         "resource": "Webkul\\BagistoApi\\Models\\PageTranslation"
     },
     "pages": {
         "kind": "query",
-        "tag": "CMS Page",
+        "tag": "CMS Pages",
         "resource": "Webkul\\BagistoApi\\Models\\Page"
+    },
+    "paymentMethods": {
+        "kind": "query",
+        "tag": "Checkout",
+        "resource": "Webkul\\BagistoApi\\Models\\PaymentMethod"
+    },
+    "placeOrderCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "billingFirstName": "John",
+            "billingLastName": "Doe",
+            "billingEmail": "john@example.com",
+            "billingAddress": "123 Main St",
+            "billingCity": "New York",
+            "billingCountry": "US",
+            "billingState": "NY",
+            "billingPostcode": "10001",
+            "billingPhoneNumber": "1234567890",
+            "useForShipping": true
+        }
     },
     "product": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\Product"
     },
     "productAttributeFile": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductAttributeFile"
     },
     "productBundleOption": {
@@ -900,62 +762,75 @@
     },
     "productImages": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductImage"
     },
     "productReview": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductReview"
     },
     "productReviewTranslation": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductReviewTranslation"
     },
     "productReviews": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductReview"
     },
     "productVideos": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductVideo"
     },
     "products": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\Product"
     },
-    "readCheckoutAddress": {
-        "kind": "query",
-        "tag": "Checkout",
-        "resource": "Webkul\\BagistoApi\\Models\\CheckoutAddress"
-    },
-    "readCustomerAddressToken": {
-        "kind": "query",
-        "tag": "CustomerAddressToken",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddressToken"
-    },
-    "readCustomerProfile": {
-        "kind": "query",
-        "tag": "Customer",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerProfile"
-    },
-    "readGetCartToken": {
+    "refreshCustomerSession": {
         "kind": "mutation",
-        "tag": "GetCartToken",
-        "resource": "Webkul\\BagistoApi\\Models\\GetCartToken"
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerSession"
     },
-    "readGetCustomerAddress": {
-        "kind": "query",
-        "tag": "GetCustomerAddress",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddressGet"
+    "removeCouponCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
+    },
+    "removeItemCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
+    },
+    "removeItemsCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
+        }
     },
     "reopenCustomerReturn": {
         "kind": "mutation",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn",
         "example": {
             "order_id": 12,
@@ -969,38 +844,75 @@
             "agreement": true
         }
     },
+    "reorderCustomerOrder": {
+        "kind": "mutation",
+        "tag": "Customer Orders",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerOrder"
+    },
+    "requestResetCustomerPassword": {
+        "kind": "mutation",
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerPassword"
+    },
+    "resendCustomerVerification": {
+        "kind": "mutation",
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerVerification"
+    },
+    "resetCustomerPassword": {
+        "kind": "mutation",
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerPassword"
+    },
     "returnCustomFields": {
         "kind": "query",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\ReturnCustomField"
     },
     "returnReasons": {
         "kind": "query",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\ReturnReason"
     },
     "returnableItems": {
         "kind": "query",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\ReturnableItem"
     },
     "returnableOrders": {
         "kind": "query",
-        "tag": "Customer Return",
+        "tag": "Customer Returns",
         "resource": "Webkul\\BagistoApi\\Models\\ReturnableOrder"
     },
     "revokeGdprRequest": {
         "kind": "mutation",
-        "tag": "GDPR Requests",
+        "tag": "GDPR",
         "resource": "Webkul\\BagistoApi\\Models\\GdprRequest",
         "example": {
             "type": "delete",
             "message": "Please delete my personal data."
         }
     },
+    "saveAddressCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "billingFirstName": "John",
+            "billingLastName": "Doe",
+            "billingEmail": "john@example.com",
+            "billingAddress": "123 Main St",
+            "billingCity": "New York",
+            "billingCountry": "US",
+            "billingState": "NY",
+            "billingPostcode": "10001",
+            "billingPhoneNumber": "1234567890",
+            "useForShipping": true
+        }
+    },
     "searchRedirect": {
         "kind": "query",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\SearchRedirect"
     },
     "section": {
@@ -1013,9 +925,59 @@
         "tag": "Theme",
         "resource": "Webkul\\BagistoApi\\Models\\Section"
     },
+    "sendContactMessage": {
+        "kind": "mutation",
+        "tag": "Contact Us",
+        "resource": "Webkul\\BagistoApi\\Models\\ContactUs",
+        "example": {
+            "name": "John Doe",
+            "email": "john@example.com",
+            "contact": "1234567890",
+            "message": "Do you ship internationally?"
+        }
+    },
+    "setPaymentMethodCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "billingFirstName": "John",
+            "billingLastName": "Doe",
+            "billingEmail": "john@example.com",
+            "billingAddress": "123 Main St",
+            "billingCity": "New York",
+            "billingCountry": "US",
+            "billingState": "NY",
+            "billingPostcode": "10001",
+            "billingPhoneNumber": "1234567890",
+            "useForShipping": true
+        }
+    },
+    "setShippingMethodCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "billingFirstName": "John",
+            "billingLastName": "Doe",
+            "billingEmail": "john@example.com",
+            "billingAddress": "123 Main St",
+            "billingCity": "New York",
+            "billingCountry": "US",
+            "billingState": "NY",
+            "billingPostcode": "10001",
+            "billingPhoneNumber": "1234567890",
+            "useForShipping": true
+        }
+    },
+    "shippingRates": {
+        "kind": "query",
+        "tag": "Checkout",
+        "resource": "Webkul\\BagistoApi\\Models\\ShippingRate"
+    },
     "storeConfig": {
         "kind": "query",
-        "tag": "Store Config",
+        "tag": "Store Configuration",
         "resource": "Webkul\\BagistoApi\\Models\\StoreConfig"
     },
     "theme": {
@@ -1033,12 +995,47 @@
     },
     "treeCategories": {
         "kind": "query",
-        "tag": "Category",
+        "tag": "Categories",
         "resource": "Webkul\\BagistoApi\\Models\\Category"
+    },
+    "unsubscribeNewsletterSubscription": {
+        "kind": "mutation",
+        "tag": "Newsletter",
+        "resource": "Webkul\\BagistoApi\\Models\\Newsletter",
+        "example": {
+            "token": "unsubscribe-token"
+        }
+    },
+    "updateCustomerAddress": {
+        "kind": "mutation",
+        "tag": "Customer Addresses",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddress",
+        "example": {
+            "city": "Boston",
+            "phone": "5551112222"
+        }
+    },
+    "updateCustomerProfile": {
+        "kind": "mutation",
+        "tag": "Customer Profile",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerProfile",
+        "example": {
+            "firstName": "Api",
+            "lastName": "DocUpdated",
+            "phone": "9998887777"
+        }
+    },
+    "updateItemCart": {
+        "kind": "mutation",
+        "tag": "Cart",
+        "resource": "Webkul\\BagistoApi\\Models\\Cart",
+        "example": {
+            "quantity": 3
+        }
     },
     "updateProductReview": {
         "kind": "mutation",
-        "tag": "Product",
+        "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductReview",
         "example": {
             "product_id": 1,
@@ -1050,8 +1047,13 @@
     },
     "urlResolver": {
         "kind": "query",
-        "tag": "Catalog",
+        "tag": "URL Resolver",
         "resource": "Webkul\\BagistoApi\\Models\\UrlResolver"
+    },
+    "verifyCustomerSession": {
+        "kind": "mutation",
+        "tag": "Customer Authentication",
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerSession"
     },
     "wishlist": {
         "kind": "query",

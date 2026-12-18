@@ -22,7 +22,7 @@ use Webkul\BookingProduct\Models\BookingProduct as BaseBookingProduct;
         new Get(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get booking-type product configuration',
+                summary: 'Get Booking-Type Product Configuration',
                 description: 'Returns the booking-specific configuration with the type-specific slot data (`slots`) embedded inline — no dangling IRIs. The shape of `slots` varies by `type`: appointment / default / rental / table return a single config block; event returns `tickets[]`. To compute availability for a specific date use `/api/shop/booking-slots?id={booking_product_id}&date=YYYY-MM-DD`.',
                 responses: [
                     '200' => new Response(
@@ -77,9 +77,9 @@ use Webkul\BookingProduct\Models\BookingProduct as BaseBookingProduct;
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'BookingProduct',
-    uriTemplate: '/products/{productId}/booking-products',
+    uriTemplate: '/products/{product_id}/booking-products',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'booking_products',
             identifiers: ['id']
@@ -89,7 +89,7 @@ use Webkul\BookingProduct\Models\BookingProduct as BaseBookingProduct;
         new GetCollection(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List booking-product configurations for a product',
+                summary: 'List Booking-Product Configurations for a Product',
                 description: 'Booking-type only. Returns the booking-specific configuration row(s) for the given product. The `type` field on each row (default/appointment/rental/event/table) indicates which slot helper governs availability — use `/api/shop/booking-slots?id={id}&date=YYYY-MM-DD` to fetch slots.',
                 responses: [
                     '200' => new Response(

@@ -84,8 +84,8 @@ class VerifyStorefrontKey
     }
 
     /**
-     * Determine which API key type is required for a route
-     * Admin routes (`/api/admin/*`) authenticate purely via the.
+     * Determine which API key type a route requires, or null for admin routes,
+     * which authenticate with the `admin-api` Bearer token instead.
      *
      * @return string|null ApiKeyService::KEY_TYPE_* or null
      */
@@ -210,6 +210,7 @@ class VerifyStorefrontKey
      */
     protected function isTestKey(string $key): bool
     {
-        return str_starts_with($key, 'pk_test_') || $key === 'test-key';
+        return str_starts_with($key, 'pk_test_')
+            || $key === 'test-key';
     }
 }

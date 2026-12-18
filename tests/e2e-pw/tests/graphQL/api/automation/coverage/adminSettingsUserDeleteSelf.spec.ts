@@ -27,14 +27,14 @@ async function expectTokenAdminStillExists(request: APIRequestContext) {
   expect(resp.status()).toBe(200);
   const body = await resp.json();
   expect(body.errors).toBeUndefined();
-  expect(body.data?.readAdminProfile?.email).toBe(env.adminEmail);
+  expect(body.data?.adminAccount?.email).toBe(env.adminEmail);
 }
 
 test.describe('admin settings user delete self graphql', () => {
   test('should refuse to delete the calling admin when the password is wrong', async ({ request }) => {
     const body = await deleteSelf(request, { password: wrongPassword() });
 
-    expect(body.data?.createAdminSettingsUserDeleteSelf ?? null).toBeNull();
+    expect(body.data?.deleteAdminAccount ?? null).toBeNull();
     expect(body.errors?.[0]?.message).toBe(INCORRECT_PASSWORD_MESSAGE);
     await expectTokenAdminStillExists(request);
   });
@@ -42,7 +42,7 @@ test.describe('admin settings user delete self graphql', () => {
   test('should refuse to delete the calling admin without a password', async ({ request }) => {
     const body = await deleteSelf(request, {});
 
-    expect(body.data?.createAdminSettingsUserDeleteSelf ?? null).toBeNull();
+    expect(body.data?.deleteAdminAccount ?? null).toBeNull();
     expect(body.errors?.[0]?.message).toBe(PASSWORD_REQUIRED_MESSAGE);
     await expectTokenAdminStillExists(request);
   });
@@ -50,7 +50,7 @@ test.describe('admin settings user delete self graphql', () => {
   test('should refuse to delete the calling admin with an empty password', async ({ request }) => {
     const body = await deleteSelf(request, { password: '' });
 
-    expect(body.data?.createAdminSettingsUserDeleteSelf ?? null).toBeNull();
+    expect(body.data?.deleteAdminAccount ?? null).toBeNull();
     expect(body.errors?.[0]?.message).toBe(PASSWORD_REQUIRED_MESSAGE);
     await expectTokenAdminStillExists(request);
   });

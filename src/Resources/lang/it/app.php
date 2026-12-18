@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'È richiesto un token di autenticazione',
             'invalid-token' => 'Token di autenticazione non valido o scaduto',
             'unauthorized-access' => 'Accesso non autorizzato al carrello',
-            'authenticated-only' => 'Solo gli utenti autenticati possono recuperare i propri carrelli',
             'merge-requires-auth' => 'L\'unione del carrello ospite richiede l\'autenticazione',
             'unknown-operation' => 'Operazione sul carrello sconosciuta',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Questo metodo di pagamento non supporta la valuta del negozio. Valute supportate: :currencies.',
             'payment-method-mismatch' => 'Il metodo di pagamento non corrisponde a quello salvato nel carrello.',
             'payment-initiation-failed' => 'Impossibile avviare il pagamento. Riprovi o scelga un altro metodo di pagamento.',
-            'paypal-smart-button-payment-flow' => 'I pagamenti con PayPal Smart Button si avviano con checkout-payments/initiate e si confermano con checkout-payments/confirm, non si effettuano direttamente.',
+            'paypal-smart-button-payment-flow' => 'I pagamenti con PayPal Smart Button si avviano con cart/payments/initiate e si confermano con cart/payments/confirm, non si effettuano direttamente.',
             'payment-reference-not-found' => 'Nessun pagamento trovato per questo riferimento.',
             'payment-reference-required' => 'Invii il riferimento restituito all\'avvio del pagamento.',
             'payment-no-confirmation' => 'Il metodo di pagamento selezionato non richiede conferma.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'L\'array "order" è obbligatorio e non deve essere vuoto.',
                 'order-invalid' => 'Ogni voce in "order" deve essere un oggetto con id e position.',
                 'id-not-on-product' => 'L\'immagine :id non appartiene a questo prodotto.',
-                'graphql-upload-unsupported' => 'Il caricamento di immagini tramite GraphQL non è supportato. Usa POST /api/admin/catalog/products/{productId}/images con multipart/form-data.',
+                'graphql-upload-unsupported' => 'Il caricamento di immagini tramite GraphQL non è supportato. Usa POST /api/admin/catalog/products/{product_id}/images con multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'Non hai l\'autorizzazione per gestire i video dei prodotti.',
                 'upload-failed' => 'Impossibile caricare il video del prodotto.',
                 'delete-failed' => 'Impossibile eliminare il video del prodotto.',
-                'graphql-upload-unsupported' => 'Il caricamento di video tramite GraphQL non è supportato. Usa POST /api/admin/catalog/products/{productId}/videos con multipart/form-data.',
+                'graphql-upload-unsupported' => 'Il caricamento di video tramite GraphQL non è supportato. Usa POST /api/admin/catalog/products/{product_id}/videos con multipart/form-data.',
             ],
 
             'inventory' => [

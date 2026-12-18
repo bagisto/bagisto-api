@@ -17,7 +17,7 @@ class PermissionsTest extends AdminApiTestCase
 
         $query = <<<'GQL'
             query {
-              getAdminPermissions {
+              adminPermissions {
                 permissionType
                 permissions
               }
@@ -28,7 +28,7 @@ class PermissionsTest extends AdminApiTestCase
 
         $response->assertOk();
 
-        $data = $response->json('data.getAdminPermissions');
+        $data = $response->json('data.adminPermissions');
         expect($data)->not->toBeNull();
         expect($data['permissionType'])->toBe('all');
         expect($data['permissions'])->toBe(['*']);
@@ -49,13 +49,13 @@ class PermissionsTest extends AdminApiTestCase
         $admin = $this->createAdmin(['role_id' => $role->id]);
         $token = $this->adminAccessToken($admin);
 
-        $query = 'query { getAdminPermissions { permissionType permissions } }';
+        $query = 'query { adminPermissions { permissionType permissions } }';
 
         $response = $this->adminGraphQL($query, [], $admin, $token);
 
         $response->assertOk();
 
-        $data = $response->json('data.getAdminPermissions');
+        $data = $response->json('data.adminPermissions');
         expect($data['permissionType'])->toBe('custom');
         expect($data['permissions'])->toContain('catalog.products');
     }
@@ -65,8 +65,8 @@ class PermissionsTest extends AdminApiTestCase
      */
     public function test_permissions_query_requires_authentication(): void
     {
-        $response = $this->adminGraphQL('query { getAdminPermissions { permissionType } }');
+        $response = $this->adminGraphQL('query { adminPermissions { permissionType } }');
 
-        expect($response->json('data.getAdminPermissions') ?? null)->toBeNull();
+        expect($response->json('data.adminPermissions') ?? null)->toBeNull();
     }
 }

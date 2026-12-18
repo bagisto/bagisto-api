@@ -28,19 +28,19 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/customers/{customerId}/addresses',
+            uriTemplate: '/customers/{customer_id}/addresses',
             provider: AdminCustomerAddressProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: "Get a customer's saved addresses",
-                description: 'Every saved address of the customer, in the { data, meta } envelope. An unknown customer is a 404.',
+                summary: "Get a Customer's Saved Addresses",
+                description: 'Every saved address of the customer, in a `{ data, meta }` envelope. An unknown customer answers `404`.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: "The customer's addresses in the { data, meta } envelope.",
+                        description: "The customer's addresses in a `{ data, meta }` envelope.",
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -71,22 +71,22 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             ),
         ),
         new Get(
-            uriTemplate: '/customers/{customerId}/addresses/{id}',
+            uriTemplate: '/customers/{customer_id}/addresses/{id}',
             uriVariables: [
-                'customerId' => new Link(parameterName: 'customerId', fromClass: AdminCustomerAddress::class, identifiers: ['customer_id']),
+                'customer_id' => new Link(parameterName: 'customer_id', fromClass: AdminCustomerAddress::class, identifiers: ['customer_id']),
                 'id' => new Link(parameterName: 'id', fromClass: AdminCustomerAddress::class, identifiers: ['id']),
             ],
             provider: AdminCustomerAddressItemProvider::class,
             requirements: [
-                'customerId' => '\d+',
+                'customer_id' => '\d+',
                 'id' => '\d+',
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Address detail',
-                description: 'One saved address of the customer. The address must belong to `customerId`; an address of another customer, or an unknown ID, is a 404. Needs the `customers.addresses` permission.',
+                summary: 'Get a Customer Address',
+                description: 'One saved address of the customer. The address must belong to `customerId`; an address of another customer, or an unknown ID, answers `404`. Requires the `customers.addresses` permission.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                     new Model\Parameter('id', 'path', 'Address ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
@@ -111,19 +111,19 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/customers/{customerId}/addresses',
+            uriTemplate: '/customers/{customer_id}/addresses',
             uriVariables: [
-                'customerId' => new Link(parameterName: 'customerId', fromClass: AdminCustomerAddress::class, identifiers: ['id']),
+                'customer_id' => new Link(parameterName: 'customer_id', fromClass: AdminCustomerAddress::class, identifiers: ['id']),
             ],
             input: AdminCustomerAddressCreateInput::class,
             processor: AdminCustomerAddressProcessor::class,
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Create address for a customer',
-                description: 'Adds an address to the customer. `first_name`, `last_name`, `address`, `city`, `country`, `postcode` and `phone` are required; `default_address: true` makes it the default and unsets the previous one. An unknown customer is a 404.',
+                summary: 'Create Address for a Customer',
+                description: 'Adds an address to the customer. `first_name`, `last_name`, `address`, `city`, `country`, `postcode` and `phone` are required; `default_address: true` makes it the default and unsets the previous one. An unknown customer answers `404`.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -206,20 +206,20 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             ),
         ),
         new Put(
-            uriTemplate: '/customers/{customerId}/addresses/{id}',
+            uriTemplate: '/customers/{customer_id}/addresses/{id}',
             input: AdminCustomerAddressUpdateInput::class,
             provider: AdminCustomerAddressWriteProvider::class,
             processor: AdminCustomerAddressProcessor::class,
             requirements: [
-                'customerId' => '\d+',
+                'customer_id' => '\d+',
                 'id' => '\d+',
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Update address',
-                description: 'Partial update of a saved address: only the fields sent with a non-null value change. `address` may be a string or an array of lines, joined with new lines. Sending `default_address: true` makes it the customer\'s only default address. Needs the `customers.addresses.edit` permission.',
+                summary: 'Update Address',
+                description: 'Partial update of a saved address: only the fields sent with a non-null value change. `address` may be a string or an array of lines, joined with new lines. Sending `default_address: true` makes it the customer\'s only default address. Requires the `customers.addresses.edit` permission.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                     new Model\Parameter('id', 'path', 'Address ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
@@ -300,20 +300,20 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             ),
         ),
         new Delete(
-            uriTemplate: '/customers/{customerId}/addresses/{id}',
+            uriTemplate: '/customers/{customer_id}/addresses/{id}',
             provider: AdminCustomerAddressWriteProvider::class,
             processor: AdminCustomerAddressProcessor::class,
             requirements: [
-                'customerId' => '\d+',
+                'customer_id' => '\d+',
                 'id' => '\d+',
             ],
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Delete address',
-                description: 'Deletes a saved address of the customer and answers 200 with a message (not 204). Needs the `customers.addresses.delete` permission.',
+                summary: 'Delete Address',
+                description: 'Deletes a saved address of the customer and answers `200` with a message (not `204`). Requires the `customers.addresses.delete` permission.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                     new Model\Parameter('id', 'path', 'Address ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
@@ -331,11 +331,11 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/customers/{customerId}/addresses/{id}/set-default',
+            uriTemplate: '/customers/{customer_id}/addresses/{id}/set-default',
             provider: AdminCustomerAddressWriteProvider::class,
             processor: AdminCustomerAddressProcessor::class,
             requirements: [
-                'customerId' => '\d+',
+                'customer_id' => '\d+',
                 'id' => '\d+',
             ],
             status: 200,
@@ -343,10 +343,10 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             deserialize: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Set a customer address as the default',
-                description: 'Makes the address the customer\'s default and unsets every other default address; no body is needed. An address of another customer is a 403, and an unknown address a 404.',
+                summary: 'Set a Customer Address as the Default',
+                description: 'Makes the address the customer\'s default and unsets every other default address; no body is needed. An address of another customer answers `403`, and an unknown address a `404`.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                     new Model\Parameter('id', 'path', 'Address ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
@@ -387,7 +387,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             args: [
                 'customerId' => [
                     'type' => 'Int!',
-                    'description' => 'Customer ID',
+                    'description' => 'Customer ID.',
                 ],
             ],
         ),
@@ -403,25 +403,25 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerAddressWriteProvider;
             name: 'create',
             input: AdminCustomerAddressCreateInput::class,
             processor: AdminCustomerAddressProcessor::class,
-            description: 'Create customer address. Becomes createAdminCustomerAddress.',
+            description: 'Create customer address.',
         ),
         new Mutation(
             name: 'update',
             input: AdminCustomerAddressUpdateInput::class,
             processor: AdminCustomerAddressProcessor::class,
-            description: 'Update customer address. Becomes updateAdminCustomerAddress.',
+            description: 'Update customer address.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCustomerAddressUpdateInput::class,
             processor: AdminCustomerAddressProcessor::class,
-            description: 'Delete customer address. Becomes deleteAdminCustomerAddress.',
+            description: 'Delete customer address.',
         ),
         new Mutation(
             name: 'setDefault',
             input: AdminCustomerAddressUpdateInput::class,
             processor: AdminCustomerAddressProcessor::class,
-            description: 'Set a customer address as the default. Becomes setDefaultAdminCustomerAddress.',
+            description: 'Set a customer address as the default.',
         ),
     ]
 )]

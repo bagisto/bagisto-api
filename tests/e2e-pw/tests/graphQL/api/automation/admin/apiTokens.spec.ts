@@ -35,8 +35,8 @@ test.describe('admin api tokens graphql api', () => {
     const body = await response.json();
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    expect(body.data.readAdminProfile.email).toBe(env.adminEmail);
-    expect(body.data.readAdminProfile.tokenKind).toBe('api_token');
+    expect(body.data.adminAccount.email).toBe(env.adminEmail);
+    expect(body.data.adminAccount.tokenKind).toBe('api_token');
   });
 
   test('a token bound to another domain is refused', async ({ request }) => {

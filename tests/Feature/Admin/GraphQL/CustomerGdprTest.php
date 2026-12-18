@@ -156,9 +156,9 @@ class CustomerGdprTest extends AdminApiTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCustomerGdprProcessInput!) {
-              createAdminCustomerGdprProcess(input: $input) {
-                adminCustomerGdprProcess {
+            mutation($input: processAdminCustomerGdprRequestInput!) {
+              processAdminCustomerGdprRequest(input: $input) {
+                adminCustomerGdprRequest {
                   _id
                   requestId
                   customerId
@@ -178,7 +178,7 @@ class CustomerGdprTest extends AdminApiTestCase
         $resp->assertOk();
         expect($resp->json('errors'))->toBeNull();
 
-        $node = $resp->json('data.createAdminCustomerGdprProcess.adminCustomerGdprProcess');
+        $node = $resp->json('data.processAdminCustomerGdprRequest.adminCustomerGdprRequest');
         expect($node['requestId'])->not()->toBeNull();
         expect($node['customerId'])->not()->toBeNull();
         expect($node['customerDeleted'])->not()->toBeNull();
@@ -197,9 +197,9 @@ class CustomerGdprTest extends AdminApiTestCase
         $customer = $this->seedCustomer();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCustomerGdprDownloadDataInput!) {
-              createAdminCustomerGdprDownloadData(input: $input) {
-                adminCustomerGdprDownloadData {
+            mutation($input: downloadGdprDataAdminCustomerInput!) {
+              downloadGdprDataAdminCustomer(input: $input) {
+                adminCustomer {
                   _id
                   customerId
                   customerEmail
@@ -215,7 +215,7 @@ class CustomerGdprTest extends AdminApiTestCase
         $resp->assertOk();
         expect($resp->json('errors'))->toBeNull();
 
-        $node = $resp->json('data.createAdminCustomerGdprDownloadData.adminCustomerGdprDownloadData');
+        $node = $resp->json('data.downloadGdprDataAdminCustomer.adminCustomer');
         expect($node['customerId'])->not()->toBeNull();
         expect($node['customerEmail'])->not()->toBeNull();
         expect($node['generatedAt'])->not()->toBeNull();

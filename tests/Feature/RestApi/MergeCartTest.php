@@ -15,17 +15,17 @@ class MergeCartTest extends RestApiTestCase
     /**
      * The cart tokens url.
      */
-    private string $cartTokensUrl = '/api/shop/cart-tokens';
+    private string $cartTokensUrl = '/api/shop/cart';
 
     /**
      * The add product url.
      */
-    private string $addProductUrl = '/api/shop/add-product-in-cart';
+    private string $addProductUrl = '/api/shop/cart/items';
 
     /**
      * The merge cart url.
      */
-    private string $mergeCartUrl = '/api/shop/merge-carts';
+    private string $mergeCartUrl = '/api/shop/cart/merge';
 
     // ============================================================================
     // Tests
@@ -263,7 +263,7 @@ class MergeCartTest extends RestApiTestCase
 
         $tokenResponse = $this->publicPost($this->cartTokensUrl, ['createNew' => true]);
         $token = (string) ($tokenResponse->json('cartToken') ?? $tokenResponse->json('sessionToken'));
-        $this->assertNotEmpty($token, 'Guest cart token missing from the cart-tokens response.');
+        $this->assertNotEmpty($token, 'Guest cart token missing from the create cart response.');
 
         $addResponse = $this->postWithToken($this->addProductUrl, $token, [
             'productId' => $product->id,

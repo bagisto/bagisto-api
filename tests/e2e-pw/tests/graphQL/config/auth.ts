@@ -3,9 +3,9 @@ import { env } from './env';
 import { sendGraphQLRequest } from '../graphql/helpers/graphqlClient';
 
 const CUSTOMER_LOGIN = `
-  mutation createCustomerLogin($email: String!, $password: String!) {
-    createCustomerLogin(input: { email: $email, password: $password }) {
-      customerLogin {
+  mutation createCustomerSession($email: String!, $password: String!) {
+    createCustomerSession(input: { email: $email, password: $password }) {
+      customerSession {
         accessToken
         success
         message
@@ -29,8 +29,8 @@ const REGISTER_CUSTOMER = `
 
 const CREATE_CART_TOKEN = `
   mutation createCart {
-    createCartToken(input: {}) {
-      cartToken {
+    createCart(input: {}) {
+      cart {
         sessionToken
         cartToken
         isGuest
@@ -70,7 +70,7 @@ async function registerAndLoginCustomer(request: APIRequestContext): Promise<str
   expect(loginResponse.status()).toBe(200);
 
   const loginBody = await loginResponse.json();
-  const loginToken = loginBody.data?.createCustomerLogin?.customerLogin?.accessToken;
+  const loginToken = loginBody.data?.createCustomerSession?.customerSession?.accessToken;
   expect(loginToken, `failed to obtain customer token: ${JSON.stringify(registerBody)}`).toBeTruthy();
   return loginToken as string;
 }
@@ -90,8 +90,8 @@ export async function getGuestCartHeaders(
 
   const body = await response.json();
   const token =
-    body.data?.createCartToken?.cartToken?.sessionToken ??
-    body.data?.createCartToken?.cartToken?.cartToken;
+    body.data?.createCart?.cart?.sessionToken ??
+    body.data?.createCart?.cart?.cartToken;
 
   expect(token).toBeTruthy();
 

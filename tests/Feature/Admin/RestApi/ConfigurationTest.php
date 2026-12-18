@@ -185,7 +185,7 @@ class ConfigurationTest extends AdminApiTestCase
     public function test_values_returns_defaults_when_no_db_row(): void
     {
         $admin = $this->createAdmin();
-        DB::table('core_config')->where('code', 'like', 'sales.order_settings.%')->delete();
+        DB::table('core_config')->where('code', db_grammar()->caseInsensitiveLike(), 'sales.order_settings.%')->delete();
 
         $response = $this->adminGet($admin, '/api/admin/configuration?slug=sales.order_settings');
         $response->assertOk();

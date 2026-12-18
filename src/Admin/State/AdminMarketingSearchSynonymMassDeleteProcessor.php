@@ -63,7 +63,7 @@ class AdminMarketingSearchSynonymMassDeleteProcessor implements ProcessorInterfa
         }
 
         $result = new AdminMarketingSearchSynonymMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.marketing.search-synonym.mass-deleted');
 

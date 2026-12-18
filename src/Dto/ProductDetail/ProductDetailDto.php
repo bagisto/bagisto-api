@@ -120,12 +120,12 @@ class ProductDetailDto
     public ?string $base_image_url = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 
@@ -190,8 +190,8 @@ class ProductDetailDto
     public ?int $is_in_compare = null;
 
     /**
-     * Dynamic list of the product's attribute values, resolved from its attribute
-     * family (channel/locale-aware) — so any attribute (allow_rma, material, custom,.
+     * The product's attribute values from its family, channel- and locale-aware, so any attribute appears
+     * without a package change; each entry is { code, label, type, value }, on the detail only.
      *
      * @var array<int, array<string, mixed>>
      */

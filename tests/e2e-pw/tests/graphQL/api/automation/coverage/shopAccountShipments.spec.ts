@@ -20,7 +20,7 @@ async function loginToken(request: APIRequestContext, customer: E2eCustomerFixtu
   const body = await gql(request, Q.loginCustomer, { email: customer.email, password: customer.password });
   expect(body.errors).toBeUndefined();
 
-  const login = body.data.createCustomerLogin.customerLogin;
+  const login = body.data.createCustomerSession.customerSession;
   expect(login.success).toBe(true);
 
   return login.token;

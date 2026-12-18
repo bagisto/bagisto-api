@@ -19,9 +19,9 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
     operations: [
         new Get(
             openapi: new Operation(
-                tags: ['Locale'],
-                summary: 'Get a locale by ID',
-                description: 'Returns a single store locale. Public endpoint.',
+                tags: ['Locales'],
+                summary: 'Get a Locale by ID',
+                description: 'Returns a single store locale.',
                 responses: [
                     '200' => new Response(
                         description: 'The locale.',
@@ -47,9 +47,9 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
         new GetCollection(
             paginationClientItemsPerPage: true,
             openapi: new Operation(
-                tags: ['Locale'],
-                summary: 'List store locales',
-                description: 'Returns all active store locales. Public endpoint.',
+                tags: ['Locales'],
+                summary: 'List Store Locales',
+                description: 'Returns all active store locales.',
                 responses: [
                     '200' => new Response(
                         description: 'List of locales.',
@@ -86,11 +86,11 @@ use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One locale. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One locale. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Every locale set up in the store, ordered by ID; the current channel\'s locales are on the channel. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every locale set up in the store, ordered by ID; the current channel\'s locales are on the channel. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
     ]
 )

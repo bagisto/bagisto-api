@@ -32,7 +32,7 @@ async function expectTokenAdminStillExists(request: APIRequestContext) {
 test.describe('admin settings user delete self rest api', () => {
   test('should refuse to delete the calling admin when the password is wrong', async ({ request }) => {
     const resp = await sendAdminRequest(request, ADMIN_SETTINGS_COVERAGE.USERS_DELETE_SELF, {
-      method: 'POST',
+      method: 'DELETE',
       data: { password: wrongPassword() },
     });
 
@@ -43,7 +43,7 @@ test.describe('admin settings user delete self rest api', () => {
 
   test('should refuse to delete the calling admin without a password', async ({ request }) => {
     const resp = await sendAdminRequest(request, ADMIN_SETTINGS_COVERAGE.USERS_DELETE_SELF, {
-      method: 'POST',
+      method: 'DELETE',
       data: {},
     });
 
@@ -54,7 +54,7 @@ test.describe('admin settings user delete self rest api', () => {
 
   test('should refuse to delete the calling admin with an empty password', async ({ request }) => {
     const resp = await sendAdminRequest(request, ADMIN_SETTINGS_COVERAGE.USERS_DELETE_SELF, {
-      method: 'POST',
+      method: 'DELETE',
       data: { password: '' },
     });
 
@@ -65,7 +65,7 @@ test.describe('admin settings user delete self rest api', () => {
 
   test('should refuse delete self without an admin token', async ({ request }) => {
     const resp = await sendRestRequest(request, ADMIN_SETTINGS_COVERAGE.USERS_DELETE_SELF, {
-      method: 'POST',
+      method: 'DELETE',
       data: { password: wrongPassword() },
     });
 

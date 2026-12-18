@@ -13,7 +13,7 @@ import {
 test.describe.configure({ timeout: 60_000 });
 
 const UPLOAD_UNSUPPORTED_MESSAGE =
-  'Image upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{productId}/images with multipart/form-data.';
+  'Image upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{product_id}/images with multipart/form-data.';
 
 async function createSimpleProduct(request: APIRequestContext): Promise<{ id: string; _id: number }> {
   const resp = await sendAdminGraphQLRequest(request, ADMIN_PRODUCT_CREATE_MUTATION, {

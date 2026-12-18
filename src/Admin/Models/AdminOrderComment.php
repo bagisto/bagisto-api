@@ -21,34 +21,34 @@ use Webkul\BagistoApi\Admin\State\AdminOrderCommentProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/orders/{orderId}/comments',
+            uriTemplate: '/orders/{order_id}/comments',
             uriVariables: [
-                'orderId' => new Link(parameterName: 'orderId', fromClass: AdminOrderComment::class, identifiers: ['id']),
+                'order_id' => new Link(parameterName: 'order_id', fromClass: AdminOrderComment::class, identifiers: ['id']),
             ],
             provider: AdminOrderCommentProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'List comments on an order',
+                summary: 'List Comments on an Order',
                 description: 'Returns all comments newest-first in a `{ data, meta }` envelope.',
                 parameters: [
-                    new Model\Parameter('orderId', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('order_id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
             ),
         ),
         new Post(
-            uriTemplate: '/orders/{orderId}/comments',
+            uriTemplate: '/orders/{order_id}/comments',
             uriVariables: [
-                'orderId' => new Link(parameterName: 'orderId', fromClass: AdminOrderComment::class, identifiers: ['id']),
+                'order_id' => new Link(parameterName: 'order_id', fromClass: AdminOrderComment::class, identifiers: ['id']),
             ],
             input: AdminOrderCommentCreateInput::class,
             processor: AdminOrderCommentCreateProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Add a comment to an order',
+                summary: 'Add a Comment to an Order',
                 description: 'Persists an order comment. When `customerNotified=true` core listeners send the customer email.',
                 parameters: [
-                    new Model\Parameter('orderId', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('order_id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -110,13 +110,13 @@ class AdminOrderComment
     public ?bool $customer_notified = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

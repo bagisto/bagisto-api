@@ -145,7 +145,7 @@ class OrderDetailItem
     public array $downloadableLinks = [];
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $createdAt = null;
 }

@@ -128,6 +128,7 @@ trait ResolvesReturnCustomFields
             return $value === [];
         }
 
-        return $value === null || trim((string) $value) === '';
+        return $value === null
+            || trim((string) $value) === '';
     }
 }

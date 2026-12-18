@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Authenticatietoken is vereist',
             'invalid-token' => 'Ongeldig of verlopen authenticatietoken',
             'unauthorized-access' => 'Ongeautoriseerde toegang tot winkelwagen',
-            'authenticated-only' => 'Alleen geverifieerde gebruikers kunnen hun winkelwagen ophalen',
             'merge-requires-auth' => 'Samenvoegen van gastwinkelwagen vereist authenticatie',
             'unknown-operation' => 'Onbekende winkelwagenbewerking',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Deze betaalmethode ondersteunt de valuta van de winkel niet. Ondersteunde valuta: :currencies.',
             'payment-method-mismatch' => 'De betaalmethode komt niet overeen met de methode die in de winkelwagen is opgeslagen.',
             'payment-initiation-failed' => 'De betaling kon niet worden gestart. Probeer het opnieuw of kies een andere betaalmethode.',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button-betalingen worden gestart met checkout-payments/initiate en bevestigd met checkout-payments/confirm, niet direct geplaatst.',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button-betalingen worden gestart met cart/payments/initiate en bevestigd met cart/payments/confirm, niet direct geplaatst.',
             'payment-reference-not-found' => 'Er is geen betaling gevonden voor deze referentie.',
             'payment-reference-required' => 'Stuur de referentie die bij het starten van de betaling is teruggegeven.',
             'payment-no-confirmation' => 'De gekozen betaalmethode vereist geen bevestiging.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'De array "order" is vereist en mag niet leeg zijn.',
                 'order-invalid' => 'Elk item in "order" moet een object met id en position zijn.',
                 'id-not-on-product' => 'Afbeelding :id behoort niet tot dit product.',
-                'graphql-upload-unsupported' => 'Het uploaden van afbeeldingen via GraphQL wordt niet ondersteund. Gebruik POST /api/admin/catalog/products/{productId}/images met multipart/form-data.',
+                'graphql-upload-unsupported' => 'Het uploaden van afbeeldingen via GraphQL wordt niet ondersteund. Gebruik POST /api/admin/catalog/products/{product_id}/images met multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'U hebt geen toestemming om productvideo\'s te beheren.',
                 'upload-failed' => 'Uploaden van productvideo mislukt.',
                 'delete-failed' => 'Verwijderen van productvideo mislukt.',
-                'graphql-upload-unsupported' => 'Het uploaden van video\'s via GraphQL wordt niet ondersteund. Gebruik POST /api/admin/catalog/products/{productId}/videos met multipart/form-data.',
+                'graphql-upload-unsupported' => 'Het uploaden van video\'s via GraphQL wordt niet ondersteund. Gebruik POST /api/admin/catalog/products/{product_id}/videos met multipart/form-data.',
             ],
 
             'inventory' => [

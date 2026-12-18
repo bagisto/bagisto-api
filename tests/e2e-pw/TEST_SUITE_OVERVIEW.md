@@ -178,7 +178,7 @@ Behavior:
 |---|---|
 | `tests/graphQL/api/automation/downloadableProductDownloadLink.spec.ts` | `createDownloadableProductDownloadLink` refuses an anonymous caller and reports a purchased link that does not exist. |
 | `tests/restAPI/api/automation/customerDownloads.spec.ts` | `GET /api/shop/customer-downloadable-products/{id}/download` answers 401 without a customer token and 404 for a link that is not the customer's purchase. |
-| `tests/graphQL/api/automation/checkoutAddress.spec.ts` | `readCheckoutAddress` returns the billing address saved on the bearer token's customer cart, returns a guest cart with no address before one is saved, and refuses a call without a token. |
+| `tests/graphQL/api/automation/checkoutAddress.spec.ts` | `cartAddress` returns the billing address saved on the bearer token's customer cart, returns a guest cart with no address before one is saved, and refuses a call without a token. |
 | `tests/graphQL/api/automation/wishlist.spec.ts`, `tests/restAPI/api/automation/wishlist.spec.ts` | Wishlist add and toggle refuse an anonymous caller before the product is looked up (even for a product id that does not exist); an authenticated customer still gets "Product not found" and can add a product. |
 | `tests/graphQL/api/automation/bookingSlots.spec.ts` | Every `bookingSlots` entry has the id `/api/shop/booking-slots/{bookingProductId}-{date}-{slotId}`, unique within the response. Needs `BAGISTO_BOOKING_PRODUCT_ID` and a `BAGISTO_BOOKING_DATE` that has slots. |
 

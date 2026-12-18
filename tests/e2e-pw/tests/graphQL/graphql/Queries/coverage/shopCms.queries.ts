@@ -1,7 +1,7 @@
 export const SHOP_CMS_QUERIES = {
   pageByUrlKey: `
-    query pageByUrlKeypages($urlKey: String!) {
-      pageByUrlKeypages(urlKey: $urlKey) {
+    query pageByUrlKey($urlKey: String!) {
+      page(urlKey: $urlKey) {
         id
         _id
         layout
@@ -23,8 +23,8 @@ export const SHOP_CMS_QUERIES = {
   `,
 
   pageByUrlKeyWithoutArgument: `
-    query pageByUrlKeypages {
-      pageByUrlKeypages {
+    query pageWithoutArgument {
+      page {
         _id
       }
     }

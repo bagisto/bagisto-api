@@ -24,7 +24,7 @@ use Webkul\BagistoApi\Admin\State\AdminReportingOverviewProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Reporting: Overview'],
-                summary: 'Reporting — overview',
+                summary: 'Get the Reporting Overview',
                 description: 'Aggregate headline stats across sales/customers/products. Use `?type=` for the stat group; `?start=`, `?end=`, `?channel=` to bound the period.',
                 parameters: [
                     new Model\Parameter('type', 'query', 'Stat group: total-sales (default), total-orders, total-customers, top-selling-products-by-revenue.', false, schema: ['type' => 'string']),

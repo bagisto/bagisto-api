@@ -9,6 +9,6 @@ class DeleteGdprRequestInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'The ID of the GDPR data request to delete')]
+    #[ApiProperty(description: 'The ID of the GDPR data request to delete.')]
     public ?string $id = null;
 }

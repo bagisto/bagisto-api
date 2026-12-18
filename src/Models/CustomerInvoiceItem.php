@@ -48,7 +48,7 @@ class CustomerInvoiceItem extends Model
     ];
 
     /**
-     * toArray override to ensure all properties are included.
+     * Convert the invoice item to an array that includes every property.
      */
     public function toArray(): array
     {

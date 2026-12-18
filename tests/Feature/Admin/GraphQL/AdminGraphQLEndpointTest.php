@@ -21,7 +21,7 @@ class AdminGraphQLEndpointTest extends AdminApiTestCase
     /**
      * The query constant.
      */
-    private const QUERY = 'query { readAdminProfile { id email } }';
+    private const QUERY = 'query { adminAccount { id email } }';
 
     /**
      * Test admin graphql endpoint accepts valid admin bearer.
@@ -34,8 +34,8 @@ class AdminGraphQLEndpointTest extends AdminApiTestCase
         $response = $this->postJson(self::ADMIN_GQL, ['query' => self::QUERY], $headers);
 
         $response->assertOk();
-        expect($response->json('data.readAdminProfile.id'))->toContain((string) $admin->id);
-        expect($response->json('data.readAdminProfile.email'))->toBe($admin->email);
+        expect($response->json('data.adminAccount.id'))->toContain((string) $admin->id);
+        expect($response->json('data.adminAccount.email'))->toBe($admin->email);
     }
 
     /**
@@ -75,7 +75,7 @@ class AdminGraphQLEndpointTest extends AdminApiTestCase
             ->postJson(self::SHOP_GQL, ['query' => self::QUERY], $headers);
 
         $isUnauthorized = in_array($response->getStatusCode(), [400, 401, 403], true);
-        $hasAdminPayload = ! empty($response->json('data.readAdminProfile.id'));
+        $hasAdminPayload = ! empty($response->json('data.adminAccount.id'));
 
         expect($isUnauthorized || ! $hasAdminPayload)->toBeTrue(
             'Shop /api/graphql must not return admin data when called with only an admin Bearer.'

@@ -14,10 +14,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingUrlRewriteCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingUrlRewriteMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingUrlRewriteUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
 
@@ -33,7 +35,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Create a URL rewrite',
+                summary: 'Create a URL Rewrite',
                 description: 'Creates a URL rewrite. `entity_type` (product, category or cms_page), `request_path`, `target_path`, `redirect_type` (301 or 302) and an existing `locale` code are required.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -105,8 +107,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Update a URL rewrite',
-                description: 'Updates the URL rewrite; the fields are validated as on create. An unknown ID is a 404.',
+                summary: 'Update a URL Rewrite',
+                description: 'Updates the URL rewrite; the fields are validated as on create. An unknown ID answers `404`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -177,8 +179,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Delete a URL rewrite',
-                description: 'Deletes the URL rewrite. An unknown ID is a 404.',
+                summary: 'Delete a URL Rewrite',
+                description: 'Deletes the URL rewrite. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'URL rewrite deleted.',
@@ -200,8 +202,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
             provider: AdminMarketingUrlRewriteItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'URL rewrite detail',
-                description: 'One URL rewrite by ID with its entity type, paths, redirect type and locale. An unknown ID is a 404.',
+                summary: 'Get a URL Rewrite',
+                description: 'One URL rewrite by ID with its entity type, paths, redirect type and locale. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Single URL rewrite.',
@@ -230,7 +232,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'List URL rewrites',
+                summary: 'List URL Rewrites',
                 description: 'Filters: entity_type, request_path (LIKE), redirect_type, locale. Sort: id (default desc), entity_type, locale, redirect_type.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -256,7 +258,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope.',
+                        description: 'Paginated list in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -301,7 +303,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin URL rewrites listing (cursor pagination).',
+            description: 'Lists the URL rewrites with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingUrlRewriteItemProvider::class,
@@ -311,19 +313,30 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingUrlRewriteWriteProvider;
             name: 'create',
             input: AdminMarketingUrlRewriteCreateInput::class,
             processor: AdminMarketingUrlRewriteProcessor::class,
-            description: 'Create a URL rewrite. Becomes createAdminMarketingUrlRewrite.',
+            description: 'Create a URL rewrite.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingUrlRewriteUpdateInput::class,
             processor: AdminMarketingUrlRewriteProcessor::class,
-            description: 'Update a URL rewrite. Becomes updateAdminMarketingUrlRewrite.',
+            description: 'Update a URL rewrite.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingUrlRewriteUpdateInput::class,
             processor: AdminMarketingUrlRewriteProcessor::class,
-            description: 'Delete a URL rewrite. Becomes deleteAdminMarketingUrlRewrite.',
+            description: 'Delete a URL rewrite.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of URL rewrite IDs to delete.'],
+            ],
+            input: AdminMarketingUrlRewriteMassDeleteInput::class,
+            output: AdminMarketingUrlRewriteMassDelete::class,
+            read: false,
+            processor: AdminMarketingUrlRewriteMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of URL rewrites.',
         ),
     ],
 )]
@@ -368,13 +381,13 @@ class AdminMarketingUrlRewrite
     public ?string $locale = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

@@ -187,7 +187,7 @@ test.describe('admin auth rest api', () => {
     expect(list.status()).toBe(200);
     expect((await list.json()).data.map((row: any) => row.id)).toContain(session.sessionId);
 
-    const revoke = await sendAdminRequest(request, ADMIN_AUTH.USER_REVOKE_SESSIONS(admin!.id), { method: 'POST' });
+    const revoke = await sendAdminRequest(request, ADMIN_AUTH.USER_REVOKE_SESSIONS(admin!.id), { method: 'DELETE' });
 
     expect(revoke.status()).toBe(200);
     expect((await withBearer(request, session.accessToken, ADMIN_AUTH.PROFILE)).status()).toBe(401);

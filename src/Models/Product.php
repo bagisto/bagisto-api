@@ -37,9 +37,9 @@ use Webkul\Product\Models\Product as BaseProduct;
                 'allow_extra_attributes' => true,
             ],
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'Get a single product by ID with all relations embedded',
-                description: 'Returns one product with every relation (categories, channels, images, videos, variants, bundle/grouped/downloadable options, customizable options, related/up-sell/cross-sell products) embedded inline. Public endpoint.',
+                tags: ['Products'],
+                summary: 'Get a Single Product by ID with All Relations Embedded',
+                description: 'Returns one product with every relation (categories, channels, images, videos, variants, bundle/grouped/downloadable options, customizable options, related/up-sell/cross-sell products) embedded inline.',
                 responses: [
                     '200' => new Response(
                         description: 'The product with all relations embedded inline.',
@@ -83,7 +83,7 @@ use Webkul\Product\Models\Product as BaseProduct;
                                     ],
 
                                     'channels' => ['/api/shop/channels/1'],
-                                    'attributeFamily' => '/api/shop/attribute_families/1',
+                                    'attributeFamily' => '/api/shop/attribute-families/1',
 
                                     'images' => [
                                         [
@@ -125,9 +125,9 @@ use Webkul\Product\Models\Product as BaseProduct;
                 'skip_null_values' => false,
             ],
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List products with search, filter, sort, and pagination',
-                description: 'Mirrors the GraphQL products query. Any query param outside the reserved set (query, sort, order, page, per_page, locale, channel, filter) is treated as a filterable attribute — so new attributes like material, pattern, etc. work automatically without schema changes.',
+                tags: ['Products'],
+                summary: 'List Products with Search, Filters, Sorting and Pagination',
+                description: 'The REST form of the GraphQL `products` query. Any query param outside the reserved set (query, sort, order, page, per_page, locale, channel, filter) is treated as a filterable attribute — so new attributes like material, pattern, etc. work automatically without schema changes.',
                 parameters: [
                     new Parameter(
                         name: 'query',
@@ -201,7 +201,7 @@ use Webkul\Product\Models\Product as BaseProduct;
                     new Parameter(
                         name: 'price',
                         in: 'query',
-                        description: 'Compound price range — from,to (e.g. 10,200). Alternative to price_from + price_to.',
+                        description: 'Compound price range — from,to (e.g. 10,`200`). Alternative to price_from + price_to.',
                         required: false,
                         schema: [
                             'type' => 'string',
@@ -300,16 +300,16 @@ use Webkul\Product\Models\Product as BaseProduct;
 
                 'locale' => [
                     'type' => 'String',
-                    'description' => 'Locale code for localized data (e.g. "en", "fr")',
+                    'description' => 'Locale code for localized data (e.g. "en", "fr").',
                 ],
 
                 'channel' => [
                     'type' => 'String',
-                    'description' => 'Channel code (e.g. "default")',
+                    'description' => 'Channel code (e.g. "default").',
                 ],
             ],
             resolver: SingleProductBagistoApiResolver::class,
-            description: 'One product visible in the storefront, found by `id` (IRI or numeric ID), `sku` or `urlKey`, checked in that order; sending none is an error and a product that is disabled or not visible in the channel is not found. `locale` and `channel` (codes) choose the language and channel the values are read in. Needs the X-STOREFRONT-KEY header.',
+            description: 'One product visible in the storefront, found by `id` (IRI or numeric ID), `sku` or `urlKey`, checked in that order; sending none is an error and a product that is disabled or not visible in the channel is not found. `locale` and `channel` (codes) choose the language and channel the values are read in.',
         ),
     ]
 )]
@@ -322,11 +322,11 @@ use Webkul\Product\Models\Product as BaseProduct;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One product visible in the storefront of the current channel. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One product visible in the storefront of the current channel. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: ProductGraphQLProvider::class,
-            description: 'Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page.',
             args: [
                 'sortKey' => [
                     'type' => 'String',
@@ -335,47 +335,47 @@ use Webkul\Product\Models\Product as BaseProduct;
 
                 'reverse' => [
                     'type' => 'Boolean',
-                    'description' => 'Reverse the sort order (true = descending, false = ascending)',
+                    'description' => 'Reverse the sort order (true = descending, false = ascending).',
                 ],
 
                 'query' => [
                     'type' => 'String',
-                    'description' => 'Search query to filter products by SKU or name',
+                    'description' => 'Search query to filter products by SKU or name.',
                 ],
 
                 'filter' => [
                     'type' => 'String',
-                    'description' => 'JSON filter object containing attribute filters (type, sku, category_id, price, color, name, etc.). Example: {"type":"configurable","sku":"ABC123"}',
+                    'description' => 'JSON filter object containing attribute filters (type, sku, category_id, price, color, name, etc.). For example, `{"type":"configurable","sku":"ABC123"}`.',
                 ],
 
                 'first' => [
                     'type' => 'Int',
-                    'description' => 'Limit the number of products returned',
+                    'description' => 'Limit the number of products returned.',
                 ],
 
                 'after' => [
                     'type' => 'String',
-                    'description' => 'Relay cursor for forward pagination',
+                    'description' => 'Relay cursor for forward pagination.',
                 ],
 
                 'before' => [
                     'type' => 'String',
-                    'description' => 'Relay cursor for backward pagination',
+                    'description' => 'Relay cursor for backward pagination.',
                 ],
 
                 'last' => [
                     'type' => 'Int',
-                    'description' => 'Return the last N items (used with before cursor)',
+                    'description' => 'Return the last N items (used with before cursor).',
                 ],
 
                 'locale' => [
                     'type' => 'String',
-                    'description' => 'Fetch data products by locale',
+                    'description' => 'Fetch data products by locale.',
                 ],
 
                 'channel' => [
                     'type' => 'String',
-                    'description' => 'Fetch data products by channel',
+                    'description' => 'Fetch data products by channel.',
                 ],
             ]
         ),
@@ -384,9 +384,9 @@ use Webkul\Product\Models\Product as BaseProduct;
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'Product',
-    uriTemplate: '/products/{productId}/variants',
+    uriTemplate: '/products/{product_id}/variants',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'variants',
             identifiers: ['id']
@@ -397,11 +397,11 @@ use Webkul\Product\Models\Product as BaseProduct;
             normalizationContext: ['groups' => ['product:list']],
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List variants of a configurable product',
+                summary: 'List Variants of a Configurable Product',
                 description: 'Configurable-type only. Returns the child product variants of the given configurable product. Each variant is a Product with the same card-level fields as the list endpoint.',
                 responses: [
                     '200' => new Response(
-                        description: 'List of product variants',
+                        description: 'List of product variants.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

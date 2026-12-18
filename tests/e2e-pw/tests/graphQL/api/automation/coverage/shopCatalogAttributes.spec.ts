@@ -99,7 +99,7 @@ test.describe('shop attribute translations graphql', () => {
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
     expect(body.data.attributeTranslation).toEqual(listed);
 
-    const rest = await sendRestRequest(request, `/api/shop/attribute_translations/${listed._id}`);
+    const rest = await sendRestRequest(request, `/api/shop/attribute-translations/${listed._id}`);
     expect(rest.status()).toBe(200);
     const restBody = await rest.json();
     expect(Number(restBody.attributeId)).toBe(listed.attributeId);
@@ -109,7 +109,7 @@ test.describe('shop attribute translations graphql', () => {
 
   test('should report an error for an attribute translation that does not exist', async ({ request }) => {
     const body = await shopQuery(request, SHOP_CATALOG_QUERIES.attributeTranslation, {
-      id: '/api/shop/attribute_translations/999999999',
+      id: '/api/shop/attribute-translations/999999999',
     });
 
     expect(graphQLErrorMessages(body).length).toBeGreaterThan(0);
@@ -253,7 +253,7 @@ test.describe('shop product attribute file graphql', () => {
 test.describe('shop catalog attributes graphql without a storefront key', () => {
   const operations = [
     { label: 'the attribute translation connection', query: SHOP_CATALOG_QUERIES.attributeTranslations, variables: { first: 1 } },
-    { label: 'a single attribute translation', query: SHOP_CATALOG_QUERIES.attributeTranslation, variables: { id: '/api/shop/attribute_translations/1' } },
+    { label: 'a single attribute translation', query: SHOP_CATALOG_QUERIES.attributeTranslation, variables: { id: '/api/shop/attribute-translations/1' } },
     { label: 'the category attribute filters', query: SHOP_CATALOG_QUERIES.categoryAttributeFilters, variables: { first: 1 } },
     { label: 'the active theme', query: SHOP_CATALOG_QUERIES.theme, variables: {} },
     { label: 'a product attribute file', query: SHOP_CATALOG_QUERIES.productAttributeFile, variables: { productId: 1, attributeId: 1 } },

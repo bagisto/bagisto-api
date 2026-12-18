@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
@@ -17,7 +16,7 @@ use Webkul\BagistoApi\State\SocialLoginProcessor;
     shortName: 'SocialLogin',
     operations: [
         new Post(
-            uriTemplate: '/customers/social-login',
+            uriTemplate: '/customer/social-login',
             description: 'Sign in (or sign up) with a Google, Facebook or LinkedIn token the client already holds.',
             input: SocialLoginInput::class,
             output: self::class,
@@ -28,7 +27,7 @@ use Webkul\BagistoApi\State\SocialLoginProcessor;
             ],
             openapi: new Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Social login',
+                summary: 'Log In with a Social Account',
                 description: 'Verify a provider token the app/web already obtained (Google Identity Services or a native SDK — no redirect), then sign the customer in, creating and linking the account on first sight. Returns a Bearer `token` for subsequent calls. Providers: `google`, `facebook`, `linkedin`.',
                 requestBody: new RequestBody(
                     description: 'A provider and one of idToken / accessToken.',
@@ -73,13 +72,12 @@ use Webkul\BagistoApi\State\SocialLoginProcessor;
                 ),
                 responses: [
                     '201' => new Response(
-                        description: 'Signed in. Store `token` as the Bearer token. `isNewCustomer` marks a first-time sign-up.',
+                        description: 'Signed in. Store `token` as the bearer token. `isNewCustomer` marks a first-time sign-up.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
                                     'id' => 1782,
                                     'token' => '1550|1LMsQ6…',
-                                    'apiToken' => 'rjTLsuOs…',
                                     'firstName' => 'Nadia',
                                     'lastName' => 'Rahman',
                                     'email' => 'nadia@example.com',
@@ -96,18 +94,7 @@ use Webkul\BagistoApi\State\SocialLoginProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: SocialLoginInput::class,
-            output: self::class,
-            processor: SocialLoginProcessor::class,
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class SocialLogin extends CustomerAuthTokenResponse
 {
@@ -128,12 +115,6 @@ class SocialLogin extends CustomerAuthTokenResponse
      */
     #[ApiProperty(writable: false, readable: true)]
     public ?string $token = null;
-
-    /**
-     * The api token.
-     */
-    #[ApiProperty(writable: false, readable: true)]
-    public ?string $api_token = null;
 
     /**
      * The first name.

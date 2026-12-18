@@ -244,7 +244,7 @@ class ProductStorefrontVisibilityTest extends GraphQLTestCase
     }
 
     /**
-     * Variant of.
+     * Create a variant of the given product that is not visible individually.
      */
     private function variantOf(Product $parent): Product
     {

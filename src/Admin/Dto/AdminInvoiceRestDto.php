@@ -276,19 +276,19 @@ class AdminInvoiceRestDto
     public ?int $reminders = null;
 
     /**
-     * The next reminder at.
+     * When the next payment reminder is due.
      */
     #[ApiProperty(writable: false)]
     public ?string $next_reminder_at = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

@@ -24,9 +24,9 @@ use Webkul\Product\Models\ProductReview;
             uriTemplate: '/customer-reviews',
             provider: CustomerReviewProvider::class,
             openapi: new Operation(
-                tags: ['Customer Review'],
-                summary: 'List reviews submitted by the authenticated customer',
-                description: 'Returns every review written by the authenticated customer (all statuses). Each row embeds the reviewed `product` and `customer` as IRIs. Requires a customer Bearer token.',
+                tags: ['Customer Reviews'],
+                summary: 'List Reviews Submitted by the Authenticated Customer',
+                description: 'Returns every review written by the authenticated customer (all statuses). Each row embeds the reviewed `product` and `customer` as IRIs.',
                 responses: [
                     '200' => new Response(
                         description: 'List of the customer\'s reviews.',
@@ -56,9 +56,9 @@ use Webkul\Product\Models\ProductReview;
             uriTemplate: '/customer-reviews/{id}',
             provider: CustomerReviewProvider::class,
             openapi: new Operation(
-                tags: ['Customer Review'],
-                summary: 'Get a single review by ID (customer-scoped)',
-                description: 'Returns one review owned by the authenticated customer. Returns 404 if the review does not belong to the caller. Requires a customer Bearer token.',
+                tags: ['Customer Reviews'],
+                summary: 'Get One of the Customer\'s Reviews',
+                description: 'Returns one review owned by the authenticated customer. Answers `404` if the review does not belong to the caller.',
                 responses: [
                     '200' => new Response(
                         description: 'The requested review.',
@@ -87,41 +87,41 @@ use Webkul\Product\Models\ProductReview;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One review written by the authenticated customer, whatever its status; another customer\'s review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One review written by the authenticated customer, whatever its status; another customer\'s review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerReviewProvider::class,
-            description: 'Reviews written by the authenticated customer, newest first. Filters: `status` (pending, approved or disapproved) and `rating`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'Reviews written by the authenticated customer, newest first. Filters: `status` (pending, approved or disapproved) and `rating`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             paginationType: 'cursor',
             args: [
                 'status' => [
                     'type' => 'String',
-                    'description' => 'Filter reviews by status (pending, approved, rejected)',
+                    'description' => 'Filter reviews by status (pending, approved, rejected).',
                 ],
 
                 'rating' => [
                     'type' => 'Int',
-                    'description' => 'Filter reviews by rating (1-5 stars)',
+                    'description' => 'Filter reviews by rating (1-5 stars).',
                 ],
 
                 'first' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the start',
+                    'description' => 'Number of items to return from the start.',
                 ],
 
                 'last' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the end',
+                    'description' => 'Number of items to return from the end.',
                 ],
 
                 'after' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination after',
+                    'description' => 'Cursor to start pagination after.',
                 ],
 
                 'before' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination before',
+                    'description' => 'Cursor to start pagination before.',
                 ],
             ],
         ),
@@ -181,7 +181,7 @@ class CustomerReview extends ProductReview
     /**
      * Product relationship for API.
      */
-    #[ApiProperty(writable: false, description: 'Reviewed product')]
+    #[ApiProperty(writable: false, description: 'Reviewed product.')]
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'product_id');
@@ -190,7 +190,7 @@ class CustomerReview extends ProductReview
     /**
      * Customer relationship for API.
      */
-    #[ApiProperty(writable: false, description: 'Customer who wrote the review')]
+    #[ApiProperty(writable: false, description: 'Customer who wrote the review.')]
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class, 'customer_id');

@@ -27,14 +27,14 @@ class AdminAuthTest extends AdminApiTestCase
     /**
      * The profile query, used to prove a token works.
      */
-    protected const PROFILE = 'query { readAdminProfile { id email tokenKind tokenId } }';
+    protected const PROFILE = 'query { adminAccount { id email tokenKind tokenId } }';
 
     // ========================================================================
     // Login
     // ========================================================================
 
     /**
-     * Test createAdminLogin is reachable without a token and returns a token pair.
+     * Test createAdminApiSession is reachable without a token and returns a token pair.
      */
     public function test_login_returns_a_token_pair_without_a_token(): void
     {
@@ -44,7 +44,7 @@ class AdminAuthTest extends AdminApiTestCase
 
         $response->assertOk();
 
-        $login = $response->json('data.createAdminLogin.adminLogin');
+        $login = $response->json('data.createAdminApiSession.adminApiSession');
 
         $this->assertIsArray($login, 'login failed: '.$response->getContent());
         $this->assertSame('Bearer', $login['tokenType']);
@@ -55,7 +55,7 @@ class AdminAuthTest extends AdminApiTestCase
         $this->assertSame((int) $admin->id, $login['admin']['id']);
         $this->assertMatchesRegularExpression('/^\d+\|[0-9a-f]{64}$/', $login['refreshToken']);
 
-        $profile = $this->adminEndpointGraphQL(self::PROFILE, [], $login['accessToken'])->json('data.readAdminProfile');
+        $profile = $this->adminEndpointGraphQL(self::PROFILE, [], $login['accessToken'])->json('data.adminAccount');
 
         $this->assertSame($admin->email, $profile['email']);
         $this->assertSame('session', $profile['tokenKind']);
@@ -69,14 +69,14 @@ class AdminAuthTest extends AdminApiTestCase
     {
         $admin = $this->createAdmin();
 
-        $graphQlToken = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin.accessToken');
+        $graphQlToken = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession.accessToken');
         $restToken = $this->postJson('/api/admin/auth/login', [
             'email' => $admin->email,
             'password' => $this->adminPassword,
         ])->json('accessToken');
 
-        $this->withBearer('GET', '/api/admin/get', $graphQlToken)->assertOk();
-        $this->assertSame($admin->email, $this->adminEndpointGraphQL(self::PROFILE, [], $restToken)->json('data.readAdminProfile.email'));
+        $this->withBearer('GET', '/api/admin/account', $graphQlToken)->assertOk();
+        $this->assertSame($admin->email, $this->adminEndpointGraphQL(self::PROFILE, [], $restToken)->json('data.adminAccount.email'));
     }
 
     /**
@@ -86,8 +86,8 @@ class AdminAuthTest extends AdminApiTestCase
     {
         $admin = $this->createAdmin();
 
-        $pos = $this->login($admin->email, $this->adminPassword, null, 'pos')->json('data.createAdminLogin.adminLogin.session.id');
-        $none = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin.session.id');
+        $pos = $this->login($admin->email, $this->adminPassword, null, 'pos')->json('data.createAdminApiSession.adminApiSession.session.id');
+        $none = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession.session.id');
 
         $this->assertSame('pos', AdminApiSession::query()->find($pos)->client_type);
         $this->assertSame('other', AdminApiSession::query()->find($none)->client_type);
@@ -106,7 +106,7 @@ class AdminAuthTest extends AdminApiTestCase
         $this->assertSame('invalid_credentials', $wrongPassword->json('errors.0.extensions.code'));
         $this->assertSame('invalid_credentials', $unknownEmail->json('errors.0.extensions.code'));
         $this->assertSame($wrongPassword->json('errors.0.message'), $unknownEmail->json('errors.0.message'));
-        $this->assertNull($wrongPassword->json('data.createAdminLogin'));
+        $this->assertNull($wrongPassword->json('data.createAdminApiSession'));
     }
 
     /**
@@ -184,8 +184,8 @@ class AdminAuthTest extends AdminApiTestCase
 
         $response = $this->adminEndpointGraphQL(<<<GQL
             mutation {
-              createAdminLogin(input: { email: "{$admin->email}", password: "{$this->adminPassword}" }) { adminLogin { accessToken } }
-              createAdminLogoutAll(input: {}) { adminLogoutAll { revoked } }
+              createAdminApiSession(input: { email: "{$admin->email}", password: "{$this->adminPassword}" }) { adminApiSession { accessToken } }
+              deleteAllAdminApiSession(input: {}) { adminApiSession { revoked } }
             }
         GQL);
 
@@ -199,7 +199,7 @@ class AdminAuthTest extends AdminApiTestCase
      */
     public function test_queries_are_not_public(): void
     {
-        $this->adminEndpointGraphQL('query createAdminLogin { readAdminProfile { id } }')->assertStatus(401);
+        $this->adminEndpointGraphQL('query createAdminApiSession { adminAccount { id } }')->assertStatus(401);
         $this->adminEndpointGraphQL('{ __schema { types { name } } }')->assertStatus(401);
     }
 
@@ -210,7 +210,7 @@ class AdminAuthTest extends AdminApiTestCase
     {
         $admin = $this->createAdmin();
 
-        $login = 'mutation { createAdminLogin(input: { email: "'.$admin->email.'", password: "x" }) { adminLogin { accessToken } } }';
+        $login = 'mutation { createAdminApiSession(input: { email: "'.$admin->email.'", password: "x" }) { adminApiSession { accessToken } } }';
 
         $json = $this->postJson($this->adminGraphqlUrl.'?query='.rawurlencode($login), ['query' => self::PROFILE]);
 
@@ -225,7 +225,7 @@ class AdminAuthTest extends AdminApiTestCase
         );
 
         $plain->assertStatus(401);
-        $this->assertNull($plain->json('data.readAdminProfile'));
+        $this->assertNull($plain->json('data.adminAccount'));
     }
 
     /**
@@ -236,7 +236,7 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $this->postJson($this->adminGraphqlUrl, [[
-            'query' => 'mutation { createAdminLogin(input: { email: "'.$admin->email.'", password: "x" }) { adminLogin { accessToken } } }',
+            'query' => 'mutation { createAdminApiSession(input: { email: "'.$admin->email.'", password: "x" }) { adminApiSession { accessToken } } }',
         ]])->assertStatus(401);
     }
 
@@ -252,17 +252,17 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $secret = $this->enableTwoFactor($admin);
 
-        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin');
+        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession');
 
         $this->assertTrue($challenge['twoFactorRequired']);
         $this->assertNull($challenge['accessToken']);
         $this->assertNotEmpty($challenge['challengeToken']);
 
         $verified = $this->verifyTwoFactor($challenge['challengeToken'], (new Google2FA)->getCurrentOtp($secret))
-            ->json('data.createAdminTwoFactorVerify.adminTwoFactorVerify');
+            ->json('data.verifyTwoFactorAdminApiSession.adminApiSession');
 
         $this->assertNotEmpty($verified['accessToken']);
-        $this->assertSame($admin->email, $this->adminEndpointGraphQL(self::PROFILE, [], $verified['accessToken'])->json('data.readAdminProfile.email'));
+        $this->assertSame($admin->email, $this->adminEndpointGraphQL(self::PROFILE, [], $verified['accessToken'])->json('data.adminAccount.email'));
     }
 
     /**
@@ -273,7 +273,7 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $secret = $this->enableTwoFactor($admin);
 
-        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin.challengeToken');
+        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession.challengeToken');
 
         $current = (new Google2FA)->getCurrentOtp($secret);
         $wrong = str_pad((string) (((int) $current + 1) % 1000000), 6, '0', STR_PAD_LEFT);
@@ -293,7 +293,7 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $secret = $this->enableTwoFactor($admin);
 
-        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin.challengeToken');
+        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession.challengeToken');
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
             $this->verifyTwoFactor($challenge, $this->wrongOtp($secret));
@@ -315,14 +315,14 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $this->enableTwoFactor($admin, ['670089', '569097']);
 
-        $first = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin.challengeToken');
+        $first = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession.challengeToken');
 
         $verified = $this->verifyTwoFactor($first, backupCode: '670089');
 
-        $this->assertNotEmpty($verified->json('data.createAdminTwoFactorVerify.adminTwoFactorVerify.accessToken'), $verified->getContent());
+        $this->assertNotEmpty($verified->json('data.verifyTwoFactorAdminApiSession.adminApiSession.accessToken'), $verified->getContent());
         $this->assertCount(1, $admin->fresh()->two_factor_backup_codes);
 
-        $second = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin.challengeToken');
+        $second = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession.challengeToken');
 
         $this->assertSame('invalid_two_factor_code', $this->verifyTwoFactor($second, backupCode: '670089')->json('errors.0.extensions.code'));
     }
@@ -335,7 +335,7 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $this->enableTwoFactor($admin);
 
-        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin.challengeToken');
+        $challenge = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession.challengeToken');
 
         $this->travel(6)->minutes();
 
@@ -461,7 +461,7 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $pair = $this->adminTokenPair($admin);
 
-        $rotated = $this->refresh($pair->refreshToken)->json('data.createAdminTokenRefresh.adminTokenRefresh');
+        $rotated = $this->refresh($pair->refreshToken)->json('data.refreshAdminApiSession.adminApiSession');
 
         $this->assertIsArray($rotated);
         $this->assertNotSame($pair->refreshToken, $rotated['refreshToken']);
@@ -505,15 +505,15 @@ class AdminAuthTest extends AdminApiTestCase
         $second = $this->adminAccessToken($admin);
         $third = $this->adminAccessToken($admin);
 
-        $logout = $this->adminEndpointGraphQL('mutation { createAdminLogout(input: {}) { adminLogout { success } } }', [], $first);
+        $logout = $this->adminEndpointGraphQL('mutation { deleteCurrentAdminApiSession(input: {}) { adminApiSession { success } } }', [], $first);
 
-        $this->assertTrue($logout->json('data.createAdminLogout.adminLogout.success'));
+        $this->assertTrue($logout->json('data.deleteCurrentAdminApiSession.adminApiSession.success'));
         $this->adminEndpointGraphQL(self::PROFILE, [], $first)->assertStatus(401);
         $this->adminEndpointGraphQL(self::PROFILE, [], $second)->assertOk();
 
-        $all = $this->adminEndpointGraphQL('mutation { createAdminLogoutAll(input: {}) { adminLogoutAll { revoked } } }', [], $second);
+        $all = $this->adminEndpointGraphQL('mutation { deleteAllAdminApiSession(input: {}) { adminApiSession { revoked } } }', [], $second);
 
-        $this->assertSame(2, $all->json('data.createAdminLogoutAll.adminLogoutAll.revoked'));
+        $this->assertSame(2, $all->json('data.deleteAllAdminApiSession.adminApiSession.revoked'));
         $this->adminEndpointGraphQL(self::PROFILE, [], $third)->assertStatus(401);
     }
 
@@ -594,7 +594,7 @@ class AdminAuthTest extends AdminApiTestCase
     // ========================================================================
 
     /**
-     * Test a password change through createAdminAccountUpdate keeps this session and revokes the others.
+     * Test a password change through updateAdminAccount keeps this session and revokes the others.
      */
     public function test_a_password_change_revokes_the_other_sessions(): void
     {
@@ -603,7 +603,7 @@ class AdminAuthTest extends AdminApiTestCase
         $other = $this->adminAccessToken($admin);
 
         $response = $this->adminEndpointGraphQL(
-            'mutation ($input: createAdminAccountUpdateInput!) { createAdminAccountUpdate(input: $input) { adminAccountUpdate { passwordChanged revokedSessions } } }',
+            'mutation ($input: updateAdminAccountInput!) { updateAdminAccount(input: $input) { adminAccount { passwordChanged revokedSessions } } }',
             ['input' => [
                 'name' => $admin->name,
                 'password' => 'new-secret-1',
@@ -613,21 +613,21 @@ class AdminAuthTest extends AdminApiTestCase
             $current,
         );
 
-        $this->assertTrue($response->json('data.createAdminAccountUpdate.adminAccountUpdate.passwordChanged'), $response->getContent());
-        $this->assertSame(1, $response->json('data.createAdminAccountUpdate.adminAccountUpdate.revokedSessions'));
+        $this->assertTrue($response->json('data.updateAdminAccount.adminAccount.passwordChanged'), $response->getContent());
+        $this->assertSame(1, $response->json('data.updateAdminAccount.adminAccount.revokedSessions'));
         $this->adminEndpointGraphQL(self::PROFILE, [], $current)->assertOk();
         $this->adminEndpointGraphQL(self::PROFILE, [], $other)->assertStatus(401);
     }
 
     /**
-     * Test createAdminAccountUpdate needs the current password.
+     * Test updateAdminAccount needs the current password.
      */
     public function test_the_account_update_needs_the_current_password(): void
     {
         $admin = $this->createAdmin();
 
         $response = $this->adminEndpointGraphQL(
-            'mutation ($input: createAdminAccountUpdateInput!) { createAdminAccountUpdate(input: $input) { adminAccountUpdate { passwordChanged } } }',
+            'mutation ($input: updateAdminAccountInput!) { updateAdminAccount(input: $input) { adminAccount { passwordChanged } } }',
             ['input' => [
                 'name' => 'Renamed',
                 'currentPassword' => 'not-my-password',
@@ -676,15 +676,15 @@ class AdminAuthTest extends AdminApiTestCase
         $pair = $this->adminTokenPair($admin);
         $token = $pair->accessToken;
 
-        $forgot = 'mutation ($input: createAdminForgotPasswordInput!) { createAdminForgotPassword(input: $input) { adminForgotPassword { success message } } }';
+        $forgot = 'mutation ($input: requestResetAdminPasswordInput!) { requestResetAdminPassword(input: $input) { adminPassword { success message } } }';
 
-        $known = $this->adminEndpointGraphQL($forgot, ['input' => ['email' => $admin->email]])->json('data.createAdminForgotPassword.adminForgotPassword');
-        $unknown = $this->adminEndpointGraphQL($forgot, ['input' => ['email' => 'nobody-'.uniqid().'@example.com']])->json('data.createAdminForgotPassword.adminForgotPassword');
+        $known = $this->adminEndpointGraphQL($forgot, ['input' => ['email' => $admin->email]])->json('data.requestResetAdminPassword.adminPassword');
+        $unknown = $this->adminEndpointGraphQL($forgot, ['input' => ['email' => 'nobody-'.uniqid().'@example.com']])->json('data.requestResetAdminPassword.adminPassword');
 
         $this->assertSame($known, $unknown);
 
         $reset = $this->adminEndpointGraphQL(
-            'mutation ($input: createAdminResetPasswordInput!) { createAdminResetPassword(input: $input) { adminResetPassword { success } } }',
+            'mutation ($input: resetAdminPasswordInput!) { resetAdminPassword(input: $input) { adminPassword { success } } }',
             ['input' => [
                 'token' => Password::broker('admins')->createToken($admin),
                 'email' => $admin->email,
@@ -693,7 +693,7 @@ class AdminAuthTest extends AdminApiTestCase
             ]],
         );
 
-        $this->assertTrue($reset->json('data.createAdminResetPassword.adminResetPassword.success'), $reset->getContent());
+        $this->assertTrue($reset->json('data.resetAdminPassword.adminPassword.success'), $reset->getContent());
         $this->adminEndpointGraphQL(self::PROFILE, [], $token)->assertStatus(401);
         $this->assertTrue(Hash::check('reset-secret-1', $admin->fresh()->password));
         $this->assertSame(AdminApiSession::REVOKED_PASSWORD_RESET, $pair->session->fresh()->revoked_reason);
@@ -707,7 +707,7 @@ class AdminAuthTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $response = $this->adminEndpointGraphQL(
-            'mutation ($input: createAdminResetPasswordInput!) { createAdminResetPassword(input: $input) { adminResetPassword { success } } }',
+            'mutation ($input: resetAdminPasswordInput!) { resetAdminPassword(input: $input) { adminPassword { success } } }',
             ['input' => [
                 'token' => 'not-a-reset-token',
                 'email' => $admin->email,
@@ -731,7 +731,7 @@ class AdminAuthTest extends AdminApiTestCase
     {
         $admin = $this->createAdmin();
 
-        $login = $this->login($admin->email, $this->adminPassword)->json('data.createAdminLogin.adminLogin');
+        $login = $this->login($admin->email, $this->adminPassword)->json('data.createAdminApiSession.adminApiSession');
 
         $this->refresh($login['refreshToken'])->assertOk();
 
@@ -757,7 +757,7 @@ class AdminAuthTest extends AdminApiTestCase
     }
 
     /**
-     * Send createAdminLogin.
+     * Send createAdminApiSession.
      */
     protected function login(string $email, string $password, ?string $deviceName = null, ?string $clientType = null): TestResponse
     {
@@ -769,24 +769,24 @@ class AdminAuthTest extends AdminApiTestCase
         ], fn ($value) => $value !== null);
 
         return $this->adminEndpointGraphQL(
-            'mutation ($input: createAdminLoginInput!) { createAdminLogin(input: $input) { adminLogin { '.self::PAIR_FIELDS.' twoFactorRequired challengeToken challengeTokenExpiresAt } } }',
+            'mutation ($input: createAdminApiSessionInput!) { createAdminApiSession(input: $input) { adminApiSession { '.self::PAIR_FIELDS.' twoFactorRequired challengeToken challengeTokenExpiresAt } } }',
             ['input' => $input],
         );
     }
 
     /**
-     * Send createAdminTokenRefresh.
+     * Send refreshAdminApiSession.
      */
     protected function refresh(string $refreshToken): TestResponse
     {
         return $this->adminEndpointGraphQL(
-            'mutation ($input: createAdminTokenRefreshInput!) { createAdminTokenRefresh(input: $input) { adminTokenRefresh { '.self::PAIR_FIELDS.' } } }',
+            'mutation ($input: refreshAdminApiSessionInput!) { refreshAdminApiSession(input: $input) { adminApiSession { '.self::PAIR_FIELDS.' } } }',
             ['input' => ['refreshToken' => $refreshToken]],
         );
     }
 
     /**
-     * Send createAdminTwoFactorVerify with a code or a backup code.
+     * Send verifyTwoFactorAdminApiSession with a code or a backup code.
      */
     protected function verifyTwoFactor(string $challengeToken, ?string $code = null, ?string $backupCode = null): TestResponse
     {
@@ -797,7 +797,7 @@ class AdminAuthTest extends AdminApiTestCase
         ], fn ($value) => $value !== null);
 
         return $this->adminEndpointGraphQL(
-            'mutation ($input: createAdminTwoFactorVerifyInput!) { createAdminTwoFactorVerify(input: $input) { adminTwoFactorVerify { '.self::PAIR_FIELDS.' } } }',
+            'mutation ($input: verifyTwoFactorAdminApiSessionInput!) { verifyTwoFactorAdminApiSession(input: $input) { adminApiSession { '.self::PAIR_FIELDS.' } } }',
             ['input' => $input],
         );
     }

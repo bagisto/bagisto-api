@@ -1,7 +1,7 @@
 export const ADMIN_SETTINGS_EXCHANGE_RATE_UPDATE_RATES_MUTATION = `
-  mutation updateRates($input: createAdminSettingsExchangeRateUpdateRatesInput!) {
-    createAdminSettingsExchangeRateUpdateRates(input: $input) {
-      adminSettingsExchangeRateUpdateRates {
+  mutation updateRates($input: updateRatesAdminSettingsExchangeRateInput!) {
+    updateRatesAdminSettingsExchangeRate(input: $input) {
+      adminSettingsExchangeRate {
         success
         updated
         message
@@ -11,20 +11,18 @@ export const ADMIN_SETTINGS_EXCHANGE_RATE_UPDATE_RATES_MUTATION = `
 `;
 
 export const ADMIN_SETTINGS_USER_DELETE_SELF_MUTATION = `
-  mutation deleteSelf($input: createAdminSettingsUserDeleteSelfInput!) {
-    createAdminSettingsUserDeleteSelf(input: $input) {
-      adminSettingsUserDeleteSelf {
-        _id
-        success
-        message
+  mutation deleteSelf($input: deleteAdminAccountInput!) {
+    deleteAdminAccount(input: $input) {
+      adminAccount {
+        id
       }
     }
   }
 `;
 
 export const ADMIN_PROFILE_QUERY = `
-  query readAdminProfile {
-    readAdminProfile {
+  query adminAccount {
+    adminAccount {
       id
       email
     }
@@ -55,9 +53,9 @@ const IMPORT_FIELDS = `
 `;
 
 export const ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_VALIDATE_MUTATION = `
-  mutation validateImport($input: validateAdminSettingsDataTransferImportValidateInput!) {
-    validateAdminSettingsDataTransferImportValidate(input: $input) {
-      adminSettingsDataTransferImportValidate {
+  mutation validateImport($input: validateAdminSettingsDataTransferImportInput!) {
+    validateAdminSettingsDataTransferImport(input: $input) {
+      adminSettingsDataTransferImport {
         ${IMPORT_FIELDS}
       }
     }
@@ -65,9 +63,9 @@ export const ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_VALIDATE_MUTATION = `
 `;
 
 export const ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_START_MUTATION = `
-  mutation startImport($input: startAdminSettingsDataTransferImportStartInput!) {
-    startAdminSettingsDataTransferImportStart(input: $input) {
-      adminSettingsDataTransferImportStart {
+  mutation startImport($input: startAdminSettingsDataTransferImportInput!) {
+    startAdminSettingsDataTransferImport(input: $input) {
+      adminSettingsDataTransferImport {
         ${IMPORT_FIELDS}
       }
     }
@@ -75,9 +73,9 @@ export const ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_START_MUTATION = `
 `;
 
 export const ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_LINK_MUTATION = `
-  mutation linkImport($input: linkAdminSettingsDataTransferImportLinkInput!) {
-    linkAdminSettingsDataTransferImportLink(input: $input) {
-      adminSettingsDataTransferImportLink {
+  mutation linkImport($input: linkAdminSettingsDataTransferImportInput!) {
+    linkAdminSettingsDataTransferImport(input: $input) {
+      adminSettingsDataTransferImport {
         ${IMPORT_FIELDS}
       }
     }
@@ -85,9 +83,9 @@ export const ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_LINK_MUTATION = `
 `;
 
 export const ADMIN_SETTINGS_DATA_TRANSFER_IMPORT_INDEX_MUTATION = `
-  mutation indexImport($input: indexAdminSettingsDataTransferImportIndexInput!) {
-    indexAdminSettingsDataTransferImportIndex(input: $input) {
-      adminSettingsDataTransferImportIndex {
+  mutation indexImport($input: indexAdminSettingsDataTransferImportInput!) {
+    indexAdminSettingsDataTransferImport(input: $input) {
+      adminSettingsDataTransferImport {
         ${IMPORT_FIELDS}
       }
     }

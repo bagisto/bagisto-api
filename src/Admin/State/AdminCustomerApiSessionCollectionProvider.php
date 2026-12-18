@@ -69,7 +69,7 @@ class AdminCustomerApiSessionCollectionProvider implements ProviderInterface
      */
     protected function customerId(array $uriVariables, array $args): ?int
     {
-        $fromPath = $uriVariables['customerId'] ?? request()->route('customerId');
+        $fromPath = $uriVariables['customer_id'] ?? request()->route('customer_id');
 
         if ($fromPath === null) {
             return $this->positiveInt($args['customer_id'] ?? $args['customerId'] ?? null);

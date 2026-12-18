@@ -15,7 +15,7 @@ class CheckoutShippingEstimateTest extends RestApiTestCase
         $customer = $this->createAuthenticatedCustomer();
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/estimate-shippings', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/estimate-shipping', [
             'country' => 'US',
             'state' => 'CA',
             'postcode' => '90001',
@@ -36,7 +36,7 @@ class CheckoutShippingEstimateTest extends RestApiTestCase
         $customer = $this->createAuthenticatedCustomer();
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/estimate-shippings', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/estimate-shipping', [
             'country' => 'US',
             'postcode' => '90001',
         ]);
@@ -51,7 +51,7 @@ class CheckoutShippingEstimateTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/estimate-shippings', [
+        $response = $this->publicPost('/api/shop/cart/estimate-shipping', [
             'country' => 'US',
             'state' => 'CA',
             'postcode' => '90001',
@@ -89,7 +89,7 @@ class CheckoutShippingEstimateTest extends RestApiTestCase
     {
         $product = $this->createTestProduct()['product'];
 
-        $this->authenticatedPost($customer, '/api/shop/add-product-in-cart', [
+        $this->authenticatedPost($customer, '/api/shop/cart/items', [
             'productId' => $product->id,
             'quantity' => 1,
         ])->assertSuccessful();

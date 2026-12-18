@@ -29,8 +29,8 @@ use Webkul\BagistoApi\Admin\State\AdminShipmentProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Shipments'],
-                summary: 'List shipments (datagrid parity)',
-                description: 'Paginated shipments listing mirroring the admin Sales → Shipments datagrid. Every shipment column plus the order/customer context and billing/shipping addresses is populated on each row (line items are detail-only). Returns a `{ data, meta }` envelope. Requires `sales.shipments.view` permission.',
+                summary: 'List Shipments',
+                description: 'A paginated list of shipments, as in the admin panel\'s *Sales → Shipments* grid. Every shipment column plus the order/customer context and billing/shipping addresses is populated on each row (line items are detail-only). Returns a `{ data, meta }` envelope. Requires the `sales.shipments.view` permission.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -75,7 +75,7 @@ use Webkul\BagistoApi\Admin\State\AdminShipmentProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of shipments in the { data, meta } envelope.',
+                        description: 'Paginated list of shipments in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -102,8 +102,8 @@ use Webkul\BagistoApi\Admin\State\AdminShipmentProvider;
             provider: AdminShipmentProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Shipments'],
-                summary: 'Get shipment detail',
-                description: 'Returns a single shipment — every column, the order/customer context, billing & shipping addresses, the inventory source, and the shipped line items. Requires `sales.shipments.view` permission.',
+                summary: 'Get Shipment Detail',
+                description: 'Returns a single shipment — every column, the order/customer context, billing & shipping addresses, the inventory source, and the shipped line items. Requires the `sales.shipments.view` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Shipment ID', true, schema: ['type' => 'integer']),
                 ],
@@ -121,15 +121,15 @@ use Webkul\BagistoApi\Admin\State\AdminShipmentProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/orders/{orderId}/shipments',
+            uriTemplate: '/orders/{order_id}/shipments',
             input: AdminShipmentCreateInput::class,
             processor: AdminShipmentCreateProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Create a shipment for an order',
-                description: 'Ships the given quantities of the order\'s items from one inventory source (`source`), with an optional `carrierTitle` and `trackNumber`. Refused with 422 for a closed or fraud order, nothing to ship, a quantity above what is left, or too little stock at the source.',
+                summary: 'Create a Shipment for an Order',
+                description: 'Ships the given quantities of the order\'s items from one inventory source (`source`), with an optional `carrierTitle` and `trackNumber`. Refused with `422` for a closed or fraud order, nothing to ship, a quantity above what is left, or too little stock at the source.',
                 parameters: [
-                    new Model\Parameter('orderId', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('order_id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -166,8 +166,8 @@ use Webkul\BagistoApi\Admin\State\AdminShipmentProvider;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Shipments'],
-                summary: 'Export shipments as csv, xls or xlsx',
-                description: 'Downloads the shipments datagrid as a csv, xls or xlsx file — the same data the admin Export button produces. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with ?format=csv|xls|xlsx (default csv).',
+                summary: 'Export Shipments as CSV, XLS or XLSX',
+                description: 'Downloads the shipments grid as a CSV, XLS or XLSX file, with the same data as the admin panel export. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with `?format=csv|xls|xlsx` (default csv).',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [
                         'type' => 'string',
@@ -202,12 +202,12 @@ use Webkul\BagistoApi\Admin\State\AdminShipmentProvider;
     graphQlOperations: [
         new Query(
             provider: AdminShipmentProvider::class,
-            description: 'One shipment with every column, the order and customer context, billing and shipping addresses, the inventory source and the shipped line items. Needs the `sales.shipments.view` permission.',
+            description: 'One shipment with every column, the order and customer context, billing and shipping addresses, the inventory source and the shipped line items. Requires the `sales.shipments.view` permission.',
         ),
         new QueryCollection(
             provider: AdminShipmentCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'Admin shipments datagrid listing (cursor pagination).',
+            description: 'Lists the shipments with cursor pagination.',
             extraArgs: [
                 'id' => ['type' => 'String'],
                 'order_id' => ['type' => 'String'],
@@ -360,7 +360,7 @@ class AdminShipment
     public ?string $order_increment_id = null;
 
     /**
-     * The shipped to.
+     * The name the shipment is sent to.
      */
     public ?string $shipped_to = null;
 
@@ -485,12 +485,12 @@ class AdminShipment
     public ?array $shipping_address = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 

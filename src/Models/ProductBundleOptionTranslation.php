@@ -18,8 +18,8 @@ use Webkul\Product\Models\ProductBundleOptionTranslation as BaseProductBundleOpt
         new Get(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get a product bundle option translation by ID',
-                description: 'Returns a single locale-specific translation row (`label`) for a bundle option. Referenced from `/api/shop/product_bundle_options/{id}` responses via the `translations` IRI list.',
+                summary: 'Get a Product Bundle Option Translation by ID',
+                description: 'Returns a single locale-specific translation row (`label`) for a bundle option. Referenced from `/api/shop/product-bundle-options/{id}` responses via the `translations` IRI list.',
                 responses: [
                     '200' => new Response(
                         description: 'The bundle option translation.',
@@ -43,8 +43,8 @@ use Webkul\Product\Models\ProductBundleOptionTranslation as BaseProductBundleOpt
         new GetCollection(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List bundle option translations',
-                description: 'Lists all bundle option translation rows. Use the parent `/product_bundle_options/{id}` resource to scope to one option (its `translations` IRI list lets you fetch each locale individually).',
+                summary: 'List Bundle Option Translations',
+                description: 'Lists all bundle option translation rows. Use the parent `/product-bundle-options/{id}` resource to scope to one option (its `translations` IRI list lets you fetch each locale individually).',
                 responses: [
                     '200' => new Response(
                         description: 'A list of bundle option translations.',

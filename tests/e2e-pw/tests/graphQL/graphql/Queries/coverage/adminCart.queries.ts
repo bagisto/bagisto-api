@@ -22,9 +22,9 @@ const ADMIN_CART_FIELDS = `
 `;
 
 export const ADMIN_COVERAGE_CREATE_DRAFT_CART = `
-  mutation createAdminDraftCart($input: createAdminDraftCartInput!) {
-    createAdminDraftCart(input: $input) {
-      adminDraftCart {
+  mutation createAdminCart($input: createAdminCartInput!) {
+    createAdminCart(input: $input) {
+      adminCart {
         id
         cartId
         customerId
@@ -160,9 +160,9 @@ export const ADMIN_COVERAGE_CART_PAYMENT_METHODS = `
 `;
 
 export const ADMIN_COVERAGE_PLACE_ORDER = `
-  mutation createAdminPlaceOrder($input: createAdminPlaceOrderInput!) {
-    createAdminPlaceOrder(input: $input) {
-      adminPlaceOrder {
+  mutation placeOrderAdminCart($input: placeOrderAdminCartInput!) {
+    placeOrderAdminCart(input: $input) {
+      adminCart {
         orderId
         incrementId
         customerId

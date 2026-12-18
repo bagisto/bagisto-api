@@ -14,10 +14,8 @@ import {
 
 const MSG = {
   UNAUTHENTICATED: 'Unauthenticated. Please login to perform this action',
-  CANCEL_ORDER_ID_REQUIRED: 'Order ID is required to cancel an order',
   CANCEL_NOT_FOUND: (id: number) => `Order with ID "${id}" not found or does not belong to this customer`,
   CANCEL_SUCCESS: 'Order has been canceled successfully',
-  REORDER_ORDER_ID_REQUIRED: 'Order ID is required to reorder',
   REORDER_NOT_FOUND: (id: number) => `Order with ID "${id}" not found or does not belong to this customer`,
   REORDER_SUCCESS: (count: number) => `${count} item(s) from your previous order have been added to your cart`,
 };
@@ -41,28 +39,25 @@ test.describe('customer order cancel rest api', () => {
   });
 
   test('cancel without a bearer token is refused', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER(MISSING_ORDER_ID), {
       method: 'POST',
-      data: { orderId: MISSING_ORDER_ID },
     });
 
     await expectProblem(response, 403, MSG.UNAUTHENTICATED);
   });
 
-  test('cancel without an order id is rejected', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER, {
+  test('cancel with a non-numeric order id is not routed', async ({ request }) => {
+    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER('abc'), {
       method: 'POST',
-      data: {},
       headers: bearer(customer.token),
     });
 
-    await expectProblem(response, 400, MSG.CANCEL_ORDER_ID_REQUIRED);
+    expect([404, 405]).toContain(response.status());
   });
 
   test('cancel of an order that does not exist is not found', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER(MISSING_ORDER_ID), {
       method: 'POST',
-      data: { orderId: MISSING_ORDER_ID },
       headers: bearer(customer.token),
     });
 
@@ -74,9 +69,8 @@ test.describe('customer order cancel rest api', () => {
     const order = await placeCustomerOrder(request, customer, productId);
     const intruder = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER(order.orderId), {
       method: 'POST',
-      data: { orderId: order.orderId },
       headers: bearer(intruder.token),
     });
 
@@ -88,9 +82,8 @@ test.describe('customer order cancel rest api', () => {
     const [productId] = await findSaleableSimpleProducts(request, 1);
     const order = await placeCustomerOrder(request, customer, productId);
 
-    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER(order.orderId), {
       method: 'POST',
-      data: { orderId: order.orderId },
       headers: bearer(customer.token),
     });
     const body = await readJson(response);
@@ -112,41 +105,37 @@ test.describe('customer reorder rest api', () => {
   });
 
   test('reorder without a bearer token is refused', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER(MISSING_ORDER_ID), {
       method: 'POST',
-      data: { orderId: MISSING_ORDER_ID },
     });
 
     await expectProblem(response, 403, MSG.UNAUTHENTICATED);
   });
 
   test('reorder of an order that does not exist is not found', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER(MISSING_ORDER_ID), {
       method: 'POST',
-      data: { orderId: MISSING_ORDER_ID },
       headers: bearer(customer.token),
     });
 
     await expectProblem(response, 404, MSG.REORDER_NOT_FOUND(MISSING_ORDER_ID));
   });
 
-  test('reorder without an order id is rejected', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER, {
+  test('reorder with a non-numeric order id is not routed', async ({ request }) => {
+    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER('abc'), {
       method: 'POST',
-      data: {},
       headers: bearer(customer.token),
     });
 
-    await expectProblem(response, 400, MSG.REORDER_ORDER_ID_REQUIRED);
+    expect([404, 405]).toContain(response.status());
   });
 
   test('reorder of an own order puts its product back in the cart', async ({ request }) => {
     const [productId] = await findSaleableSimpleProducts(request, 1);
     const order = await placeCustomerOrder(request, customer, productId);
 
-    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER, {
+    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER(order.orderId), {
       method: 'POST',
-      data: { orderId: order.orderId },
       headers: bearer(customer.token),
     });
     const body = await readJson(response);
@@ -164,13 +153,13 @@ test.describe('customer reorder rest api', () => {
 
 test.describe('customer order actions over get', () => {
   test('get on the cancel order path is not routed', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER);
+    const response = await sendRestRequest(request, ENDPOINTS.CANCEL_ORDER(MISSING_ORDER_ID));
 
     expect(response.status()).toBe(404);
   });
 
   test('get on the reorder path is not routed', async ({ request }) => {
-    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER);
+    const response = await sendRestRequest(request, ENDPOINTS.REORDER_ORDER(MISSING_ORDER_ID));
 
     expect(response.status()).toBe(404);
   });

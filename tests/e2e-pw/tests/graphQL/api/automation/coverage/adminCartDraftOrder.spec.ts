@@ -110,7 +110,7 @@ test.describe('admin create order draft cart graphql', () => {
     const customer = await createCustomer(request);
 
     const body = await gql(request, ADMIN_COVERAGE_CREATE_DRAFT_CART, { input: { customerId: customer.id } });
-    const draft = expectData(body, 'createAdminDraftCart.adminDraftCart');
+    const draft = expectData(body, 'createAdminCart.adminCart');
 
     expect(draft.success).toBe(true);
     expect(draft.message).toBe(MSG.DRAFT_CREATED);
@@ -389,7 +389,7 @@ test.describe('admin create order draft cart graphql', () => {
     const cart = await createCartReadyToPlace(request);
 
     const body = await gql(request, ADMIN_COVERAGE_PLACE_ORDER, { input: { cartId: cart.cartId } });
-    const placed = expectData(body, 'createAdminPlaceOrder.adminPlaceOrder');
+    const placed = expectData(body, 'placeOrderAdminCart.adminCart');
 
     expect(placed.success).toBe(true);
     expect(placed.message).toBe(MSG.ORDER_PLACED);

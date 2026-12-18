@@ -11,7 +11,7 @@ class PageTranslationTest extends RestApiTestCase
     /**
      * The base url.
      */
-    private string $baseUrl = '/api/shop/page_translations';
+    private string $baseUrl = '/api/shop/page-translations';
 
     /**
      * Test get collection.

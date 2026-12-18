@@ -60,16 +60,18 @@ class StorefrontKey extends Model
      */
     public function isExpired(): bool
     {
-        return $this->expires_at && $this->expires_at->isPast();
+        return $this->expires_at
+            && $this->expires_at->isPast();
     }
 
     /**
-     * Check if key is in deprecation period (deprecated but still valid)
-     * Used during key rotation transition period.
+     * Check if the key is deprecated by a rotation but still valid.
      */
     public function isDeprecated(): bool
     {
-        return $this->deprecation_date && $this->deprecation_date->isPast() && ! $this->isExpired();
+        return $this->deprecation_date
+            && $this->deprecation_date->isPast()
+            && ! $this->isExpired();
     }
 
     /**
@@ -77,7 +79,9 @@ class StorefrontKey extends Model
      */
     public function isValid(): bool
     {
-        return $this->is_active && ! $this->isExpired() && ! $this->trashed();
+        return $this->is_active
+            && ! $this->isExpired()
+            && ! $this->trashed();
     }
 
     /**
@@ -85,7 +89,9 @@ class StorefrontKey extends Model
      */
     public function isUsable(): bool
     {
-        return $this->is_active && ! $this->isExpired() && ! $this->trashed();
+        return $this->is_active
+            && ! $this->isExpired()
+            && ! $this->trashed();
     }
 
     /**
@@ -101,7 +107,8 @@ class StorefrontKey extends Model
      */
     public function wasRecentlyUsed(): bool
     {
-        return $this->last_used_at && $this->last_used_at->isAfter(now()->subHour());
+        return $this->last_used_at
+            && $this->last_used_at->isAfter(now()->subHour());
     }
 
     /**
@@ -229,7 +236,7 @@ class StorefrontKey extends Model
     }
 
     /**
-     * Relation: Get the key this was rotated from.
+     * Get the key this one was rotated from.
      *
      * @return BelongsTo
      */

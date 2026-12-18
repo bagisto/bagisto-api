@@ -14,9 +14,11 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSitemapCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingSitemapGenerateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSitemapUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapCollectionProvider;
+use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapGenerateProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapItemProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
@@ -33,7 +35,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Create a sitemap',
+                summary: 'Create a Sitemap',
                 description: 'Creates a sitemap definition. `file_name` must end in .xml, `path` must start and end with a slash, and `channels` lists existing channel IDs. The XML is built by the generate endpoint, not here.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -97,8 +99,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Update a sitemap',
-                description: 'Updates the sitemap definition; `file_name`, `path` and `channels` are validated as on create. An unknown ID is a 404.',
+                summary: 'Update a Sitemap',
+                description: 'Updates the sitemap definition; `file_name`, `path` and `channels` are validated as on create. An unknown ID answers `404`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -171,8 +173,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Delete a sitemap (removes the DB row and generated XML files).',
-                description: 'Deletes the sitemap definition and the XML files generated for it. An unknown ID is a 404.',
+                summary: 'Delete a Sitemap',
+                description: 'Deletes the sitemap definition and the XML files generated for it. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Sitemap deleted.',
@@ -192,8 +194,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
             provider: AdminMarketingSitemapItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Sitemap detail',
-                description: 'One sitemap with its channels, its public URLs and, once it has been generated, `generatedAt`, the index file and the sitemap files written per channel. Needs the `marketing.search_seo.sitemaps` permission.',
+                summary: 'Get a Sitemap',
+                description: 'One sitemap with its channels, its public URLs and, once it has been generated, `generatedAt`, the index file and the sitemap files written per channel. Requires the `marketing.search_seo.sitemaps` permission.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Sitemap row with generated_at and generated index/sitemap file paths.',
@@ -235,7 +237,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'List sitemaps',
+                summary: 'List Sitemaps',
                 description: 'Filters: file_name (LIKE), channel_id (exact). Sort: id (default desc), file_name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -259,7 +261,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope. generatedFiles / indexFile / generatedSitemaps are detail-only and null on list rows.',
+                        description: 'Paginated list in a `{ data, meta }` envelope. generatedFiles / indexFile / generatedSitemaps are detail-only and null on list rows.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -305,7 +307,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin marketing sitemaps listing (cursor pagination).',
+            description: 'Lists the sitemaps with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingSitemapItemProvider::class,
@@ -315,19 +317,30 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSitemapWriteProvider;
             name: 'create',
             input: AdminMarketingSitemapCreateInput::class,
             processor: AdminMarketingSitemapProcessor::class,
-            description: 'Create a sitemap. Becomes createAdminMarketingSitemap.',
+            description: 'Create a sitemap.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingSitemapUpdateInput::class,
             processor: AdminMarketingSitemapProcessor::class,
-            description: 'Update a sitemap. Becomes updateAdminMarketingSitemap.',
+            description: 'Update a sitemap.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingSitemapUpdateInput::class,
             processor: AdminMarketingSitemapProcessor::class,
-            description: 'Delete a sitemap. Becomes deleteAdminMarketingSitemap.',
+            description: 'Delete a sitemap.',
+        ),
+        new Mutation(
+            name: 'generate',
+            args: [
+                'sitemapId' => ['type' => 'Int', 'description' => 'Sitemap id to regenerate. REST takes it from the URL; GraphQL from this field.'],
+            ],
+            input: AdminMarketingSitemapGenerateInput::class,
+            output: AdminMarketingSitemapGenerate::class,
+            read: false,
+            processor: AdminMarketingSitemapGenerateProcessor::class,
+            description: 'Regenerate a sitemap.',
         ),
     ],
 )]
@@ -366,7 +379,7 @@ class AdminMarketingSitemap
     public ?array $urls = null;
 
     /**
-     * The generated at.
+     * When it was generated.
      */
     #[ApiProperty(writable: false, description: 'ISO8601 timestamp of the most recent successful generate, or null.')]
     public ?string $generated_at = null;
@@ -390,13 +403,13 @@ class AdminMarketingSitemap
     public ?array $generated_sitemaps = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

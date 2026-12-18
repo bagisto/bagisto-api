@@ -34,7 +34,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Rates'],
-                summary: 'Create a new tax rate',
+                summary: 'Create a New Tax Rate',
                 description: 'Creates a tax rate. `identifier` (unique), a two-letter `country`, `tax_rate` (0 to 100) and `is_zip` are required; with `is_zip` true send `zip_from` and `zip_to`, otherwise `zip_code`.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -152,8 +152,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Rates'],
-                summary: 'Update a tax rate',
-                description: 'Partial update: fields left out, null or empty keep their stored value, and the result is validated as a whole (identifier unique excluding this rate, two-letter country, rate 0 to 100). Switching `is_zip` to true needs `zip_from` and `zip_to` and clears `zip_code`; switching it to false needs `zip_code` and clears the range. Needs the `settings.taxes.tax_rates.edit` permission.',
+                summary: 'Update a Tax Rate',
+                description: 'Partial update: fields left out, null or empty keep their stored value, and the result is validated as a whole (identifier unique excluding this rate, two-letter country, rate 0 to 100). Switching `is_zip` to true needs `zip_from` and `zip_to` and clears `zip_code`; switching it to false needs `zip_code` and clears the range. Requires the `settings.taxes.tax_rates.edit` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Tax rate ID.', true, schema: ['type' => 'integer']),
                 ],
@@ -242,8 +242,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Rates'],
-                summary: 'Delete a tax rate',
-                description: 'Deletes the tax rate and detaches it from every tax category. An unknown ID is a 404.',
+                summary: 'Delete a Tax Rate',
+                description: 'Deletes the tax rate and detaches it from every tax category. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Tax rate ID.', true, schema: ['type' => 'integer']),
                 ],
@@ -266,8 +266,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Rates'],
-                summary: 'Tax rate detail',
-                description: 'One tax rate by ID with its country, state, zip code or range and rate. An unknown ID is a 404.',
+                summary: 'Get a Tax Rate',
+                description: 'One tax rate by ID with its country, state, zip code or range and rate. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Tax rate ID.', true, schema: ['type' => 'integer']),
                 ],
@@ -283,8 +283,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Rates'],
-                summary: 'List tax rates',
-                description: 'Paginated, filterable, sortable list. Returns the standard { data, meta } admin envelope.',
+                summary: 'List Tax Rates',
+                description: 'Paginated, filterable, sortable list. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -309,7 +309,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
                     ]),
                 ],
                 responses: [
-                    '200' => new Model\Response(description: 'Paginated list in the { data, meta } envelope.'),
+                    '200' => new Model\Response(description: 'Paginated list in a `{ data, meta }` envelope.'),
                 ],
             ),
         ),
@@ -324,8 +324,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Rates'],
-                summary: 'Export tax rates as csv, xls or xlsx',
-                description: 'Streams the tax-rate datagrid as a csv, xls or xlsx download (the admin Export button). Honours the same filters as the listing. REST only; send the Accept header matching the requested format.',
+                summary: 'Export Tax Rates as CSV, XLS or XLSX',
+                description: 'Streams the tax-rate grid as a CSV, XLS or XLSX download, like the admin panel export. Honours the same filters as the listing. REST only; send the Accept header matching the requested format.',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [
                         'type' => 'string',
@@ -358,7 +358,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin settings tax-rates listing (cursor pagination).',
+            description: 'Lists the tax rates with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsTaxRateItemProvider::class,
@@ -368,19 +368,19 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxRateWriteProvider;
             name: 'create',
             input: AdminSettingsTaxRateCreateInput::class,
             processor: AdminSettingsTaxRateProcessor::class,
-            description: 'Create a new tax rate. Becomes createAdminSettingsTaxRate.',
+            description: 'Create a new tax rate.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsTaxRateUpdateInput::class,
             processor: AdminSettingsTaxRateProcessor::class,
-            description: 'Update a tax rate. Becomes updateAdminSettingsTaxRate.',
+            description: 'Update a tax rate.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsTaxRateUpdateInput::class,
             processor: AdminSettingsTaxRateProcessor::class,
-            description: 'Delete a tax rate. Becomes deleteAdminSettingsTaxRate.',
+            description: 'Delete a tax rate.',
         ),
     ],
 )]
@@ -413,13 +413,13 @@ class AdminSettingsTaxRate
     public ?string $zip_code = null;
 
     /**
-     * The zip from.
+     * The first zip code of the range.
      */
     #[ApiProperty(writable: false, example: null)]
     public ?string $zip_from = null;
 
     /**
-     * The zip to.
+     * The last zip code of the range.
      */
     #[ApiProperty(writable: false, example: null)]
     public ?string $zip_to = null;
@@ -443,13 +443,13 @@ class AdminSettingsTaxRate
     public ?float $tax_rate = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

@@ -19,8 +19,8 @@ class FieldCompletenessTest extends AdminApiTestCase
         'statsAdminDashboard', 'statsAdminReportingOverview', 'statsAdminReportingSales',
         'statsAdminReportingCustomers', 'statsAdminReportingProducts',
         'viewStatsAdminReportingSales', 'viewStatsAdminReportingCustomers', 'viewStatsAdminReportingProducts',
-        'menuAdminConfigurationMenu', 'listAdminConfigurationSlug', 'valuesAdminConfigurationValues',
-        'getAdminMenu', 'getAdminPermissions', 'readAdminProfile',
+        'adminConfigurationMenu', 'adminConfigurationSlugs', 'adminConfigurationValues',
+        'adminMenu', 'adminPermissions', 'adminAccount',
     ];
 
     /**
@@ -214,7 +214,8 @@ class FieldCompletenessTest extends AdminApiTestCase
      */
     private function isAdmin(string $field, ?string $typeName): bool
     {
-        return str_starts_with((string) $typeName, 'Admin') || str_contains(strtolower($field), 'admin');
+        return str_starts_with((string) $typeName, 'Admin')
+            || str_contains(strtolower($field), 'admin');
     }
 
     /**

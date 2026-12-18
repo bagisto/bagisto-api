@@ -12,7 +12,7 @@ class SocialLoginTest extends RestApiTestCase
     /**
      * The url.
      */
-    private string $url = '/api/shop/customers/social-login';
+    private string $url = '/api/shop/customer/social-login';
 
     /**
      * Test unsupported provider is rejected.

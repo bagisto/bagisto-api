@@ -16,15 +16,15 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
 
 #[ApiResource(
     shortName: 'AttributeOption',
-    description: 'Attribute option resource',
+    description: 'Attribute option resource.',
     operations: [
         new GetCollection(
             uriTemplate: '/attribute-options',
             routePrefix: '/api/shop',
             openapi: new Model\Operation(
-                tags: ['Attribute'],
-                summary: 'List all attribute options',
-                description: 'Returns all attribute options with their translations. Public endpoint.',
+                tags: ['Attributes'],
+                summary: 'List All Attribute Options',
+                description: 'Returns all attribute options with their translations.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'List of attribute options.',
@@ -68,9 +68,9 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
             uriTemplate: '/attribute-options/{id}',
             routePrefix: '/api/shop',
             openapi: new Model\Operation(
-                tags: ['Attribute'],
-                summary: 'Get a single attribute option by ID',
-                description: 'Returns one attribute option with its translations. Public endpoint.',
+                tags: ['Attributes'],
+                summary: 'Get a Single Attribute Option by ID',
+                description: 'Returns one attribute option with its translations.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Attribute option detail.',
@@ -115,11 +115,11 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
     graphQlOperations: [
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Every attribute option of every attribute, ordered by ID; read one attribute\'s options through its `options` field instead. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every attribute option of every attribute, ordered by ID; read one attribute\'s options through its `options` field instead. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One attribute option. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One attribute option. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ],
 )]
@@ -155,7 +155,7 @@ class AttributeOption extends \Webkul\Attribute\Models\AttributeOption
     /**
      * Get translation.
      */
-    #[ApiProperty(readableLink: true, description: 'Current locale translation')]
+    #[ApiProperty(readableLink: true, description: 'Current locale translation.')]
     public function getTranslation(?string $locale = null, ?bool $withFallback = null): ?EloquentModel
     {
         return $this->translation;

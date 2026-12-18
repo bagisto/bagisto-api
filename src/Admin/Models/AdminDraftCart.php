@@ -4,11 +4,9 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use Webkul\BagistoApi\Admin\Dto\AdminCreateDraftCartInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminDraftCartProcessor;
 
@@ -18,18 +16,18 @@ use Webkul\BagistoApi\Admin\State\AdminDraftCartProcessor;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/customers/{customerId}/draft-carts',
+            uriTemplate: '/customers/{customer_id}/draft-carts',
             uriVariables: [
-                'customerId' => new Link(parameterName: 'customerId', fromClass: AdminDraftCart::class, identifiers: ['cart_id']),
+                'customer_id' => new Link(parameterName: 'customer_id', fromClass: AdminDraftCart::class, identifiers: ['cart_id']),
             ],
             input: false,
             processor: AdminDraftCartProcessor::class,
             openapi: new Model\Operation(
-                tags: ['Admin: Customer Order creation'],
-                summary: 'Create an empty draft cart for a customer',
+                tags: ['Admin Sales: Order Creation'],
+                summary: 'Create an Empty Draft Cart for a Customer',
                 description: 'Bootstraps an empty admin draft cart (`is_active = false`) for the given customer. The returned `cartId` is the handle the admin uses for the rest of the Create-Order flow (`POST /api/admin/carts/{id}/items`, addresses, shipping, payment, place-order).',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(required: false),
                 responses: [
@@ -50,15 +48,7 @@ use Webkul\BagistoApi\Admin\State\AdminDraftCartProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCreateDraftCartInput::class,
-            output: self::class,
-            processor: AdminDraftCartProcessor::class,
-            description: 'Create an empty admin draft cart for the given customer.',
-        ),
-    ]
+    graphQlOperations: []
 )]
 class AdminDraftCart
 {
@@ -69,6 +59,12 @@ class AdminDraftCart
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?int $cart_id = null;
+
+    /**
+     * The cart id again, which names the cart as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = null;
 
     /**
      * The customer id.

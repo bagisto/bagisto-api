@@ -595,8 +595,14 @@ class SettingsExchangeRateTest extends AdminApiTestCase
     {
         $this->app->bind(ExchangeRates::class, fn () => new class($update)
         {
+            /**
+             * Create a new fake exchange helper.
+             */
             public function __construct(private $update) {}
 
+            /**
+             * Run the update callback in place of fetching rates.
+             */
             public function updateRates()
             {
                 if ($this->update) {

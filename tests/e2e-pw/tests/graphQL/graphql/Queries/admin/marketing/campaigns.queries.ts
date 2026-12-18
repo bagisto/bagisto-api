@@ -1,13 +1,5 @@
 // Admin Marketing — Campaigns GraphQL operations.
 
-export const ADMIN_CAMPAIGNS_QUERY = `
-  query adminMarketingCampaigns($first: Int, $name: String) {
-    adminMarketingCampaigns(first: $first, name: $name) {
-      edges { node { id _id name subject status } }
-    }
-  }
-`;
-
 export const ADMIN_CAMPAIGN_QUERY = `
   query adminMarketingCampaign($id: ID!) {
     adminMarketingCampaign(id: $id) {
@@ -32,22 +24,6 @@ export const ADMIN_CAMPAIGN_UPDATE_MUTATION = `
   }
 `;
 
-export const ADMIN_CAMPAIGN_DELETE_MUTATION = `
-  mutation deleteAdminMarketingCampaign($input: deleteAdminMarketingCampaignInput!) {
-    deleteAdminMarketingCampaign(input: $input) {
-      adminMarketingCampaign { id }
-    }
-  }
-`;
-
-export const ADMIN_CAMPAIGN_SEND_MUTATION = `
-  mutation createAdminMarketingCampaignSend($input: createAdminMarketingCampaignSendInput!) {
-    createAdminMarketingCampaignSend(input: $input) {
-      adminMarketingCampaignSend { id }
-    }
-  }
-`;
-
 // Template helpers (reused for campaign fixtures)
 export const ADMIN_TEMPLATE_CREATE_FOR_CAMPAIGN = `
   mutation createAdminMarketingTemplate($input: createAdminMarketingTemplateInput!) {
@@ -57,10 +33,3 @@ export const ADMIN_TEMPLATE_CREATE_FOR_CAMPAIGN = `
   }
 `;
 
-export const ADMIN_TEMPLATE_DELETE_FOR_CAMPAIGN = `
-  mutation deleteAdminMarketingTemplate($input: deleteAdminMarketingTemplateInput!) {
-    deleteAdminMarketingTemplate(input: $input) {
-      adminMarketingTemplate { id }
-    }
-  }
-`;

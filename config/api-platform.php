@@ -12,7 +12,7 @@
 declare(strict_types=1);
 
 use ApiPlatform\HttpCache\SouinPurger;
-use ApiPlatform\Metadata\Operation\UnderscorePathSegmentNameGenerator;
+use ApiPlatform\Metadata\Operation\DashPathSegmentNameGenerator;
 use ApiPlatform\Metadata\UrlGeneratorInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -121,7 +121,7 @@ return [
 
     'name_converter' => OutputOnlySnakeToCamelNameConverter::class,
 
-    'path_segment_name_generator' => UnderscorePathSegmentNameGenerator::class,
+    'path_segment_name_generator' => DashPathSegmentNameGenerator::class,
 
     'exception_to_status' => [
         AuthenticationException::class => 401,
@@ -156,7 +156,7 @@ return [
     'security_headers' => [
         'enabled' => true,
         'force_https' => env('APP_FORCE_HTTPS', false),
-        'csp_header' => "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        'csp_header' => "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
     ],
 
     'api_logging' => [

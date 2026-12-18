@@ -31,7 +31,7 @@ class AdminCatalogProductCustomerGroupPriceUpdateInput
     /**
      * The value type.
      */
-    #[ApiProperty(description: 'fixed (flat price) or discount (percent off base price).')]
+    #[ApiProperty(description: 'One of `fixed`, a flat price, or `discount`, a percentage off the base price.')]
     #[Groups(['mutation'])]
     public ?string $value_type = null;
 

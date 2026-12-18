@@ -26,10 +26,10 @@ test.describe('contact us graphql api tests', () => {
     const body = await response.json();
     expect(body.errors, graphQLErrorMessages(body).join(' | ')).toBeUndefined();
 
-    const payload = body.data.createContactUs;
+    const payload = body.data.sendContactMessage;
     expect(payload.clientMutationId).toBe('contact-form-001');
-    expect(typeof payload.contactUs.success).toBe('boolean');
-    expect(payload.contactUs.message).toBe(payload.contactUs.success ? CONTACT_SUCCESS : CONTACT_MAIL_FAILED);
+    expect(typeof payload.contactMessage.success).toBe('boolean');
+    expect(payload.contactMessage.message).toBe(payload.contactMessage.success ? CONTACT_SUCCESS : CONTACT_MAIL_FAILED);
   });
 
   test('should reject an inquiry whose email is not an email address', async ({ request }) => {
@@ -39,7 +39,7 @@ test.describe('contact us graphql api tests', () => {
     expect(response.status()).toBe(200);
 
     const body = await response.json();
-    expect(body.data?.createContactUs ?? null).toBeNull();
+    expect(body.data?.sendContactMessage ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual(['The email field must be a valid email address.']);
   });
 
@@ -50,7 +50,7 @@ test.describe('contact us graphql api tests', () => {
     expect(response.status()).toBe(200);
 
     const body = await response.json();
-    expect(body.data?.createContactUs ?? null).toBeNull();
+    expect(body.data?.sendContactMessage ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual(['The name field is required. The message field is required.']);
   });
 });

@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAttributeMassDeleteInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Mass delete attributes',
-                description: 'Deletes a batch of user-defined attributes. If any ID in the batch belongs to a system attribute (`is_user_defined = 0`), the entire batch is rejected with HTTP 422. Non-existent IDs are silently skipped.',
+                summary: 'Mass Delete Attributes',
+                description: 'Deletes a batch of user-defined attributes. If any ID in the batch belongs to a system attribute (`is_user_defined = 0`), the entire batch is rejected with `422`. Non-existent IDs are silently skipped.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -71,14 +70,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminAttributeMassDeleteInput::class,
-            processor: AdminAttributeMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of user-defined attributes. Becomes createAdminAttributeMassDelete in GraphQL.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminAttributeMassDelete
 {

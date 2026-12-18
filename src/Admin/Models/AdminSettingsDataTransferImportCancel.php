@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportCancelInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportCancelProcessor
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Cancel a running or pending import',
-                description: 'Sets state to "cancelled". Refuses (422) when the import is in a terminal state (completed / processed / failed / cancelled). Permission: settings.data_transfer.imports.import.',
+                summary: 'Cancel a Running or Pending Import',
+                description: 'Sets state to "cancelled". Refuses (`422`) when the import is in a terminal state (completed / processed / failed / cancelled). Requires the `settings.data_transfer.imports.import` permission.',
                 requestBody: new Model\RequestBody(
                     required: false,
                     content: new \ArrayObject([
@@ -55,14 +54,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportCancelProcessor
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'cancel',
-            input: AdminSettingsDataTransferImportCancelInput::class,
-            processor: AdminSettingsDataTransferImportCancelProcessor::class,
-            description: 'Cancel a pending/processing import. Becomes cancelAdminSettingsDataTransferImportCancel via API Platform GraphQL naming — clients typically alias the field as `cancelAdminSettingsDataTransferImport`.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminSettingsDataTransferImportCancel
 {

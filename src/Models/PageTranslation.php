@@ -23,9 +23,9 @@ use Webkul\CMS\Models\PageTranslation as BasePageTranslation;
             paginationMaximumItemsPerPage: 100,
             paginationClientItemsPerPage: true,
             openapi: new Operation(
-                tags: ['CMS Page Translation'],
-                summary: 'List CMS page translations',
-                description: 'Returns per-locale CMS page translations. Public endpoint.',
+                tags: ['CMS Pages'],
+                summary: 'List CMS Page Translations',
+                description: 'Returns per-locale CMS page translations.',
                 responses: [
                     '200' => new Response(
                         description: 'List of CMS page translations.',
@@ -52,9 +52,9 @@ use Webkul\CMS\Models\PageTranslation as BasePageTranslation;
         ),
         new Get(
             openapi: new Operation(
-                tags: ['CMS Page Translation'],
-                summary: 'Get a single CMS page translation by ID',
-                description: 'Returns one CMS page translation. Public endpoint.',
+                tags: ['CMS Pages'],
+                summary: 'Get a Single CMS Page Translation by ID',
+                description: 'Returns one CMS page translation.',
                 responses: [
                     '200' => new Response(
                         description: 'The CMS page translation.',
@@ -82,11 +82,11 @@ use Webkul\CMS\Models\PageTranslation as BasePageTranslation;
     graphQlOperations: [
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Every CMS page translation (one row per page and locale), ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every CMS page translation (one row per page and locale), ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One CMS page translation. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One CMS page translation. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ],
 )]

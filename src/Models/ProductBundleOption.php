@@ -25,11 +25,11 @@ use Webkul\Product\Models\ProductBundleOption as BaseProductBundleOption;
         new Get(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get a bundle option (one decision group inside a bundle product)',
+                summary: 'Get a Bundle Option',
                 description: 'A ProductBundleOption is one of the choice groups a customer must resolve when buying a bundle-type product. It groups a set of selectable ProductBundleOptionProducts.',
                 responses: [
                     '200' => new Response(
-                        description: 'Bundle option resource',
+                        description: 'Bundle option resource.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -39,11 +39,11 @@ use Webkul\Product\Models\ProductBundleOption as BaseProductBundleOption;
                                     'sortOrder' => 0,
                                     'product' => '/api/shop/products/2517',
                                     'bundleOptionProducts' => ['/api/shop/product-bundle-option-products/1'],
-                                    'translation' => '/api/shop/product_bundle_option_translations/1',
+                                    'translation' => '/api/shop/product-bundle-option-translations/1',
 
                                     'translations' => [
-                                        '/api/shop/product_bundle_option_translations/5',
-                                        '/api/shop/product_bundle_option_translations/1',
+                                        '/api/shop/product-bundle-option-translations/5',
+                                        '/api/shop/product-bundle-option-translations/1',
                                     ],
                                 ],
                             ],
@@ -59,20 +59,20 @@ use Webkul\Product\Models\ProductBundleOption as BaseProductBundleOption;
     graphQlOperations: [
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Every bundle option of every bundle product, ordered by ID; read one product\'s options through its `bundleOptions` field instead. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every bundle option of every bundle product, ordered by ID; read one product\'s options through its `bundleOptions` field instead. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One bundle option. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One bundle option. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ]
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductBundleOption',
-    uriTemplate: '/products/{productId}/bundle-options',
+    uriTemplate: '/products/{product_id}/bundle-options',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'bundle_options',
             identifiers: ['id']
@@ -82,11 +82,11 @@ use Webkul\Product\Models\ProductBundleOption as BaseProductBundleOption;
         new GetCollection(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List bundle options for a bundle-type product',
+                summary: 'List Bundle Options for a Bundle-Type Product',
                 description: 'Bundle-type only. Returns the choice groups (option groups) that define the bundle. Each option groups a set of selectable items via `/api/shop/product-bundle-option-products?product_bundle_option_id={id}`.',
                 responses: [
                     '200' => new Response(
-                        description: 'List of bundle options',
+                        description: 'List of bundle options.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -97,11 +97,11 @@ use Webkul\Product\Models\ProductBundleOption as BaseProductBundleOption;
                                         'sortOrder' => 0,
                                         'product' => '/api/shop/products/2517',
                                         'bundleOptionProducts' => ['/api/shop/product-bundle-option-products/1'],
-                                        'translation' => '/api/shop/product_bundle_option_translations/1',
+                                        'translation' => '/api/shop/product-bundle-option-translations/1',
 
                                         'translations' => [
-                                            '/api/shop/product_bundle_option_translations/5',
-                                            '/api/shop/product_bundle_option_translations/1',
+                                            '/api/shop/product-bundle-option-translations/5',
+                                            '/api/shop/product-bundle-option-translations/1',
                                         ],
                                     ],
                                 ],

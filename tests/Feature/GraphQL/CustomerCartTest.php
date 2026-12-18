@@ -17,8 +17,8 @@ class CustomerCartTest extends GraphQLTestCase
 
         $mutation = <<<'GQL'
             mutation createCart {
-              createCartToken(input: {}) {
-                cartToken {
+              createCart(input: {}) {
+                cart {
                   id
                   _id
                   cartToken
@@ -54,7 +54,7 @@ class CustomerCartTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCartToken.cartToken');
+        $data = $response->json('data.createCart.cart');
 
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -75,9 +75,9 @@ class CustomerCartTest extends GraphQLTestCase
         $product = $productData['product'];
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $quantity: Int!) {
-              createAddProductInCart(input: {productId: $productId, quantity: $quantity}) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $quantity: Int!) {
+              addItemCart(input: {productId: $productId, quantity: $quantity}) {
+                cart {
                   id
                   _id
                   cartToken
@@ -167,7 +167,7 @@ class CustomerCartTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createAddProductInCart.addProductInCart');
+        $data = $response->json('data.addItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertNotNull($data['customerId'] ?? null);
@@ -188,9 +188,9 @@ class CustomerCartTest extends GraphQLTestCase
         $product = $productData['product'];
 
         $addMutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $quantity: Int!) {
-              createAddProductInCart(input: {productId: $productId, quantity: $quantity}) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $quantity: Int!) {
+              addItemCart(input: {productId: $productId, quantity: $quantity}) {
+                cart {
                   items {
                     edges {
                       node {
@@ -212,13 +212,13 @@ class CustomerCartTest extends GraphQLTestCase
 
         $addResponse->assertSuccessful();
 
-        $cartItemId = $addResponse->json('data.createAddProductInCart.addProductInCart.items.edges.0.node.id');
+        $cartItemId = $addResponse->json('data.addItemCart.cart.items.edges.0.node.id');
         $this->assertNotNull($cartItemId, 'cart item id is missing for update test');
 
         $updateMutation = <<<'GQL'
-            mutation createUpdateCartItem($cartItemId: Int!, $quantity: Int!) {
-              createUpdateCartItem(input: {cartItemId: $cartItemId, quantity: $quantity}) {
-                updateCartItem {
+            mutation updateItemCart($cartItemId: Int!, $quantity: Int!) {
+              updateItemCart(input: {cartItemId: $cartItemId, quantity: $quantity}) {
+                cart {
                   id
                   customerId
                   itemsCount
@@ -243,7 +243,7 @@ class CustomerCartTest extends GraphQLTestCase
 
         $updateResponse->assertSuccessful();
 
-        $data = $updateResponse->json('data.createUpdateCartItem.updateCartItem');
+        $data = $updateResponse->json('data.updateItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertNotNull($data['customerId'] ?? null);
@@ -260,23 +260,21 @@ class CustomerCartTest extends GraphQLTestCase
         $token = $this->loginCustomerAndGetToken();
         $this->createCustomerCartWithItem($token, 3);
 
-        $mutation = <<<'GQL'
-            mutation createReadCart {
-              createReadCart(input: {}) {
-                readCart {
-                  id
-                  _id
-                  customerId
-                  itemsCount
-                  itemsQty
-                  items {
-                    totalCount
-                    edges {
-                      node {
-                        id
-                        productId
-                        quantity
-                      }
+        $query = <<<'GQL'
+            query cart {
+              cart {
+                id
+                _id
+                customerId
+                itemsCount
+                itemsQty
+                items {
+                  totalCount
+                  edges {
+                    node {
+                      id
+                      productId
+                      quantity
                     }
                   }
                 }
@@ -284,10 +282,10 @@ class CustomerCartTest extends GraphQLTestCase
             }
         GQL;
 
-        $response = $this->graphQL($mutation, [], $this->customerHeaders($token));
+        $response = $this->graphQL($query, [], $this->customerHeaders($token));
         $response->assertSuccessful();
 
-        $data = $response->json('data.createReadCart.readCart');
+        $data = $response->json('data.cart');
 
         $this->assertNotNull($data);
         $this->assertNotNull($data['customerId'] ?? null);
@@ -304,9 +302,9 @@ class CustomerCartTest extends GraphQLTestCase
         $cart = $this->createCustomerCartWithItem($token, 2);
 
         $mutation = <<<'GQL'
-            mutation createRemoveCartItem($cartItemId: Int!) {
-              createRemoveCartItem(input: {cartItemId: $cartItemId}) {
-                removeCartItem {
+            mutation removeItemCart($cartItemId: Int!) {
+              removeItemCart(input: {cartItemId: $cartItemId}) {
+                cart {
                   id
                   itemsCount
                   subtotal
@@ -323,7 +321,7 @@ class CustomerCartTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createRemoveCartItem.removeCartItem');
+        $data = $response->json('data.removeItemCart.cart');
         $this->assertNotNull($data);
         $this->assertLessThanOrEqual(0, (int) ($data['itemsCount'] ?? 0));
     }
@@ -340,9 +338,9 @@ class CustomerCartTest extends GraphQLTestCase
         $product = $productData['product'];
 
         $addMutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $quantity: Int!) {
-              createAddProductInCart(input: {productId: $productId, quantity: $quantity}) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $quantity: Int!) {
+              addItemCart(input: {productId: $productId, quantity: $quantity}) {
+                cart {
                   items {
                     edges {
                       node {
@@ -363,13 +361,13 @@ class CustomerCartTest extends GraphQLTestCase
         ], $headers);
 
         $addResponse->assertSuccessful();
-        $cartItemId = $addResponse->json('data.createAddProductInCart.addProductInCart.items.edges.0.node.id');
+        $cartItemId = $addResponse->json('data.addItemCart.cart.items.edges.0.node.id');
         $this->assertNotNull($cartItemId, 'cart item id is missing for update test');
 
         $updateMutation = <<<'GQL'
-            mutation createUpdateCartItem($cartItemId: Int!, $quantity: Int!) {
-              createUpdateCartItem(input: {cartItemId: $cartItemId, quantity: $quantity}) {
-                updateCartItem {
+            mutation updateItemCart($cartItemId: Int!, $quantity: Int!) {
+              updateItemCart(input: {cartItemId: $cartItemId, quantity: $quantity}) {
+                cart {
                   id
                   _id
                   cartToken
@@ -459,7 +457,7 @@ class CustomerCartTest extends GraphQLTestCase
 
         $updateResponse->assertSuccessful();
 
-        $data = $updateResponse->json('data.createUpdateCartItem.updateCartItem');
+        $data = $updateResponse->json('data.updateItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertNotNull($data['customerId'] ?? null);
@@ -493,8 +491,8 @@ class CustomerCartTest extends GraphQLTestCase
 
         $mutation = <<<'GQL'
             mutation removeItem($cartItemId: Int!) {
-              createRemoveCartItem(input: {cartItemId: $cartItemId}) {
-                removeCartItem {
+              removeItemCart(input: {cartItemId: $cartItemId}) {
+                cart {
                   id
                   _id
                   cartToken
@@ -528,7 +526,7 @@ class CustomerCartTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createRemoveCartItem.removeCartItem');
+        $data = $response->json('data.removeItemCart.cart');
         $this->assertNotNull($data);
         $this->assertArrayHasKey('_id', $data);
         $this->assertArrayHasKey('cartToken', $data);
@@ -545,9 +543,9 @@ class CustomerCartTest extends GraphQLTestCase
         $this->createCustomerCartWithItem($token, 1);
 
         $mutation = <<<'GQL'
-            mutation createApplyCoupon($couponCode: String!) {
-              createApplyCoupon(input: {couponCode: $couponCode}) {
-                applyCoupon {
+            mutation applyCouponCart($couponCode: String!) {
+              applyCouponCart(input: {couponCode: $couponCode}) {
+                cart {
                   id
                   couponCode
                   discountAmount
@@ -571,7 +569,7 @@ class CustomerCartTest extends GraphQLTestCase
             return;
         }
 
-        $data = $response->json('data.createApplyCoupon.applyCoupon');
+        $data = $response->json('data.applyCouponCart.cart');
         $this->assertNotNull($data);
         $this->assertArrayHasKey('couponCode', $data);
     }
@@ -585,9 +583,9 @@ class CustomerCartTest extends GraphQLTestCase
         $this->createCustomerCartWithItem($token, 1);
 
         $mutation = <<<'GQL'
-            mutation createRemoveCoupon {
-              createRemoveCoupon(input: {}) {
-                removeCoupon {
+            mutation removeCouponCart {
+              removeCouponCart(input: {}) {
+                cart {
                   id
                   couponCode
                   discountAmount
@@ -608,7 +606,7 @@ class CustomerCartTest extends GraphQLTestCase
             return;
         }
 
-        $data = $response->json('data.createRemoveCoupon.removeCoupon');
+        $data = $response->json('data.removeCouponCart.cart');
         $this->assertNotNull($data);
         $this->assertArrayHasKey('couponCode', $data);
     }
@@ -622,9 +620,9 @@ class CustomerCartTest extends GraphQLTestCase
         $cart = $this->createCustomerCartWithItem($token, 2);
 
         $mutation = <<<'GQL'
-            mutation createUpdateCartItem($cartItemId: Int!, $quantity: Int!) {
-              createUpdateCartItem(input: {cartItemId: $cartItemId, quantity: $quantity}) {
-                updateCartItem {
+            mutation updateItemCart($cartItemId: Int!, $quantity: Int!) {
+              updateItemCart(input: {cartItemId: $cartItemId, quantity: $quantity}) {
+                cart {
                   id
                 }
               }
@@ -648,9 +646,9 @@ class CustomerCartTest extends GraphQLTestCase
         $token = $this->loginCustomerAndGetToken();
 
         $mutation = <<<'GQL'
-            mutation createUpdateCartItem($cartItemId: Int!, $quantity: Int!) {
-              createUpdateCartItem(input: {cartItemId: $cartItemId, quantity: $quantity}) {
-                updateCartItem {
+            mutation updateItemCart($cartItemId: Int!, $quantity: Int!) {
+              updateItemCart(input: {cartItemId: $cartItemId, quantity: $quantity}) {
+                cart {
                   id
                 }
               }
@@ -678,9 +676,9 @@ class CustomerCartTest extends GraphQLTestCase
         Event::fake(['cart.item.before.remove']);
 
         $mutation = <<<'GQL'
-            mutation createRemoveCartItem($cartItemId: Int!) {
-              createRemoveCartItem(input: {cartItemId: $cartItemId}) {
-                removeCartItem {
+            mutation removeItemCart($cartItemId: Int!) {
+              removeItemCart(input: {cartItemId: $cartItemId}) {
+                cart {
                   id
                 }
               }
@@ -712,7 +710,7 @@ class CustomerCartTest extends GraphQLTestCase
 
         $response->assertSuccessful();
         expect($response->json('errors'))->toBeNull();
-        expect((int) $response->json('data.createRemoveCartItems.removeCartItems.itemsCount'))->toBe(0);
+        expect((int) $response->json('data.removeItemsCart.cart.itemsCount'))->toBe(0);
         $this->assertDatabaseMissing('cart_items', ['id' => $cart['cartItemId']]);
     }
 
@@ -824,7 +822,7 @@ class CustomerCartTest extends GraphQLTestCase
         $response->assertSuccessful();
         expect($response->json('errors'))->toBeNull();
 
-        $data = $response->json('data.createEstimateShipping.estimateShipping');
+        $data = $response->json('data.estimateShippingCart.cart');
 
         expect((int) $data['_id'])->toBe($cartId);
         expect((int) $data['itemsCount'])->toBe(1);
@@ -866,20 +864,21 @@ class CustomerCartTest extends GraphQLTestCase
     /**
      * Reading the cart by token returns the customer's own active cart.
      */
-    public function test_read_get_cart_token_returns_the_customers_cart(): void
+    public function test_cart_query_returns_the_customers_cart(): void
     {
         $customerData = $this->createTestCustomer();
         $cart = $this->createCustomerCartWithItem($customerData['token'], 3);
         $cartId = $this->activeCartIdOf($customerData['customer']->id);
 
-        $response = $this->graphQL($this->readGetCartTokenMutation(), [], $this->customerHeaders($customerData['token']));
+        $response = $this->graphQL($this->cartQuery(), [], $this->customerHeaders($customerData['token']));
 
         $response->assertSuccessful();
         expect($response->json('errors'))->toBeNull();
 
-        $data = $response->json('data.readGetCartToken.getCartToken');
+        $data = $response->json('data.cart');
 
         expect((int) $data['_id'])->toBe($cartId);
+        expect($data['id'])->toBe((string) $cartId);
         expect((int) $data['customerId'])->toBe($customerData['customer']->id);
         expect((int) $data['itemsQty'])->toBe(3);
         expect((int) $data['items']['edges'][0]['node']['productId'])->toBe($cart['product']);
@@ -888,12 +887,12 @@ class CustomerCartTest extends GraphQLTestCase
     /**
      * Reading the cart without a token is refused.
      */
-    public function test_read_get_cart_token_requires_a_token(): void
+    public function test_cart_query_requires_a_token(): void
     {
-        $response = $this->graphQL($this->readGetCartTokenMutation());
+        $response = $this->graphQL($this->cartQuery());
 
         expect($response->json('errors'))->not->toBeEmpty();
-        expect($response->json('data.readGetCartToken.getCartToken'))->toBeNull();
+        expect($response->json('data.cart'))->toBeNull();
     }
 
     /**
@@ -925,9 +924,9 @@ class CustomerCartTest extends GraphQLTestCase
         $product = $productData['product'];
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $quantity: Int!) {
-              createAddProductInCart(input: {productId: $productId, quantity: $quantity}) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $quantity: Int!) {
+              addItemCart(input: {productId: $productId, quantity: $quantity}) {
+                cart {
                   id
                   itemsCount
                   items {
@@ -951,8 +950,8 @@ class CustomerCartTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $cart = $response->json('data.createAddProductInCart.addProductInCart');
-        $cartItemId = $response->json('data.createAddProductInCart.addProductInCart.items.edges.0.node.id');
+        $cart = $response->json('data.addItemCart.cart');
+        $cartItemId = $response->json('data.addItemCart.cart.items.edges.0.node.id');
 
         $this->assertNotNull($cart);
         $this->assertNotNull($cartItemId);
@@ -981,9 +980,9 @@ class CustomerCartTest extends GraphQLTestCase
     private function removeCartItemsMutation(): string
     {
         return <<<'GQL'
-            mutation createRemoveCartItems($itemIds: Iterable!) {
-              createRemoveCartItems(input: {itemIds: $itemIds}) {
-                removeCartItems {
+            mutation removeItemsCart($itemIds: Iterable!) {
+              removeItemsCart(input: {itemIds: $itemIds}) {
+                cart {
                   id
                   itemsCount
                 }
@@ -998,9 +997,9 @@ class CustomerCartTest extends GraphQLTestCase
     private function moveToWishlistMutation(): string
     {
         return <<<'GQL'
-            mutation createMoveToWishlist($itemIds: Iterable!, $quantities: Iterable) {
-              createMoveToWishlist(input: {itemIds: $itemIds, quantities: $quantities}) {
-                moveToWishlist {
+            mutation moveItemsToWishlistCart($itemIds: Iterable!, $quantities: Iterable) {
+              moveItemsToWishlistCart(input: {itemIds: $itemIds, quantities: $quantities}) {
+                cart {
                   id
                   itemsCount
                 }
@@ -1015,9 +1014,9 @@ class CustomerCartTest extends GraphQLTestCase
     private function estimateShippingMutation(): string
     {
         return <<<'GQL'
-            mutation createEstimateShipping($country: String, $state: String, $postcode: String) {
-              createEstimateShipping(input: {country: $country, state: $state, postcode: $postcode}) {
-                estimateShipping {
+            mutation estimateShippingCart($country: String, $state: String, $postcode: String) {
+              estimateShippingCart(input: {country: $country, state: $state, postcode: $postcode}) {
+                cart {
                   _id
                   itemsCount
                   subtotal
@@ -1029,22 +1028,21 @@ class CustomerCartTest extends GraphQLTestCase
     }
 
     /**
-     * The read cart by token mutation.
+     * The query that reads the cart of the bearer token.
      */
-    private function readGetCartTokenMutation(): string
+    private function cartQuery(): string
     {
         return <<<'GQL'
-            mutation readGetCartToken {
-              readGetCartToken(input: {id: "current"}) {
-                getCartToken {
-                  _id
-                  customerId
-                  itemsQty
-                  items {
-                    edges {
-                      node {
-                        productId
-                      }
+            query cart {
+              cart {
+                id
+                _id
+                customerId
+                itemsQty
+                items {
+                  edges {
+                    node {
+                      productId
                     }
                   }
                 }

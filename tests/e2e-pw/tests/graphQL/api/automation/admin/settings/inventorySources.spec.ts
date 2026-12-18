@@ -37,9 +37,9 @@ const SOURCE_DELETE = `
 `;
 
 const SOURCE_MASS_DELETE = `
-  mutation createAdminSettingsInventorySourceMassDelete($indices: Iterable!) {
-    createAdminSettingsInventorySourceMassDelete(input: { indices: $indices }) {
-      adminSettingsInventorySourceMassDelete { deleted message }
+  mutation massDeleteAdminSettingsInventorySource($indices: Iterable!) {
+    massDeleteAdminSettingsInventorySource(input: { indices: $indices }) {
+      adminSettingsInventorySource { deleted message }
     }
   }
 `;
@@ -196,8 +196,8 @@ test.describe('admin settings inventory sources graphql api', () => {
 
     const result = dataOf(
       await gql(request, SOURCE_MASS_DELETE, { indices: [source._id] }),
-      'createAdminSettingsInventorySourceMassDelete',
-    ).adminSettingsInventorySourceMassDelete;
+      'massDeleteAdminSettingsInventorySource',
+    ).adminSettingsInventorySource;
     expect(result).toEqual({ deleted: [source._id], message: MASS_DELETED });
     created = [];
 

@@ -36,7 +36,7 @@ class AdminMarketingCartRuleCouponCreateInput
     public ?int $usagePerCustomer = null;
 
     /**
-     * The expired at.
+     * When the coupon expires.
      */
     #[ApiProperty(description: 'Expiry date in YYYY-MM-DD format.')]
     #[Groups(['mutation'])]

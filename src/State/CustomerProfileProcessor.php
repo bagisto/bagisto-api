@@ -2,8 +2,10 @@
 
 namespace Webkul\BagistoApi\State;
 
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\HttpOperation;
 use ApiPlatform\Metadata\Operation;
-use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Event;
@@ -15,7 +17,6 @@ use Webkul\BagistoApi\Dto\CustomerProfileOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Helper\CustomerProfileHelper;
-use Webkul\BagistoApi\Models\CustomerProfile as CustomerProfileModel;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\BagistoApi\Validators\CustomerValidator;
 use Webkul\Customer\Models\Customer;
@@ -31,7 +32,7 @@ class CustomerProfileProcessor implements ProcessorInterface
     ) {}
 
     /**
-     * Process.
+     * Update or delete the profile of the customer the bearer token belongs to.
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
@@ -52,10 +53,15 @@ class CustomerProfileProcessor implements ProcessorInterface
 
         $authenticatedCustomer = $this->authenticate($data, $request);
 
-        return match (class_basename($operation->getClass())) {
-            'CustomerProfileDelete' => $this->handleDelete($authenticatedCustomer, $data, $operation),
-            'CustomerProfileUpdate' => $this->handleUpdate($data, $authenticatedCustomer),
-            'CustomerProfile' => $this->mapCustomerToProfile($authenticatedCustomer),
+        $action = match (true) {
+            $operation instanceof Delete => 'delete',
+            $operation instanceof Put => 'update',
+            default => $operation->getName(),
+        };
+
+        return match ($action) {
+            'delete' => $this->handleDelete($authenticatedCustomer, $data, $operation),
+            'update' => $this->handleUpdate($data, $authenticatedCustomer),
             default => throw new \InvalidArgumentException(__('bagistoapi::app.graphql.auth.unknown-resource')),
         };
     }
@@ -117,14 +123,6 @@ class CustomerProfileProcessor implements ProcessorInterface
         }
 
         return $authenticatedCustomer;
-    }
-
-    /**
-     * Map customer model to DTO object.
-     */
-    private function mapCustomerToProfile(Customer $authenticatedCustomer): CustomerProfileModel
-    {
-        return CustomerProfileHelper::mapCustomerToProfile($authenticatedCustomer);
     }
 
     /**
@@ -289,9 +287,9 @@ class CustomerProfileProcessor implements ProcessorInterface
     }
 
     /**
-     * Delete the customer's account, answering REST with a success message and GraphQL with nothing.
+     * Delete the customer's account, answering REST with a success message and GraphQL with the deleted id.
      */
-    private function handleDelete(Customer $authenticatedCustomer, mixed $data, Operation $operation): ?JsonResponse
+    private function handleDelete(Customer $authenticatedCustomer, mixed $data, Operation $operation): JsonResponse|array
     {
         $password = is_object($data) ? ($data->password ?? null) : null;
 
@@ -321,8 +319,8 @@ class CustomerProfileProcessor implements ProcessorInterface
 
         Event::dispatch('customer.delete.after', $authenticatedCustomer);
 
-        if (! $operation instanceof Post) {
-            return null;
+        if (! $operation instanceof HttpOperation) {
+            return ['id' => (string) $authenticatedCustomer->id];
         }
 
         return new JsonResponse([

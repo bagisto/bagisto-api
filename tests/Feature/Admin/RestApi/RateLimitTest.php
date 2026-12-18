@@ -97,7 +97,7 @@ class RateLimitTest extends AdminApiTestCase
     /**
      * Send an admin GET request with the given Bearer token.
      */
-    protected function getWithToken(string $token, string $uri = '/api/admin/get')
+    protected function getWithToken(string $token, string $uri = '/api/admin/account')
     {
         return $this->get($uri, [
             'Accept' => 'application/json',

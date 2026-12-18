@@ -257,9 +257,9 @@ class CustomerGroupTest extends AdminApiTestCase
         $b = $this->seedUserGroup();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCustomerGroupMassDeleteInput!) {
-              createAdminCustomerGroupMassDelete(input: $input) {
-                adminCustomerGroupMassDelete { _id }
+            mutation($input: massDeleteAdminCustomerGroupInput!) {
+              massDeleteAdminCustomerGroup(input: $input) {
+                adminCustomerGroup { _id }
               }
             }
         GQL;

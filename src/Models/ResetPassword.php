@@ -4,12 +4,10 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
 use ApiPlatform\OpenApi\Model\Response;
-use Webkul\BagistoApi\Dto\ResetPasswordInput;
 use Webkul\BagistoApi\State\ResetPasswordProcessor;
 
 #[ApiResource(
@@ -17,7 +15,7 @@ use Webkul\BagistoApi\State\ResetPasswordProcessor;
     shortName: 'ResetPassword',
     operations: [
         new Post(
-            uriTemplate: '/reset-passwords',
+            uriTemplate: '/customer/reset-password',
             processor: ResetPasswordProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -26,7 +24,7 @@ use Webkul\BagistoApi\State\ResetPasswordProcessor;
             ],
             openapi: new Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Reset customer password using token',
+                summary: 'Reset Customer Password Using Token',
                 description: 'Resets the password for a customer using the token received via email.',
                 requestBody: new RequestBody(
                     required: true,
@@ -70,7 +68,7 @@ use Webkul\BagistoApi\State\ResetPasswordProcessor;
                 ),
                 responses: [
                     '201' => new Response(
-                        description: 'Password reset result',
+                        description: 'Password reset result.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -84,18 +82,7 @@ use Webkul\BagistoApi\State\ResetPasswordProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: ResetPasswordInput::class,
-            output: self::class,
-            processor: ResetPasswordProcessor::class,
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-        ),
-    ]
+    graphQlOperations: [],
 )]
 class ResetPassword
 {

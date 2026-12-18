@@ -12,11 +12,13 @@ use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerGdprProcessInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerGdprUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGdprCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGdprItemProvider;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGdprProcessor;
+use Webkul\BagistoApi\Admin\State\AdminCustomerGdprProcessProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
 
 #[ApiResource(
@@ -31,8 +33,8 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
             processor: AdminCustomerGdprProcessor::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin Customer GDPR'],
-                summary: 'Update a GDPR request',
+                tags: ['Admin Customers: GDPR Requests'],
+                summary: 'Update a GDPR Request',
                 description: 'Update the request status. Allowed status values: pending, processing, declined, approved. Use the /process endpoint to also perform the destructive side-effect for delete requests.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Request ID', true, schema: ['type' => 'integer']),
@@ -90,9 +92,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
             requirements: ['id' => '\d+'],
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Customer GDPR'],
-                summary: 'Delete a GDPR request',
-                description: 'Deletes the GDPR request record only; no customer data is touched. An unknown ID is a 404.',
+                tags: ['Admin Customers: GDPR Requests'],
+                summary: 'Delete a GDPR Request',
+                description: 'Deletes the GDPR request record only; no customer data is touched. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Request ID', true, schema: ['type' => 'integer']),
                 ],
@@ -114,9 +116,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
             provider: AdminCustomerGdprItemProvider::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin Customer GDPR'],
-                summary: 'GDPR request detail',
-                description: 'One customer GDPR request by ID: its type, status, message and the customer who made it. An unknown ID is a 404.',
+                tags: ['Admin Customers: GDPR Requests'],
+                summary: 'Get a GDPR Request',
+                description: 'One customer GDPR request by ID: its type, status, message and the customer who made it. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Request ID', true, schema: ['type' => 'integer']),
                 ],
@@ -143,9 +145,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
             provider: AdminCustomerGdprCollectionProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Admin Customer GDPR'],
-                summary: 'List GDPR requests',
-                description: 'Paginated, filterable, sortable list. Returns the standard { data, meta } admin envelope.',
+                tags: ['Admin Customers: GDPR Requests'],
+                summary: 'List GDPR Requests',
+                description: 'Paginated, filterable, sortable list. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -167,7 +169,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated GDPR requests in the { data, meta } envelope.',
+                        description: 'Paginated GDPR requests in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -211,7 +213,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin customer GDPR requests listing (cursor pagination).',
+            description: 'Lists the customer GDPR requests with cursor pagination.',
         ),
         new Query(
             provider: AdminCustomerGdprItemProvider::class,
@@ -221,13 +223,25 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprWriteProvider;
             name: 'update',
             input: AdminCustomerGdprUpdateInput::class,
             processor: AdminCustomerGdprProcessor::class,
-            description: 'Update a GDPR request. Becomes updateAdminCustomerGdprRequest.',
+            description: 'Update a GDPR request.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCustomerGdprUpdateInput::class,
             processor: AdminCustomerGdprProcessor::class,
-            description: 'Delete a GDPR request. Becomes deleteAdminCustomerGdprRequest.',
+            description: 'Delete a GDPR request.',
+        ),
+        new Mutation(
+            name: 'process',
+            args: [
+                'message' => ['type' => 'String', 'description' => 'Optional admin note recorded alongside the approval.'],
+                'requestId' => ['type' => 'String', 'description' => 'GDPR request id (numeric or IRI). Required for GraphQL; REST takes it from the URL.'],
+            ],
+            input: AdminCustomerGdprProcessInput::class,
+            output: AdminCustomerGdprProcess::class,
+            read: false,
+            processor: AdminCustomerGdprProcessProcessor::class,
+            description: 'Approve + execute a GDPR request.',
         ),
     ],
 )]
@@ -284,19 +298,19 @@ class AdminCustomerGdprRequest
     public ?string $message = null;
 
     /**
-     * The revoked at.
+     * When the request was revoked.
      */
     #[ApiProperty(writable: false)]
     public ?string $revoked_at = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

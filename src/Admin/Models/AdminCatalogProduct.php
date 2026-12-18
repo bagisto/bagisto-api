@@ -18,14 +18,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductCopyInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductRestDto;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductCollectionProvider;
+use Webkul\BagistoApi\Admin\State\AdminCatalogProductCopyProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductCreateProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductDetailProvider;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductExportProvider;
+use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductUpdateProcessor;
 use Webkul\Product\Models\Product;
 
@@ -41,7 +47,7 @@ use Webkul\Product\Models\Product;
             output: AdminCatalogProductRestDto::class,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Catalog product detail (type-aware)',
+                summary: 'Get a Catalog Product',
                 description: 'Returns a single catalog product with all detail-level fields populated. `channels` lists every available channel, each flagged `assigned` for this product. `attributes` mirrors the admin edit screen field-for-field — every attribute the product\'s family defines (code, adminName, type, value, options, per-channel/locale flags), with empty fields present (value null). Type-specific blocks (superAttributes/variants, bundleOptions, linkedProducts, downloadableLinks/downloadableSamples) are populated only for the matching product type; all others are null.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Product ID.', true, schema: [
@@ -221,7 +227,7 @@ use Webkul\Product\Models\Product;
             deserialize: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Update a catalog product (any type)',
+                summary: 'Update a Catalog Product',
                 description: 'Partial update (PATCH-style): send only the fields you want to change — every attribute on the product\'s family is editable by its code (sku, name, url_key, short_description, description, meta_title, color, size, brand, price, weight, status, …). Translatable fields are written to the requested locale; pass `?locale=fr&channel=default` to target a specific locale/channel (defaults to the store default). Omitted fields keep their current value. Type-structure keys are accepted for the matching type: `variants` (configurable), `bundle_options` (bundle), `links` (grouped), `downloadable_links`/`downloadable_samples` (downloadable), `booking` (booking). `categories`/`channels`/`related_products`/`up_sells`/`cross_sells` replace the current set when sent (omit to keep). Sub-resources `images`/`videos`/`inventories`/`customer_group_prices` have dedicated endpoints and are ignored here (noted in `_warnings`). Returns the full product detail (same shape as GET /catalog/products/{id}).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Product ID.', true, schema: [
@@ -722,8 +728,8 @@ use Webkul\Product\Models\Product;
             processor: AdminCatalogProductDeleteProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Delete a catalog product',
-                description: 'Deletes a catalog product. For configurable products, all variants cascade. No "refuse if in non-completed order" guard (mirrors Bagisto admin behaviour). Fires catalog.product.delete.before / catalog.product.delete.after. Returns 204 on success.',
+                summary: 'Delete a Catalog Product',
+                description: 'Deletes a catalog product. For configurable products, all variants cascade. Like the admin panel, it does not refuse a product that is in an open order. Fires catalog.product.delete.before / catalog.product.delete.after. Returns `204` on success.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Product ID.', true, schema: [
                         'type' => 'integer',
@@ -746,8 +752,8 @@ use Webkul\Product\Models\Product;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Create a catalog product (step 1 — all 7 types)',
-                description: 'Mirrors the Bagisto admin Create-Product wizard step 1: only sku + attribute_family_id + type are submitted (plus super_attributes when type=configurable). Name, description, price, inventories, etc. are added in the step-2 update endpoint (Phase 5.9). Accepts type ∈ {simple, virtual, downloadable, grouped, bundle, configurable, booking}. For type=configurable, super_attributes is required and must be a non-empty map of attribute code (or id) → option_ids — the core repository generates the full Cartesian-product of variants. For booking, the 5 sub-types (default/appointment/event/rental/table) are configured during step-2 update. Returns the full AdminCatalogProduct detail payload — most fields will be null because only sku/type/family are populated yet. Fires catalog.product.create.before and catalog.product.create.after.',
+                summary: 'Create a Catalog Product',
+                description: 'Works like step 1 of the admin panel\'s product wizard: only sku + attribute_family_id + type are submitted (plus super_attributes when type=configurable). Name, description, price, inventories, etc. are added in the step-2 update endpoint. Accepts type ∈ {simple, virtual, downloadable, grouped, bundle, configurable, booking}. For type=configurable, super_attributes is required and must be a non-empty map of attribute code (or id) → option_ids — the core repository generates the full Cartesian-product of variants. For booking, the 5 sub-types (default/appointment/event/rental/table) are configured during step-2 update. Returns the full AdminCatalogProduct detail payload — most fields will be null because only sku/type/family are populated yet. Fires catalog.product.create.before and catalog.product.create.after.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -895,8 +901,8 @@ use Webkul\Product\Models\Product;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'List catalog products (datagrid parity)',
-                description: 'Paginated, filterable, sortable product list mirroring the admin Catalog → Products datagrid. Routes via Elasticsearch when the admin panel is configured to. Returns a `{ data, meta }` envelope.',
+                summary: 'List Catalog Products',
+                description: 'A paginated, filterable and sortable list of products, as in the admin panel\'s *Catalog → Products* grid. Routes via Elasticsearch when the admin panel is configured to. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -967,7 +973,7 @@ use Webkul\Product\Models\Product;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of catalog product rows in the { data, meta } envelope.',
+                        description: 'Paginated list of catalog product rows in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -1029,8 +1035,8 @@ use Webkul\Product\Models\Product;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Export products as csv, xls or xlsx',
-                description: 'Downloads the products datagrid as a csv, xls or xlsx file — the same data the admin Catalog → Products Export button produces. Honours the same filters as the listing and exports every matching row, not just the current page. Binary download, not JSON. Pick the file type with ?format=csv|xls|xlsx (default csv).',
+                summary: 'Export Products as CSV, XLS or XLSX',
+                description: 'Downloads the products grid as a CSV, XLS or XLSX file, with the same data as the admin panel export. Honours the same filters as the listing and exports every matching row, not just the current page. Binary download, not JSON. Pick the file type with `?format=csv|xls|xlsx` (default csv).',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [
                         'type' => 'string',
@@ -1072,25 +1078,25 @@ use Webkul\Product\Models\Product;
             input: AdminCatalogProductCreateInput::class,
             output: AdminCatalogProduct::class,
             processor: AdminCatalogProductCreateProcessor::class,
-            description: 'Admin catalog product step-1 create (all 7 types). For configurable, pass superAttributes as a map of attribute code (or id) to non-empty list of option_ids. Becomes createAdminCatalogProduct in GraphQL.',
+            description: 'Admin catalog product step-1 create (all 7 types). For configurable, pass superAttributes as a map of attribute code (or id) to non-empty list of option_ids.',
         ),
         new Mutation(
             name: 'update',
             input: AdminCatalogProductUpdateInput::class,
             output: AdminCatalogProduct::class,
             processor: AdminCatalogProductUpdateProcessor::class,
-            description: 'Admin catalog product update. Pass the resource IRI as id. Free-shape payload: send only the fields you want to change. Sub-resource fields (images / inventories / customerGroupPrices / videos) are stripped — use the dedicated endpoints. Becomes updateAdminCatalogProduct in GraphQL.',
+            description: 'Admin catalog product update. Pass the resource IRI as id. Free-shape payload: send only the fields you want to change. Sub-resource fields (images / inventories / customerGroupPrices / videos) are stripped — use the dedicated endpoints.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCatalogProductUpdateInput::class,
             processor: AdminCatalogProductDeleteProcessor::class,
-            description: 'Admin catalog product delete. Pass the resource IRI as id. Configurable variants cascade. Becomes deleteAdminCatalogProduct in GraphQL.',
+            description: 'Admin catalog product delete. Pass the resource IRI as id. Configurable variants cascade.',
         ),
         new QueryCollection(
             provider: AdminCatalogProductCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'Admin catalog products datagrid listing (cursor pagination). Args: first, after, product_id, sku, name, type, status, attribute_family, channel, locale, price_from, price_to, sort, order.',
+            description: 'Lists the catalog products with cursor pagination. It takes `first`, `after`, `product_id`, `sku`, `name`, `type`, `status`, `attribute_family`, `channel`, `locale`, `price_from`, `price_to`, `sort` and `order`.',
             extraArgs: [
                 'product_id' => ['type' => 'String'],
                 'sku' => ['type' => 'String'],
@@ -1105,6 +1111,40 @@ use Webkul\Product\Models\Product;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of product IDs to delete.'],
+            ],
+            input: AdminCatalogProductMassDeleteInput::class,
+            output: AdminCatalogProductMassDelete::class,
+            read: false,
+            processor: AdminCatalogProductMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of catalog products.',
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of product IDs to update.'],
+                'value' => ['type' => 'Int', 'description' => 'New status value (0 = disabled, 1 = enabled).'],
+            ],
+            input: AdminCatalogProductMassUpdateStatusInput::class,
+            output: AdminCatalogProductMassUpdateStatus::class,
+            read: false,
+            processor: AdminCatalogProductMassUpdateStatusProcessor::class,
+            description: 'Mass-update status for a batch of catalog products.',
+        ),
+        new Mutation(
+            name: 'copy',
+            args: [
+                'sourceId' => ['type' => 'Int', 'description' => 'ID of the source product to copy.'],
+            ],
+            input: AdminCatalogProductCopyInput::class,
+            output: AdminCatalogProductCopy::class,
+            read: false,
+            processor: AdminCatalogProductCopyProcessor::class,
+            description: 'Copy a catalog product.',
         ),
     ],
 )]

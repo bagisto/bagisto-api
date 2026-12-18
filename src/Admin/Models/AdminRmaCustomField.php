@@ -14,10 +14,14 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaCustomFieldCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminRmaCustomFieldMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminRmaCustomFieldMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaCustomFieldUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldProcessor;
 use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
 
@@ -32,7 +36,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List RMA custom fields',
+                summary: 'List RMA Custom Fields',
                 description: 'Extra fields the return form collects. Filters: code (LIKE), label (LIKE), type, status. Sort: id (default desc), position, code.',
                 responses: [
                     '200' => new Model\Response(
@@ -90,8 +94,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
             provider: AdminRmaCustomFieldItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Get an RMA custom field (with its options)',
-                description: 'One RMA custom field by ID with its options; `options` is filled only for select, multiselect, checkbox and radio fields. An unknown ID is a 404.',
+                summary: 'Get an RMA Custom Field',
+                description: 'One RMA custom field by ID with its options; `options` is filled only for select, multiselect, checkbox and radio fields. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The RMA custom field with its options.',
@@ -135,8 +139,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
             processor: AdminRmaCustomFieldProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Create an RMA custom field',
-                description: '`options` is required for select/multiselect/checkbox/radio types. Permission: sales.rma.custom-fields.create.',
+                summary: 'Create an RMA Custom Field',
+                description: '`options` is required for select/multiselect/checkbox/radio types. Requires the `sales.rma.custom-fields.create` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -257,8 +261,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
             processor: AdminRmaCustomFieldProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Update an RMA custom field',
-                description: 'Partial update. Sending `options` replaces the full option set. Permission: sales.rma.custom-fields.edit.',
+                summary: 'Update an RMA Custom Field',
+                description: 'Partial update. Sending `options` replaces the full option set. Requires the `sales.rma.custom-fields.edit` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -361,8 +365,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
             processor: AdminRmaCustomFieldProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Delete an RMA custom field',
-                description: 'Permission: sales.rma.custom-fields.delete.',
+                summary: 'Delete an RMA Custom Field',
+                description: 'Requires the `sales.rma.custom-fields.delete` permission.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The RMA custom field was deleted.',
@@ -380,7 +384,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
         new QueryCollection(
             provider: AdminRmaCustomFieldCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'The extra fields the return form collects. Filters: `code` and `label` (partial match), `type`, `status` (0 or 1). Sortable by id, position or code. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Needs the `sales.rma.custom-fields` permission.',
+            description: 'The extra fields the return form collects. Filters: `code` and `label` (partial match), `type`, `status` (0 or 1). Sortable by id, position or code. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.rma.custom-fields` permission.',
             args: [
                 'code' => ['type' => 'String'],
                 'label' => ['type' => 'String'],
@@ -394,11 +398,32 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldWriteProvider;
         ),
         new Query(
             provider: AdminRmaCustomFieldItemProvider::class,
-            description: 'One RMA custom field with its options. Needs the `sales.rma.custom-fields` permission.',
+            description: 'One RMA custom field with its options. Requires the `sales.rma.custom-fields` permission.',
         ),
         new Mutation(name: 'create', input: AdminRmaCustomFieldCreateInput::class, processor: AdminRmaCustomFieldProcessor::class),
         new Mutation(name: 'update', input: AdminRmaCustomFieldUpdateInput::class, processor: AdminRmaCustomFieldProcessor::class),
         new Mutation(name: 'delete', input: AdminRmaCustomFieldUpdateInput::class, processor: AdminRmaCustomFieldProcessor::class),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'RMA custom field ids.'],
+            ],
+            input: AdminRmaCustomFieldMassDeleteInput::class,
+            output: AdminRmaCustomFieldMassDelete::class,
+            read: false,
+            processor: AdminRmaCustomFieldMassDeleteProcessor::class,
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'RMA custom field ids.'],
+                'value' => ['type' => 'Int', 'description' => 'New status: 0 or 1.'],
+            ],
+            input: AdminRmaCustomFieldMassUpdateStatusInput::class,
+            output: AdminRmaCustomFieldMassUpdateStatus::class,
+            read: false,
+            processor: AdminRmaCustomFieldMassUpdateStatusProcessor::class,
+        ),
     ],
 )]
 class AdminRmaCustomField
@@ -460,12 +485,12 @@ class AdminRmaCustomField
     public ?string $message = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 }

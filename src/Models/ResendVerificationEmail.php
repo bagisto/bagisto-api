@@ -4,12 +4,10 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
 use ApiPlatform\OpenApi\Model\Response;
-use Webkul\BagistoApi\Dto\ResendVerificationEmailInput;
 use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
 
 #[ApiResource(
@@ -17,7 +15,7 @@ use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
     shortName: 'ResendVerificationEmail',
     operations: [
         new Post(
-            uriTemplate: '/verification-emails',
+            uriTemplate: '/customer/verification-email',
             processor: ResendVerificationEmailProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -26,7 +24,7 @@ use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
             ],
             openapi: new Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Resend customer verification email',
+                summary: 'Resend Customer Verification Email',
                 description: 'Issues a fresh email verification token and re-sends the verification email for the given address. The response is the same whether or not the address exists, so it cannot be used to discover registered emails.',
                 requestBody: new RequestBody(
                     required: true,
@@ -52,7 +50,7 @@ use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
                 ),
                 responses: [
                     '201' => new Response(
-                        description: 'Verification email result',
+                        description: 'Verification email result.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -66,18 +64,7 @@ use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: ResendVerificationEmailInput::class,
-            output: self::class,
-            processor: ResendVerificationEmailProcessor::class,
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-        ),
-    ]
+    graphQlOperations: [],
 )]
 class ResendVerificationEmail
 {

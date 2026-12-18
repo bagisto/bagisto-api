@@ -63,7 +63,7 @@ class AttributeTranslationTest extends GraphQLTestCase
 
         $response = $this->graphQL(<<<GQL
             query {
-              attributeTranslation(id: "/api/shop/attribute_translations/{$row->id}") {
+              attributeTranslation(id: "/api/shop/attribute-translations/{$row->id}") {
                 _id
                 attributeId
                 locale
@@ -89,7 +89,7 @@ class AttributeTranslationTest extends GraphQLTestCase
 
         $response = $this->graphQL(<<<'GQL'
             query {
-              attributeTranslation(id: "/api/shop/attribute_translations/999999999") {
+              attributeTranslation(id: "/api/shop/attribute-translations/999999999") {
                 _id
               }
             }

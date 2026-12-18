@@ -38,7 +38,7 @@ class ReturnableItemProvider implements ProviderInterface
             throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
-        $orderId = $uriVariables['orderId']
+        $orderId = $uriVariables['order_id']
             ?? $context['args']['orderId']
             ?? request()->query('order_id');
 

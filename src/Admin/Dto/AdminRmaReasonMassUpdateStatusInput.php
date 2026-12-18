@@ -12,14 +12,14 @@ class AdminRmaReasonMassUpdateStatusInput
      *
      * @var array<int,int>|null
      */
-    #[ApiProperty(description: 'RMA reason ids to update')]
+    #[ApiProperty(description: 'RMA reason ids to update.')]
     #[Groups(['mutation'])]
     public ?array $indices = null;
 
     /**
      * The value.
      */
-    #[ApiProperty(description: 'New status: 0 or 1')]
+    #[ApiProperty(description: 'New status: 0 or 1.')]
     #[Groups(['mutation'])]
     public ?int $value = null;
 

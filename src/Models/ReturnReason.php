@@ -21,8 +21,8 @@ use Webkul\BagistoApi\State\ReturnReasonProvider;
             uriTemplate: '/return-reasons',
             provider: ReturnReasonProvider::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'List active return reasons for a resolution type',
+                tags: ['Customer Returns'],
+                summary: 'List Active Return Reasons for a Resolution Type',
                 description: 'Reasons a customer can pick when raising a return, filtered by `?resolution_type=return|cancel_items`. Use these ids as `rmaReasonId` when creating a return.',
                 parameters: [
                     new Parameter('resolution_type', 'query', 'return | cancel_items', true, schema: [
@@ -60,12 +60,12 @@ use Webkul\BagistoApi\State\ReturnReasonProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: ReturnReasonProvider::class,
-            description: 'The active return reasons offered for `resolutionType` (`return` or `cancel_items`), as a plain list (not paginated); any other resolution type is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'The active return reasons offered for `resolutionType` (`return` or `cancel_items`), as a plain list (not paginated); any other resolution type is an error.',
             paginationType: 'cursor',
             args: [
                 'resolutionType' => [
                     'type' => 'String!',
-                    'description' => 'return | cancel_items',
+                    'description' => 'One of `return` or `cancel_items`.',
                 ],
             ],
         ),

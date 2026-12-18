@@ -20,8 +20,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserSessionCollectionProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
-                summary: "List another admin user's active sessions",
-                description: 'Every live login session of the admin user, newest first. Requires `settings.api.sessions`.',
+                summary: "List Another Admin User's Active Sessions",
+                description: 'Every live login session of the admin user, newest first. Requires the `settings.api.sessions` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Admin ID.', true, schema: [
                         'type' => 'integer',

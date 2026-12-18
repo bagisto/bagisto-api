@@ -226,7 +226,7 @@ class InvoiceTest extends AdminApiTestCase
         $target = $original === Invoice::STATUS_OVERDUE ? Invoice::STATUS_PAID : Invoice::STATUS_OVERDUE;
 
         $admin = $this->createAdmin();
-        $mutation = 'mutation($input: createAdminInvoiceMassUpdateStatusInput!){ createAdminInvoiceMassUpdateStatus(input:$input){ adminInvoiceMassUpdateStatus { message } } }';
+        $mutation = 'mutation($input: massUpdateStatusAdminInvoiceInput!){ massUpdateStatusAdminInvoice(input:$input){ adminInvoice { message } } }';
 
         $response = $this->adminGraphQL($mutation, ['input' => [
             'indices' => [$invoiceId],
@@ -256,8 +256,8 @@ class InvoiceTest extends AdminApiTestCase
 
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.createAdminInvoiceSendDuplicate.adminInvoiceSendDuplicate.email'))->toBe($email);
-        expect($response->json('data.createAdminInvoiceSendDuplicate.adminInvoiceSendDuplicate.success'))->toBeTrue();
+        expect($response->json('data.sendDuplicateAdminInvoice.adminInvoice.email'))->toBe($email);
+        expect($response->json('data.sendDuplicateAdminInvoice.adminInvoice.success'))->toBeTrue();
 
         Mail::assertQueued(InvoicedNotification::class, fn (InvoicedNotification $mail) => $mail->invoice->id === $invoice->id
             && $mail->hasTo($email));
@@ -337,9 +337,9 @@ class InvoiceTest extends AdminApiTestCase
     protected function sendDuplicateInvoice(array $input, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation($input: createAdminInvoiceSendDuplicateInput!) {
-              createAdminInvoiceSendDuplicate(input: $input) {
-                adminInvoiceSendDuplicate { _id email success message }
+            mutation($input: sendDuplicateAdminInvoiceInput!) {
+              sendDuplicateAdminInvoice(input: $input) {
+                adminInvoice { _id email success message }
               }
             }
         GQL;

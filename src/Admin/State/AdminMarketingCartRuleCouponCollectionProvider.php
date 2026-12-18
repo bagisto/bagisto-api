@@ -22,10 +22,10 @@ class AdminMarketingCartRuleCouponCollectionProvider implements ProviderInterfac
         AdminReadPermissions::authorize($operation, AdminMarketingCartRuleCoupon::class);
 
         $cartRuleId = (int) (
-            $uriVariables['cartRuleId']
+            $uriVariables['cart_rule_id']
             ?? $context['args']['cartRuleId']
             ?? $context['args']['cart_rule_id']
-            ?? request()->route('cartRuleId')
+            ?? request()->route('cart_rule_id')
             ?? 0
         );
 

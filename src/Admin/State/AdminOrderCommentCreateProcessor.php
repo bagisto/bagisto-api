@@ -26,7 +26,7 @@ class AdminOrderCommentCreateProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AdminOrderComment
     {
         AdminReadPermissions::authorize(null, null, 'sales.orders.view');
-        $order = $this->guard->resolveOrder($uriVariables, $context, 'orderId');
+        $order = $this->guard->resolveOrder($uriVariables, $context, 'order_id');
 
         $comment = $this->extractComment($data, $context);
 

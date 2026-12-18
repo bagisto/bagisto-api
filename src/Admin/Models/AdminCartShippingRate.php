@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\GraphQl\QueryCollection;
+use ApiPlatform\Metadata\Link;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminCartShippingMethodsProvider;
@@ -16,15 +17,18 @@ use Webkul\BagistoApi\Admin\State\AdminCartShippingMethodsProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/carts/{cartId}/shipping-methods',
+            uriTemplate: '/carts/{id}/shipping-methods',
+            uriVariables: [
+                'id' => new Link(fromClass: AdminCart::class),
+            ],
             provider: AdminCartShippingMethodsProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Admin: Customer Order creation'],
-                summary: 'List available shipping rates for the draft cart',
-                description: 'Calls `Shipping::collectRates()` against the cart and returns the available rates. Requires both billing AND shipping addresses to already be saved — returns HTTP 409 otherwise.',
+                tags: ['Admin Sales: Order Creation'],
+                summary: 'List Available Shipping Rates for the Draft Cart',
+                description: 'Returns the shipping rates available for the draft cart. Requires both billing and shipping addresses to already be saved — answers `409` otherwise.',
                 parameters: [
-                    new Model\Parameter('cartId', 'path', 'Cart ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('id', 'path', 'Draft cart ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -69,7 +73,7 @@ use Webkul\BagistoApi\Admin\State\AdminCartShippingMethodsProvider;
             args: [
                 'cartId' => [
                     'type' => 'Int!',
-                    'description' => 'Cart ID',
+                    'description' => 'Cart ID.',
                 ],
             ],
         ),

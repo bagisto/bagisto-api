@@ -92,7 +92,7 @@ class AdminCategoryMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminCategoryMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.category.mass-delete-success');
 

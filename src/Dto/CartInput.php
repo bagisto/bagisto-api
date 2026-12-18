@@ -24,7 +24,7 @@ class CartInput
     /**
      * Guest cart token proving ownership of the guest cart (required for merge).
      */
-    #[ApiProperty(required: false, description: 'Guest cart token of the cart being merged')]
+    #[ApiProperty(required: false, description: 'Guest cart token of the cart being merged.')]
     #[Groups(['mutation'])]
     public ?string $guestCartToken = null;
 
@@ -88,7 +88,7 @@ class CartInput
      * The selected shipping rate.
      */
     #[Groups(['query', 'mutation'])]
-    #[ApiProperty(description: 'Selected shipping rate object')]
+    #[ApiProperty(description: 'Selected shipping rate object.')]
     public $selectedShippingRate = null;
 
     /**
@@ -102,7 +102,7 @@ class CartInput
      * Session ID for creating new guest cart (createOrGetCart operation)
      * Used to identify guest session and generate unique token.
      */
-    #[ApiProperty(required: false, description: 'Session ID for cart creation')]
+    #[ApiProperty(required: false, description: 'Session ID for cart creation.')]
     #[Groups(['mutation', 'query'])]
     public ?string $sessionId = null;
 
@@ -110,7 +110,7 @@ class CartInput
      * Flag to create new cart instead of using existing one
      * Used in createOrGetCart mutation.
      */
-    #[ApiProperty(required: false, description: 'Generate new cart with unique token')]
+    #[ApiProperty(required: false, description: 'Generate new cart with unique token.')]
     #[Groups(['mutation'])]
     public ?bool $createNew = false;
 
@@ -152,7 +152,7 @@ class CartInput
     /**
      * Device token for push notifications (optional).
      */
-    #[ApiProperty(required: false, description: 'Device token for push notifications')]
+    #[ApiProperty(required: false, description: 'Device token for push notifications.')]
     #[Groups(['mutation'])]
     public ?string $deviceToken = null;
 
@@ -160,7 +160,7 @@ class CartInput
      * Is buy now flag (0 = add to cart, 1 = buy now)
      * Used for direct checkout.
      */
-    #[ApiProperty(required: false, description: 'Is buy now (0 = cart, 1 = buy now)')]
+    #[ApiProperty(required: false, description: 'Is buy now (0 = cart, 1 = buy now).')]
     #[Groups(['mutation'])]
     public ?int $isBuyNow = null;
 
@@ -168,7 +168,7 @@ class CartInput
      * Bundle product options
      * Format: [option_id => [product_id1, product_id2, ...]].
      */
-    #[ApiProperty(required: false, description: 'Bundle options JSON string. Example: {"1":[1],"2":[2]}')]
+    #[ApiProperty(required: false, description: 'Bundle options JSON string. For example, `{"1":[1],"2":[2]}`.')]
     #[Groups(['mutation'])]
     public ?string $bundleOptions = null;
 
@@ -176,7 +176,7 @@ class CartInput
      * Bundle product option quantities
      * Format: [option_id => quantity].
      */
-    #[ApiProperty(required: false, description: 'Bundle option quantities JSON string. Example: {"1":1,"2":2}')]
+    #[ApiProperty(required: false, description: 'Bundle option quantities JSON string. For example, `{"1":1,"2":2}`.')]
     #[Groups(['mutation'])]
     public ?string $bundleOptionQty = null;
 
@@ -184,7 +184,7 @@ class CartInput
      * Selected configurable product option (child product ID)
      * Used for Configurable products.
      */
-    #[ApiProperty(required: false, description: 'Selected configurable option (child product ID)')]
+    #[ApiProperty(required: false, description: 'Selected configurable option (child product ID).')]
     #[Groups(['mutation'])]
     public ?int $selectedConfigurableOption = null;
 
@@ -192,7 +192,7 @@ class CartInput
      * Super attribute values for configurable products
      * Format: [attribute_id => option_value].
      */
-    #[ApiProperty(required: false, description: 'Super attributes for configurable products')]
+    #[ApiProperty(required: false, description: 'Super attributes for configurable products.')]
     #[Groups(['mutation'])]
     public ?array $superAttribute = null;
 
@@ -200,7 +200,7 @@ class CartInput
      * Quantities for grouped product associated products
      * Format: [associated_product_id => quantity].
      */
-    #[ApiProperty(required: false, description: 'Quantities for grouped product associated products')]
+    #[ApiProperty(required: false, description: 'Quantities for grouped product associated products.')]
     #[Groups(['mutation'])]
     public ?array $qty = null;
 
@@ -208,7 +208,7 @@ class CartInput
      * Quantities for grouped product associated products (GraphQL-friendly).
      * GraphQL input objects cannot have numeric keys (e.g. {101: 2}), so this accepts a JSON string.
      */
-    #[ApiProperty(required: false, description: 'Grouped product quantities as JSON string. Example: {"101":2,"102":1}')]
+    #[ApiProperty(required: false, description: 'Grouped product quantities as JSON string. For example, `{"101":2,"102":1}`.')]
     #[Groups(['mutation'])]
     public ?string $groupedQty = null;
 
@@ -218,7 +218,7 @@ class CartInput
      */
     #[ApiProperty(
         required: false,
-        description: 'Downloadable product link IDs'
+        description: 'Downloadable product link IDs.'
     )]
     #[Groups(['mutation'])]
     public ?array $links = null;
@@ -227,7 +227,7 @@ class CartInput
      * Customizable options for products
      * Format: [option_id => value].
      */
-    #[ApiProperty(required: false, description: 'Customizable options')]
+    #[ApiProperty(required: false, description: 'Customizable options.')]
     #[Groups(['mutation'])]
     public ?array $customizableOptions = null;
 
@@ -235,7 +235,7 @@ class CartInput
      * Additional data for products
      * Used for any extra product-specific data.
      */
-    #[ApiProperty(required: false, description: 'Additional product data')]
+    #[ApiProperty(required: false, description: 'Additional product data.')]
     #[Groups(['mutation'])]
     public ?array $additional = null;
 
@@ -243,7 +243,7 @@ class CartInput
      * Booking product options (GraphQL-friendly).
      * Bagisto expects booking options under the `booking` key when adding a booking product to cart.
      */
-    #[ApiProperty(required: false, description: 'Booking options as JSON string')]
+    #[ApiProperty(required: false, description: 'Booking options as JSON string.')]
     #[Groups(['mutation'])]
     public ?string $booking = null;
 
@@ -251,14 +251,14 @@ class CartInput
      * Optional booking note (mainly for table booking).
      * If provided, it will be merged into the decoded `booking` payload as `booking.note`.
      */
-    #[ApiProperty(required: false, description: 'Booking note / special request')]
+    #[ApiProperty(required: false, description: 'Booking note / special request.')]
     #[Groups(['mutation'])]
     public ?string $specialNote = null;
 
     /**
      * Backward compatibility: previous name for `specialNote`.
      */
-    #[ApiProperty(required: false, description: 'Deprecated: use specialNote')]
+    #[ApiProperty(required: false, description: 'Deprecated: use specialNote.')]
     #[Groups(['mutation'])]
     public ?string $bookingNote = null;
 }

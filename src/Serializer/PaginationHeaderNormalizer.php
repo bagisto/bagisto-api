@@ -42,7 +42,8 @@ class PaginationHeaderNormalizer implements NormalizerAwareInterface, Normalizer
      */
     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        return $data instanceof PaginatorInterface && empty($context[self::CAPTURED_FLAG]);
+        return $data instanceof PaginatorInterface
+            && empty($context[self::CAPTURED_FLAG]);
     }
 
     /**

@@ -23,7 +23,7 @@ use Webkul\Product\Models\ProductGroupedProduct as BaseProductGroupedProduct;
         new Get(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get a grouped-product member',
+                summary: 'Get a Grouped-Product Member',
                 description: 'A ProductGroupedProduct row links a child product into a grouped-type parent. Used when displaying the components of a grouped-type product.',
                 responses: [
                     '200' => new Response(
@@ -50,7 +50,7 @@ use Webkul\Product\Models\ProductGroupedProduct as BaseProductGroupedProduct;
     graphQlOperations: [
         new QueryCollection(
             provider: GroupedProductsProvider::class,
-            description: 'Every grouped-product link of every grouped product. Read one product\'s links through its `groupedProducts` field instead, which returns the first page of that product. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every grouped-product link of every grouped product. Read one product\'s links through its `groupedProducts` field instead, which returns the first page of that product. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50.',
             links: [
                 new Link(
                     fromProperty: 'groupedProducts',
@@ -62,16 +62,16 @@ use Webkul\Product\Models\ProductGroupedProduct as BaseProductGroupedProduct;
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One grouped-product link. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One grouped-product link. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ]
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductGroupedProduct',
-    uriTemplate: '/products/{productId}/grouped-products',
+    uriTemplate: '/products/{product_id}/grouped-products',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'grouped_products',
             identifiers: ['id']
@@ -81,7 +81,7 @@ use Webkul\Product\Models\ProductGroupedProduct as BaseProductGroupedProduct;
         new GetCollection(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List member products of a grouped-type product',
+                summary: 'List Member Products of a Grouped-Type Product',
                 description: 'Grouped-type only. Returns the child products bundled inside a grouped parent (each row carries qty + sortOrder + the associated child Product).',
                 responses: [
                     '200' => new Response(

@@ -12,7 +12,7 @@ class AdminRmaCustomFieldMassDeleteInput
      *
      * @var array<int,int>|null
      */
-    #[ApiProperty(description: 'RMA custom field ids')]
+    #[ApiProperty(description: 'RMA custom field ids.')]
     #[Groups(['mutation'])]
     public ?array $indices = null;
 

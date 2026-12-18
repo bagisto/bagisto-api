@@ -25,11 +25,11 @@ use Webkul\Product\Models\ProductBundleOptionProduct as BaseProductBundleOptionP
             uriTemplate: '/product-bundle-option-products',
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List bundle option products',
+                summary: 'List Bundle Option Products',
                 description: 'Returns the selectable products inside bundle option groups. Used together with ProductBundleOption when displaying a bundle product detail page.',
                 responses: [
                     '200' => new Response(
-                        description: 'List of bundle option products',
+                        description: 'List of bundle option products.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -39,7 +39,7 @@ use Webkul\Product\Models\ProductBundleOptionProduct as BaseProductBundleOptionP
                                         'isUserDefined' => 1,
                                         'isDefault' => 1,
                                         'sortOrder' => 0,
-                                        'bundleOption' => '/api/shop/product_bundle_options/1',
+                                        'bundleOption' => '/api/shop/product-bundle-options/1',
                                         'product' => '/api/shop/products/2512',
                                     ],
                                 ],
@@ -53,11 +53,11 @@ use Webkul\Product\Models\ProductBundleOptionProduct as BaseProductBundleOptionP
             uriTemplate: '/product-bundle-option-products/{id}',
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get a single bundle option product',
-                description: 'Public endpoint. Returns one selectable product inside a bundle option group.',
+                summary: 'Get a Single Bundle Option Product',
+                description: 'Returns one selectable product inside a bundle option group.',
                 responses: [
                     '200' => new Response(
-                        description: 'Bundle option product resource',
+                        description: 'Bundle option product resource.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -66,7 +66,7 @@ use Webkul\Product\Models\ProductBundleOptionProduct as BaseProductBundleOptionP
                                     'isUserDefined' => 1,
                                     'isDefault' => 1,
                                     'sortOrder' => 0,
-                                    'bundleOption' => '/api/shop/product_bundle_options/1',
+                                    'bundleOption' => '/api/shop/product-bundle-options/1',
                                     'product' => '/api/shop/products/2512',
                                 ],
                             ],
@@ -82,7 +82,7 @@ use Webkul\Product\Models\ProductBundleOptionProduct as BaseProductBundleOptionP
     graphQlOperations: [
         new QueryCollection(
             provider: BundleOptionProductsProvider::class,
-            description: 'Every product of every bundle option. Read one option\'s products through its `bundleOptionProducts` field instead, which returns the first page of that option. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every product of every bundle option. Read one option\'s products through its `bundleOptionProducts` field instead, which returns the first page of that option. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50.',
             links: [
                 new Link(
                     fromProperty: 'bundleOptionProducts',
@@ -94,7 +94,7 @@ use Webkul\Product\Models\ProductBundleOptionProduct as BaseProductBundleOptionP
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One bundle option product. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One bundle option product. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ]
 )]

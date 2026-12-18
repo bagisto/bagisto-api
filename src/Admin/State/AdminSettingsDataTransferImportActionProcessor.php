@@ -2,6 +2,7 @@
 
 namespace Webkul\BagistoApi\Admin\State;
 
+use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportActionInput;
@@ -222,6 +223,10 @@ class AdminSettingsDataTransferImportActionProcessor implements ProcessorInterfa
      */
     protected function resolveAction(Operation $operation): string
     {
+        if ($operation instanceof Mutation) {
+            return in_array($operation->getName(), ['validate', 'start', 'link', 'index'], true) ? $operation->getName() : '';
+        }
+
         $shortName = (string) $operation->getShortName();
 
         return match (true) {

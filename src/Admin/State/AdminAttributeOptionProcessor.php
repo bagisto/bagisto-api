@@ -269,10 +269,10 @@ class AdminAttributeOptionProcessor implements ProcessorInterface
      */
     protected function resolveAttributeId(array $uriVariables, array $context, mixed $data): int
     {
-        $raw = $uriVariables['attributeId']
+        $raw = $uriVariables['attribute_id']
             ?? $context['args']['input']['attributeId']
             ?? $context['args']['attributeId']
-            ?? request()->route('attributeId')
+            ?? request()->route('attribute_id')
             ?? request()->input('attributeId')
             ?? null;
 
@@ -284,10 +284,10 @@ class AdminAttributeOptionProcessor implements ProcessorInterface
      */
     protected function resolveOptionId(array $uriVariables, array $context, mixed $data): int
     {
-        $raw = $uriVariables['optionId']
+        $raw = $uriVariables['option_id']
             ?? $context['args']['input']['optionId']
             ?? $context['args']['optionId']
-            ?? request()->route('optionId')
+            ?? request()->route('option_id')
             ?? request()->input('optionId')
             ?? null;
 

@@ -5,12 +5,10 @@ namespace Webkul\BagistoApi\Models;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GraphQl\Mutation;
-use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Serializer\Annotation\Groups;
-use Webkul\BagistoApi\Resolver\CustomerQueryResolver;
 use Webkul\BagistoApi\State\CustomerProcessor;
 
 #[ApiResource(
@@ -30,10 +28,10 @@ use Webkul\BagistoApi\State\CustomerProcessor;
             ],
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Register a new customer',
-                description: 'Register a new customer account',
+                summary: 'Register a New Customer',
+                description: 'Registers a new customer account.',
                 requestBody: new Model\RequestBody(
-                    description: 'Customer registration data',
+                    description: 'Customer registration data.',
                     content: new \ArrayObject([
                         'application/json' => [
                             'schema' => [
@@ -109,7 +107,7 @@ use Webkul\BagistoApi\State\CustomerProcessor;
                 ),
                 responses: [
                     '201' => new Model\Response(
-                        description: 'Customer registered with a token pair: send `accessToken` as the Bearer token and keep `refreshToken` for `POST /api/shop/customer/refresh`. Unlike login, the answer has no `tokenType` and no `session`. When email verification is on, the tokens are null and `message` asks the customer to verify the email.',
+                        description: 'Customer registered with a token pair: send `accessToken` as the bearer token and keep `refreshToken` for `POST /api/shop/customer/refresh`. Unlike login, the answer has no `tokenType` and no `session`. When email verification is on, the tokens are null and `message` asks the customer to verify the email.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -121,14 +119,12 @@ use Webkul\BagistoApi\State\CustomerProcessor;
                                     'email' => 'john@example.com',
                                     'phone' => null,
                                     'status' => 1,
-                                    'apiToken' => 'PPKI0VNiX5qehio2q1cMeMd6TCaIKofwQ4mb7y2zcy0japYwsyc',
                                     'customerGroupId' => 2,
                                     'channelId' => 1,
                                     'subscribedToNewsLetter' => false,
                                     'isVerified' => 1,
                                     'isSuspended' => 0,
                                     'token' => 'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9...',
-                                    'rememberToken' => null,
                                     'message' => null,
                                     'accessToken' => 'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9...',
                                     'expiresIn' => 900,
@@ -146,10 +142,6 @@ use Webkul\BagistoApi\State\CustomerProcessor;
         ),
     ],
     graphQlOperations: [
-        new Query(
-            resolver: CustomerQueryResolver::class,
-            description: 'The authenticated customer\'s profile. The schema requires `id`, but it is ignored: the customer is always the owner of the Bearer token. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
-        ),
         new Mutation(
             name: 'create',
             processor: CustomerProcessor::class,
@@ -212,9 +204,7 @@ class Customer extends \Webkul\Customer\Models\Customer
     protected $visible = [
         'id',
         'password',
-        'api_token',
         'device_token',
-        'remember_token',
         'first_name',
         'last_name',
         'gender',
@@ -240,6 +230,17 @@ class Customer extends \Webkul\Customer\Models\Customer
         'updatedAt',
         'imageUrl',
     ];
+
+    /**
+     * The confirm password.
+     */
+    #[ApiProperty(
+        writable: true,
+        readable: false,
+        required: false
+    )]
+    #[Groups(['mutation'])]
+    public ?string $confirm_password = null;
 
     /**
      * Get id.
@@ -414,17 +415,6 @@ class Customer extends \Webkul\Customer\Models\Customer
     }
 
     /**
-     * The confirm password.
-     */
-    #[ApiProperty(
-        writable: true,
-        readable: false,
-        required: false
-    )]
-    #[Groups(['mutation'])]
-    public ?string $confirm_password = null;
-
-    /**
      * Get confirm password attribute.
      */
     public function getConfirm_passwordAttribute(): ?string
@@ -537,24 +527,6 @@ class Customer extends \Webkul\Customer\Models\Customer
     }
 
     /**
-     * Get api token.
-     */
-    #[ApiProperty(writable: false, readable: true)]
-    #[Groups(['mutation'])]
-    public function getApi_token(): ?string
-    {
-        return $this->api_token;
-    }
-
-    /**
-     * Set api token.
-     */
-    public function setApi_token(?string $value): void
-    {
-        $this->api_token = $value;
-    }
-
-    /**
      * Get token.
      */
     #[ApiProperty(writable: true, readable: true)]
@@ -574,7 +546,7 @@ class Customer extends \Webkul\Customer\Models\Customer
     /**
      * Get message attribute.
      */
-    #[ApiProperty(writable: false, readable: true, description: 'Registration notice, for example a request to verify the email address')]
+    #[ApiProperty(writable: false, readable: true, description: 'Registration notice, for example a request to verify the email address.')]
     public function getMessageAttribute(): ?string
     {
         return $this->attributes['message'] ?? null;
@@ -676,7 +648,7 @@ class Customer extends \Webkul\Customer\Models\Customer
         writable: true,
         readable: true,
         required: false,
-        description: 'Customer profile image URL or base64 encoded image'
+        description: 'Customer profile image URL or base64 encoded image.'
     )]
     #[Groups(['mutation'])]
     public function getImage(): ?string

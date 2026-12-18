@@ -78,14 +78,14 @@ class AdminCatalogProductVideoProcessor implements ProcessorInterface
         }
 
         if ($operation instanceof Delete) {
-            $productId = (int) ($uriVariables['productId'] ?? request()->route('productId') ?? 0);
+            $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
             $videoId = (int) ($uriVariables['id'] ?? request()->route('id') ?? 0);
 
             return $this->toRestResponse($this->handleDelete($productId, $videoId), 200);
         }
 
         if ($operation instanceof Post) {
-            $productId = (int) ($uriVariables['productId'] ?? request()->route('productId') ?? 0);
+            $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
             $file = request()->file('video');
             $position = request()->input('position');
 

@@ -9,6 +9,6 @@ class RevokeGdprRequestInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'The ID of the GDPR data request to revoke')]
+    #[ApiProperty(description: 'The ID of the GDPR data request to revoke.')]
     public ?string $id = null;
 }

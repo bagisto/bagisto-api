@@ -26,9 +26,9 @@ class AdminCustomerWishlistItemProvider implements ProviderInterface
         AdminReadPermissions::authorize($operation, AdminCustomerWishlistItem::class);
 
         $customerId = (int) (
-            $uriVariables['customerId']
+            $uriVariables['customer_id']
             ?? $context['args']['customerId']
-            ?? request()->route('customerId')
+            ?? request()->route('customer_id')
             ?? 0
         );
 

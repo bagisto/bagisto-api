@@ -1,30 +1,30 @@
 export const ADMIN_TOKEN_PAIR_FIELDS = 'tokenType accessToken expiresIn accessTokenExpiresAt refreshToken refreshTokenExpiresAt session admin permissions';
 
 export const ADMIN_LOGIN = `
-  mutation createAdminLogin($input: createAdminLoginInput!) {
-    createAdminLogin(input: $input) {
-      adminLogin { ${ADMIN_TOKEN_PAIR_FIELDS} twoFactorRequired challengeToken }
+  mutation createAdminApiSession($input: createAdminApiSessionInput!) {
+    createAdminApiSession(input: $input) {
+      adminApiSession { ${ADMIN_TOKEN_PAIR_FIELDS} twoFactorRequired challengeToken }
     }
   }
 `;
 
 export const ADMIN_TOKEN_REFRESH = `
-  mutation createAdminTokenRefresh($input: createAdminTokenRefreshInput!) {
-    createAdminTokenRefresh(input: $input) {
-      adminTokenRefresh { ${ADMIN_TOKEN_PAIR_FIELDS} }
+  mutation refreshAdminApiSession($input: refreshAdminApiSessionInput!) {
+    refreshAdminApiSession(input: $input) {
+      adminApiSession { ${ADMIN_TOKEN_PAIR_FIELDS} }
     }
   }
 `;
 
 export const ADMIN_LOGOUT = `
-  mutation createAdminLogout {
-    createAdminLogout(input: {}) { adminLogout { success message } }
+  mutation deleteCurrentAdminApiSession {
+    deleteCurrentAdminApiSession(input: {}) { adminApiSession { success message } }
   }
 `;
 
 export const ADMIN_LOGOUT_ALL = `
-  mutation createAdminLogoutAll {
-    createAdminLogoutAll(input: {}) { adminLogoutAll { success revoked } }
+  mutation deleteAllAdminApiSession {
+    deleteAllAdminApiSession(input: {}) { adminApiSession { success revoked } }
   }
 `;
 
@@ -59,8 +59,8 @@ export const ADMIN_API_SESSIONS = `
 `;
 
 export const ADMIN_PROFILE = `
-  query readAdminProfile {
-    readAdminProfile { id email roleId tokenKind tokenId tokenExpiresAt }
+  query adminAccount {
+    adminAccount { id email roleId tokenKind tokenId tokenExpiresAt }
   }
 `;
 

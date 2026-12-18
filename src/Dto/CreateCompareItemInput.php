@@ -10,7 +10,7 @@ class CreateCompareItemInput
     /**
      * Product ID to add to comparison.
      */
-    #[ApiProperty(description: 'The ID of the product to add to comparison')]
+    #[ApiProperty(description: 'The ID of the product to add to comparison.')]
     #[Groups(['mutation'])]
     public ?int $product_id = null;
 

@@ -45,8 +45,8 @@ class AdminCatalogProductDownloadableFileProvider implements ProviderInterface
             throw new AuthorizationException(__('bagistoapi::app.admin.product.downloadable.no-permission'));
         }
 
-        $productId = (int) ($uriVariables['productId'] ?? request()->route('productId') ?? 0);
-        $attributeId = (int) ($uriVariables['attributeId'] ?? request()->route('attributeId') ?? 0);
+        $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
+        $attributeId = (int) ($uriVariables['attribute_id'] ?? request()->route('attribute_id') ?? 0);
 
         $path = $this->storedFilePath($productId, $attributeId);
 

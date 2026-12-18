@@ -19,13 +19,13 @@ jobs:
   configured:
     runs-on: ubuntu-22.04
 
-    name: Check Postman credentials
+    name: Check Postman Credentials
 
     outputs:
       ready: ${{ steps.check.outputs.ready }}
 
     steps:
-      - name: Check
+      - name: Check Repository Secrets
         id: check
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
@@ -61,17 +61,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - label: Shop collection
+          - label: Push Shop Collection
             resource: collections
             wrapper: collection
             file: collections/Bagisto-Shop-API.postman_collection.json
             secret: POSTMAN_SHOP_COLLECTION_ID
-          - label: Admin collection
+
+          - label: Push Admin Collection
             resource: collections
             wrapper: collection
             file: collections/Bagisto-Admin-API.postman_collection.json
             secret: POSTMAN_ADMIN_COLLECTION_ID
-          - label: Environment
+
+          - label: Push Environment
             resource: environments
             wrapper: environment
             file: environments/Bagisto.postman_environment.json
@@ -81,7 +83,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Refuse to publish a credential
+      - name: Refuse to Publish a Credential
         env:
           FILE: ${{ matrix.file }}
         run: |
@@ -104,8 +106,6 @@ jobs:
             exit 1
           fi
 
-          # The admin collection is ~1.5 MB, so the payload goes through a file rather than an
-          # argv-sized -d string.
           python3 - > payload.json <<'PY'
           import json, os
 

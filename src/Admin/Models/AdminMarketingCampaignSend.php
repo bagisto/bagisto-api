@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignSendInput;
@@ -24,8 +23,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignSendProcessor;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Send a marketing campaign',
-                description: 'Queues the campaign email for every subscriber in its customer_group. Refuses inactive campaigns with HTTP 422.',
+                summary: 'Send a Marketing Campaign',
+                description: 'Queues the campaign email for every subscriber in its customer_group. Refuses inactive campaigns with `422`.',
                 requestBody: new Model\RequestBody(
                     required: false,
                     content: new \ArrayObject([
@@ -56,14 +55,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignSendProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminMarketingCampaignSendInput::class,
-            processor: AdminMarketingCampaignSendProcessor::class,
-            description: 'Manually trigger a marketing campaign send. Becomes createAdminMarketingCampaignSend.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminMarketingCampaignSend
 {

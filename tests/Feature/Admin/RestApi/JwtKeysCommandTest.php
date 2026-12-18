@@ -94,8 +94,8 @@ class JwtKeysCommandTest extends AdminApiTestCase
         $newToken = $this->adminAccessToken($admin);
 
         $this->assertSame($new, $this->jwtHeader($newToken)['kid']);
-        $this->withBearer('GET', '/api/admin/get', $oldToken)->assertOk();
-        $this->withBearer('GET', '/api/admin/get', $newToken)->assertOk();
+        $this->withBearer('GET', '/api/admin/account', $oldToken)->assertOk();
+        $this->withBearer('GET', '/api/admin/account', $newToken)->assertOk();
     }
 
     /**
@@ -123,7 +123,7 @@ class JwtKeysCommandTest extends AdminApiTestCase
         $this->assertSame(substr($match[0], -8), $token->token_preview);
         $this->assertSame($issued->token->jti, $this->jwtClaims($match[0])['jti']);
 
-        $this->withBearer('GET', '/api/admin/get', $match[0])->assertOk();
+        $this->withBearer('GET', '/api/admin/account', $match[0])->assertOk();
     }
 
     // ========================================================================
@@ -193,9 +193,9 @@ class JwtKeysCommandTest extends AdminApiTestCase
 
         $forgedApi = $this->signJwt($this->jwtClaims($other->plainText), ['kid' => $old], $oldPrivateKey);
 
-        $this->withBearer('GET', '/api/admin/get', $kept->plainText)->assertOk();
-        $this->withBearer('GET', '/api/admin/get', $forgedAccess)->assertStatus(401);
-        $this->withBearer('GET', '/api/admin/get', $forgedApi)->assertStatus(401);
+        $this->withBearer('GET', '/api/admin/account', $kept->plainText)->assertOk();
+        $this->withBearer('GET', '/api/admin/account', $forgedAccess)->assertStatus(401);
+        $this->withBearer('GET', '/api/admin/account', $forgedApi)->assertStatus(401);
     }
 
     /**

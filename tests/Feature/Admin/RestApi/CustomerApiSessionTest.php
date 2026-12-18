@@ -100,7 +100,7 @@ class CustomerApiSessionTest extends AdminApiTestCase
         $this->assertSame(CustomerApiSession::REVOKED_BY_ADMIN, $lost->session->fresh()->revoked_reason);
         $this->assertNull($kept->session->fresh()->revoked_at);
 
-        $this->getJson('/api/shop/customer-profile', array_merge($this->storefrontHeaders(), ['Authorization' => 'Bearer '.$lost->accessToken]))
+        $this->getJson('/api/shop/customer/profile', array_merge($this->storefrontHeaders(), ['Authorization' => 'Bearer '.$lost->accessToken]))
             ->assertStatus(401);
 
         $audit = AdminApiAudit::query()
@@ -128,7 +128,7 @@ class CustomerApiSessionTest extends AdminApiTestCase
         $second = $this->customerTokenPair($customer)->session;
         $other = $this->customerTokenPair($this->createCustomer())->session;
 
-        $this->adminPost($admin, "/api/admin/customers/{$customer->id}/revoke-api-sessions")
+        $this->deleteJson("/api/admin/customers/{$customer->id}/api-sessions", [], $this->adminHeaders($admin))
             ->assertSuccessful()
             ->assertJsonPath('revoked', 2);
 
@@ -136,7 +136,7 @@ class CustomerApiSessionTest extends AdminApiTestCase
         $this->assertNotNull($second->fresh()->revoked_at);
         $this->assertNull($other->fresh()->revoked_at);
 
-        $this->adminPost($admin, '/api/admin/customers/999999999/revoke-api-sessions')->assertNotFound();
+        $this->deleteJson('/api/admin/customers/999999999/api-sessions', [], $this->adminHeaders($admin))->assertNotFound();
     }
 
     /**
@@ -150,7 +150,7 @@ class CustomerApiSessionTest extends AdminApiTestCase
         $viewer = $this->createAdminWithRolePermissions(['customers', 'customers.api_sessions']);
 
         $this->deleteJson('/api/admin/customers/api-sessions/'.$session->id, [], $this->adminHeaders($viewer))->assertForbidden();
-        $this->adminPost($viewer, "/api/admin/customers/{$customer->id}/revoke-api-sessions")->assertForbidden();
+        $this->deleteJson("/api/admin/customers/{$customer->id}/api-sessions", [], $this->adminHeaders($viewer))->assertForbidden();
 
         $this->assertNull($session->fresh()->revoked_at);
     }

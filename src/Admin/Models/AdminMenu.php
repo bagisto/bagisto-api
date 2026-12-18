@@ -23,7 +23,7 @@ use Webkul\BagistoApi\Admin\State\AdminMenuProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Menu'],
-                summary: 'Admin navigation menu',
+                summary: 'Get the Admin Navigation Menu',
                 description: 'Returns the admin sidebar menu as a nested tree, filtered to what the authenticated token\'s admin role is allowed to see. Each node carries its label, ACL permission key, hierarchy, and a mapping to the matching API resource (REST path + GraphQL field), or `apiResource: null` for group headers and panel-only screens that have no API endpoint.',
                 responses: [
                     '200' => new Model\Response(
@@ -68,11 +68,9 @@ use Webkul\BagistoApi\Admin\State\AdminMenuProvider;
     ],
     graphQlOperations: [
         new Query(
-            name: 'get',
             resolver: AdminMenuQueryResolver::class,
             description: 'The admin sidebar menu as a nested tree, filtered to what the authenticated admin\'s role may see. Each node carries its label, ACL key, hierarchy and the matching API resource (REST path and GraphQL field), or null for group headers and panel-only screens. Needs only a valid access token or API token.',
             args: [],
-            normalizationContext: ['skip_null_values' => false],
         ),
     ],
 )]

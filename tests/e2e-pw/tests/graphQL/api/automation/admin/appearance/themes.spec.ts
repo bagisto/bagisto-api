@@ -90,6 +90,6 @@ test.describe('Admin Appearance Themes GraphQL API', () => {
 
     const body = await safeJson(resp);
     expect(body?.errors).toBeUndefined();
-    expect(body?.data?.createAdminAppearanceThemeActivate?.adminAppearanceThemeActivate?.code).toBe(code);
+    expect(body?.data?.activateAdminAppearanceTheme?.adminAppearanceTheme?.code).toBe(code);
   });
 });

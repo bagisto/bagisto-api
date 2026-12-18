@@ -21,15 +21,15 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerNoteProcessor;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/customers/{customerId}/notes',
+            uriTemplate: '/customers/{customer_id}/notes',
             provider: AdminCustomerNoteCollectionProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: "List a customer's notes",
-                description: 'The notes admins left on the customer, newest first. An unknown customer is a 404.',
+                summary: "List a Customer's Notes",
+                description: 'The notes admins left on the customer, newest first. An unknown customer answers `404`.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -61,19 +61,19 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerNoteProcessor;
             ),
         ),
         new Post(
-            uriTemplate: '/customers/{customerId}/notes',
+            uriTemplate: '/customers/{customer_id}/notes',
             uriVariables: [
-                'customerId' => new Link(parameterName: 'customerId', fromClass: AdminCustomerNote::class, identifiers: ['id']),
+                'customer_id' => new Link(parameterName: 'customer_id', fromClass: AdminCustomerNote::class, identifiers: ['id']),
             ],
             input: AdminCustomerNoteCreateInput::class,
             processor: AdminCustomerNoteProcessor::class,
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Add a note to a customer',
-                description: 'Adds an admin note to the customer and returns it; an empty note is a 422. An unknown customer is a 404.',
+                summary: 'Add a Note to a Customer',
+                description: 'Adds an admin note to the customer and returns it; an empty note answers `422`. An unknown customer answers `404`.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -120,18 +120,18 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerNoteProcessor;
         new QueryCollection(
             provider: AdminCustomerNoteCollectionProvider::class,
             paginationType: 'cursor',
-            description: "A customer's notes, newest first. Becomes adminCustomerNotes.",
+            description: "A customer's notes, newest first.",
 
             args: ['customerId' => [
                 'type' => 'Int!',
-                'description' => 'Customer ID',
+                'description' => 'Customer ID.',
             ]],
         ),
         new Mutation(
             name: 'create',
             input: AdminCustomerNoteCreateInput::class,
             processor: AdminCustomerNoteProcessor::class,
-            description: 'Append a note to a customer. Becomes createAdminCustomerNote.',
+            description: 'Append a note to a customer.',
         ),
     ],
 )]
@@ -164,7 +164,7 @@ class AdminCustomerNote
     public ?bool $customer_notified = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;

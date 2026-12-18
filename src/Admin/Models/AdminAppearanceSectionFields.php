@@ -21,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionFieldsProvider;
             provider: AdminAppearanceSectionFieldsProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Get the editable fields of a section',
+                summary: 'Get the Editable Fields of a Section',
                 description: 'Returns the schema for the section\'s type and the options it currently holds — staged edits when there are any, otherwise the published values.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID', true, schema: ['type' => 'integer']),
@@ -55,7 +55,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionFieldsProvider;
     graphQlOperations: [
         new Query(
             resolver: AdminAppearanceSectionFieldsQueryResolver::class,
-            description: 'The editor field schema for the type of section `sectionId` and the options it holds in `locale`: staged edits when there are any, otherwise the published values. Needs the `appearance.sections` permission.',
+            description: 'The editor field schema for the type of section `sectionId` and the options it holds in `locale`: staged edits when there are any, otherwise the published values. Requires the `appearance.sections` permission.',
             args: [
                 'sectionId' => ['type' => 'Int!'],
                 'locale' => ['type' => 'String'],

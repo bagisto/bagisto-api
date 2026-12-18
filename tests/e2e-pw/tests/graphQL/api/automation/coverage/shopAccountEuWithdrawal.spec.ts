@@ -33,7 +33,7 @@ async function loginToken(request: APIRequestContext, customer: E2eCustomerFixtu
   const body = await gql(request, Q.loginCustomer, { email: customer.email, password: customer.password });
   expect(body.errors).toBeUndefined();
 
-  const login = body.data.createCustomerLogin.customerLogin;
+  const login = body.data.createCustomerSession.customerSession;
   expect(login.success).toBe(true);
 
   return login.token;
@@ -66,7 +66,7 @@ async function registerToken(request: APIRequestContext): Promise<string> {
 
   const loginBody = await gql(request, Q.loginCustomer, { email, password });
 
-  return loginBody.data.createCustomerLogin.customerLogin.token;
+  return loginBody.data.createCustomerSession.customerSession.token;
 }
 
 function expectError(body: any, field: string, message: string): void {

@@ -197,8 +197,8 @@ class ApiKeyService
     }
 
     /**
-     * Check the per-minute rate limit for an API key.
-     * The key's `rate_limit` is requests per minute, counted separately for each.
+     * Check the per-minute rate limit for an API key, counted separately for each client IP so one shopper
+     * cannot exhaust the budget every visitor shares.
      *
      * @param  object  $client  The API key object from database
      * @return array ['allowed' => bool, 'limit' => int, 'remaining' => int, 'reset_at' => int]

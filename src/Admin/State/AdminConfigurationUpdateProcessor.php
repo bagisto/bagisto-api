@@ -239,8 +239,8 @@ class AdminConfigurationUpdateProcessor implements ProcessorInterface
     }
 
     /**
-     * Run a Laravel Validator against each (code => value) pair using the
-     * field's registered `validation` string. Errors are returned in the.
+     * Validate each code => value pair against its field's registered `validation` rules, returning the
+     * errors in the 422 body as `field-errors: { code: [msg, ...] }`.
      */
     protected function validateValues(array $values, array $fieldDefs, bool $isGraphQL): void
     {
@@ -319,8 +319,8 @@ class AdminConfigurationUpdateProcessor implements ProcessorInterface
     }
 
     /**
-     * Multipart files arrive at request()->file('values')[<code>] but
-     * CoreConfigRepository::create() looks them up via.
+     * Promote each multipart file to the top-level files under its full dotted code, because
+     * CoreConfigRepository::create() looks it up with request()->hasFile() rather than under `values`.
      */
     protected function aliasMultipartFiles(array $values, array $fieldDefs): void
     {

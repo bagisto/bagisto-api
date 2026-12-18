@@ -33,9 +33,9 @@ const CATALOG_RULE_DELETE_MUTATION = `
 `;
 
 const CATALOG_RULE_MASS_DELETE_MUTATION = `
-  mutation createAdminMarketingCatalogRuleMassDelete($input: createAdminMarketingCatalogRuleMassDeleteInput!) {
-    createAdminMarketingCatalogRuleMassDelete(input: $input) {
-      adminMarketingCatalogRuleMassDelete { deleted skipped message }
+  mutation massDeleteAdminMarketingCatalogRule($input: massDeleteAdminMarketingCatalogRuleInput!) {
+    massDeleteAdminMarketingCatalogRule(input: $input) {
+      adminMarketingCatalogRule { deleted skipped message }
     }
   }
 `;
@@ -159,7 +159,7 @@ test.describe('admin marketing catalog rules graphql', () => {
   test('mass-delete empty indices is rejected', async ({ request }) => {
     const body = await gql(request, CATALOG_RULE_MASS_DELETE_MUTATION, { input: { indices: [] } });
     expect(firstError(body)).toBe('No catalog rule IDs supplied for mass-delete.');
-    expect(body.data?.createAdminMarketingCatalogRuleMassDelete ?? null).toBeNull();
+    expect(body.data?.massDeleteAdminMarketingCatalogRule ?? null).toBeNull();
   });
 
   test('mass-delete removes the created rules and skips unknown ids', async ({ request }) => {
@@ -168,8 +168,8 @@ test.describe('admin marketing catalog rules graphql', () => {
 
     const result = dataOf(
       await gql(request, CATALOG_RULE_MASS_DELETE_MUTATION, { input: { indices: [first._id, second._id, 999999999] } }),
-      'createAdminMarketingCatalogRuleMassDelete',
-    ).adminMarketingCatalogRuleMassDelete;
+      'massDeleteAdminMarketingCatalogRule',
+    ).adminMarketingCatalogRule;
     expect(result).toEqual({
       deleted: [first._id, second._id],
       skipped: [999999999],

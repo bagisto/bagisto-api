@@ -16,10 +16,12 @@ use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchTermCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchTermMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchTermRestDto;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchTermUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
 
@@ -35,8 +37,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
             processor: AdminMarketingSearchTermProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Create a search term',
-                description: 'Manually create a search term with an optional redirect URL for a channel and locale. Mirrors the admin Search & SEO → Search Terms create form.',
+                summary: 'Create a Search Term',
+                description: 'Manually create a search term with an optional redirect URL for a channel and locale. Works like the Search & SEO → Search Terms create form in the admin panel.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -109,7 +111,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Update a search term',
+                summary: 'Update a Search Term',
                 description: 'Admin can edit the term text and optional redirect URL. Counts (uses/results) are not editable.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Search term ID', true, schema: ['type' => 'integer']),
@@ -176,8 +178,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Delete a search term',
-                description: 'Deletes the search term. An unknown ID is a 404.',
+                summary: 'Delete a Search Term',
+                description: 'Deletes the search term. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Search term ID', true, schema: ['type' => 'integer']),
                 ],
@@ -201,8 +203,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Search term detail',
-                description: 'One search term by ID with its channel, locale, redirect URL and use and result counts. An unknown ID is a 404.',
+                summary: 'Get a Search Term',
+                description: 'One search term by ID with its channel, locale, redirect URL and use and result counts. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Search term ID', true, schema: ['type' => 'integer']),
                 ],
@@ -242,8 +244,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'List search terms',
-                description: 'Paginated, filterable, sortable list. Sort by uses desc for popular terms. Returns { data, meta } envelope.',
+                summary: 'List Search Terms',
+                description: 'Paginated, filterable, sortable list. Sort by uses desc for popular terms. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -261,7 +263,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope.',
+                        description: 'Paginated list in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -312,7 +314,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin search terms listing (cursor pagination).',
+            description: 'Lists the search terms with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingSearchTermItemProvider::class,
@@ -322,19 +324,30 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchTermWriteProvider;
             name: 'create',
             input: AdminMarketingSearchTermCreateInput::class,
             processor: AdminMarketingSearchTermProcessor::class,
-            description: 'Create a search term. Becomes createAdminMarketingSearchTerm.',
+            description: 'Create a search term.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingSearchTermUpdateInput::class,
             processor: AdminMarketingSearchTermProcessor::class,
-            description: 'Update a search term. Becomes updateAdminMarketingSearchTerm.',
+            description: 'Update a search term.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingSearchTermUpdateInput::class,
             processor: AdminMarketingSearchTermProcessor::class,
-            description: 'Delete a search term. Becomes deleteAdminMarketingSearchTerm.',
+            description: 'Delete a search term.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of search term IDs to delete.'],
+            ],
+            input: AdminMarketingSearchTermMassDeleteInput::class,
+            output: AdminMarketingSearchTermMassDelete::class,
+            read: false,
+            processor: AdminMarketingSearchTermMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of search terms.',
         ),
     ],
 )]

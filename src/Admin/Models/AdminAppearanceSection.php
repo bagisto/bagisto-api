@@ -16,11 +16,19 @@ use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionDraftInput;
+use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionDuplicateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionReorderInput;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionRestDto;
+use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionCollectionProvider;
+use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDraftProcessor;
+use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDuplicateProcessor;
 use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionItemProvider;
 use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionProcessor;
+use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionReorderProcessor;
+use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionWriteProvider;
 use Webkul\Theme\Models\Section;
 use Webkul\Theme\SectionSchema;
@@ -37,7 +45,7 @@ use Webkul\Theme\SectionSchema;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'List the sections of a theme',
+                summary: 'List the Sections of a Theme',
                 description: 'Sections of the given theme for one channel, in render order with footer links pinned last. Scope with `?channel=` and `?locale=`; both fall back the way the appearance editor does.',
                 parameters: [
                     new Model\Parameter('code', 'path', 'Theme code', true, schema: [
@@ -98,8 +106,8 @@ use Webkul\Theme\SectionSchema;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Get a section',
-                description: 'One section by ID with its published values, any staged draft (`draftStatus`, `draftSortOrder` and each translation\'s `draftOptions`) and the content of every locale. Needs the `appearance.sections` permission; an unknown ID is a 404.',
+                summary: 'Get a Section',
+                description: 'One section by ID with its published values, any staged draft (`draftStatus`, `draftSortOrder` and each translation\'s `draftOptions`) and the content of every locale. Requires the `appearance.sections` permission; an unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID', true, schema: ['type' => 'integer']),
                 ],
@@ -144,7 +152,7 @@ use Webkul\Theme\SectionSchema;
             processor: AdminAppearanceSectionProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Create a section',
+                summary: 'Create a Section',
                 description: 'Creates a section against the theme and channel the request is scoped to. It is created switched off with a pending status draft, exactly as the appearance editor does, so an empty section is never put in front of shoppers before it is built.',
                 parameters: [
                     new Model\Parameter('code', 'path', 'Theme code', true, schema: [
@@ -218,7 +226,7 @@ use Webkul\Theme\SectionSchema;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Update a section',
+                summary: 'Update a Section',
                 description: 'Writes the published values of a section. Send `options` with `?locale=` to write that locale\'s published content; use the draft endpoint to stage edits instead.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID', true, schema: ['type' => 'integer']),
@@ -313,8 +321,8 @@ use Webkul\Theme\SectionSchema;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Delete a section',
-                description: 'Deletes the section and its content straight away, without staging; the storefront stops drawing it at once. Needs the `appearance.sections.delete` permission.',
+                summary: 'Delete a Section',
+                description: 'Deletes the section and its content straight away, without staging; the storefront stops drawing it at once. Requires the `appearance.sections.delete` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID', true, schema: ['type' => 'integer']),
                 ],
@@ -328,11 +336,11 @@ use Webkul\Theme\SectionSchema;
     graphQlOperations: [
         new Query(
             provider: AdminAppearanceSectionItemProvider::class,
-            description: 'One theme section by its IRI or numeric ID, with its published values, staged draft and the content of every locale. Needs the `appearance.sections` permission.',
+            description: 'One theme section by its IRI or numeric ID, with its published values, staged draft and the content of every locale. Requires the `appearance.sections` permission.',
         ),
         new QueryCollection(
             provider: AdminAppearanceSectionCollectionProvider::class,
-            description: 'Every section of the theme `code` for one channel, as a plain list (not paginated), in sort order with the footer links section last. An unknown `channel` falls back to the current channel, and `locale` to one the channel runs. Needs the `appearance.sections` permission; an unknown theme is an error.',
+            description: 'Every section of the theme `code` for one channel, as a plain list (not paginated), in sort order with the footer links section last. An unknown `channel` falls back to the current channel, and `locale` to one the channel runs. Requires the `appearance.sections` permission; an unknown theme is an error.',
             paginationEnabled: false,
             extraArgs: [
                 'code' => ['type' => 'String!'],
@@ -355,6 +363,49 @@ use Webkul\Theme\SectionSchema;
         new Mutation(
             name: 'delete',
             processor: AdminAppearanceSectionProcessor::class,
+        ),
+        new Mutation(
+            name: 'saveDraft',
+            args: [
+                'locale' => ['type' => 'String', 'description' => 'Locale the options are written for; defaults to the channel locale.'],
+                'options' => ['type' => 'Iterable', 'description' => 'Staged options for the locale.'],
+                'sectionId' => ['type' => 'Int', 'description' => 'Section the draft belongs to.'],
+            ],
+            input: AdminAppearanceSectionDraftInput::class,
+            output: AdminAppearanceSectionDraft::class,
+            read: false,
+            processor: AdminAppearanceSectionDraftProcessor::class,
+        ),
+        new Mutation(
+            name: 'duplicate',
+            args: [
+                'sectionId' => ['type' => 'Int', 'description' => 'Section being copied.'],
+            ],
+            input: AdminAppearanceSectionDuplicateInput::class,
+            output: AdminAppearanceSectionDuplicate::class,
+            read: false,
+            processor: AdminAppearanceSectionDuplicateProcessor::class,
+        ),
+        new Mutation(
+            name: 'reorder',
+            args: [
+                'sectionIds' => ['type' => 'Iterable', 'description' => 'Section IDs in the order they should be drawn.'],
+            ],
+            input: AdminAppearanceSectionReorderInput::class,
+            output: AdminAppearanceSectionReorder::class,
+            read: false,
+            processor: AdminAppearanceSectionReorderProcessor::class,
+        ),
+        new Mutation(
+            name: 'updateStatus',
+            args: [
+                'sectionId' => ['type' => 'Int', 'description' => 'Section whose on/off state is being staged.'],
+                'status' => ['type' => 'Boolean', 'description' => 'Whether the section should be shown once published.'],
+            ],
+            input: AdminAppearanceSectionStatusInput::class,
+            output: AdminAppearanceSectionStatus::class,
+            read: false,
+            processor: AdminAppearanceSectionStatusProcessor::class,
         ),
     ],
 )]

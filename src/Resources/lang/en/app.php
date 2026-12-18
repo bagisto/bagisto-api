@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Authentication token is required',
             'invalid-token' => 'Invalid or expired authentication token',
             'unauthorized-access' => 'Unauthorized access to cart',
-            'authenticated-only' => 'Only authenticated users can fetch their carts',
             'merge-requires-auth' => 'Guest merge requires authentication',
             'unknown-operation' => 'Unknown cart operation',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'This payment method does not support the store currency. Supported currencies: :currencies.',
             'payment-method-mismatch' => 'The payment method does not match the one saved on the cart.',
             'payment-initiation-failed' => 'The payment could not be started. Please try again or choose another payment method.',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button payments are started with checkout-payments/initiate and confirmed with checkout-payments/confirm, not placed directly.',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button payments are started with cart/payments/initiate and confirmed with cart/payments/confirm, not placed directly.',
             'payment-reference-not-found' => 'No payment was found for this reference.',
             'payment-reference-required' => 'Send the reference returned when the payment was started.',
             'payment-no-confirmation' => 'The selected payment method needs no confirmation.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'The "order" array is required and must not be empty.',
                 'order-invalid' => 'Each entry in "order" must be an object with id and position.',
                 'id-not-on-product' => 'Image :id does not belong to this product.',
-                'graphql-upload-unsupported' => 'Image upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{productId}/images with multipart/form-data.',
+                'graphql-upload-unsupported' => 'Image upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{product_id}/images with multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'You do not have permission to manage product videos.',
                 'upload-failed' => 'Failed to upload product video.',
                 'delete-failed' => 'Failed to delete product video.',
-                'graphql-upload-unsupported' => 'Video upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{productId}/videos with multipart/form-data.',
+                'graphql-upload-unsupported' => 'Video upload over GraphQL is not supported. Use POST /api/admin/catalog/products/{product_id}/videos with multipart/form-data.',
             ],
 
             'inventory' => [

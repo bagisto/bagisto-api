@@ -170,6 +170,6 @@ test.describe('Compare Items GraphQL API Tests', () => {
       deleteAllBody.errors,
       `delete all compare items errored: ${graphQLErrorMessages(deleteAllBody).join(' | ')}`
     ).toBeUndefined();
-    expect(deleteAllBody.data?.createDeleteAllCompareItems?.deleteAllCompareItems).toBeTruthy();
+    expect(deleteAllBody.data?.deleteAllCompareItem?.compareItem).toBeTruthy();
   });
 });

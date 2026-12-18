@@ -28,9 +28,9 @@ class AdminCustomerRecentOrderItemProvider implements ProviderInterface
         AdminReadPermissions::authorize($operation, AdminCustomerRecentOrderItem::class);
 
         $customerId = (int) (
-            $uriVariables['customerId']
+            $uriVariables['customer_id']
             ?? $context['args']['customerId']
-            ?? request()->route('customerId')
+            ?? request()->route('customer_id')
             ?? 0
         );
 

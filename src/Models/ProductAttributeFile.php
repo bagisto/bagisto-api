@@ -15,20 +15,20 @@ use Webkul\BagistoApi\State\ProductAttributeFileProvider;
     shortName: 'ProductAttributeFile',
     operations: [
         new Get(
-            uriTemplate: '/products/{productId}/attribute-files/{attributeId}',
+            uriTemplate: '/products/{product_id}/attribute-files/{attribute_id}',
             requirements: [
-                'productId' => '\\d+',
-                'attributeId' => '\\d+',
+                'product_id' => '\\d+',
+                'attribute_id' => '\\d+',
             ],
             provider: ProductAttributeFileProvider::class,
             outputFormats: ['binary' => ['application/octet-stream']],
             openapi: new Model\Operation(
-                tags: ['Product'],
-                summary: 'Download a product file or image attribute',
+                tags: ['Products'],
+                summary: 'Download a Product File or Image Attribute',
                 description: 'Downloads a stored file/image EAV attribute for a product visible in the current storefront channel. The GraphQL productAttributeFile query returns the same file base64-encoded.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Storefront-visible product ID.', true, schema: ['type' => 'integer']),
-                    new Model\Parameter('attributeId', 'path', 'File or image attribute ID.', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('product_id', 'path', 'Storefront-visible product ID.', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('attribute_id', 'path', 'File or image attribute ID.', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     200 => new Model\Response(description: 'File downloaded.', content: new \ArrayObject(['application/octet-stream' => ['schema' => [

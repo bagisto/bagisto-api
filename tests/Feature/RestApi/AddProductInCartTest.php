@@ -19,12 +19,12 @@ class AddProductInCartTest extends RestApiTestCase
     /**
      * The cart tokens url.
      */
-    private string $cartTokensUrl = '/api/shop/cart-tokens';
+    private string $cartTokensUrl = '/api/shop/cart';
 
     /**
      * The add product url.
      */
-    private string $addProductUrl = '/api/shop/add-product-in-cart';
+    private string $addProductUrl = '/api/shop/cart/items';
 
     /**
      * Test add simple product to cart as guest.
@@ -136,7 +136,7 @@ class AddProductInCartTest extends RestApiTestCase
 
         expect($added['cartToken'] ?? $token)->toBe($token);
 
-        $read = $this->guestPostWithToken('/api/shop/cart', $token, []);
+        $read = $this->guestRequestWithToken('GET', '/api/shop/cart', $token);
 
         expect($read->getStatusCode())->toBeIn([200, 201]);
         expect((int) $read->json('itemsCount'))->toBe(1);
@@ -155,11 +155,9 @@ class AddProductInCartTest extends RestApiTestCase
             'quantity' => 1,
         ]));
 
-        $this->guestPostWithToken('/api/shop/remove-cart-item', $token, [
-            'cartItemId' => (int) $added['items'][0]['id'],
-        ])->assertSuccessful();
+        $this->guestRequestWithToken('DELETE', '/api/shop/cart/items/'.(int) $added['items'][0]['id'], $token)->assertSuccessful();
 
-        $read = $this->guestPostWithToken('/api/shop/cart', $token, []);
+        $read = $this->guestRequestWithToken('GET', '/api/shop/cart', $token);
 
         expect($read->getStatusCode())->toBeIn([200, 201]);
         expect((int) $read->json('itemsCount'))->toBe(0);
@@ -266,14 +264,22 @@ class AddProductInCartTest extends RestApiTestCase
     }
 
     /**
-     * Guest post with token.
+     * Send a storefront POST request authorised with a guest cart token.
      */
     private function guestPostWithToken(string $url, string $token, array $payload): TestResponse
+    {
+        return $this->guestRequestWithToken('POST', $url, $token, $payload);
+    }
+
+    /**
+     * Send a storefront request authorised with a guest cart token.
+     */
+    private function guestRequestWithToken(string $method, string $url, string $token, array $payload = []): TestResponse
     {
         return $this->withHeaders([
             ...$this->storefrontHeaders(),
             'Authorization' => 'Bearer '.$token,
-        ])->postJson($url, $payload);
+        ])->json($method, $url, $payload);
     }
 
     /**

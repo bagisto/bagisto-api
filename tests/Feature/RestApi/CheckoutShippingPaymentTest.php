@@ -17,7 +17,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $this->addProductToCart($customer);
         $this->setAddress($customer);
 
-        $response = $this->authenticatedGet($customer, '/api/shop/checkout-shipping-methods');
+        $response = $this->authenticatedGet($customer, '/api/shop/cart/shipping-methods');
 
         $response->assertOk();
         expect($response->json())->toBeArray();
@@ -30,7 +30,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicGet('/api/shop/checkout-shipping-methods');
+        $response = $this->publicGet('/api/shop/cart/shipping-methods');
 
         expect(in_array($response->getStatusCode(), [401, 403, 404, 500]))->toBeTrue();
     }
@@ -44,7 +44,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $this->addProductToCart($customer);
         $this->setAddress($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-shipping-methods', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
         ]);
 
@@ -65,7 +65,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $this->addProductToCart($customer);
         $this->setAddress($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-shipping-methods', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'nope_nope',
         ]);
 
@@ -80,7 +80,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $customer = $this->createAuthenticatedCustomer();
         $this->addProductToCart($customer);
 
-        $response = $this->authenticatedGet($customer, '/api/shop/payment-methods');
+        $response = $this->authenticatedGet($customer, '/api/shop/cart/payment-methods');
 
         $response->assertOk();
         expect($response->json())->toBeArray();
@@ -93,7 +93,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicGet('/api/shop/payment-methods');
+        $response = $this->publicGet('/api/shop/cart/payment-methods');
 
         expect(in_array($response->getStatusCode(), [401, 403, 404, 500]))->toBeTrue();
     }
@@ -107,11 +107,11 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $this->addProductToCart($customer);
         $this->setAddress($customer);
 
-        $this->authenticatedPost($customer, '/api/shop/checkout-shipping-methods', [
+        $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
         ]);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-payment-methods', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => 'moneytransfer',
             'paymentSuccessUrl' => 'https://example.com/success',
             'paymentFailureUrl' => 'https://example.com/failure',
@@ -135,7 +135,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $this->addProductToCart($customer);
         $this->setAddress($customer);
 
-        $this->authenticatedPost($customer, '/api/shop/checkout-shipping-methods', [
+        $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
         ]);
 
@@ -154,7 +154,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
             'stripe' => '/stripe/redirect',
             'phonepe' => '/phonepe/redirect',
         ] as $method => $path) {
-            $response = $this->authenticatedPost($customer, '/api/shop/checkout-payment-methods', [
+            $response = $this->authenticatedPost($customer, '/api/shop/cart/payment-methods', [
                 'paymentMethod' => $method,
             ]);
 
@@ -173,11 +173,11 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $this->addProductToCart($customer);
         $this->setAddress($customer);
 
-        $this->authenticatedPost($customer, '/api/shop/checkout-shipping-methods', [
+        $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
         ]);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-payment-methods', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => 'cashondelivery',
         ]);
 
@@ -195,7 +195,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
         $this->addProductToCart($customer);
         $this->setAddress($customer);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-payment-methods', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => 'nope',
         ]);
 
@@ -209,7 +209,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
     {
         $product = $this->createTestProduct()['product'];
 
-        $response = $this->authenticatedPost($customer, '/api/shop/add-product-in-cart', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/items', [
             'productId' => $product->id,
             'quantity' => 1,
         ]);
@@ -222,7 +222,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
      */
     private function setAddress(Customer $customer): void
     {
-        $response = $this->authenticatedPost($customer, '/api/shop/checkout-addresses', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', [
             'billingFirstName' => 'John',
             'billingLastName' => 'Doe',
             'billingEmail' => 'john@example.com',

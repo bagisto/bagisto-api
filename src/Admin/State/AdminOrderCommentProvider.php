@@ -28,7 +28,7 @@ class AdminOrderCommentProvider implements ProviderInterface
     {
         AdminReadPermissions::authorize($operation, AdminOrderComment::class, 'sales.orders.view');
 
-        $order = $this->guard->resolveOrder($uriVariables, $context, 'orderId');
+        $order = $this->guard->resolveOrder($uriVariables, $context, 'order_id');
 
         $args = $context['args'] ?? [];
         $first = isset($args['first']) ? (int) $args['first'] : null;

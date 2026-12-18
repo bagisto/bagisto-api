@@ -382,7 +382,7 @@ class ExportSchemaCommand extends Command
             return [];
         }
 
-        $tag = $this->resourceTag($collection);
+        $tag = $this->resourceTag($metadataFactory, $collection);
         $map = [];
 
         foreach ($collection as $resourceMetadata) {
@@ -601,29 +601,67 @@ class ExportSchemaCommand extends Command
     }
 
     /**
-     * First OpenAPI tag declared by any of the resource's REST operations.
+     * First OpenAPI tag of the resource's REST operations, else of the resources its GraphQL
+     * operations return, so a GraphQL-only resource lands in the folder of its REST endpoints.
      */
-    private function resourceTag(iterable $collection): string
+    private function resourceTag(ResourceMetadataCollectionFactoryInterface $metadataFactory, iterable $collection): string
     {
         $shortName = '';
 
         foreach ($collection as $resourceMetadata) {
             $shortName = $shortName ?: (string) $resourceMetadata->getShortName();
 
-            foreach ($resourceMetadata->getOperations() ?? [] as $operation) {
-                $openapi = method_exists($operation, 'getOpenapi') ? $operation->getOpenapi() : null;
+            if ($tag = $this->restOperationTag($resourceMetadata->getOperations() ?? [])) {
+                return $tag;
+            }
+        }
+
+        foreach ($collection as $resourceMetadata) {
+            foreach ($resourceMetadata->getGraphQlOperations() ?? [] as $operation) {
+                $outputClass = $operation->getOutput()['class'] ?? null;
 
                 if (
-                    is_object($openapi)
-                    && method_exists($openapi, 'getTags')
-                    && $tags = $openapi->getTags()
+                    $outputClass === null
+                    || $outputClass === $operation->getClass()
                 ) {
-                    return (string) reset($tags);
+                    continue;
+                }
+
+                try {
+                    $outputCollection = $metadataFactory->create($outputClass);
+                } catch (\Throwable) {
+                    continue;
+                }
+
+                foreach ($outputCollection as $outputMetadata) {
+                    if ($tag = $this->restOperationTag($outputMetadata->getOperations() ?? [])) {
+                        return $tag;
+                    }
                 }
             }
         }
 
         return $shortName ?: 'Uncategorised';
+    }
+
+    /**
+     * First OpenAPI tag declared by any of the given REST operations.
+     */
+    private function restOperationTag(iterable $operations): ?string
+    {
+        foreach ($operations as $operation) {
+            $openapi = method_exists($operation, 'getOpenapi') ? $operation->getOpenapi() : null;
+
+            if (
+                is_object($openapi)
+                && method_exists($openapi, 'getTags')
+                && $tags = $openapi->getTags()
+            ) {
+                return (string) reset($tags);
+            }
+        }
+
+        return null;
     }
 
     /**

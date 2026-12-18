@@ -4,12 +4,10 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
 use ApiPlatform\OpenApi\Model\Response;
-use Webkul\BagistoApi\Dto\ForgotPasswordInput;
 use Webkul\BagistoApi\State\ForgotPasswordProcessor;
 
 #[ApiResource(
@@ -17,7 +15,7 @@ use Webkul\BagistoApi\State\ForgotPasswordProcessor;
     shortName: 'ForgotPassword',
     operations: [
         new Post(
-            uriTemplate: '/forgot-passwords',
+            uriTemplate: '/customer/forgot-password',
             processor: ForgotPasswordProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -26,7 +24,7 @@ use Webkul\BagistoApi\State\ForgotPasswordProcessor;
             ],
             openapi: new Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Request password reset link',
+                summary: 'Request a Password Reset Link',
                 description: 'Sends a password reset email when the address belongs to a customer of the current channel. The answer is the same whether or not it does, so the endpoint cannot be used to discover registered addresses.',
                 requestBody: new RequestBody(
                     required: true,
@@ -52,7 +50,7 @@ use Webkul\BagistoApi\State\ForgotPasswordProcessor;
                 ),
                 responses: [
                     '201' => new Response(
-                        description: 'Reset link sent',
+                        description: 'Reset link sent.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -63,24 +61,13 @@ use Webkul\BagistoApi\State\ForgotPasswordProcessor;
                         ]),
                     ),
                     '422' => new Response(
-                        description: 'The email is missing',
+                        description: 'The email is missing.',
                     ),
                 ],
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: ForgotPasswordInput::class,
-            output: self::class,
-            processor: ForgotPasswordProcessor::class,
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-        ),
-    ]
+    graphQlOperations: [],
 )]
 class ForgotPassword
 {

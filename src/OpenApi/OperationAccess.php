@@ -38,21 +38,21 @@ class OperationAccess
     public const OPTIONAL_CUSTOMER = 'optional_customer';
 
     /**
-     * The admin paths whose state classes use RequiresAdminSession, so an API token gets 403 access_token_required.
+     * The admin operations, as "METHOD path", whose state classes use RequiresAdminSession, so an API token gets 403.
      */
-    public const ADMIN_SESSION_PATHS = [
-        '/auth/logout',
-        '/auth/logout-all',
-        '/auth/sessions',
-        '/auth/sessions/{id}',
-        '/account',
+    public const ADMIN_SESSION_OPERATIONS = [
+        'POST /auth/logout',
+        'POST /auth/logout-all',
+        'GET /auth/sessions',
+        'DELETE /auth/sessions/{id}',
+        'PUT /account',
     ];
 
     /**
      * Storefront operations, as "METHOD path", that take an optional customer token.
      */
     public const SHOP_OPTIONAL_CUSTOMER_OPERATIONS = [
-        'POST /cart-tokens',
+        'POST /cart',
         'POST /reviews',
     ];
 
@@ -78,10 +78,8 @@ class OperationAccess
         '/customer/logout',
         '/customer/logout-all',
         '/customer/sessions',
-        '/verify-tokens',
-        '/customer-profile',
-        '/customer-profile-deletes',
-        '/customer-profile-updates',
+        '/customer/verify-token',
+        '/customer/profile',
         '/customer-addresses',
         '/customer-orders',
         '/customer-order-shipments',
@@ -89,8 +87,6 @@ class OperationAccess
         '/customer-invoices',
         '/customer-downloadable-products',
         '/customer-reviews',
-        '/cancel-order',
-        '/reorder',
         '/returns',
         '/return-messages',
         '/return-reasons',
@@ -98,12 +94,9 @@ class OperationAccess
         '/returnable-items',
         '/returnable-orders',
         '/wishlists',
-        '/delete-all-wishlists',
-        '/move-wishlist-to-carts',
-        '/move-to-wishlists',
-        '/merge-carts',
-        '/compare_items',
-        '/delete-all-compare-items',
+        '/cart/items/move-to-wishlist',
+        '/cart/merge',
+        '/compare-items',
         '/gdpr-data',
         '/gdpr-requests',
         '/eu-withdrawals',
@@ -114,21 +107,8 @@ class OperationAccess
      */
     public const SHOP_CART_PATHS = [
         '/cart',
-        '/add-product-in-cart',
-        '/update-cart-item',
-        '/remove-cart-item',
-        '/remove-cart-items',
-        '/apply-coupon',
-        '/remove-coupon',
-        '/estimate-shippings',
         '/customizable-option-files',
-        '/checkout-addresses',
-        '/checkout-shipping-methods',
-        '/checkout-payment-methods',
-        '/checkout-orders',
-        '/checkout-payments',
         '/checkout-messages',
-        '/payment-methods',
     ];
 
     /**
@@ -143,7 +123,7 @@ class OperationAccess
             return self::PUBLIC;
         }
 
-        return in_array($path, self::ADMIN_SESSION_PATHS, true)
+        return in_array(strtoupper($method).' '.$path, self::ADMIN_SESSION_OPERATIONS, true)
             ? self::ADMIN_SESSION
             : self::ADMIN_TOKEN;
     }
@@ -246,14 +226,14 @@ class OperationAccess
 
             'customerToken' => new SecurityScheme(
                 type: 'http',
-                description: 'A customer access token: an ES256 JWT returned as `accessToken` by `POST /customer/login`, `POST /customers` and `POST /customers/social-login`, and by every `POST /customer/refresh`. Send it as `Authorization: Bearer <accessToken>`. It lasts 15 minutes by default (`expiresIn`): refresh it before then, or when a request answers `401` with `access_token_expired`, with the refresh token, which lasts 30 days by default and works once. It is tied to the channel it was issued on. The lifetimes are set under Configuration → API → Customer Authentication.',
+                description: 'A customer access token: an ES256 JWT returned as `accessToken` by `POST /customer/login`, `POST /customers` and `POST /customer/social-login`, and by every `POST /customer/refresh`. Send it as `Authorization: Bearer <accessToken>`. It lasts 15 minutes by default (`expiresIn`): refresh it before then, or when a request answers `401` with `access_token_expired`, with the refresh token, which lasts 30 days by default and works once. It is tied to the channel it was issued on. The lifetimes are set under Configuration → API → Customer Authentication.',
                 scheme: 'bearer',
                 bearerFormat: 'JWT',
             ),
 
             'guestCartToken' => new SecurityScheme(
                 type: 'http',
-                description: 'A guest cart token, returned as `cartToken` by `POST /cart-tokens` called without a customer token. Send it as `Authorization: Bearer <cartToken>` on the cart and checkout operations, in place of a customer token, to work on the guest\'s cart.',
+                description: 'A guest cart token, returned as `cartToken` by `POST /cart` called without a customer token. Send it as `Authorization: Bearer <cartToken>` on the cart and checkout operations, in place of a customer token, to work on the guest\'s cart.',
                 scheme: 'bearer',
             ),
         ];

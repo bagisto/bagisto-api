@@ -16,12 +16,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Webkul\BagistoApi\Admin\Dto\AdminInvoiceCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminInvoiceMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminInvoiceRestDto;
+use Webkul\BagistoApi\Admin\Dto\AdminInvoiceSendDuplicateInput;
 use Webkul\BagistoApi\Admin\State\AdminInvoiceCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminInvoiceCreateProcessor;
 use Webkul\BagistoApi\Admin\State\AdminInvoiceExportProvider;
+use Webkul\BagistoApi\Admin\State\AdminInvoiceMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminInvoicePrintProvider;
 use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
+use Webkul\BagistoApi\Admin\State\AdminInvoiceSendDuplicateProcessor;
 
 #[ApiResource(
     routePrefix: '/api/admin',
@@ -35,8 +39,8 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Invoices'],
-                summary: 'List invoices (datagrid parity)',
-                description: 'Paginated invoices listing. Every invoice column + billing/shipping addresses are populated per row (line items are detail-only). Returns a `{ data, meta }` envelope. Requires `sales.invoices.view`.',
+                summary: 'List Invoices',
+                description: 'Paginated invoices listing. Every invoice column + billing/shipping addresses are populated per row (line items are detail-only). Returns a `{ data, meta }` envelope. Requires the `sales.invoices.view` permission.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -97,8 +101,8 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
             output: AdminInvoiceRestDto::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Invoices'],
-                summary: 'Get invoice detail',
-                description: 'Full single-invoice payload — every invoice column, order/customer context, billing & shipping addresses, and embedded line items. Requires `sales.invoices.view`.',
+                summary: 'Get Invoice Detail',
+                description: 'Full single-invoice payload — every invoice column, order/customer context, billing & shipping addresses, and embedded line items. Requires the `sales.invoices.view` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Invoice ID', true, schema: ['type' => 'integer']),
                 ],
@@ -240,7 +244,7 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
             outputFormats: ['pdf' => ['application/pdf']],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Invoices'],
-                summary: 'Download an invoice as PDF',
+                summary: 'Download an Invoice as PDF',
                 description: 'Returns the invoice as a PDF file (`application/pdf` attachment) — the response is a binary download, not JSON. There is no example body; the browser/client downloads `invoice-{id}.pdf`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Invoice ID', true, schema: ['type' => 'integer']),
@@ -261,16 +265,16 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/orders/{orderId}/invoices',
+            uriTemplate: '/orders/{order_id}/invoices',
             input: AdminInvoiceCreateInput::class,
             output: AdminInvoiceRestDto::class,
             processor: AdminInvoiceCreateProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Create an invoice for an order',
-                description: 'Invoices the given quantities of the order\'s items (`items` of `orderItemId` and `quantity`). Refused with 422 for a closed or fraud order, a PayPal Standard order, nothing left to invoice, or a quantity above what is left; `can_create_transaction` also records a payment transaction.',
+                summary: 'Create an Invoice for an Order',
+                description: 'Invoices the given quantities of the order\'s items (`items` of `orderItemId` and `quantity`). Refused with `422` for a closed or fraud order, a PayPal Standard order, nothing left to invoice, or a quantity above what is left; `can_create_transaction` also records a payment transaction.',
                 parameters: [
-                    new Model\Parameter('orderId', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('order_id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -306,8 +310,8 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Invoices'],
-                summary: 'Export invoices as csv, xls or xlsx',
-                description: 'Downloads the invoices datagrid as a csv, xls or xlsx file — the same data the admin Export button produces. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with ?format=csv|xls|xlsx (default csv).',
+                summary: 'Export Invoices as CSV, XLS or XLSX',
+                description: 'Downloads the invoices grid as a CSV, XLS or XLSX file, with the same data as the admin panel export. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with `?format=csv|xls|xlsx` (default csv).',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [
                         'type' => 'string',
@@ -347,7 +351,7 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
         new QueryCollection(
             provider: AdminInvoiceCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'Admin invoices datagrid listing (cursor pagination).',
+            description: 'Lists the invoices with cursor pagination.',
             extraArgs: [
                 'id' => ['type' => 'String'],
                 'order_id' => ['type' => 'String'],
@@ -366,6 +370,30 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceProvider;
             input: AdminInvoiceCreateInput::class,
             processor: AdminInvoiceCreateProcessor::class,
             description: 'Create an invoice on an order.',
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of invoice ids to update.'],
+                'value' => ['type' => 'String', 'description' => 'New invoice status: pending, paid, or overdue.'],
+            ],
+            input: AdminInvoiceMassUpdateStatusInput::class,
+            output: AdminInvoiceMassUpdateStatus::class,
+            read: false,
+            processor: AdminInvoiceMassUpdateStatusProcessor::class,
+            description: 'Mass-update status for a batch of invoices.',
+        ),
+        new Mutation(
+            name: 'sendDuplicate',
+            args: [
+                'email' => ['type' => 'String'],
+                'invoiceId' => ['type' => 'Int'],
+            ],
+            input: AdminInvoiceSendDuplicateInput::class,
+            output: AdminInvoiceSendDuplicate::class,
+            read: false,
+            processor: AdminInvoiceSendDuplicateProcessor::class,
+            description: 'Send a duplicate invoice email.',
         ),
     ],
 )]
@@ -455,8 +483,6 @@ class AdminInvoice extends EloquentModel
         return $this->id;
     }
 
-    // --- Nested relations (GraphQL connections) ---
-
     /**
      * Items.
      */
@@ -467,16 +493,14 @@ class AdminInvoice extends EloquentModel
     }
 
     /**
-     * The invoice's order (typed object). Billing/shipping addresses live on the
-     * order, so they're reached as `order { addresses { edges { node } } }` — a.
+     * The invoice's order, which carries its addresses: a HasMany on the invoice cannot
+     * resolve over GraphQL because API Platform ignores its custom local key.
      */
     #[ApiProperty(writable: false)]
     public function order(): BelongsTo
     {
         return $this->belongsTo(OrderDetail::class, 'order_id');
     }
-
-    // --- Order / customer context (from the order; listing pre-sets the raw attributes) ---
 
     /**
      * Get order increment id attribute.
@@ -570,8 +594,6 @@ class AdminInvoice extends EloquentModel
 
         return $linked !== null ? (string) $linked : null;
     }
-
-    // --- Formatted money (order currency; base_* use base currency) ---
 
     /**
      * Get formatted sub total attribute.

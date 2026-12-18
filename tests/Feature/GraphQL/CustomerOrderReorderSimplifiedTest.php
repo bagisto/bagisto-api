@@ -18,9 +18,9 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-                createReorderOrder(input: $input) {
-                    reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+                reorderCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                         message
                         orderId
@@ -38,8 +38,8 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
 
         $response->assertJson([
             'data' => [
-                'createReorderOrder' => [
-                    'reorderOrder' => [
+                'reorderCustomerOrder' => [
+                    'customerOrder' => [
                         'success' => true,
                         'orderId' => $testData['order']->id,
                     ],
@@ -48,7 +48,7 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
         ]);
 
         $data = $response->json();
-        $this->assertGreaterThan(0, $data['data']['createReorderOrder']['reorderOrder']['itemsAddedCount']);
+        $this->assertGreaterThan(0, $data['data']['reorderCustomerOrder']['customerOrder']['itemsAddedCount']);
     }
 
     /**
@@ -59,9 +59,9 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-                createReorderOrder(input: $input) {
-                    reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+                reorderCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                         message
                         orderId
@@ -82,7 +82,7 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
             $this->markTestSkipped('Reorder operation returned errors');
         }
 
-        $this->assertEquals(2, $data['data']['createReorderOrder']['reorderOrder']['itemsAddedCount']);
+        $this->assertEquals(2, $data['data']['reorderCustomerOrder']['customerOrder']['itemsAddedCount']);
     }
 
     /**
@@ -94,9 +94,9 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
         $customer = $this->createCustomer();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-                createReorderOrder(input: $input) {
-                    reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+                reorderCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                     }
                 }
@@ -121,9 +121,9 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
         $otherCustomer = $this->createCustomer();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-                createReorderOrder(input: $input) {
-                    reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+                reorderCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                     }
                 }
@@ -165,9 +165,9 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
         OrderPayment::factory()->create(['order_id' => $order->id]);
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-                createReorderOrder(input: $input) {
-                    reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+                reorderCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                     }
                 }
@@ -188,8 +188,8 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
 
         $mutation = sprintf(<<<'GQL'
             mutation {
-                createReorderOrder(input: { orderId: %d }) {
-                    reorderOrder {
+                reorderCustomerOrder(input: { orderId: %d }) {
+                    customerOrder {
                         success
                         message
                         orderId
@@ -203,8 +203,8 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
             ->withHeaders($this->authHeaders($testData['customer']))
             ->postJson($this->graphqlUrl, ['query' => $mutation]);
 
-        $response->assertJsonPath('data.createReorderOrder.reorderOrder.success', true)
-            ->assertJsonPath('data.createReorderOrder.reorderOrder.orderId', $testData['order']->id);
+        $response->assertJsonPath('data.reorderCustomerOrder.customerOrder.success', true)
+            ->assertJsonPath('data.reorderCustomerOrder.customerOrder.orderId', $testData['order']->id);
     }
 
     /**
@@ -216,9 +216,9 @@ class CustomerOrderReorderSimplifiedTest extends GraphQLTestCase
         $customer = $this->createCustomer();
 
         $mutation = <<<'GQL'
-            mutation ReorderOrder($input: createReorderOrderInput!) {
-                createReorderOrder(input: $input) {
-                    reorderOrder {
+            mutation ReorderOrder($input: reorderCustomerOrderInput!) {
+                reorderCustomerOrder(input: $input) {
+                    customerOrder {
                         success
                     }
                 }

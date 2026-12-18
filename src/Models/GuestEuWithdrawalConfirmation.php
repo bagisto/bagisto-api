@@ -20,9 +20,9 @@ use Webkul\BagistoApi\State\GuestEuWithdrawalConfirmationProvider;
             provider: GuestEuWithdrawalConfirmationProvider::class,
             output: self::class,
             openapi: new Model\Operation(
-                tags: ['EU Withdrawal'],
-                summary: 'Read a guest withdrawal confirmation',
-                description: 'Requires both the withdrawal UUID and the email address used for the guest order. A generic 404 is returned for invalid ownership proof, missing records, or disabled EU withdrawal.',
+                tags: ['EU Withdrawals'],
+                summary: 'Read a Guest Withdrawal Confirmation',
+                description: 'Requires both the withdrawal UUID and the email address used for the guest order. A generic `404` is returned for invalid ownership proof, missing records, or disabled EU withdrawal.',
                 parameters: [
                     new Model\Parameter('uuid', 'path', 'Guest withdrawal UUID', true, schema: [
                         'type' => 'string',
@@ -76,7 +76,7 @@ class GuestEuWithdrawalConfirmation
     public ?string $status = null;
 
     /**
-     * The received at.
+     * When the withdrawal was received.
      */
     #[ApiProperty(readable: true, writable: false)]
     #[Groups(['query'])]

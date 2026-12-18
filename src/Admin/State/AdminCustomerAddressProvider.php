@@ -21,10 +21,10 @@ class AdminCustomerAddressProvider implements ProviderInterface
         AdminReadPermissions::authorize($operation, AdminCustomerAddress::class);
 
         $customerId = (int) (
-            $uriVariables['customerId']
+            $uriVariables['customer_id']
             ?? $context['args']['customerId']
             ?? $context['args']['customer_id']
-            ?? request()->route('customerId')
+            ?? request()->route('customer_id')
             ?? 0
         );
 

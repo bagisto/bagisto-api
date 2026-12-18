@@ -12,9 +12,9 @@ class ResendVerificationEmailTest extends GraphQLTestCase
      * The mutation constant.
      */
     private const MUTATION = <<<'GQL'
-        mutation resend($input: createResendVerificationEmailInput!) {
-          createResendVerificationEmail(input: $input) {
-            resendVerificationEmail { success message }
+        mutation resend($input: resendCustomerVerificationInput!) {
+          resendCustomerVerification(input: $input) {
+            customerVerification { success message }
           }
         }
     GQL;
@@ -41,7 +41,7 @@ class ResendVerificationEmailTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createResendVerificationEmail.resendVerificationEmail');
+        $data = $response->json('data.resendCustomerVerification.customerVerification');
         $this->assertTrue($data['success']);
 
         $customer->refresh();
@@ -65,7 +65,7 @@ class ResendVerificationEmailTest extends GraphQLTestCase
 
         $response->assertSuccessful();
 
-        $data = $response->json('data.createResendVerificationEmail.resendVerificationEmail');
+        $data = $response->json('data.resendCustomerVerification.customerVerification');
         $this->assertTrue($data['success']);
 
         Mail::assertNothingQueued();

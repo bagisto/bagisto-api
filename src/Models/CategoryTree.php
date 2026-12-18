@@ -13,13 +13,13 @@ use Webkul\BagistoApi\State\CategoryTreeProvider;
     routePrefix: '/api/shop',
     operations: [
         new GetCollection(
-            uriTemplate: '/category-trees',
+            uriTemplate: '/categories/tree',
             provider: CategoryTreeProvider::class,
             paginationEnabled: false,
             openapi: new Operation(
-                tags: ['CategoryTree'],
-                summary: 'Get hierarchical category tree structure',
-                description: 'Returns categories as a nested tree. Pass parentId to scope results to children of that category. Public endpoint.',
+                tags: ['Categories'],
+                summary: 'Get Hierarchical Category Tree Structure',
+                description: 'Returns categories as a nested tree. Pass parentId to scope results to children of that category.',
                 responses: [
                     '200' => new Response(
                         description: 'Nested category tree.',

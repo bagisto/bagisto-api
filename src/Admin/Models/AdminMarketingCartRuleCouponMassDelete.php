@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCartRuleCouponMassDeleteInput;
@@ -17,16 +16,16 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponMassDeleteProcesso
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/marketing/cart-rules/{cartRuleId}/coupons/mass-delete',
+            uriTemplate: '/marketing/cart-rules/{cart_rule_id}/coupons/mass-delete',
             input: AdminMarketingCartRuleCouponMassDeleteInput::class,
             processor: AdminMarketingCartRuleCouponMassDeleteProcessor::class,
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
-                summary: 'Mass-delete coupons for a cart rule',
-                description: 'Deletes the coupons in `indices` that belong to the cart rule; IDs that do not are returned under `skipped`. An empty `indices` is a 422 and an unknown cart rule a 404.',
+                summary: 'Mass Delete Coupons for a Cart Rule',
+                description: 'Deletes the coupons in `indices` that belong to the cart rule; IDs that do not are returned under `skipped`. An empty `indices` answers `422` and an unknown cart rule a `404`.',
                 parameters: [
-                    new Model\Parameter('cartRuleId', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('cart_rule_id', 'path', 'Parent cart rule ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -49,7 +48,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponMassDeleteProcesso
                 ),
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Coupons deleted',
+                        description: 'Coupons deleted.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -64,14 +63,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleCouponMassDeleteProcesso
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminMarketingCartRuleCouponMassDeleteInput::class,
-            processor: AdminMarketingCartRuleCouponMassDeleteProcessor::class,
-            description: 'Mass-delete coupons for a cart rule. Becomes createAdminMarketingCartRuleCouponMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminMarketingCartRuleCouponMassDelete
 {

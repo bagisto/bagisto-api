@@ -57,18 +57,16 @@ class AdminOrderActionGuard
     /**
      * Resolve the order from the URI variables, the GraphQL arguments or the route.
      *
-     * @param  string  $routeKey  The placeholder name, such as `id` or `orderId`.
+     * @param  string  $routeKey  The placeholder name, such as `id` or `order_id`.
      */
     public function resolveOrder(array $uriVariables, array $context, string $routeKey = 'id'): Order
     {
         $raw = $uriVariables[$routeKey]
-            ?? $uriVariables['orderId']
             ?? $context['args']['input']['orderId']
             ?? $context['args']['orderId']
             ?? $context['args']['input']['id']
             ?? $context['args']['id']
             ?? request()->route($routeKey)
-            ?? request()->route('orderId')
             ?? request()->input('orderId')
             ?? null;
 

@@ -117,12 +117,12 @@ class CreateProductInput extends Product
     public ?int $brand = null;
 
     /**
-     * The special price from.
+     * The date the special price starts.
      */
     public ?string $specialPriceFrom = null;
 
     /**
-     * The special price to.
+     * The date the special price ends.
      */
     public ?string $specialPriceTo = null;
 

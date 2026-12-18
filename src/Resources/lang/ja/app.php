@@ -14,7 +14,6 @@ return [
             'authentication-required' => '認証トークンが必要です',
             'invalid-token' => '認証トークンが無効か期限切れです',
             'unauthorized-access' => 'カートへの不正なアクセスです',
-            'authenticated-only' => '認証済みのユーザーのみが自分のカートを取得できます',
             'merge-requires-auth' => 'ゲストカートの統合には認証が必要です',
             'unknown-operation' => '不明なカート操作です',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'この支払い方法はストアの通貨に対応していません。対応通貨: :currencies。',
             'payment-method-mismatch' => '支払い方法がカートに保存されているものと一致しません。',
             'payment-initiation-failed' => '支払いを開始できませんでした。もう一度お試しいただくか、別の支払い方法を選択してください。',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button の支払いは checkout-payments/initiate で開始し、checkout-payments/confirm で確認します。直接注文はできません。',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button の支払いは cart/payments/initiate で開始し、cart/payments/confirm で確認します。直接注文はできません。',
             'payment-reference-not-found' => 'この参照に該当する支払いが見つかりません。',
             'payment-reference-required' => '支払い開始時に返された参照を送信してください。',
             'payment-no-confirmation' => '選択された支払い方法は確認を必要としません。',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => '"order" 配列は必須で、空にできません。',
                 'order-invalid' => '"order" の各エントリは id と position を持つオブジェクトである必要があります。',
                 'id-not-on-product' => '画像 :id はこの商品に属していません。',
-                'graphql-upload-unsupported' => 'GraphQL での画像アップロードはサポートされていません。multipart/form-data で POST /api/admin/catalog/products/{productId}/images を使用してください。',
+                'graphql-upload-unsupported' => 'GraphQL での画像アップロードはサポートされていません。multipart/form-data で POST /api/admin/catalog/products/{product_id}/images を使用してください。',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => '商品動画を管理する権限がありません。',
                 'upload-failed' => '商品動画のアップロードに失敗しました。',
                 'delete-failed' => '商品動画の削除に失敗しました。',
-                'graphql-upload-unsupported' => 'GraphQL での動画アップロードはサポートされていません。multipart/form-data で POST /api/admin/catalog/products/{productId}/videos を使用してください。',
+                'graphql-upload-unsupported' => 'GraphQL での動画アップロードはサポートされていません。multipart/form-data で POST /api/admin/catalog/products/{product_id}/videos を使用してください。',
             ],
 
             'inventory' => [

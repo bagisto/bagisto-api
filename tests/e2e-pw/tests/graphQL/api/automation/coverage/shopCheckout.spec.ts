@@ -40,8 +40,8 @@ async function runGraphQL(
 const STRIPE_PLACEHOLDER_SECRET_KEY = 'API_TEST_KEY';
 
 const STRIPE_CONFIGURATION_VALUES = `
-  query valuesAdminConfigurationValues($slug: String!, $channel: String, $locale: String) {
-    valuesAdminConfigurationValues(slug: $slug, channel: $channel, locale: $locale) {
+  query adminConfigurationValues($slug: String!, $channel: String, $locale: String) {
+    adminConfigurationValues(slug: $slug, channel: $channel, locale: $locale) {
       values
     }
   }
@@ -60,7 +60,7 @@ async function configuredStripeSecretKey(request: APIRequestContext): Promise<st
 
   expectNoErrors(body);
 
-  const values = body.data.valuesAdminConfigurationValues.values;
+  const values = body.data.adminConfigurationValues.values;
   const sandbox = String(values['sales.payment_methods.stripe.sandbox'] ?? '') === '1';
   const key = values[sandbox ? 'sales.payment_methods.stripe.api_test_key' : 'sales.payment_methods.stripe.api_key'];
 
@@ -127,11 +127,11 @@ test.describe('shop collection payment methods graphql api', () => {
     const customer = await registerShopCustomer(request);
     await addCartLine(request, customer.token, productId, 1);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.collectionPaymentMethods, {}, bearer(customer.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.paymentMethods, {}, bearer(customer.token));
 
     expectNoErrors(body);
 
-    const methods = body.data.collectionPaymentMethods;
+    const methods = body.data.paymentMethods;
 
     expect(Array.isArray(methods)).toBe(true);
     expect(methods.length).toBeGreaterThan(0);
@@ -150,17 +150,17 @@ test.describe('shop collection payment methods graphql api', () => {
   });
 
   test('should refuse payment methods without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.collectionPaymentMethods);
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.paymentMethods);
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.collectionPaymentMethods ?? null).toBeNull();
+    expect(body.data?.paymentMethods ?? null).toBeNull();
   });
 
   test('should refuse payment methods for an unknown cart token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.collectionPaymentMethods, {}, bearer(randomUuid()));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.paymentMethods, {}, bearer(randomUuid()));
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
-    expect(body.data?.collectionPaymentMethods ?? null).toBeNull();
+    expect(body.data?.paymentMethods ?? null).toBeNull();
   });
 });
 
@@ -171,11 +171,11 @@ test.describe('shop collection shipping rates graphql api', () => {
     await addCartLine(request, customer.token, productId, 1);
     await saveCheckoutAddress(request, customer.token, buildBilling(uniqueSuffix()));
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.collectionShippingRates, {}, bearer(customer.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.shippingRates, {}, bearer(customer.token));
 
     expectNoErrors(body);
 
-    const rates = body.data.collectionShippingRates;
+    const rates = body.data.shippingRates;
 
     expect(Array.isArray(rates)).toBe(true);
     expect(rates.length).toBeGreaterThan(0);
@@ -194,24 +194,24 @@ test.describe('shop collection shipping rates graphql api', () => {
     const guest = await createGuestCart(request);
     await addCartLine(request, guest.token, productId, 1);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.collectionShippingRates, {}, bearer(guest.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.shippingRates, {}, bearer(guest.token));
 
     expectNoErrors(body);
-    expect(body.data.collectionShippingRates).toEqual([]);
+    expect(body.data.shippingRates).toEqual([]);
   });
 
   test('should refuse shipping rates without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.collectionShippingRates);
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.shippingRates);
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.collectionShippingRates ?? null).toBeNull();
+    expect(body.data?.shippingRates ?? null).toBeNull();
   });
 
   test('should refuse shipping rates for an unknown cart token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.collectionShippingRates, {}, bearer(randomUuid()));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.shippingRates, {}, bearer(randomUuid()));
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
-    expect(body.data?.collectionShippingRates ?? null).toBeNull();
+    expect(body.data?.shippingRates ?? null).toBeNull();
   });
 });
 
@@ -224,25 +224,26 @@ test.describe('shop create mutation checkout address graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMutationCheckoutAddress,
+      SHOP_CART_QUERIES.saveAddressCart,
       { input: billing },
       bearer(customer.token)
     );
 
     expectNoErrors(body);
-    expect(body.data.createMutationCheckoutAddress.mutationCheckoutAddress.id).toBeTruthy();
+    expect(body.data.saveAddressCart.cart.id).toBeTruthy();
 
     const saved = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.readCheckoutAddress,
-      { id: `/api/shop/checkout-addresses/${line.cartId}` },
+      SHOP_CART_QUERIES.cartAddress,
+      {},
       bearer(customer.token)
     );
 
     expectNoErrors(saved);
 
-    const address = saved.data.readCheckoutAddress;
+    const address = saved.data.cartAddress;
 
+    expect(address.id).toBe(String(line.cartId));
     expect(address.customerId).toBe(customer.id);
     expect(address.billingFirstName).toBe(billing.billingFirstName);
     expect(address.billingLastName).toBe(billing.billingLastName);
@@ -265,7 +266,7 @@ test.describe('shop create mutation checkout address graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMutationCheckoutAddress,
+      SHOP_CART_QUERIES.saveAddressCart,
       { input: billing },
       bearer(customer.token)
     );
@@ -274,34 +275,35 @@ test.describe('shop create mutation checkout address graphql api', () => {
 
     const saved = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.readCheckoutAddress,
-      { id: `/api/shop/checkout-addresses/${line.cartId}` },
+      SHOP_CART_QUERIES.cartAddress,
+      {},
       bearer(customer.token)
     );
 
     expectNoErrors(saved);
-    expect(saved.data.readCheckoutAddress.billingFirstName).toBeNull();
+    expect(saved.data.cartAddress.id).toBe(String(line.cartId));
+    expect(saved.data.cartAddress.billingFirstName).toBeNull();
   });
 
   test('should refuse to save an address without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createMutationCheckoutAddress, {
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.saveAddressCart, {
       input: buildBilling(uniqueSuffix()),
     });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createMutationCheckoutAddress ?? null).toBeNull();
+    expect(body.data?.saveAddressCart ?? null).toBeNull();
   });
 
   test('should refuse to save an address for an unknown cart token', async ({ request }) => {
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMutationCheckoutAddress,
+      SHOP_CART_QUERIES.saveAddressCart,
       { input: buildBilling(uniqueSuffix()) },
       bearer(randomUuid())
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
-    expect(body.data?.createMutationCheckoutAddress ?? null).toBeNull();
+    expect(body.data?.saveAddressCart ?? null).toBeNull();
   });
 });
 
@@ -324,11 +326,11 @@ test.describe('shop create checkout payment session graphql api', () => {
 
     await choosePaymentMethod(request, customer.token, 'stripe');
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCheckoutPaymentSession, {}, bearer(customer.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.initiatePaymentCart, {}, bearer(customer.token));
 
     expectNoErrors(body);
 
-    const session = body.data.createCheckoutPaymentSession.checkoutPaymentSession;
+    const session = body.data.initiatePaymentCart.cart;
 
     expect(session.success).toBe(true);
     expect(session.cartId).toBe(line.cartId);
@@ -340,24 +342,24 @@ test.describe('shop create checkout payment session graphql api', () => {
   test('should refuse to start a payment for a cart paying offline', async ({ request }) => {
     const token = await prepareOfflinePaymentCart(request);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCheckoutPaymentSession, {}, bearer(token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.initiatePaymentCart, {}, bearer(token));
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.PAYMENT_NOT_ONLINE);
-    expect(body.data?.createCheckoutPaymentSession ?? null).toBeNull();
+    expect(body.data?.initiatePaymentCart ?? null).toBeNull();
   });
 
   test('should refuse to start a payment without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCheckoutPaymentSession);
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.initiatePaymentCart);
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createCheckoutPaymentSession ?? null).toBeNull();
+    expect(body.data?.initiatePaymentCart ?? null).toBeNull();
   });
 
   test('should refuse to start a payment for an unknown cart token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCheckoutPaymentSession, {}, bearer(randomUuid()));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.initiatePaymentCart, {}, bearer(randomUuid()));
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
-    expect(body.data?.createCheckoutPaymentSession ?? null).toBeNull();
+    expect(body.data?.initiatePaymentCart ?? null).toBeNull();
   });
 });
 
@@ -365,31 +367,31 @@ test.describe('shop create checkout payment confirmation graphql api', () => {
   test('should refuse to confirm a cart paying offline', async ({ request }) => {
     const token = await prepareOfflinePaymentCart(request);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCheckoutPaymentConfirmation, {}, bearer(token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.confirmPaymentCart, {}, bearer(token));
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.PAYMENT_NO_CONFIRMATION);
-    expect(body.data?.createCheckoutPaymentConfirmation ?? null).toBeNull();
+    expect(body.data?.confirmPaymentCart ?? null).toBeNull();
   });
 
   test('should refuse a confirmation without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createCheckoutPaymentConfirmation, {
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.confirmPaymentCart, {
       sessionId: `cs_test_${uniqueSuffix()}`,
     });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createCheckoutPaymentConfirmation ?? null).toBeNull();
+    expect(body.data?.confirmPaymentCart ?? null).toBeNull();
   });
 
   test('should refuse a confirmation for an unknown cart token', async ({ request }) => {
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createCheckoutPaymentConfirmation,
+      SHOP_CART_QUERIES.confirmPaymentCart,
       { sessionId: `cs_test_${uniqueSuffix()}` },
       bearer(randomUuid())
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
-    expect(body.data?.createCheckoutPaymentConfirmation ?? null).toBeNull();
+    expect(body.data?.confirmPaymentCart ?? null).toBeNull();
   });
 
   test('should reject a session that stripe does not report as paid', async ({ request }) => {
@@ -397,12 +399,12 @@ test.describe('shop create checkout payment confirmation graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createCheckoutPaymentConfirmation,
+      SHOP_CART_QUERIES.confirmPaymentCart,
       { sessionId: `cs_test_${uniqueSuffix()}` },
       bearer(guest.token)
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.STRIPE_SESSION_INVALID);
-    expect(body.data?.createCheckoutPaymentConfirmation ?? null).toBeNull();
+    expect(body.data?.confirmPaymentCart ?? null).toBeNull();
   });
 });

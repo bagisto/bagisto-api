@@ -16,15 +16,15 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerCartItemProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/customers/{customerId}/cart-items',
+            uriTemplate: '/customers/{customer_id}/cart-items',
             provider: AdminCustomerCartItemProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: "Get items in a customer's active cart",
+                summary: "Get Items in a Customer's Active Cart",
                 description: "Items the customer has in their own storefront cart (`carts.is_active = 1`). Used by the Create-Order screen's right sidebar so the admin can pull items into the draft cart.",
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -66,7 +66,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerCartItemProvider;
             args: [
                 'customerId' => [
                     'type' => 'Int!',
-                    'description' => 'Customer ID',
+                    'description' => 'Customer ID.',
                 ],
             ],
         ),

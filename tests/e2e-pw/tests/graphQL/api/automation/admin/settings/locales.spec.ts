@@ -31,9 +31,9 @@ const LOCALE_DELETE = `
 `;
 
 const LOCALE_MASS_DELETE = `
-  mutation createAdminSettingsLocaleMassDelete($indices: Iterable!) {
-    createAdminSettingsLocaleMassDelete(input: { indices: $indices }) {
-      adminSettingsLocaleMassDelete { deleted skipped message }
+  mutation massDeleteAdminSettingsLocale($indices: Iterable!) {
+    massDeleteAdminSettingsLocale(input: { indices: $indices }) {
+      adminSettingsLocale { deleted skipped message }
     }
   }
 `;
@@ -156,8 +156,8 @@ test.describe('admin settings locales graphql api', () => {
     const locale = await createLocale(request);
     created.push(locale);
 
-    const result = dataOf(await gql(request, LOCALE_MASS_DELETE, { indices: [locale._id] }), 'createAdminSettingsLocaleMassDelete')
-      .adminSettingsLocaleMassDelete;
+    const result = dataOf(await gql(request, LOCALE_MASS_DELETE, { indices: [locale._id] }), 'massDeleteAdminSettingsLocale')
+      .adminSettingsLocale;
     expect(result).toEqual({ deleted: [locale._id], skipped: [], message: MASS_DELETED });
     created = [];
 

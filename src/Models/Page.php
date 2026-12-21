@@ -13,8 +13,7 @@ use ApiPlatform\OpenApi\Model\Parameter;
 use ApiPlatform\OpenApi\Model\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Webkul\BagistoApi\Resolver\BaseQueryItemResolver;
-use Webkul\BagistoApi\Resolver\PageByUrlKeyResolver;
+use Webkul\BagistoApi\Resolver\PageQueryResolver;
 use Webkul\BagistoApi\State\CursorAwareCollectionProvider;
 use Webkul\BagistoApi\State\PageProvider;
 use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
@@ -22,14 +21,14 @@ use Webkul\CMS\Models\Page as BasePage;
 
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'page',
+    shortName: 'Page',
     operations: [
         new Get(
             provider: PageProvider::class,
             openapi: new Operation(
-                tags: ['CMS Page'],
-                summary: 'Get a single CMS page by ID',
-                description: 'Returns one CMS page with its current-locale `translation` embedded. Public endpoint.',
+                tags: ['CMS Pages'],
+                summary: 'Get a Single CMS Page by ID',
+                description: 'Returns one CMS page with its current-locale `translation` embedded.',
                 responses: [
                     '200' => new Response(
                         description: 'The CMS page.',
@@ -43,7 +42,7 @@ use Webkul\CMS\Models\Page as BasePage;
                                     'updatedAt' => '2026-06-23T12:21:16+05:30',
 
                                     'translation' => [
-                                        'id' => '/api/shop/page_translations/297',
+                                        'id' => '/api/shop/page-translations/297',
                                         '_id' => 297,
                                         'pageTitle' => 'About testing (Updated)',
                                         'urlKey' => 'testing',
@@ -69,9 +68,9 @@ use Webkul\CMS\Models\Page as BasePage;
             paginationMaximumItemsPerPage: 100,
             paginationClientItemsPerPage: true,
             openapi: new Operation(
-                tags: ['CMS Page'],
-                summary: 'List CMS pages',
-                description: 'Returns CMS pages, each with its current-locale `translation` embedded. Filter by `url_key` to find a page using any translation, matching GraphQL `pageByUrlKey`. Public endpoint.',
+                tags: ['CMS Pages'],
+                summary: 'List CMS Pages',
+                description: 'Returns CMS pages, each with its current-locale `translation` embedded. Filter by `url_key` to find a page using any translation, matching GraphQL `pageByUrlKey`.',
                 parameters: [
                     new Parameter(
                         name: 'url_key',
@@ -98,7 +97,7 @@ use Webkul\CMS\Models\Page as BasePage;
                                         'updatedAt' => '2026-06-23T12:21:16+05:30',
 
                                         'translation' => [
-                                            'id' => '/api/shop/page_translations/297',
+                                            'id' => '/api/shop/page-translations/297',
                                             '_id' => 297,
                                             'pageTitle' => 'About testing (Updated)',
                                             'urlKey' => 'testing',
@@ -120,24 +119,23 @@ use Webkul\CMS\Models\Page as BasePage;
     ],
     graphQlOperations: [
         new Query(
-            resolver: BaseQueryItemResolver::class,
-            description: 'One CMS page of the current channel with its translations. Pass the IRI or the numeric ID as `id`; an unknown ID, or a page of another channel, is an error. Needs the X-STOREFRONT-KEY header.',
+            args: [
+                'id' => [
+                    'type' => 'ID',
+                    'description' => 'The IRI or the numeric ID of the page.',
+                ],
+
+                'urlKey' => [
+                    'type' => 'String',
+                    'description' => 'The URL key of the page.',
+                ],
+            ],
+            resolver: PageQueryResolver::class,
+            description: 'One CMS page of the current channel with its translations, found by `urlKey` or by `id` (IRI or numeric ID); sending neither is an error, and an unknown page or a page of another channel is not found.',
         ),
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'The CMS pages of the current channel, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
-        ),
-        new QueryCollection(
-            name: 'pageByUrlKey',
-            description: 'The CMS page of the current channel whose URL key is `urlKey`, as a list holding that page or nothing (not paginated). Needs the X-STOREFRONT-KEY header.',
-            args: [
-                'urlKey' => [
-                    'type' => 'String!',
-                    'description' => 'The URL key of the page',
-                ],
-            ],
-            paginationEnabled: false,
-            resolver: PageByUrlKeyResolver::class,
+            description: 'The CMS pages of the current channel, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
     ],
 )]
@@ -201,7 +199,7 @@ class Page extends BasePage
     /**
      * Get current locale translation for API.
      */
-    #[ApiProperty(readable: true, writable: false, description: 'Current locale translation')]
+    #[ApiProperty(readable: true, writable: false, description: 'Current locale translation.')]
     public function getCurrentTranslation(): ?Model
     {
         return $this->translations->firstWhere('locale', app()->getLocale())

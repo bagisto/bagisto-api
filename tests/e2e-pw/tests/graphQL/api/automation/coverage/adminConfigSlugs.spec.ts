@@ -18,7 +18,7 @@ test.describe('admin configuration slugs graphql', () => {
     const body = await resp.json();
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
-    const slugs = body.data.listAdminConfigurationSlug.slugs;
+    const slugs = body.data.adminConfigurationSlugs.slugs;
     expect(Array.isArray(slugs)).toBe(true);
     expect(slugs.length).toBeGreaterThan(0);
 
@@ -52,7 +52,7 @@ test.describe('admin configuration slugs graphql', () => {
     }));
     expect(rest.status()).toBe(200);
 
-    expect(body.data.listAdminConfigurationSlug.slugs).toEqual((await rest.json())[0].slugs);
+    expect(body.data.adminConfigurationSlugs.slugs).toEqual((await rest.json())[0].slugs);
   });
 
   test('should refuse the slug listing without an admin token', async ({ request }) => {
@@ -66,7 +66,7 @@ test.describe('admin configuration slugs graphql', () => {
   test('should reject a field the slug listing does not have', async ({ request }) => {
     const resp = await sendAdminGraphQLRequest(request, ADMIN_CONFIGURATION_SLUGS_UNKNOWN_FIELD_QUERY);
     const body = await resp.json();
-    expect(body.errors?.[0]?.message).toMatch(/^Cannot query field "sections" on type "AdminConfigurationSlug"\./);
+    expect(body.errors?.[0]?.message).toMatch(/^Cannot query field "sections" on type "AdminConfigurationSlugs"\./);
     expect(body.data).toBeUndefined();
   });
 });

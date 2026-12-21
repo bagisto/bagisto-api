@@ -14,10 +14,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsInventorySourceCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsInventorySourceMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsInventorySourceUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
 
@@ -33,7 +35,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Inventory Sources'],
-                summary: 'Create a new inventory source',
+                summary: 'Create a New Inventory Source',
                 description: 'Creates an inventory source. `code` (letters, digits, `_` and `-`), `name`, the contact fields and the address fields are required; `priority`, `latitude`, `longitude` and `status` (0 or 1) are optional.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -145,8 +147,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Inventory Sources'],
-                summary: 'Update an inventory source',
-                description: 'Updates the inventory source; the fields are validated as on create. An unknown ID is a 404.',
+                summary: 'Update an Inventory Source',
+                description: 'Updates the inventory source; the fields are validated as on create. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Inventory source ID.', true, schema: [
                         'type' => 'integer',
@@ -196,8 +198,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Inventory Sources'],
-                summary: 'Delete an inventory source',
-                description: 'Deletes the inventory source. Refused with 400 for the last remaining source or one that holds product stock; an unknown ID is a 404.',
+                summary: 'Delete an Inventory Source',
+                description: 'Deletes the inventory source. Refused with `400` for the last remaining source or one that holds product stock; an unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Inventory source ID.', true, schema: [
                         'type' => 'integer',
@@ -224,8 +226,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Inventory Sources'],
-                summary: 'Inventory source detail',
-                description: 'One inventory source by ID with its contact details, address, priority and status. An unknown ID is a 404.',
+                summary: 'Get an Inventory Source',
+                description: 'One inventory source by ID with its contact details, address, priority and status. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Inventory source ID.', true, schema: [
                         'type' => 'integer',
@@ -244,8 +246,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Inventory Sources'],
-                summary: 'List inventory sources',
-                description: 'Paginated, filterable, sortable list of inventory sources. Returns the standard { data, meta } admin envelope.',
+                summary: 'List Inventory Sources',
+                description: 'Paginated, filterable, sortable list of inventory sources. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
                         'type' => 'integer',
@@ -272,7 +274,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
                     ]),
                 ],
                 responses: [
-                    '200' => new Model\Response(description: 'Paginated list in the { data, meta } envelope.'),
+                    '200' => new Model\Response(description: 'Paginated list in a `{ data, meta }` envelope.'),
                 ],
             ),
         ),
@@ -289,7 +291,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin settings inventory-sources listing (cursor pagination).',
+            description: 'Lists the inventory sources with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsInventorySourceItemProvider::class,
@@ -299,19 +301,30 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsInventorySourceWriteProvider;
             name: 'create',
             input: AdminSettingsInventorySourceCreateInput::class,
             processor: AdminSettingsInventorySourceProcessor::class,
-            description: 'Create a new inventory source. Becomes createAdminSettingsInventorySource.',
+            description: 'Create a new inventory source.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsInventorySourceUpdateInput::class,
             processor: AdminSettingsInventorySourceProcessor::class,
-            description: 'Update an inventory source. Becomes updateAdminSettingsInventorySource.',
+            description: 'Update an inventory source.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsInventorySourceUpdateInput::class,
             processor: AdminSettingsInventorySourceProcessor::class,
-            description: 'Delete an inventory source. Becomes deleteAdminSettingsInventorySource.',
+            description: 'Delete an inventory source.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of inventory-source IDs to delete.'],
+            ],
+            input: AdminSettingsInventorySourceMassDeleteInput::class,
+            output: AdminSettingsInventorySourceMassDelete::class,
+            read: false,
+            processor: AdminSettingsInventorySourceMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of inventory sources.',
         ),
     ],
 )]
@@ -422,13 +435,13 @@ class AdminSettingsInventorySource
     public ?int $status = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

@@ -12,7 +12,7 @@ class CheckoutPaymentConfirmationInput
      * The payment reference returned when the payment was started.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'The reference returned by checkout-payments/initiate. Send it once the WebView reaches successUrl or failureUrl to read the order the gateway placed; with any method it returns the order already placed for the cart.')]
+    #[ApiProperty(description: 'The reference returned by POST /api/shop/cart/payments/initiate or initiatePaymentCart. Send it once the WebView reaches successUrl or failureUrl to read the order the gateway placed; with any method it returns the order already placed for the cart.')]
     #[SerializedName('reference')]
     public ?string $reference = null;
 

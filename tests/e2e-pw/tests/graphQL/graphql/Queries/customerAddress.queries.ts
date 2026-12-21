@@ -1,6 +1,6 @@
 export const GET_CUSTOMER_ADDRESSES = `
-  query getCustomerAddresses($first: Int, $after: String) {
-    getCustomerAddresses(first: $first, after: $after) {
+  query customerAddresses($first: Int, $after: String) {
+    customerAddresses(first: $first, after: $after) {
       edges {
         cursor
         node {
@@ -39,7 +39,7 @@ export const GET_CUSTOMER_ADDRESSES = `
 
 export const GET_CUSTOMER_ADDRESSES_PAGINATED = `
   query getCustomerAddressesPaginated($first: Int, $after: String) {
-    getCustomerAddresses(first: $first, after: $after) {
+    customerAddresses(first: $first, after: $after) {
       edges {
         cursor
         node {
@@ -65,7 +65,7 @@ export const GET_CUSTOMER_ADDRESSES_PAGINATED = `
 
 export const GET_CUSTOMER_ADDRESSES_MINIMAL = `
   query getCustomerAddressesMinimal($first: Int) {
-    getCustomerAddresses(first: $first) {
+    customerAddresses(first: $first) {
       edges {
         node {
           id
@@ -83,7 +83,7 @@ export const GET_CUSTOMER_ADDRESSES_MINIMAL = `
 
 export const GET_CUSTOMER_ADDRESSES_WITH_COMPANY = `
   query getCustomerAddressesWithCompany($first: Int) {
-    getCustomerAddresses(first: $first) {
+    customerAddresses(first: $first) {
       edges {
         node {
           id
@@ -105,33 +105,10 @@ export const GET_CUSTOMER_ADDRESSES_WITH_COMPANY = `
   }
 `;
 
-export const GET_CUSTOMER_ADDRESS = `
-  query GetCustomerAddress($id: ID!) {
-    customerAddress(id: $id) {
-      id
-      firstName
-      lastName
-      name
-      companyName
-      address1
-      address2
-      country
-      state
-      city
-      postcode
-      phone
-      email
-      defaultAddress
-      createdAt
-      updatedAt
-    }
-  }
-`;
-
-export const CREATE_ADD_UPDATE_CUSTOMER_ADDRESS = `
-  mutation createCustomerAddress($input: createAddUpdateCustomerAddressInput!) {
-    createAddUpdateCustomerAddress(input: $input) {
-      addUpdateCustomerAddress {
+export const CREATE_CUSTOMER_ADDRESS = `
+  mutation createCustomerAddress($input: createCustomerAddressInput!) {
+    createCustomerAddress(input: $input) {
+      customerAddress {
         id
         addressId
         firstName
@@ -150,10 +127,32 @@ export const CREATE_ADD_UPDATE_CUSTOMER_ADDRESS = `
   }
 `;
 
-export const CREATE_ADD_UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY = `
-  mutation createCustomerAddressWithCompany($input: createAddUpdateCustomerAddressInput!) {
-    createAddUpdateCustomerAddress(input: $input) {
-      addUpdateCustomerAddress {
+export const UPDATE_CUSTOMER_ADDRESS = `
+  mutation updateCustomerAddress($input: updateCustomerAddressInput!) {
+    updateCustomerAddress(input: $input) {
+      customerAddress {
+        id
+        addressId
+        firstName
+        lastName
+        email
+        phone
+        address1
+        address2
+        city
+        state
+        country
+        postcode
+        defaultAddress
+      }
+    }
+  }
+`;
+
+export const CREATE_CUSTOMER_ADDRESS_WITH_COMPANY = `
+  mutation createCustomerAddress($input: createCustomerAddressInput!) {
+    createCustomerAddress(input: $input) {
+      customerAddress {
         id
         addressId
         companyName
@@ -171,12 +170,24 @@ export const CREATE_ADD_UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY = `
   }
 `;
 
-export const DELETE_CUSTOMER_ADDRESS = `
-  mutation deleteCustomerAddress($input: createDeleteCustomerAddressInput!) {
-    createDeleteCustomerAddress(input: $input) {
-      deleteCustomerAddress {
+export const UPDATE_CUSTOMER_ADDRESS_WITH_COMPANY = `
+  mutation updateCustomerAddress($input: updateCustomerAddressInput!) {
+    updateCustomerAddress(input: $input) {
+      customerAddress {
         id
+        addressId
+        companyName
+        firstName
+        lastName
+        email
+        phone
+        address1
+        city
+        state
+        country
+        postcode
       }
     }
   }
 `;
+

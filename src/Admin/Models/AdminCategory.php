@@ -14,10 +14,14 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCategoryCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminCategoryMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminCategoryMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCategoryUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminCategoryCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminCategoryItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminCategoryMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminCategoryMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCategoryProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
 
@@ -33,8 +37,8 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Categories'],
-                summary: 'Create a new category',
-                description: 'Mirrors Bagisto admin Catalog → Categories → Create. Validates slug (unique), name, position, attributes. `description` required when `display_mode` is `description_only` or `products_and_description`. File-upload for `logo_path` / `banner_path` is NOT supported in v1.',
+                summary: 'Create a New Category',
+                description: 'Works like *Catalog → Categories → Create* in the admin panel. Validates slug (unique), name, position, attributes. `description` required when `display_mode` is `description_only` or `products_and_description`. File-upload for `logo_path` / `banner_path` is not supported.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -143,8 +147,8 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Categories'],
-                summary: 'Update a category (and/or move it)',
-                description: 'Mirrors Bagisto admin Catalog → Categories → Edit. Validation is LOCALE-NESTED: `<locale>.slug`, `<locale>.name`, `<locale>.description` (when display_mode requires it) are required. Top-level fields: `position`, `attributes`, `parent_id`, `display_mode`, `status`. Moving a category is done via this endpoint with `parent_id` + `position` (no separate /move endpoint — parity with Bagisto admin which has no move action).',
+                summary: 'Update a Category',
+                description: 'Works like *Catalog → Categories → Edit* in the admin panel. Fields are nested by locale: `<locale>.slug`, `<locale>.name`, `<locale>.description` (when display_mode requires it) are required. Top-level fields: `position`, `attributes`, `parent_id`, `display_mode`, `status`. Moving a category is done via this endpoint with `parent_id` + `position` (no separate /move endpoint — parity with Bagisto admin which has no move action).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Category ID.', true, schema: [
                         'type' => 'integer',
@@ -228,8 +232,8 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Categories'],
-                summary: 'Delete a category',
-                description: 'Refuses with HTTP 400 if the category is the root (id=1) or referenced as `channels.root_category_id`.',
+                summary: 'Delete a Category',
+                description: 'Refuses with `400` if the category is the root (id=1) or referenced as `channels.root_category_id`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Category ID.', true, schema: [
                         'type' => 'integer',
@@ -267,7 +271,7 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
             provider: AdminCategoryItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Categories'],
-                summary: 'Category detail with all translations',
+                summary: 'Get a Category',
                 description: 'Returns one category with the full translations array and the list of filterable attribute IDs.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Category ID.', true, schema: [
@@ -342,8 +346,8 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Categories'],
-                summary: 'List categories (datagrid parity)',
-                description: 'Paginated, filterable, sortable category list mirroring the admin Catalog → Categories datagrid.',
+                summary: 'List Categories',
+                description: 'A paginated, filterable and sortable list of categories, as in the admin panel\'s *Catalog → Categories* grid.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -391,7 +395,7 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of category rows in the { data, meta } envelope.',
+                        description: 'Paginated list of category rows in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -445,7 +449,7 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin catalog categories listing (cursor pagination). Mirrors the REST GET /api/admin/catalog/categories.',
+            description: 'Lists the catalog categories with cursor pagination. The REST form is `GET /api/admin/catalog/categories`.',
         ),
         new Query(
             provider: AdminCategoryItemProvider::class,
@@ -455,19 +459,42 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryWriteProvider;
             name: 'create',
             input: AdminCategoryCreateInput::class,
             processor: AdminCategoryProcessor::class,
-            description: 'Create a new category. Becomes createAdminCategory.',
+            description: 'Create a new category.',
         ),
         new Mutation(
             name: 'update',
             input: AdminCategoryUpdateInput::class,
             processor: AdminCategoryProcessor::class,
-            description: 'Update a category. Becomes updateAdminCategory. Move-by-parent_id is also handled here (no separate move mutation).',
+            description: 'Update a category. Move-by-parent_id is also handled here (no separate move mutation).',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCategoryUpdateInput::class,
             processor: AdminCategoryProcessor::class,
-            description: 'Delete a category. Becomes deleteAdminCategory. Refused for root or channel-root.',
+            description: 'Delete a category. Refused for root or channel-root.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of category IDs to delete.'],
+            ],
+            input: AdminCategoryMassDeleteInput::class,
+            output: AdminCategoryMassDelete::class,
+            read: false,
+            processor: AdminCategoryMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of categories.',
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of category IDs to update.'],
+                'value' => ['type' => 'Int', 'description' => 'New status value (0 = disabled, 1 = enabled).'],
+            ],
+            input: AdminCategoryMassUpdateStatusInput::class,
+            output: AdminCategoryMassUpdateStatus::class,
+            read: false,
+            processor: AdminCategoryMassUpdateStatusProcessor::class,
+            description: 'Mass-update status for a batch of categories.',
         ),
     ],
 )]
@@ -542,13 +569,13 @@ class AdminCategory
     public ?string $locale = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

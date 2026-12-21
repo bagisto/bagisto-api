@@ -26,7 +26,7 @@ use Webkul\BagistoApi\Admin\State\OrderDetailProvider;
             output: OrderDetailRestDto::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Get order detail',
+                summary: 'Get Order Detail',
                 description: 'Full order-view payload — flat order fields plus embedded customer, billing/shipping addresses, items, invoices, shipments, refunds, and comments. Over GraphQL the nested collections are field-selectable connections (items { edges { node } }) and the to-one objects are typed (customer { name }); over REST they are flat arrays/objects.',
             ),
         ),
@@ -106,8 +106,6 @@ class OrderDetail extends EloquentModel
         return $this->id;
     }
 
-    // --- Nested relations (GraphQL connections / typed objects) ---
-
     /**
      * Items.
      */
@@ -172,8 +170,6 @@ class OrderDetail extends EloquentModel
         return $this->hasMany(AdminOrderDetailAddress::class, 'order_id')
             ->whereIn('address_type', ['order_billing', 'order_shipping']);
     }
-
-    // --- Computed scalars (appended; resolve over both transports) ---
 
     /**
      * Get status label attribute.

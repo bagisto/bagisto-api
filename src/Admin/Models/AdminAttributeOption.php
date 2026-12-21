@@ -20,17 +20,17 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/catalog/attributes/{attributeId}/options',
+            uriTemplate: '/catalog/attributes/{attribute_id}/options',
             input: AdminAttributeOptionInput::class,
             output: AdminAttribute::class,
             processor: AdminAttributeOptionProcessor::class,
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Add an option to a select/multiselect/checkbox attribute',
+                summary: 'Add an Option to an Attribute',
                 description: 'Creates a new option for the given attribute. Only allowed when the attribute type is `select`, `multiselect`, or `checkbox`.',
                 parameters: [
-                    new Model\Parameter('attributeId', 'path', 'Attribute ID.', true, schema: [
+                    new Model\Parameter('attribute_id', 'path', 'Attribute ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 23,
                     ]),
@@ -110,25 +110,25 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
             ),
         ),
         new Put(
-            uriTemplate: '/catalog/attributes/{attributeId}/options/{optionId}',
+            uriTemplate: '/catalog/attributes/{attribute_id}/options/{option_id}',
             input: AdminAttributeOptionInput::class,
             output: AdminAttribute::class,
             provider: AdminAttributeOptionProvider::class,
             processor: AdminAttributeOptionProcessor::class,
             requirements: [
-                'attributeId' => '\d+',
-                'optionId' => '\d+',
+                'attribute_id' => '\d+',
+                'option_id' => '\d+',
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Update an attribute option',
+                summary: 'Update an Attribute Option',
                 description: 'Partially updates the given option. Only supplied fields are changed; translations merge per-locale.',
                 parameters: [
-                    new Model\Parameter('attributeId', 'path', 'Attribute ID.', true, schema: [
+                    new Model\Parameter('attribute_id', 'path', 'Attribute ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 23,
                     ]),
-                    new Model\Parameter('optionId', 'path', 'Option ID.', true, schema: [
+                    new Model\Parameter('option_id', 'path', 'Option ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 45,
                     ]),
@@ -199,24 +199,24 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
             ),
         ),
         new Delete(
-            uriTemplate: '/catalog/attributes/{attributeId}/options/{optionId}',
+            uriTemplate: '/catalog/attributes/{attribute_id}/options/{option_id}',
             provider: AdminAttributeOptionProvider::class,
             processor: AdminAttributeOptionProcessor::class,
             requirements: [
-                'attributeId' => '\d+',
-                'optionId' => '\d+',
+                'attribute_id' => '\d+',
+                'option_id' => '\d+',
             ],
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
-                summary: 'Delete an attribute option',
-                description: 'Deletes the given option. Returns HTTP 409 if the option is referenced by any product attribute values.',
+                summary: 'Delete an Attribute Option',
+                description: 'Deletes the given option. Returns `409` if the option is referenced by any product attribute values.',
                 parameters: [
-                    new Model\Parameter('attributeId', 'path', 'Attribute ID.', true, schema: [
+                    new Model\Parameter('attribute_id', 'path', 'Attribute ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 23,
                     ]),
-                    new Model\Parameter('optionId', 'path', 'Option ID.', true, schema: [
+                    new Model\Parameter('option_id', 'path', 'Option ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 45,
                     ]),
@@ -251,7 +251,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
             name: 'create',
             input: AdminAttributeOptionInput::class,
             processor: AdminAttributeOptionProcessor::class,
-            description: 'Add an option to a select/multiselect/checkbox attribute. Becomes createAdminAttributeOption in GraphQL. Returns the created AdminAttributeOption.',
+            description: 'Add an option to a select/multiselect/checkbox attribute. Returns the created AdminAttributeOption.',
             extraArgs: [
                 'attributeId' => ['type' => 'Int!'],
             ],
@@ -260,7 +260,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
             name: 'update',
             input: AdminAttributeOptionInput::class,
             processor: AdminAttributeOptionProcessor::class,
-            description: 'Update an attribute option. Becomes updateAdminAttributeOption in GraphQL. Returns the updated AdminAttributeOption.',
+            description: 'Update an attribute option. Returns the updated AdminAttributeOption.',
             extraArgs: [
                 'attributeId' => ['type' => 'Int!'],
                 'optionId' => ['type' => 'Int!'],
@@ -270,7 +270,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
             name: 'delete',
             input: AdminAttributeOptionInput::class,
             processor: AdminAttributeOptionProcessor::class,
-            description: 'Delete an attribute option. Becomes deleteAdminAttributeOption in GraphQL.',
+            description: 'Delete an attribute option.',
             extraArgs: [
                 'attributeId' => ['type' => 'Int!'],
                 'optionId' => ['type' => 'Int!'],

@@ -79,14 +79,14 @@ class AdminCatalogProductUpdateInput
     public ?string $specialPrice = null;
 
     /**
-     * The special price from.
+     * The date the special price starts.
      */
     #[ApiProperty]
     #[Groups(['mutation'])]
     public ?string $specialPriceFrom = null;
 
     /**
-     * The special price to.
+     * The date the special price ends.
      */
     #[ApiProperty]
     #[Groups(['mutation'])]

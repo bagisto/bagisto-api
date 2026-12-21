@@ -12,7 +12,7 @@ class AdminRmaReasonMassDeleteInput
      *
      * @var array<int,int>|null
      */
-    #[ApiProperty(description: 'RMA reason ids to delete')]
+    #[ApiProperty(description: 'RMA reason ids to delete.')]
     #[Groups(['mutation'])]
     public ?array $indices = null;
 

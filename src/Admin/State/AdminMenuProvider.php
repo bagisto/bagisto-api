@@ -30,8 +30,8 @@ class AdminMenuProvider implements ProviderInterface
     private const STANDARD_GRAPHQL_OPS = ['collection_query', 'item_query', 'create', 'update', 'delete'];
 
     /**
-     * Menu keys whose API route does not follow the key→path convention
-     * (core menu naming and API route naming diverge). Each value MUST be a.
+     * Menu keys whose API route does not follow the key-to-path convention; each must be a registered
+     * listing route, and a wrong or removed one resolves to null rather than a dead link.
      */
     private const IRREGULAR = [
         'appearance' => '/api/admin/appearance/themes',
@@ -134,8 +134,8 @@ class AdminMenuProvider implements ProviderInterface
     }
 
     /**
-     * Discover every admin resource's listing route + GraphQL field straight
-     * from the registered API Platform metadata, so the map never drifts and.
+     * Discover every admin resource's listing route and GraphQL field from the API Platform metadata,
+     * keyed by REST listing path, so the map never drifts and new resources appear automatically.
      *
      * @return array<string, array<string, string|null>>
      */

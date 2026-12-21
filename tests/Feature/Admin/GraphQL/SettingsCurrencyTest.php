@@ -261,9 +261,9 @@ class SettingsCurrencyTest extends AdminApiTestCase
         $id2 = $this->insertCurrency(['code' => 'GM2']);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsCurrencyMassDeleteInput!) {
-              createAdminSettingsCurrencyMassDelete(input: $input) {
-                adminSettingsCurrencyMassDelete { _id }
+            mutation($input: massDeleteAdminSettingsCurrencyInput!) {
+              massDeleteAdminSettingsCurrency(input: $input) {
+                adminSettingsCurrency { _id }
               }
             }
         GQL;

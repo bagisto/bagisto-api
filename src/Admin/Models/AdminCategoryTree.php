@@ -21,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryTreeProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Categories'],
-                summary: 'Category tree (nested)',
+                summary: 'Get the Category Tree',
                 description: 'Full nested category tree. Supports optional locale, status, and rootId filters. Returns a JSON array of root nodes.',
                 parameters: [
                     new Model\Parameter('locale', 'query', 'Locale code for translation resolution (e.g. "en").', false, schema: [
@@ -40,7 +40,7 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryTreeProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Nested category tree in the { data, meta } envelope.',
+                        description: 'Nested category tree in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

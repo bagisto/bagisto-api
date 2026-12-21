@@ -122,8 +122,8 @@ class AdminCatalogProductCopyProcessor implements ProcessorInterface
      */
     protected function resolveSourceId(mixed $data, array $uriVariables, array $context): int
     {
-        if (isset($uriVariables['sourceId'])) {
-            return (int) $uriVariables['sourceId'];
+        if (isset($uriVariables['id'])) {
+            return (int) $uriVariables['id'];
         }
 
         if (
@@ -140,7 +140,7 @@ class AdminCatalogProductCopyProcessor implements ProcessorInterface
             return (int) $fromArgs;
         }
 
-        $fromRoute = request()->route('sourceId');
+        $fromRoute = request()->route('source_id');
         if ($fromRoute !== null) {
             return (int) $fromRoute;
         }

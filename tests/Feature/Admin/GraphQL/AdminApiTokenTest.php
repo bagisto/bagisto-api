@@ -12,7 +12,7 @@ class AdminApiTokenTest extends AdminApiTestCase
     /**
      * The profile query, used to prove a token works.
      */
-    protected const PROFILE = 'query { readAdminProfile { id email tokenKind tokenId tokenExpiresAt } }';
+    protected const PROFILE = 'query { adminAccount { id email tokenKind tokenId tokenExpiresAt } }';
 
     /**
      * The revoke mutation.
@@ -31,7 +31,7 @@ class AdminApiTokenTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $issued = $this->issueAdminApiToken($admin, 'localhost', now()->addDays(3));
 
-        $profile = $this->adminEndpointGraphQL(self::PROFILE, [], $issued->plainText)->json('data.readAdminProfile');
+        $profile = $this->adminEndpointGraphQL(self::PROFILE, [], $issued->plainText)->json('data.adminAccount');
 
         $this->assertSame($admin->email, $profile['email']);
         $this->assertSame('api_token', $profile['tokenKind']);

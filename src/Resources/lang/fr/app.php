@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Le jeton d\'authentification est requis',
             'invalid-token' => 'Jeton d\'authentification invalide ou expiré',
             'unauthorized-access' => 'Accès non autorisé au panier',
-            'authenticated-only' => 'Seuls les utilisateurs authentifiés peuvent récupérer leur panier',
             'merge-requires-auth' => 'La fusion du panier invité nécessite une authentification',
             'unknown-operation' => 'Opération de panier inconnue',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Ce mode de paiement ne prend pas en charge la devise de la boutique. Devises prises en charge : :currencies.',
             'payment-method-mismatch' => 'Le mode de paiement ne correspond pas à celui enregistré dans le panier.',
             'payment-initiation-failed' => 'Le paiement n\'a pas pu être démarré. Veuillez réessayer ou choisir un autre mode de paiement.',
-            'paypal-smart-button-payment-flow' => 'Les paiements PayPal Smart Button sont démarrés avec checkout-payments/initiate et confirmés avec checkout-payments/confirm, et non passés directement.',
+            'paypal-smart-button-payment-flow' => 'Les paiements PayPal Smart Button sont démarrés avec cart/payments/initiate et confirmés avec cart/payments/confirm, et non passés directement.',
             'payment-reference-not-found' => 'Aucun paiement n\'a été trouvé pour cette référence.',
             'payment-reference-required' => 'Envoyez la référence renvoyée au démarrage du paiement.',
             'payment-no-confirmation' => 'Le mode de paiement sélectionné ne nécessite pas de confirmation.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'Le tableau "order" est requis et ne doit pas être vide.',
                 'order-invalid' => 'Chaque entrée de "order" doit être un objet avec id et position.',
                 'id-not-on-product' => 'L\'image :id n\'appartient pas à ce produit.',
-                'graphql-upload-unsupported' => 'Le téléversement d\'images via GraphQL n\'est pas pris en charge. Utilisez POST /api/admin/catalog/products/{productId}/images avec multipart/form-data.',
+                'graphql-upload-unsupported' => 'Le téléversement d\'images via GraphQL n\'est pas pris en charge. Utilisez POST /api/admin/catalog/products/{product_id}/images avec multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'Vous n\'avez pas la permission de gérer les vidéos des produits.',
                 'upload-failed' => 'Échec du téléversement de la vidéo du produit.',
                 'delete-failed' => 'Échec de la suppression de la vidéo du produit.',
-                'graphql-upload-unsupported' => 'Le téléversement de vidéos via GraphQL n\'est pas pris en charge. Utilisez POST /api/admin/catalog/products/{productId}/videos avec multipart/form-data.',
+                'graphql-upload-unsupported' => 'Le téléversement de vidéos via GraphQL n\'est pas pris en charge. Utilisez POST /api/admin/catalog/products/{product_id}/videos avec multipart/form-data.',
             ],
 
             'inventory' => [

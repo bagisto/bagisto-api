@@ -21,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionPreviewProvider;
             provider: AdminAppearanceSectionPreviewProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Preview a theme with staged edits applied',
+                summary: 'Preview a Theme with Staged Edits Applied',
                 description: 'The sections a channel would draw if the staged edits were published: draft options replace published ones, draft status and order are applied, sections switched off are left out, and footer links stay last.',
                 parameters: [
                     new Model\Parameter('code', 'path', 'Theme code', true, schema: [
@@ -64,7 +64,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionPreviewProvider;
     graphQlOperations: [
         new Query(
             resolver: AdminAppearanceSectionPreviewQueryResolver::class,
-            description: 'The sections of theme `code` that `channel` would draw if its staged edits were published: draft options, status and order applied, switched-off sections left out, footer links last. Needs the `appearance.sections` permission.',
+            description: 'The sections of theme `code` that `channel` would draw if its staged edits were published: draft options, status and order applied, switched-off sections left out, footer links last. Requires the `appearance.sections` permission.',
             args: [
                 'code' => ['type' => 'String!'],
                 'channel' => ['type' => 'Int'],

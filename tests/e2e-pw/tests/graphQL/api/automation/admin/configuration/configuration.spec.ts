@@ -12,8 +12,8 @@ const SLUG_NOT_FOUND = 'No configuration section is registered for the given slu
 const UPDATE_SUCCESS = 'Configuration updated successfully.';
 
 const CONFIG_MENU = `
-  query menuAdminConfigurationMenu($slug: String, $includeValues: Boolean, $channel: String, $locale: String) {
-    menuAdminConfigurationMenu(slug: $slug, include_values: $includeValues, channel: $channel, locale: $locale) {
+  query adminConfigurationMenu($slug: String, $includeValues: Boolean, $channel: String, $locale: String) {
+    adminConfigurationMenu(slug: $slug, include_values: $includeValues, channel: $channel, locale: $locale) {
       slug
       tree
     }
@@ -21,17 +21,17 @@ const CONFIG_MENU = `
 `;
 
 const CONFIG_VALUES = `
-  query valuesAdminConfigurationValues($slug: String!, $channel: String, $locale: String) {
-    valuesAdminConfigurationValues(slug: $slug, channel: $channel, locale: $locale) {
+  query adminConfigurationValues($slug: String!, $channel: String, $locale: String) {
+    adminConfigurationValues(slug: $slug, channel: $channel, locale: $locale) {
       slug channel locale values
     }
   }
 `;
 
 const CONFIG_UPDATE = `
-  mutation createAdminConfigurationUpdate($slug: String!, $values: Iterable!, $channel: String, $locale: String) {
-    createAdminConfigurationUpdate(input: { slug: $slug, values: $values, channel: $channel, locale: $locale }) {
-      adminConfigurationUpdate { slug success message channel locale values }
+  mutation updateAdminConfiguration($slug: String!, $values: Iterable!, $channel: String, $locale: String) {
+    updateAdminConfiguration(input: { slug: $slug, values: $values, channel: $channel, locale: $locale }) {
+      adminConfiguration { slug success message channel locale values }
     }
   }
 `;
@@ -52,7 +52,7 @@ function firstError(body: any): string | undefined {
 }
 
 async function weightUnit(request: APIRequestContext): Promise<string> {
-  const values = dataOf(await gql(request, CONFIG_VALUES, { slug: SLUG, channel: CHANNEL, locale: LOCALE }), 'valuesAdminConfigurationValues');
+  const values = dataOf(await gql(request, CONFIG_VALUES, { slug: SLUG, channel: CHANNEL, locale: LOCALE }), 'adminConfigurationValues');
   return values.values[WEIGHT_UNIT];
 }
 
@@ -62,7 +62,7 @@ function child(node: any, key: string): any {
 
 test.describe('admin configuration graphql api', () => {
   test('menu without a slug returns the whole tree with the general section', async ({ request }) => {
-    const menu = dataOf(await gql(request, CONFIG_MENU, {}), 'menuAdminConfigurationMenu');
+    const menu = dataOf(await gql(request, CONFIG_MENU, {}), 'adminConfigurationMenu');
     expect(menu.slug).toBeNull();
 
     const general = menu.tree.find((node: any) => node.key === 'general');
@@ -71,7 +71,7 @@ test.describe('admin configuration graphql api', () => {
   });
 
   test('menu scoped to the general slug returns only that section with the weight unit field', async ({ request }) => {
-    const menu = dataOf(await gql(request, CONFIG_MENU, { slug: SLUG }), 'menuAdminConfigurationMenu');
+    const menu = dataOf(await gql(request, CONFIG_MENU, { slug: SLUG }), 'adminConfigurationMenu');
     expect(menu.slug).toBe(SLUG);
     expect(menu.tree).toHaveLength(1);
     expect(menu.tree[0].key).toBe(SLUG);
@@ -92,11 +92,11 @@ test.describe('admin configuration graphql api', () => {
   test('menu with an unknown slug reports the slug is not registered', async ({ request }) => {
     const body = await gql(request, CONFIG_MENU, { slug: 'general.no-such-section' });
     expect(firstError(body)).toBe(SLUG_NOT_FOUND);
-    expect(body.data?.menuAdminConfigurationMenu ?? null).toBeNull();
+    expect(body.data?.adminConfigurationMenu ?? null).toBeNull();
   });
 
   test('values for the general slug resolve for the requested channel and locale', async ({ request }) => {
-    const values = dataOf(await gql(request, CONFIG_VALUES, { slug: SLUG, channel: CHANNEL, locale: LOCALE }), 'valuesAdminConfigurationValues');
+    const values = dataOf(await gql(request, CONFIG_VALUES, { slug: SLUG, channel: CHANNEL, locale: LOCALE }), 'adminConfigurationValues');
     expect(values).toEqual(expect.objectContaining({ slug: SLUG, channel: CHANNEL, locale: LOCALE }));
     expect(['lbs', 'kgs']).toContain(values.values[WEIGHT_UNIT]);
   });
@@ -116,7 +116,7 @@ test.describe('admin configuration graphql api', () => {
       locale: LOCALE,
     });
     expect(firstError(body)).toBe('The key `catalog.products.some-field` is outside the requested slug subtree.');
-    expect(body.data?.createAdminConfigurationUpdate ?? null).toBeNull();
+    expect(body.data?.updateAdminConfiguration ?? null).toBeNull();
     expect(await weightUnit(request)).toBe(before);
   });
 
@@ -137,8 +137,8 @@ test.describe('admin configuration graphql api', () => {
     try {
       const result = dataOf(
         await gql(request, CONFIG_UPDATE, { slug: SLUG, values: { [WEIGHT_UNIT]: changed }, channel: CHANNEL, locale: LOCALE }),
-        'createAdminConfigurationUpdate',
-      ).adminConfigurationUpdate;
+        'updateAdminConfiguration',
+      ).adminConfiguration;
       expect(result).toEqual(expect.objectContaining({ slug: SLUG, success: true, message: UPDATE_SUCCESS, channel: CHANNEL, locale: LOCALE }));
       expect(result.values[WEIGHT_UNIT]).toBe(changed);
 

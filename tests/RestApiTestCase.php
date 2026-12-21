@@ -24,6 +24,14 @@ abstract class RestApiTestCase extends BagistoApiTestCase
     }
 
     /**
+     * Execute a public PUT request (storefront key only).
+     */
+    protected function publicPut(string $url, array $data = []): TestResponse
+    {
+        return $this->putJson($url, $data, $this->storefrontHeaders());
+    }
+
+    /**
      * Execute an authenticated GET request (storefront key + customer token).
      */
     protected function authenticatedGet(Customer $customer, string $url): TestResponse
@@ -54,13 +62,13 @@ abstract class RestApiTestCase extends BagistoApiTestCase
     }
 
     /**
-     * Execute an authenticated DELETE request (storefront key + customer token).
+     * Execute an authenticated DELETE request (storefront key + customer token), with an optional body.
      */
-    protected function authenticatedDelete(Customer $customer, string $url): TestResponse
+    protected function authenticatedDelete(Customer $customer, string $url, array $data = []): TestResponse
     {
         return $this->actingAs($customer)
             ->withHeaders($this->authHeaders($customer))
-            ->deleteJson($url);
+            ->deleteJson($url, $data);
     }
 
     /**

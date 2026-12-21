@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCategoryMassUpdateStatusInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryMassUpdateStatusProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Categories'],
-                summary: 'Mass update category status',
+                summary: 'Mass Update Category Status',
                 description: 'Sets the status of a batch of categories to the given value (0 or 1).',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -65,14 +64,7 @@ use Webkul\BagistoApi\Admin\State\AdminCategoryMassUpdateStatusProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCategoryMassUpdateStatusInput::class,
-            processor: AdminCategoryMassUpdateStatusProcessor::class,
-            description: 'Mass-update status for a batch of categories. Becomes createAdminCategoryMassUpdateStatus.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCategoryMassUpdateStatus
 {

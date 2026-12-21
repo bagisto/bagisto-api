@@ -16,12 +16,20 @@ use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerApiSessionRevokeInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerDetailDto;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerGdprDownloadDataInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerListDto;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerUpdateInput;
+use Webkul\BagistoApi\Admin\State\AdminCustomerApiSessionRevokeProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerCollectionProvider;
+use Webkul\BagistoApi\Admin\State\AdminCustomerGdprDownloadDataProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminCustomerMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminCustomerMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
 
@@ -37,7 +45,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Create a new customer',
+                summary: 'Create a New Customer',
                 description: 'Creates a verified customer on the given channel (the current one by default). `first_name`, `last_name`, a unique `email` and `customer_group_id` are required; by default a password is generated and emailed, or send `send_password: false` with a `password` of at least 6 characters.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -149,8 +157,8 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Update a customer',
-                description: 'Partial update: only the fields sent change (`first_name`, `last_name`, `email`, `phone`, `gender`, `date_of_birth`, `customer_group_id`, `status`, `is_suspended`, `subscribed_to_news_letter`, and `password` when not empty). The email must stay unique on the customer\'s channel. An unknown ID is a 404.',
+                summary: 'Update a Customer',
+                description: 'Partial update: only the fields sent change (`first_name`, `last_name`, `email`, `phone`, `gender`, `date_of_birth`, `customer_group_id`, `status`, `is_suspended`, `subscribed_to_news_letter`, and `password` when not empty). The email must stay unique on the customer\'s channel. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
@@ -250,8 +258,8 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Delete a customer',
-                description: 'Refuses if the customer has any pending/processing orders (400).',
+                summary: 'Delete a Customer',
+                description: 'Refuses if the customer has any pending/processing orders (`400`).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
@@ -275,7 +283,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Customer detail',
+                summary: 'Get a Customer',
                 description: 'Returns the customer with the linked group as a nested object.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
@@ -313,7 +321,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'List customers',
+                summary: 'List Customers',
                 description: 'Paginated, filterable, sortable list. Returns the standard { data, meta } admin envelope; each row carries the linked group as a nested object.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: ['type' => 'integer']),
@@ -335,7 +343,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated customers in the { data, meta } envelope.',
+                        description: 'Paginated customers in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -389,7 +397,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin customers listing (cursor pagination).',
+            description: 'Lists the customers with cursor pagination.',
         ),
         new Query(
             provider: AdminCustomerItemProvider::class,
@@ -399,19 +407,62 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerWriteProvider;
             name: 'create',
             input: AdminCustomerCreateInput::class,
             processor: AdminCustomerProcessor::class,
-            description: 'Create a new customer. Becomes createAdminCustomer.',
+            description: 'Create a new customer.',
         ),
         new Mutation(
             name: 'update',
             input: AdminCustomerUpdateInput::class,
             processor: AdminCustomerProcessor::class,
-            description: 'Update a customer. Becomes updateAdminCustomer.',
+            description: 'Update a customer.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCustomerUpdateInput::class,
             processor: AdminCustomerProcessor::class,
-            description: 'Delete a customer. Becomes deleteAdminCustomer.',
+            description: 'Delete a customer.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable'],
+            ],
+            input: AdminCustomerMassDeleteInput::class,
+            output: AdminCustomerMassDelete::class,
+            read: false,
+            processor: AdminCustomerMassDeleteProcessor::class,
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable'],
+                'value' => ['type' => 'Int'],
+            ],
+            input: AdminCustomerMassUpdateStatusInput::class,
+            output: AdminCustomerMassUpdateStatus::class,
+            read: false,
+            processor: AdminCustomerMassUpdateStatusProcessor::class,
+        ),
+        new Mutation(
+            name: 'revokeSessions',
+            args: [
+                'customerId' => ['type' => 'Int', 'description' => 'The customer ID; over REST it comes from the path.'],
+            ],
+            input: AdminCustomerApiSessionRevokeInput::class,
+            output: AdminCustomerApiSessionRevoke::class,
+            read: false,
+            processor: AdminCustomerApiSessionRevokeProcessor::class,
+            description: 'End every storefront session of a customer. Requires customers.api_sessions.delete.',
+        ),
+        new Mutation(
+            name: 'downloadGdprData',
+            args: [
+                'customerId' => ['type' => 'Int'],
+            ],
+            input: AdminCustomerGdprDownloadDataInput::class,
+            output: AdminCustomerGdprDownloadData::class,
+            read: false,
+            processor: AdminCustomerGdprDownloadDataProcessor::class,
+            description: 'Download GDPR data dump.',
         ),
     ],
 )]

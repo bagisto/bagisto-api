@@ -32,9 +32,9 @@ const SITEMAP_DELETE_MUTATION = `
 `;
 
 const SITEMAP_GENERATE_MUTATION = `
-  mutation createAdminMarketingSitemapGenerate($input: createAdminMarketingSitemapGenerateInput!) {
-    createAdminMarketingSitemapGenerate(input: $input) {
-      adminMarketingSitemapGenerate { message }
+  mutation generateAdminMarketingSitemap($input: generateAdminMarketingSitemapInput!) {
+    generateAdminMarketingSitemap(input: $input) {
+      adminMarketingSitemap { message }
     }
   }
 `;
@@ -157,6 +157,6 @@ test.describe('admin marketing sitemaps graphql', () => {
   test('generate for an unknown sitemap reports it as not found', async ({ request }) => {
     const body = await gql(request, SITEMAP_GENERATE_MUTATION, { input: { sitemapId: 999999999 } });
     expect(firstError(body)).toBe(NOT_FOUND);
-    expect(body.data?.createAdminMarketingSitemapGenerate ?? null).toBeNull();
+    expect(body.data?.generateAdminMarketingSitemap ?? null).toBeNull();
   });
 });

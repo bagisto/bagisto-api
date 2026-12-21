@@ -102,7 +102,7 @@ class BookingProductTest extends RestApiTestCase
             'slots' => [],
         ]);
 
-        $response = $this->publicGet('/api/shop/booking_product_default_slots/'.$slot->id);
+        $response = $this->publicGet('/api/shop/booking-product-default-slots/'.$slot->id);
 
         $response->assertOk();
         expect($response->json('bookingProductId'))->toBe($booking->id);

@@ -104,14 +104,14 @@ test.describe('shop create remove cart items graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createRemoveCartItems,
+      SHOP_CART_QUERIES.removeItemsCart,
       { itemIds: [first.itemId] },
       bearer(guest.token)
     );
 
     expectNoErrors(body);
 
-    const cart = body.data.createRemoveCartItems.removeCartItems;
+    const cart = body.data.removeItemsCart.cart;
 
     expect(Number(cart._id)).toBe(first.cartId);
     expect(cart.itemsCount).toBe(1);
@@ -123,7 +123,7 @@ test.describe('shop create remove cart items graphql api', () => {
     const guest = await createGuestCart(request);
     await addCartLine(request, guest.token, productId, 1);
 
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createRemoveCartItems, { itemIds: [] }, bearer(guest.token));
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.removeItemsCart, { itemIds: [] }, bearer(guest.token));
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ITEM_IDS_REQUIRED);
 
@@ -133,10 +133,10 @@ test.describe('shop create remove cart items graphql api', () => {
   });
 
   test('should refuse to remove items without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createRemoveCartItems, { itemIds: [1] });
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.removeItemsCart, { itemIds: [1] });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createRemoveCartItems ?? null).toBeNull();
+    expect(body.data?.removeItemsCart ?? null).toBeNull();
   });
 
   test('should not remove an item that belongs to another cart', async ({ request }) => {
@@ -148,13 +148,13 @@ test.describe('shop create remove cart items graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createRemoveCartItems,
+      SHOP_CART_QUERIES.removeItemsCart,
       { itemIds: [ownerLine.itemId] },
       bearer(intruder.token)
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.CART_ITEM_NOT_FOUND);
-    expect(body.data?.createRemoveCartItems ?? null).toBeNull();
+    expect(body.data?.removeItemsCart ?? null).toBeNull();
 
     const intruderCart = await readJson(await readCart(request, intruder.token));
     const ownerCart = await readJson(await readCart(request, owner.token));
@@ -173,14 +173,14 @@ test.describe('shop create move to wishlist graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMoveToWishlist,
+      SHOP_CART_QUERIES.moveItemsToWishlistCart,
       { itemIds: [line.itemId], quantities: [1] },
       bearer(customer.token)
     );
 
     expectNoErrors(body);
 
-    const cart = body.data.createMoveToWishlist.moveToWishlist;
+    const cart = body.data.moveItemsToWishlistCart.cart;
 
     expect(Number(cart._id)).toBe(line.cartId);
     expect(cart.itemsCount).toBe(0);
@@ -194,7 +194,7 @@ test.describe('shop create move to wishlist graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createMoveToWishlist,
+      SHOP_CART_QUERIES.moveItemsToWishlistCart,
       { itemIds: [], quantities: [] },
       bearer(customer.token)
     );
@@ -204,10 +204,10 @@ test.describe('shop create move to wishlist graphql api', () => {
   });
 
   test('should refuse to move items without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createMoveToWishlist, { itemIds: [1], quantities: [1] });
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.moveItemsToWishlistCart, { itemIds: [1], quantities: [1] });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createMoveToWishlist ?? null).toBeNull();
+    expect(body.data?.moveItemsToWishlistCart ?? null).toBeNull();
   });
 });
 
@@ -219,14 +219,14 @@ test.describe('shop create estimate shipping graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createEstimateShipping,
+      SHOP_CART_QUERIES.estimateShippingCart,
       { country: 'US', state: 'CA', postcode: '90001' },
       bearer(guest.token)
     );
 
     expectNoErrors(body);
 
-    const cart = body.data.createEstimateShipping.estimateShipping;
+    const cart = body.data.estimateShippingCart.cart;
 
     expect(Number(cart._id)).toBe(line.cartId);
     expect(cart.itemsCount).toBe(1);
@@ -242,35 +242,35 @@ test.describe('shop create estimate shipping graphql api', () => {
 
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createEstimateShipping,
+      SHOP_CART_QUERIES.estimateShippingCart,
       { country: 'US', state: 'CA', postcode: null },
       bearer(guest.token)
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ADDRESS_DATA_REQUIRED);
-    expect(body.data?.createEstimateShipping ?? null).toBeNull();
+    expect(body.data?.estimateShippingCart ?? null).toBeNull();
   });
 
   test('should refuse an estimate without a bearer token', async ({ request }) => {
-    const body = await runGraphQL(request, SHOP_CART_QUERIES.createEstimateShipping, {
+    const body = await runGraphQL(request, SHOP_CART_QUERIES.estimateShippingCart, {
       country: 'US',
       state: 'CA',
       postcode: '90001',
     });
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
-    expect(body.data?.createEstimateShipping ?? null).toBeNull();
+    expect(body.data?.estimateShippingCart ?? null).toBeNull();
   });
 
   test('should report an unknown cart token as a missing cart', async ({ request }) => {
     const body = await runGraphQL(
       request,
-      SHOP_CART_QUERIES.createEstimateShipping,
+      SHOP_CART_QUERIES.estimateShippingCart,
       { country: 'US', state: 'CA', postcode: '90001' },
       bearer(randomUuid())
     );
 
     expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.CART_NOT_FOUND);
-    expect(body.data?.createEstimateShipping ?? null).toBeNull();
+    expect(body.data?.estimateShippingCart ?? null).toBeNull();
   });
 });

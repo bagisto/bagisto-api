@@ -15,17 +15,17 @@ use Webkul\BagistoApi\State\CheckoutMessageProvider;
     shortName: 'CheckoutMessage',
     operations: [
         new Get(
-            uriTemplate: '/checkout-messages/{orderId}',
-            requirements: ['orderId' => '\\d+'],
+            uriTemplate: '/checkout-messages/{order_id}',
+            requirements: ['order_id' => '\\d+'],
             output: CheckoutMessageOutput::class,
             normalizationContext: ['skip_null_values' => false],
             provider: CheckoutMessageProvider::class,
             openapi: new Model\Operation(
                 tags: ['Checkout'],
-                summary: 'Generate the checkout success message for a placed order',
+                summary: 'Generate the Checkout Success Message for a Placed Order',
                 description: 'Returns the AI-generated checkout success message for an order placed with the bearer token (guest cart token or customer token). Generated on demand, so placing an order never waits on Magic AI. The message is null when the Magic AI checkout-message feature is disabled or generation fails.',
                 parameters: [
-                    new Model\Parameter('orderId', 'path', 'Order ID returned by the checkout.', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('order_id', 'path', 'Order ID returned by the checkout.', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     200 => new Model\Response(description: 'The checkout success message, or null.'),

@@ -75,7 +75,7 @@ test.describe('admin settings exchange rate update rates graphql', () => {
     expect(resp.status()).toBe(200);
 
     const body = await resp.json();
-    const result = body.data?.createAdminSettingsExchangeRateUpdateRates?.adminSettingsExchangeRateUpdateRates;
+    const result = body.data?.updateRatesAdminSettingsExchangeRate?.adminSettingsExchangeRate;
 
     if (!body.errors) {
       expect(result.success).toBe(true);
@@ -107,7 +107,7 @@ test.describe('admin settings exchange rate update rates graphql', () => {
     const resp = await sendAdminGraphQLRequest(request, ADMIN_SETTINGS_EXCHANGE_RATE_UPDATE_RATES_MUTATION, {});
     const body = await resp.json();
 
-    expect(body.data?.createAdminSettingsExchangeRateUpdateRates ?? null).toBeNull();
+    expect(body.data?.updateRatesAdminSettingsExchangeRate ?? null).toBeNull();
     expect(body.errors?.[0]?.message).toContain('$input');
     expect((await exchangeRates(request)).map(row => row.id).sort()).toEqual(snapshot.map(row => row.id).sort());
   });

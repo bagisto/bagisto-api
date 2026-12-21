@@ -24,7 +24,7 @@ class AdminRmaCustomFieldCreateInput
     /**
      * The type.
      */
-    #[ApiProperty(description: 'text | textarea | select | multiselect | checkbox | radio | date')]
+    #[ApiProperty(description: 'One of `text`, `textarea`, `select`, `multiselect`, `checkbox`, `radio` or `date`.')]
     #[Groups(['mutation'])]
     public ?string $type = null;
 
@@ -61,7 +61,7 @@ class AdminRmaCustomFieldCreateInput
      *
      * @var array<int,array{name:string,value:string}>|null
      */
-    #[ApiProperty(description: 'Required for select/multiselect/checkbox/radio: [{ name, value }]')]
+    #[ApiProperty(description: 'Required for select/multiselect/checkbox/radio: [{ name, value }].')]
     #[Groups(['mutation'])]
     public ?array $options = null;
 

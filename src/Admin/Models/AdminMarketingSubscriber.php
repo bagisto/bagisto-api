@@ -36,7 +36,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSubscriberWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Toggle a newsletter subscription',
+                summary: 'Toggle a Newsletter Subscription',
                 description: 'Sets is_subscribed for the subscriber row and mirrors the flag onto the linked customer (if any).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Subscriber ID', true, schema: ['type' => 'integer']),
@@ -96,8 +96,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSubscriberWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Delete a subscription',
-                description: 'Deletes the newsletter subscription and, when it belongs to a customer, turns that customer\'s newsletter flag off. An unknown ID is a 404.',
+                summary: 'Delete a Subscription',
+                description: 'Deletes the newsletter subscription and, when it belongs to a customer, turns that customer\'s newsletter flag off. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Subscriber ID', true, schema: ['type' => 'integer']),
                 ],
@@ -123,8 +123,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSubscriberWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Subscription detail',
-                description: 'One newsletter subscription by ID: the email, whether it is subscribed, its channel and the linked customer, if any. An unknown ID is a 404.',
+                summary: 'Get a Newsletter Subscription',
+                description: 'One newsletter subscription by ID: the email, whether it is subscribed, its channel and the linked customer, if any. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Subscriber ID', true, schema: ['type' => 'integer']),
                 ],
@@ -163,8 +163,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSubscriberWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'List newsletter subscribers',
-                description: 'Paginated, filterable, sortable list. Returns { data, meta } envelope.',
+                summary: 'List Newsletter Subscribers',
+                description: 'Paginated, filterable, sortable list. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -226,7 +226,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSubscriberWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin newsletter subscribers listing (cursor pagination).',
+            description: 'Lists the newsletter subscribers with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingSubscriberItemProvider::class,
@@ -236,13 +236,13 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSubscriberWriteProvider;
             name: 'update',
             input: AdminMarketingSubscriberUpdateInput::class,
             processor: AdminMarketingSubscriberProcessor::class,
-            description: 'Toggle subscription status. Becomes updateAdminMarketingSubscriber.',
+            description: 'Toggle subscription status.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingSubscriberUpdateInput::class,
             processor: AdminMarketingSubscriberProcessor::class,
-            description: 'Delete subscription. Becomes deleteAdminMarketingSubscriber.',
+            description: 'Delete subscription.',
         ),
     ],
 )]

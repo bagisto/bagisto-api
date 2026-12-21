@@ -15,9 +15,9 @@ class CheckoutPaymentTest extends GraphQLTestCase
      * The mutation that starts a payment.
      */
     private string $initiate = <<<'GQL'
-        mutation initiate($input: createCheckoutPaymentSessionInput!) {
-          createCheckoutPaymentSession(input: $input) {
-            checkoutPaymentSession {
+        mutation initiate($input: initiatePaymentCartInput!) {
+          initiatePaymentCart(input: $input) {
+            cart {
               success
               cartId
               method
@@ -38,9 +38,9 @@ class CheckoutPaymentTest extends GraphQLTestCase
      * The mutation that confirms a payment.
      */
     private string $confirm = <<<'GQL'
-        mutation confirm($input: createCheckoutPaymentConfirmationInput!) {
-          createCheckoutPaymentConfirmation(input: $input) {
-            checkoutPaymentConfirmation {
+        mutation confirm($input: confirmPaymentCartInput!) {
+          confirmPaymentCart(input: $input) {
+            cart {
               success
               cartId
               orderId
@@ -65,7 +65,7 @@ class CheckoutPaymentTest extends GraphQLTestCase
 
         $response->assertOk();
 
-        $session = $response->json('data.createCheckoutPaymentSession.checkoutPaymentSession');
+        $session = $response->json('data.initiatePaymentCart.cart');
 
         expect($response->json('errors'))->toBeNull()
             ->and($session['type'])->toBe('form')
@@ -99,14 +99,14 @@ class CheckoutPaymentTest extends GraphQLTestCase
         $pending = $this->checkoutGraphQL($this->confirm, ['input' => ['reference' => (string) $cartId]]);
 
         expect($pending->json('errors'))->toBeNull()
-            ->and($pending->json('data.createCheckoutPaymentConfirmation.checkoutPaymentConfirmation.paymentStatus'))->toBe('pending')
-            ->and($pending->json('data.createCheckoutPaymentConfirmation.checkoutPaymentConfirmation.orderId'))->toBeNull();
+            ->and($pending->json('data.confirmPaymentCart.cart.paymentStatus'))->toBe('pending')
+            ->and($pending->json('data.confirmPaymentCart.cart.orderId'))->toBeNull();
 
         $order = $this->placeOrderAsGatewayCallback($cartId);
 
         $confirmed = $this->checkoutGraphQL($this->confirm, ['input' => ['reference' => (string) $cartId]]);
 
-        $confirmation = $confirmed->json('data.createCheckoutPaymentConfirmation.checkoutPaymentConfirmation');
+        $confirmation = $confirmed->json('data.confirmPaymentCart.cart');
 
         expect($confirmed->json('errors'))->toBeNull()
             ->and($confirmation['paymentStatus'])->toBe('success')
@@ -134,8 +134,8 @@ class CheckoutPaymentTest extends GraphQLTestCase
         ]]);
 
         expect($response->json('errors'))->toBeNull()
-            ->and($response->json('data.createCheckoutPaymentConfirmation.checkoutPaymentConfirmation.status'))->toBe('processing')
-            ->and($response->json('data.createCheckoutPaymentConfirmation.checkoutPaymentConfirmation.paymentStatus'))->toBe('success');
+            ->and($response->json('data.confirmPaymentCart.cart.status'))->toBe('processing')
+            ->and($response->json('data.confirmPaymentCart.cart.paymentStatus'))->toBe('success');
 
         $this->assertDatabaseHas('orders', ['cart_id' => $cartId]);
     }
@@ -151,13 +151,13 @@ class CheckoutPaymentTest extends GraphQLTestCase
         $initiate = $this->checkoutGraphQL($this->initiate, ['input' => ['paymentMethod' => 'paypal_smart_button']]);
 
         expect($initiate->json('errors'))->toBeNull()
-            ->and($initiate->json('data.createCheckoutPaymentSession.checkoutPaymentSession.type'))->toBe('sdk')
-            ->and($initiate->json('data.createCheckoutPaymentSession.checkoutPaymentSession.sdkData.orderId'))->toBe('PAYPAL-ORDER-1');
+            ->and($initiate->json('data.initiatePaymentCart.cart.type'))->toBe('sdk')
+            ->and($initiate->json('data.initiatePaymentCart.cart.sdkData.orderId'))->toBe('PAYPAL-ORDER-1');
 
         $confirm = $this->checkoutGraphQL($this->confirm, ['input' => ['paypalOrderId' => 'PAYPAL-ORDER-1']]);
 
         expect($confirm->json('errors'))->toBeNull()
-            ->and($confirm->json('data.createCheckoutPaymentConfirmation.checkoutPaymentConfirmation.status'))->toBe('processing');
+            ->and($confirm->json('data.confirmPaymentCart.cart.status'))->toBe('processing');
 
         $this->assertDatabaseHas('orders', ['cart_id' => $cartId]);
         $this->assertDatabaseHas('order_transactions', ['transaction_id' => 'PAYPAL-ORDER-1']);

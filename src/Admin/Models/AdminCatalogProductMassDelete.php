@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductMassDeleteInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Mass delete catalog products',
-                description: 'Deletes a batch of products. Non-existent IDs are silently skipped. If any single delete throws an exception, the endpoint returns 500 with the underlying message — matching the Bagisto monolith ProductController::massDestroy behaviour.',
+                summary: 'Mass Delete Catalog Products',
+                description: 'Deletes a batch of products. Non-existent IDs are silently skipped. If a delete fails, the endpoint answers `500` with the error message, as the admin panel does.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -58,19 +57,12 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassDeleteProcessor;
                     '400' => new Model\Response(description: 'Empty or malformed indices.'),
                     '401' => new Model\Response(description: 'Missing or invalid admin token.'),
                     '403' => new Model\Response(description: 'Admin role lacks catalog.products.delete.'),
-                    '500' => new Model\Response(description: 'Underlying delete threw an exception (mirrors monolith behaviour).'),
+                    '500' => new Model\Response(description: 'A delete failed.'),
                 ],
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCatalogProductMassDeleteInput::class,
-            processor: AdminCatalogProductMassDeleteProcessor::class,
-            description: 'Mass-delete a batch of catalog products. Becomes createAdminCatalogProductMassDelete in GraphQL.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCatalogProductMassDelete
 {

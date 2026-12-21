@@ -23,7 +23,7 @@ class AuditCaptureTest extends AdminApiTestCase
         ])->assertStatus(201);
 
         $row = $this->audits()->where('event', 'created')
-            ->where('auditable_type', 'like', '%Currency%')->latest('id')->first();
+            ->where('auditable_type', db_grammar()->caseInsensitiveLike(), '%Currency%')->latest('id')->first();
 
         expect($row)->not->toBeNull();
         expect($row->user_id)->toBe($admin->id);
@@ -51,7 +51,7 @@ class AuditCaptureTest extends AdminApiTestCase
             ->assertOk();
 
         $row = $this->audits()->where('event', 'updated')
-            ->where('auditable_type', 'like', '%Currency%')
+            ->where('auditable_type', db_grammar()->caseInsensitiveLike(), '%Currency%')
             ->where('auditable_id', $id)->latest('id')->first();
 
         expect($row)->not->toBeNull();
@@ -73,7 +73,7 @@ class AuditCaptureTest extends AdminApiTestCase
         $this->deleteJson('/api/admin/settings/currencies/'.$id, [], $this->adminHeaders($admin));
 
         $row = $this->audits()->where('event', 'deleted')
-            ->where('auditable_type', 'like', '%Currency%')
+            ->where('auditable_type', db_grammar()->caseInsensitiveLike(), '%Currency%')
             ->where('auditable_id', $id)->latest('id')->first();
 
         expect($row)->not->toBeNull();
@@ -95,7 +95,7 @@ class AuditCaptureTest extends AdminApiTestCase
         $this->putJson('/api/admin/settings/currencies/'.$id, ['name' => 'V2'], $this->adminHeaders($admin))->assertOk();
         $this->putJson('/api/admin/settings/currencies/'.$id, ['name' => 'V3'], $this->adminHeaders($admin))->assertOk();
 
-        $versions = $this->audits()->where('auditable_type', 'like', '%Currency%')
+        $versions = $this->audits()->where('auditable_type', db_grammar()->caseInsensitiveLike(), '%Currency%')
             ->where('auditable_id', $id)->orderBy('id')->pluck('version_id')->all();
 
         expect($versions)->toBe([1, 2]);
@@ -145,7 +145,7 @@ class AuditCaptureTest extends AdminApiTestCase
         ], $this->adminHeaders($admin))->assertOk();
 
         $row = $this->audits()->where('event', 'updated')
-            ->where('auditable_type', 'like', '%Admin%')
+            ->where('auditable_type', db_grammar()->caseInsensitiveLike(), '%Admin%')
             ->where('auditable_id', $userId)->latest('id')->first();
 
         expect($row)->not->toBeNull();
@@ -166,7 +166,7 @@ class AuditCaptureTest extends AdminApiTestCase
             'values' => ['general.content.footer.footer_text' => 'plain-visible-text'],
         ], $this->adminHeaders($admin));
 
-        $rows = $this->audits()->where('auditable_type', 'like', '%CoreConfig%')->get();
+        $rows = $this->audits()->where('auditable_type', db_grammar()->caseInsensitiveLike(), '%CoreConfig%')->get();
 
         foreach ($rows as $row) {
             expect($row->new_values['value'] ?? '[redacted]')->toBe('[redacted]');
@@ -233,7 +233,7 @@ class AuditCaptureTest extends AdminApiTestCase
         ], $this->adminHeaders($admin))->assertOk();
 
         $row = $this->audits()->where('event', 'created')
-            ->where('auditable_type', 'like', '%Currency%')->latest('id')->first();
+            ->where('auditable_type', db_grammar()->caseInsensitiveLike(), '%Currency%')->latest('id')->first();
 
         expect($row)->not->toBeNull();
         expect($row->new_values['code'] ?? null)->toBe($code);

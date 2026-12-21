@@ -33,7 +33,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsRoleWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Roles'],
-                summary: 'Create a new role',
+                summary: 'Create a New Role',
                 description: 'Validates name, description, permission_type (all|custom). When permission_type=custom, permissions array is required.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -84,8 +84,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsRoleWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Roles'],
-                summary: 'Update a role',
-                description: 'Replaces the role\'s name, description and permissions; `permissions` is required (non-empty) when `permission_type` is `custom` and is cleared for `all`. Needs `settings.roles.edit`, and the caller cannot grant, or edit a role holding, a permission they lack (403). Making an all-access role custom while only one admin has all access is refused (400).',
+                summary: 'Update a Role',
+                description: 'Replaces the role\'s name, description and permissions; `permissions` is required (non-empty) when `permission_type` is `custom` and is cleared for `all`. Needs `settings.roles.edit`, and the caller cannot grant, or edit a role holding, a permission they lack (`403`). Making an all-access role custom while only one admin has all access is refused (`400`).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Role ID.', true, schema: [
                         'type' => 'integer',
@@ -144,8 +144,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsRoleWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Roles'],
-                summary: 'Delete a role',
-                description: 'Refuses with HTTP 400 when the role is assigned to any admin (admins.role_id), or when it is the only remaining role.',
+                summary: 'Delete a Role',
+                description: 'Refuses with `400` when the role is assigned to any admin (admins.role_id), or when it is the only remaining role.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Role ID.', true, schema: [
                         'type' => 'integer',
@@ -165,8 +165,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsRoleWriteProvider;
             provider: AdminSettingsRoleItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Roles'],
-                summary: 'Role detail',
-                description: 'One role with its name, description, permission type and, for a custom role, its permission keys. Needs the `settings.roles` permission.',
+                summary: 'Get a Role',
+                description: 'One role with its name, description, permission type and, for a custom role, its permission keys. Requires the `settings.roles` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Role ID.', true, schema: [
                         'type' => 'integer',
@@ -185,8 +185,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsRoleWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Roles'],
-                summary: 'List roles',
-                description: 'Datagrid-parity listing. Filters: name (LIKE), permission_type. Sort: id (default desc), name.',
+                summary: 'List Roles',
+                description: 'Filters: name (LIKE), permission_type. Sort: id (default desc), name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
                         'type' => 'integer',
@@ -228,7 +228,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsRoleWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin roles listing (cursor pagination).',
+            description: 'Lists the roles with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsRoleItemProvider::class,
@@ -238,19 +238,19 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsRoleWriteProvider;
             name: 'create',
             input: AdminSettingsRoleCreateInput::class,
             processor: AdminSettingsRoleProcessor::class,
-            description: 'Create a role. Becomes createAdminSettingsRole.',
+            description: 'Create a role.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsRoleUpdateInput::class,
             processor: AdminSettingsRoleProcessor::class,
-            description: 'Update a role. Becomes updateAdminSettingsRole.',
+            description: 'Update a role.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsRoleUpdateInput::class,
             processor: AdminSettingsRoleProcessor::class,
-            description: 'Delete a role. Becomes deleteAdminSettingsRole. Refused for in-use or last role.',
+            description: 'Delete a role. Refused for in-use or last role.',
         ),
     ],
 )]
@@ -291,13 +291,13 @@ class AdminSettingsRole
     public ?array $permissions = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

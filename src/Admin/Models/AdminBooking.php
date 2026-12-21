@@ -25,8 +25,8 @@ use Webkul\BagistoApi\Admin\State\AdminBookingItemProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Bookings'],
-                summary: 'List bookings (datagrid parity)',
-                description: 'Paginated bookings listing mirroring the admin Sales → Bookings datagrid. Every booking column plus the linked order / order-item summary is populated on each row. Returns a `{ data, meta }` envelope. Requires `sales.bookings` permission.',
+                summary: 'List Bookings',
+                description: 'A paginated list of bookings, as in the admin panel\'s *Sales → Bookings* grid. Every booking column plus the linked order / order-item summary is populated on each row. Returns a `{ data, meta }` envelope. Requires the `sales.bookings` permission.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -69,7 +69,7 @@ use Webkul\BagistoApi\Admin\State\AdminBookingItemProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated bookings in the { data, meta } envelope.',
+                        description: 'Paginated bookings in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -96,8 +96,8 @@ use Webkul\BagistoApi\Admin\State\AdminBookingItemProvider;
             provider: AdminBookingItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Bookings'],
-                summary: 'Get a booking by id',
-                description: 'Returns a single booking with its booking-product sub-type, the booking window, and the linked order / order-item summary — no follow-up calls required. Requires `sales.bookings` permission.',
+                summary: 'Get a Booking by ID',
+                description: 'Returns a single booking with its booking-product sub-type, the booking window, and the linked order / order-item summary — no follow-up calls required. Requires the `sales.bookings` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Booking ID', true, schema: ['type' => 'integer']),
                 ],
@@ -124,8 +124,8 @@ use Webkul\BagistoApi\Admin\State\AdminBookingItemProvider;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Bookings'],
-                summary: 'Export bookings as csv, xls or xlsx',
-                description: 'Downloads the bookings datagrid as a csv, xls or xlsx file — the same data the admin Export button produces. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with ?format=csv|xls|xlsx (default csv).',
+                summary: 'Export Bookings as CSV, XLS or XLSX',
+                description: 'Downloads the bookings grid as a CSV, XLS or XLSX file, with the same data as the admin panel export. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with `?format=csv|xls|xlsx` (default csv).',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [
                         'type' => 'string',
@@ -165,7 +165,7 @@ use Webkul\BagistoApi\Admin\State\AdminBookingItemProvider;
         new QueryCollection(
             provider: AdminBookingCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'Admin bookings listing (cursor pagination).',
+            description: 'Lists the bookings with cursor pagination.',
             extraArgs: [
                 'id' => ['type' => 'String'],
                 'order_id' => ['type' => 'String'],
@@ -413,7 +413,7 @@ class AdminBooking
     public ?array $refunds = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 }

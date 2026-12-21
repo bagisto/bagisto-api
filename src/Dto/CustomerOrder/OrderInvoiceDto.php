@@ -20,7 +20,7 @@ class OrderInvoiceDto
     public ?string $increment_id = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 

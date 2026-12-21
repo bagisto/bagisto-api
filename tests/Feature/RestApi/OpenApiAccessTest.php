@@ -54,7 +54,7 @@ class OpenApiAccessTest extends RestApiTestCase
 
         expect($this->document('shop')['info']['description'])
             ->toContain('X-STOREFRONT-KEY')
-            ->toContain('/cart-tokens');
+            ->toContain('`POST /cart`');
     }
 
     /**
@@ -70,7 +70,7 @@ class OpenApiAccessTest extends RestApiTestCase
 
         expect($paths['/auth/logout']['post']['security'])->toBe([['adminAccessToken' => []]])
             ->and($paths['/account']['put']['security'])->toBe([['adminAccessToken' => []]])
-            ->and($paths['/get']['get']['security'])->toBe([['adminAccessToken' => []], ['adminApiToken' => []]]);
+            ->and($paths['/account']['get']['security'])->toBe([['adminAccessToken' => []], ['adminApiToken' => []]]);
     }
 
     /**
@@ -82,10 +82,16 @@ class OpenApiAccessTest extends RestApiTestCase
 
         expect($paths['/products']['get']['security'])->toBe([['storefrontKey' => []]])
             ->and($paths['/customer-orders']['get']['security'])->toBe([['storefrontKey' => [], 'customerToken' => []]])
-            ->and($paths['/add-product-in-cart']['post']['security'])->toBe([
+            ->and($paths['/cart/items']['post']['security'])->toBe([
                 ['storefrontKey' => [], 'customerToken' => []],
                 ['storefrontKey' => [], 'guestCartToken' => []],
-            ]);
+            ])
+            ->and($paths['/cart/items/{id}']['delete']['security'])->toBe([
+                ['storefrontKey' => [], 'customerToken' => []],
+                ['storefrontKey' => [], 'guestCartToken' => []],
+            ])
+            ->and($paths['/cart/merge']['post']['security'])->toBe([['storefrontKey' => [], 'customerToken' => []]])
+            ->and($paths['/cart/items/move-to-wishlist']['post']['security'])->toBe([['storefrontKey' => [], 'customerToken' => []]]);
     }
 
     /**

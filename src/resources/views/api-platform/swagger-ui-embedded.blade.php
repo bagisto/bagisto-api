@@ -145,11 +145,11 @@
 
         @if(isset($endpoint) && $endpoint === 'shop')
         <div class="storefront-key-notice">
-            <strong>🔐 Authentication:</strong> This API requires the <strong>X-STOREFRONT-KEY</strong> header.
+            <strong>🔐 Authentication:</strong> Every request needs the <strong>X-STOREFRONT-KEY</strong> header.
             @if(config('storefront.auto_inject_playground_key'))
-            The key is automatically included in requests from this documentation page.
+            This page sends the key with every request it makes.
             @else
-            You can manually enter your key in the Authorize button above.
+            Enter your key with the <strong>Authorize</strong> button below.
             @endif
         </div>
         @endif

@@ -110,7 +110,7 @@ class CmsPageTest extends GraphQLTestCase
 
         $query = <<<'GQL'
             query getCmsPageByUrlKey {
-              pageByUrlKeypages(urlKey: "test-about-us") {
+              page(urlKey: "test-about-us") {
                 id
                 _id
                 translation {
@@ -124,10 +124,11 @@ class CmsPageTest extends GraphQLTestCase
         $response = $this->graphQL($query);
 
         $response->assertOk();
-        $data = $response->json('data.pageByUrlKeypages');
+        $data = $response->json('data.page');
 
+        expect($response->json('errors'))->toBeNull();
         expect($data)->not()->toBeEmpty();
-        expect($data[0]['translation']['urlKey'])->toBe('test-about-us');
+        expect($data['translation']['urlKey'])->toBe('test-about-us');
     }
 
     /**
@@ -360,11 +361,12 @@ class CmsPageTest extends GraphQLTestCase
             'html_content' => '<p>Hidden</p>',
         ]);
 
-        $response = $this->graphQL('query { pageByUrlKeypages(urlKey: "other-channel-page") { _id } }');
+        $response = $this->graphQL('query { page(urlKey: "other-channel-page") { _id } }');
 
         $response->assertOk();
 
-        expect($response->json('data.pageByUrlKeypages'))->toBeEmpty();
+        expect($response->json('errors'))->not->toBeEmpty()
+            ->and($response->json('data.page'))->toBeNull();
     }
 
     /**

@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'প্রমাণীকরণ টোকেন প্রয়োজন',
             'invalid-token' => 'অবৈধ বা মেয়াদোত্তীর্ণ প্রমাণীকরণ টোকেন',
             'unauthorized-access' => 'কার্টে অননুমোদিত অ্যাক্সেস',
-            'authenticated-only' => 'শুধুমাত্র প্রমাণিত ব্যবহারকারীরা তাদের কার্ট আনতে পারেন',
             'merge-requires-auth' => 'অতিথি মার্জ প্রমাণীকরণ প্রয়োজন',
             'unknown-operation' => 'অজানা কার্ট অপারেশন',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'এই পেমেন্ট পদ্ধতি স্টোরের মুদ্রা সমর্থন করে না। সমর্থিত মুদ্রা: :currencies।',
             'payment-method-mismatch' => 'পেমেন্ট পদ্ধতি কার্টে সংরক্ষিত পদ্ধতির সাথে মেলে না।',
             'payment-initiation-failed' => 'পেমেন্ট শুরু করা যায়নি। আবার চেষ্টা করুন বা অন্য পেমেন্ট পদ্ধতি বেছে নিন।',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button পেমেন্ট checkout-payments/initiate দিয়ে শুরু হয় এবং checkout-payments/confirm দিয়ে নিশ্চিত হয়, সরাসরি অর্ডার দেওয়া যায় না।',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button পেমেন্ট cart/payments/initiate দিয়ে শুরু হয় এবং cart/payments/confirm দিয়ে নিশ্চিত হয়, সরাসরি অর্ডার দেওয়া যায় না।',
             'payment-reference-not-found' => 'এই রেফারেন্সের জন্য কোনো পেমেন্ট পাওয়া যায়নি।',
             'payment-reference-required' => 'পেমেন্ট শুরু করার সময় ফেরত পাওয়া রেফারেন্স পাঠান।',
             'payment-no-confirmation' => 'নির্বাচিত পেমেন্ট পদ্ধতিতে নিশ্চিতকরণ লাগে না।',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => '"order" অ্যারে প্রয়োজন এবং এটি খালি হওয়া চলবে না।',
                 'order-invalid' => '"order"-এর প্রতিটি এন্ট্রি অবশ্যই id এবং position সহ একটি অবজেক্ট হতে হবে।',
                 'id-not-on-product' => 'ছবি :id এই পণ্যের নয়।',
-                'graphql-upload-unsupported' => 'GraphQL-এর মাধ্যমে ছবি আপলোড সমর্থিত নয়। multipart/form-data সহ POST /api/admin/catalog/products/{productId}/images ব্যবহার করুন।',
+                'graphql-upload-unsupported' => 'GraphQL-এর মাধ্যমে ছবি আপলোড সমর্থিত নয়। multipart/form-data সহ POST /api/admin/catalog/products/{product_id}/images ব্যবহার করুন।',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'পণ্যের ভিডিও পরিচালনা করার অনুমতি আপনার নেই।',
                 'upload-failed' => 'পণ্যের ভিডিও আপলোড করতে ব্যর্থ।',
                 'delete-failed' => 'পণ্যের ভিডিও মুছতে ব্যর্থ।',
-                'graphql-upload-unsupported' => 'GraphQL-এর মাধ্যমে ভিডিও আপলোড সমর্থিত নয়। multipart/form-data সহ POST /api/admin/catalog/products/{productId}/videos ব্যবহার করুন।',
+                'graphql-upload-unsupported' => 'GraphQL-এর মাধ্যমে ভিডিও আপলোড সমর্থিত নয়। multipart/form-data সহ POST /api/admin/catalog/products/{product_id}/videos ব্যবহার করুন।',
             ],
 
             'inventory' => [

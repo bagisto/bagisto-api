@@ -14,7 +14,7 @@ class MoveCartItemsToWishlistTest extends RestApiTestCase
     {
         [$customer, $cartItem, $product] = $this->createCustomerCartWithItem();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/move-to-wishlists', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/items/move-to-wishlist', [
             'itemIds' => [$cartItem->id],
             'quantities' => [1],
         ]);
@@ -35,7 +35,7 @@ class MoveCartItemsToWishlistTest extends RestApiTestCase
     {
         [$customer, $cartItem] = $this->createCustomerCartWithItem();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/move-to-wishlists', [
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/items/move-to-wishlist', [
             'itemIds' => [],
             'quantities' => [],
         ]);
@@ -52,7 +52,7 @@ class MoveCartItemsToWishlistTest extends RestApiTestCase
         [$owner, $cartItem, $product] = $this->createCustomerCartWithItem();
         $otherCustomer = $this->createCustomer();
 
-        $response = $this->authenticatedPost($otherCustomer, '/api/shop/move-to-wishlists', [
+        $response = $this->authenticatedPost($otherCustomer, '/api/shop/cart/items/move-to-wishlist', [
             'itemIds' => [$cartItem->id],
             'quantities' => [1],
         ]);
@@ -90,7 +90,7 @@ class MoveCartItemsToWishlistTest extends RestApiTestCase
         $customer = $this->createCustomer();
         $product = $this->createTestProduct()['product'];
 
-        $this->authenticatedPost($customer, '/api/shop/add-product-in-cart', [
+        $this->authenticatedPost($customer, '/api/shop/cart/items', [
             'productId' => $product->id,
             'quantity' => 1,
         ])->assertSuccessful();

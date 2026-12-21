@@ -30,7 +30,7 @@ async function login(request: APIRequestContext, email: string, password: string
   const body = await gql(request, Q.loginCustomer, { email, password });
   expect(body.errors).toBeUndefined();
 
-  return body.data.createCustomerLogin.customerLogin;
+  return body.data.createCustomerSession.customerSession;
 }
 
 async function registerCustomer(request: APIRequestContext): Promise<RegisteredCustomer> {
@@ -79,7 +79,7 @@ async function createAddress(request: APIRequestContext, customer: RegisteredCus
   }, customer.token);
 
   expect(body.errors).toBeUndefined();
-  const address = body.data.createAddUpdateCustomerAddress.addUpdateCustomerAddress;
+  const address = body.data.createCustomerAddress.customerAddress;
   expect(address.city).toBe(city);
   expect(typeof address.addressId).toBe('number');
 
@@ -91,7 +91,7 @@ test.describe('shop account social login graphql api', () => {
     const body = await gql(request, Q.socialLogin, { input: { provider: 'github', idToken: `e2e-${uniqueSuffix()}` } });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createSocialLogin.socialLogin;
+    const result = body.data.createSocialCustomerSession.customerSession;
     expect(result.success).toBe(false);
     expect(result.code).toBe('PROVIDER_NOT_SUPPORTED');
     expect(result.message).toBe(MSG.SOCIAL_PROVIDER_NOT_SUPPORTED);
@@ -102,7 +102,7 @@ test.describe('shop account social login graphql api', () => {
     const body = await gql(request, Q.socialLogin, { input: { provider: 'google' } });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createSocialLogin.socialLogin;
+    const result = body.data.createSocialCustomerSession.customerSession;
     expect(result.success).toBe(false);
 
     const expectedMessages: Record<string, string> = {
@@ -130,7 +130,7 @@ test.describe('shop account reset password graphql api', () => {
     });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createResetPassword.resetPassword;
+    const result = body.data.resetCustomerPassword.customerPassword;
     expect(result.success).toBe(false);
     expect(result.message).toBe(MSG.RESET_TOKEN_INVALID);
 
@@ -151,7 +151,7 @@ test.describe('shop account reset password graphql api', () => {
     });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createResetPassword.resetPassword;
+    const result = body.data.resetCustomerPassword.customerPassword;
     expect(result.success).toBe(false);
     expect(result.message).toBe(MSG.PASSWORD_CONFIRMATION_MISMATCH);
   });
@@ -162,7 +162,7 @@ test.describe('shop account verify account graphql api', () => {
     const body = await gql(request, Q.verifyAccount, { token: `not-issued-${uniqueSuffix()}` });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createVerifyAccount.verifyAccount;
+    const result = body.data.confirmCustomerVerification.customerVerification;
     expect(result.success).toBe(false);
     expect(result.message).toBe(MSG.VERIFY_FAILED);
   });
@@ -171,7 +171,7 @@ test.describe('shop account verify account graphql api', () => {
     const body = await gql(request, Q.verifyAccount, { token: '' });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createVerifyAccount.verifyAccount;
+    const result = body.data.confirmCustomerVerification.customerVerification;
     expect(result.success).toBe(false);
     expect(result.message).toBe(MSG.TOKEN_FIELD_REQUIRED);
   });
@@ -182,7 +182,7 @@ test.describe('shop account resend verification email graphql api', () => {
     const body = await gql(request, Q.resendVerificationEmail, { email: `shop-account-unknown-${uniqueSuffix()}@example.com` });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createResendVerificationEmail.resendVerificationEmail;
+    const result = body.data.resendCustomerVerification.customerVerification;
     expect(result.success).toBe(true);
     expect(result.message).toBe(MSG.VERIFICATION_SENT);
   });
@@ -191,7 +191,7 @@ test.describe('shop account resend verification email graphql api', () => {
     const body = await gql(request, Q.resendVerificationEmail, { email: 'not-an-email' });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createResendVerificationEmail.resendVerificationEmail;
+    const result = body.data.resendCustomerVerification.customerVerification;
     expect(result.success).toBe(false);
     expect(result.message).toBe(MSG.EMAIL_INVALID);
   });
@@ -202,7 +202,7 @@ test.describe('shop account newsletter unsubscription graphql api', () => {
     const body = await gql(request, Q.newsletterUnsubscription, { token: `e2e-${uniqueSuffix()}` });
 
     expect(body.errors).toBeUndefined();
-    const result = body.data.createNewsletterUnsubscription.newsletterUnsubscription;
+    const result = body.data.unsubscribeNewsletterSubscription.newsletterSubscription;
     expect(result.success).toBe(true);
     expect(result.message).toBe(MSG.UNSUBSCRIBED);
   });
@@ -210,7 +210,7 @@ test.describe('shop account newsletter unsubscription graphql api', () => {
   test('should require an unsubscribe token', async ({ request }) => {
     const body = await gql(request, Q.newsletterUnsubscription, { token: null });
 
-    expect(body.data?.createNewsletterUnsubscription ?? null).toBeNull();
+    expect(body.data?.unsubscribeNewsletterSubscription ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toContain(MSG.TOKEN_FIELD_REQUIRED);
   });
 });
@@ -221,11 +221,11 @@ test.describe('shop account read customer address graphql api', () => {
     const city = `E2E City ${uniqueSuffix()}`;
     const addressId = await createAddress(request, customer, city);
 
-    const body = await gql(request, Q.readGetCustomerAddress, { id: String(addressId) }, customer.token);
+    const body = await gql(request, Q.customerAddress, { id: String(addressId) }, customer.token);
 
     expect(body.errors).toBeUndefined();
-    const address = body.data.readGetCustomerAddress;
-    expect(address.addressId).toBe(addressId);
+    const address = body.data.customerAddress;
+    expect(address._id).toBe(addressId);
     expect(address.firstName).toBe('Shop');
     expect(address.lastName).toBe('Account');
     expect(address.city).toBe(city);
@@ -239,17 +239,17 @@ test.describe('shop account read customer address graphql api', () => {
     const addressId = await createAddress(request, owner, `E2E City ${uniqueSuffix()}`);
     const intruder = await registerCustomer(request);
 
-    const body = await gql(request, Q.readGetCustomerAddress, { id: String(addressId) }, intruder.token);
+    const body = await gql(request, Q.customerAddress, { id: String(addressId) }, intruder.token);
 
-    expect(body.data?.readGetCustomerAddress ?? null).toBeNull();
+    expect(body.data?.customerAddress ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toContain(MSG.ADDRESS_NOT_FOUND);
   });
 
   test('should refuse an address read without a customer token', async ({ request }) => {
-    const body = await gql(request, Q.readGetCustomerAddress, { id: '1' });
+    const body = await gql(request, Q.customerAddress, { id: '1' });
 
-    expect(body.data?.readGetCustomerAddress ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toContain(MSG.ADDRESS_AUTH_REQUIRED);
+    expect(body.data?.customerAddress ?? null).toBeNull();
+    expect(graphQLErrorMessages(body)).toContain(MSG.UNAUTHENTICATED);
   });
 });
 

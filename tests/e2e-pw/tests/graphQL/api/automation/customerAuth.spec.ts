@@ -10,17 +10,17 @@ const REGISTER = `
 `;
 
 const LOGIN = `
-  mutation login($input: createCustomerLoginInput!) {
-    createCustomerLogin(input: $input) {
-      customerLogin { accessToken refreshToken expiresIn session customer cartId }
+  mutation login($input: createCustomerSessionInput!) {
+    createCustomerSession(input: $input) {
+      customerSession { accessToken refreshToken expiresIn session customer cartId }
     }
   }
 `;
 
 const REFRESH = `
-  mutation refresh($input: createCustomerTokenRefreshInput!) {
-    createCustomerTokenRefresh(input: $input) {
-      customerTokenRefresh { accessToken refreshToken session }
+  mutation refresh($input: refreshCustomerSessionInput!) {
+    refreshCustomerSession(input: $input) {
+      customerSession { accessToken refreshToken session }
     }
   }
 `;
@@ -28,10 +28,10 @@ const REFRESH = `
 const SESSIONS = `{ customerSessions { _id name clientType isCurrent } }`;
 
 const LOGOUT_ALL = `
-  mutation { createCustomerLogoutAll(input: {}) { customerLogoutAll { revoked success } } }
+  mutation { deleteAllCustomerSession(input: {}) { customerSession { revoked success } } }
 `;
 
-const PROFILE = `{ readCustomerProfile { email } }`;
+const PROFILE = `{ customerProfile { email } }`;
 
 function suffix(): string {
   return `${Date.now()}${Math.floor(Math.random() * 100000)}`;
@@ -65,11 +65,11 @@ async function login(request: APIRequestContext, credentials: { email: string; p
 
   expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
-  return body.data.createCustomerLogin.customerLogin;
+  return body.data.createCustomerSession.customerSession;
 }
 
 test.describe('customer authentication graphql api', () => {
-  test('createCustomerLogin returns a token pair whose access token authenticates', async ({ request }) => {
+  test('createCustomerSession returns a token pair whose access token authenticates', async ({ request }) => {
     const credentials = await registered(request);
     const pair = await login(request, credentials);
 
@@ -81,7 +81,7 @@ test.describe('customer authentication graphql api', () => {
 
     const profile = await json(request, PROFILE, {}, bearer(pair.accessToken));
 
-    expect(profile.data.readCustomerProfile.email).toBe(credentials.email);
+    expect(profile.data.customerProfile.email).toBe(credentials.email);
   });
 
   test('a refused login carries its code', async ({ request }) => {
@@ -92,14 +92,14 @@ test.describe('customer authentication graphql api', () => {
     expect(body.errors[0].extensions.code).toBe('invalid_credentials');
   });
 
-  test('createCustomerTokenRefresh rotates the pair and refuses a reused refresh token', async ({ request }) => {
+  test('refreshCustomerSession rotates the pair and refuses a reused refresh token', async ({ request }) => {
     const first = await login(request, await registered(request));
 
     const rotated = await json(request, REFRESH, { input: { refreshToken: first.refreshToken } });
 
     expect(rotated.errors, JSON.stringify(rotated.errors)).toBeUndefined();
 
-    const second = rotated.data.createCustomerTokenRefresh.customerTokenRefresh;
+    const second = rotated.data.refreshCustomerSession.customerSession;
 
     expect(second.session.id).toBe(first.session.id);
     expect(second.refreshToken).not.toBe(first.refreshToken);
@@ -109,7 +109,7 @@ test.describe('customer authentication graphql api', () => {
     expect(reused.errors[0].extensions.code).toBe('refresh_token_invalid');
   });
 
-  test('customerSessions lists the sessions and createCustomerLogoutAll ends them', async ({ request }) => {
+  test('customerSessions lists the sessions and deleteAllCustomerSession ends them', async ({ request }) => {
     const credentials = await registered(request);
     const current = await login(request, credentials);
     await login(request, credentials);
@@ -123,7 +123,7 @@ test.describe('customer authentication graphql api', () => {
     const logoutAll = await json(request, LOGOUT_ALL, {}, bearer(current.accessToken));
 
     expect(logoutAll.errors, JSON.stringify(logoutAll.errors)).toBeUndefined();
-    expect(logoutAll.data.createCustomerLogoutAll.customerLogoutAll.revoked).toBeGreaterThanOrEqual(2);
+    expect(logoutAll.data.deleteAllCustomerSession.customerSession.revoked).toBeGreaterThanOrEqual(2);
 
     const response = await sendGraphQLRequest(request, PROFILE, {}, bearer(current.accessToken));
 

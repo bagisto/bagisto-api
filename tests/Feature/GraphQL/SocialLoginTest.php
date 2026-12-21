@@ -12,13 +12,12 @@ class SocialLoginTest extends GraphQLTestCase
      * The mutation.
      */
     private string $mutation = <<<'GQL'
-        mutation socialLogin($input: createSocialLoginInput!) {
-          createSocialLogin(input: $input) {
-            socialLogin {
+        mutation socialLogin($input: createSocialCustomerSessionInput!) {
+          createSocialCustomerSession(input: $input) {
+            customerSession {
               id
               _id
               token
-              apiToken
               firstName
               lastName
               email
@@ -167,6 +166,6 @@ class SocialLoginTest extends GraphQLTestCase
     private function node(array $input): array
     {
         return (array) $this->graphQL($this->mutation, ['input' => $input])
-            ->json('data.createSocialLogin.socialLogin');
+            ->json('data.createSocialCustomerSession.customerSession');
     }
 }

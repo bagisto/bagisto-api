@@ -20,7 +20,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnableItemProvider;
             provider: AdminReturnableItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List the returnable items of an order (RMA create form)',
+                summary: 'List the Returnable Items of an Order',
                 description: 'Items of the order named by `?order_id=` that can be put on a return, each with the trusted quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`). No customer scope — admin can open a return for any order.',
                 parameters: [
                     new Model\Parameter('order_id', 'query', 'Order id', true, schema: ['type' => 'integer']),
@@ -57,11 +57,11 @@ use Webkul\BagistoApi\Admin\State\AdminReturnableItemProvider;
         new QueryCollection(
             provider: AdminReturnableItemProvider::class,
             paginationType: 'cursor',
-            description: 'The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). Any customer\'s order can be used. Needs the `sales.rma.requests.create` permission.',
+            description: 'The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). Any customer\'s order can be used. Requires the `sales.rma.requests.create` permission.',
             args: [
                 'orderId' => [
                     'type' => 'Int!',
-                    'description' => 'Order id',
+                    'description' => 'Order id.',
                 ],
             ],
         ),

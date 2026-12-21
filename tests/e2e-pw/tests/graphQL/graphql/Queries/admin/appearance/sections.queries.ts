@@ -18,57 +18,6 @@ export const ADMIN_APPEARANCE_SECTIONS_LIST = `
   }
 `;
 
-export const ADMIN_APPEARANCE_SECTION_DETAIL = `
-  query adminAppearanceSection($id: ID!) {
-    adminAppearanceSection(id: $id) {
-      id
-      _id
-      name
-      type
-      themeCode
-      channelId
-      sortOrder
-      status
-      hasDraft
-      translations {
-        edges {
-          node {
-            locale
-            options
-            draftOptions
-          }
-        }
-      }
-    }
-  }
-`;
-
-export const ADMIN_APPEARANCE_SECTION_CREATE = `
-  mutation createAdminAppearanceSection($code: String!, $name: String!, $type: String!, $channel: Int) {
-    createAdminAppearanceSection(input: { code: $code, name: $name, type: $type, channel: $channel }) {
-      adminAppearanceSection {
-        id
-        _id
-        name
-        type
-        status
-      }
-    }
-  }
-`;
-
-export const ADMIN_APPEARANCE_SECTION_UPDATE = `
-  mutation updateAdminAppearanceSection($id: ID!, $name: String) {
-    updateAdminAppearanceSection(input: { id: $id, name: $name }) {
-      adminAppearanceSection {
-        id
-        _id
-        name
-      }
-    }
-  }
-`;
-
 export const ADMIN_APPEARANCE_SECTION_DELETE = `
   mutation deleteAdminAppearanceSection($id: ID!) {
     deleteAdminAppearanceSection(input: { id: $id }) {
@@ -81,9 +30,9 @@ export const ADMIN_APPEARANCE_SECTION_DELETE = `
 `;
 
 export const ADMIN_APPEARANCE_SECTION_DRAFT = `
-  mutation createAdminAppearanceSectionDraft($sectionId: Int!, $options: Iterable!, $locale: String) {
-    createAdminAppearanceSectionDraft(input: { sectionId: $sectionId, options: $options, locale: $locale }) {
-      adminAppearanceSectionDraft {
+  mutation saveDraftAdminAppearanceSection($sectionId: Int!, $options: Iterable!, $locale: String) {
+    saveDraftAdminAppearanceSection(input: { sectionId: $sectionId, options: $options, locale: $locale }) {
+      adminAppearanceSection {
         sectionId
         locale
         hasDraft
@@ -94,9 +43,9 @@ export const ADMIN_APPEARANCE_SECTION_DRAFT = `
 `;
 
 export const ADMIN_APPEARANCE_SECTION_STATUS = `
-  mutation createAdminAppearanceSectionStatus($sectionId: Int!, $status: Boolean!) {
-    createAdminAppearanceSectionStatus(input: { sectionId: $sectionId, status: $status }) {
-      adminAppearanceSectionStatus {
+  mutation updateStatusAdminAppearanceSection($sectionId: Int!, $status: Boolean!) {
+    updateStatusAdminAppearanceSection(input: { sectionId: $sectionId, status: $status }) {
+      adminAppearanceSection {
         sectionId
         draftStatus
         hasDraft
@@ -107,9 +56,9 @@ export const ADMIN_APPEARANCE_SECTION_STATUS = `
 `;
 
 export const ADMIN_APPEARANCE_SECTION_REORDER = `
-  mutation createAdminAppearanceSectionReorder($sectionIds: Iterable!) {
-    createAdminAppearanceSectionReorder(input: { sectionIds: $sectionIds }) {
-      adminAppearanceSectionReorder {
+  mutation reorderAdminAppearanceSection($sectionIds: Iterable!) {
+    reorderAdminAppearanceSection(input: { sectionIds: $sectionIds }) {
+      adminAppearanceSection {
         sectionIds
         message
       }
@@ -118,9 +67,9 @@ export const ADMIN_APPEARANCE_SECTION_REORDER = `
 `;
 
 export const ADMIN_APPEARANCE_SECTION_DUPLICATE = `
-  mutation createAdminAppearanceSectionDuplicate($sectionId: Int!) {
-    createAdminAppearanceSectionDuplicate(input: { sectionId: $sectionId }) {
-      adminAppearanceSectionDuplicate {
+  mutation duplicateAdminAppearanceSection($sectionId: Int!) {
+    duplicateAdminAppearanceSection(input: { sectionId: $sectionId }) {
+      adminAppearanceSection {
         sectionId
         sourceId
         name
@@ -131,23 +80,10 @@ export const ADMIN_APPEARANCE_SECTION_DUPLICATE = `
   }
 `;
 
-export const ADMIN_APPEARANCE_SECTION_PUBLISH = `
-  mutation createAdminAppearanceSectionPublish($code: String!, $channel: Int) {
-    createAdminAppearanceSectionPublish(input: { code: $code, channel: $channel }) {
-      adminAppearanceSectionPublish {
-        themeCode
-        channelId
-        sectionIds
-        message
-      }
-    }
-  }
-`;
-
 export const ADMIN_APPEARANCE_SECTION_DISCARD = `
-  mutation createAdminAppearanceSectionDiscard($code: String!, $channel: Int) {
-    createAdminAppearanceSectionDiscard(input: { code: $code, channel: $channel }) {
-      adminAppearanceSectionDiscard {
+  mutation discardSectionsAdminAppearanceTheme($code: String!, $channel: Int) {
+    discardSectionsAdminAppearanceTheme(input: { code: $code, channel: $channel }) {
+      adminAppearanceTheme {
         themeCode
         channelId
         sectionIds

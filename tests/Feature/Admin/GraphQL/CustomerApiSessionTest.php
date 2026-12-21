@@ -53,7 +53,7 @@ class CustomerApiSessionTest extends AdminApiTestCase
     }
 
     /**
-     * Test createAdminCustomerApiSessionRevoke ends every session of a customer.
+     * Test revokeSessionsAdminCustomer ends every session of a customer.
      */
     public function test_every_session_of_a_customer_is_revoked(): void
     {
@@ -64,13 +64,13 @@ class CustomerApiSessionTest extends AdminApiTestCase
         $this->customerTokenPair($customer);
 
         $response = $this->adminGraphQL(
-            'mutation ($input: createAdminCustomerApiSessionRevokeInput!) { createAdminCustomerApiSessionRevoke(input: $input) { adminCustomerApiSessionRevoke { customerId revoked message } } }',
+            'mutation ($input: revokeSessionsAdminCustomerInput!) { revokeSessionsAdminCustomer(input: $input) { adminCustomer { customerId revoked message } } }',
             ['input' => ['customerId' => $customer->id]],
             $admin,
         );
 
         $this->assertNull($response->json('errors'));
-        $this->assertSame(2, $response->json('data.createAdminCustomerApiSessionRevoke.adminCustomerApiSessionRevoke.revoked'));
+        $this->assertSame(2, $response->json('data.revokeSessionsAdminCustomer.adminCustomer.revoked'));
         $this->assertSame(0, CustomerApiSession::query()->where('customer_id', $customer->id)->whereNull('revoked_at')->count());
     }
 

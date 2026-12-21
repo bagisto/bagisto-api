@@ -24,9 +24,9 @@ const DELETE_CUSTOMER = `
 `;
 
 const MASS_DELETE_CUSTOMERS = `
-  mutation createAdminCustomerMassDelete($indices: Iterable!) {
-    createAdminCustomerMassDelete(input: { indices: $indices }) {
-      adminCustomerMassDelete {
+  mutation massDeleteAdminCustomer($indices: Iterable!) {
+    massDeleteAdminCustomer(input: { indices: $indices }) {
+      adminCustomer {
         deleted
         skipped
         message
@@ -36,9 +36,9 @@ const MASS_DELETE_CUSTOMERS = `
 `;
 
 const MASS_UPDATE_CUSTOMER_STATUS = `
-  mutation createAdminCustomerMassUpdateStatus($indices: Iterable!, $value: Int!) {
-    createAdminCustomerMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminCustomerMassUpdateStatus {
+  mutation massUpdateStatusAdminCustomer($indices: Iterable!, $value: Int!) {
+    massUpdateStatusAdminCustomer(input: { indices: $indices, value: $value }) {
+      adminCustomer {
         updated
         value
         message
@@ -237,7 +237,7 @@ test.describe('admin customers graphql api', () => {
     const body = await gql(request, MASS_DELETE_CUSTOMERS, { indices: [a._id, b._id] });
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    const result = body.data.createAdminCustomerMassDelete.adminCustomerMassDelete;
+    const result = body.data.massDeleteAdminCustomer.adminCustomer;
     expect(result.deleted).toEqual([a._id, b._id]);
     expect(result.skipped).toEqual([]);
     expect(result.message).toBe('Customers deleted.');
@@ -249,7 +249,7 @@ test.describe('admin customers graphql api', () => {
   test('mass delete rejects empty indices', async ({ request }) => {
     const body = await gql(request, MASS_DELETE_CUSTOMERS, { indices: [] });
 
-    expectGraphQLError(body, 'createAdminCustomerMassDelete', 'At least one customer id is required.');
+    expectGraphQLError(body, 'massDeleteAdminCustomer', 'At least one customer id is required.');
   });
 
   test('mass update status deactivates both customers', async ({ request }) => {
@@ -260,7 +260,7 @@ test.describe('admin customers graphql api', () => {
       const body = await gql(request, MASS_UPDATE_CUSTOMER_STATUS, { indices: [a._id, b._id], value: 0 });
 
       expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-      const result = body.data.createAdminCustomerMassUpdateStatus.adminCustomerMassUpdateStatus;
+      const result = body.data.massUpdateStatusAdminCustomer.adminCustomer;
       expect(result.updated).toEqual([a._id, b._id]);
       expect(result.value).toBe(0);
       expect(result.message).toBe('Customer status updated.');
@@ -278,7 +278,7 @@ test.describe('admin customers graphql api', () => {
     try {
       const body = await gql(request, MASS_UPDATE_CUSTOMER_STATUS, { indices: [created._id], value: 99 });
 
-      expectGraphQLError(body, 'createAdminCustomerMassUpdateStatus', 'Status value must be 0 or 1.');
+      expectGraphQLError(body, 'massUpdateStatusAdminCustomer', 'Status value must be 0 or 1.');
       expect((await customerDetail(request, created._id)).status).toBe(1);
     } finally {
       await dropCustomer(request, created._id);

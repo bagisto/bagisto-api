@@ -393,7 +393,7 @@ class CreateOrderProductTypesTest extends AdminApiTestCase
         }
         $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/payment-methods', ['method' => $payment]);
 
-        $placeResp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+        $placeResp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
         $code = $placeResp->getStatusCode();
 
         if (

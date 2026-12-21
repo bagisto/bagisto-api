@@ -643,7 +643,6 @@ class AppearanceSectionTest extends AdminApiTestCase
     {
         parent::setUp();
 
-        $this->skipUnlessCoreSupports($this->core()->hasAppearanceSections(), 'Appearance sections');
     }
 
     /**

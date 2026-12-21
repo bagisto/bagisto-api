@@ -61,8 +61,8 @@ class AdminCategoryTreeProvider implements ProviderInterface
     }
 
     /**
-     * Recursively map a Nestedset node to the AdminCategoryTree DTO shape.
-     * The top-level return is an AdminCategoryTree DTO so API Platform can.
+     * Map a nested-set node to the AdminCategoryTree shape, building children as plain arrays because
+     * API Platform would serialise nested resource objects as IRIs; null when the node fails the filter.
      */
     protected function mapNode(mixed $node, string $locale, ?int $statusFilter): ?AdminCategoryTree
     {

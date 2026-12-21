@@ -612,9 +612,9 @@ class SettingsUserTest extends AdminApiTestCase
         $this->createAdmin();
         $admin = $this->createAdmin();
 
-        $response = $this->adminPost($admin, '/api/admin/settings/users/delete-self', [
+        $response = $this->deleteJson('/api/admin/account', [
             'password' => $this->adminPassword,
-        ]);
+        ], $this->adminHeaders($admin));
 
         $response->assertOk();
         expect($response->json('success'))->toBeTrue();
@@ -629,9 +629,9 @@ class SettingsUserTest extends AdminApiTestCase
         $this->createAdmin();
         $admin = $this->createAdmin();
 
-        $response = $this->adminPost($admin, '/api/admin/settings/users/delete-self', [
+        $response = $this->deleteJson('/api/admin/account', [
             'password' => 'definitely-wrong',
-        ]);
+        ], $this->adminHeaders($admin));
 
         expect($response->getStatusCode())->toBe(422);
         expect(Admin::find($admin->id))->not->toBeNull();
@@ -645,7 +645,7 @@ class SettingsUserTest extends AdminApiTestCase
         $this->createAdmin();
         $admin = $this->createAdmin();
 
-        $response = $this->adminPost($admin, '/api/admin/settings/users/delete-self', []);
+        $response = $this->deleteJson('/api/admin/account', [], $this->adminHeaders($admin));
         expect($response->getStatusCode())->toBe(422);
         expect(Admin::find($admin->id))->not->toBeNull();
     }
@@ -658,9 +658,9 @@ class SettingsUserTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         Admin::where('id', '!=', $admin->id)->delete();
 
-        $response = $this->adminPost($admin, '/api/admin/settings/users/delete-self', [
+        $response = $this->deleteJson('/api/admin/account', [
             'password' => $this->adminPassword,
-        ]);
+        ], $this->adminHeaders($admin));
 
         expect($response->getStatusCode())->toBe(400);
         expect(Admin::find($admin->id))->not->toBeNull();
@@ -671,7 +671,7 @@ class SettingsUserTest extends AdminApiTestCase
      */
     public function test_self_delete_requires_auth(): void
     {
-        $response = $this->postJson('/api/admin/settings/users/delete-self', [
+        $response = $this->deleteJson('/api/admin/account', [
             'password' => $this->adminPassword,
         ]);
         expect($response->getStatusCode())->toBe(401);

@@ -39,8 +39,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsChannelWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Channels'],
-                summary: 'Create a new channel',
-                description: 'Mirrors Bagisto admin Settings → Channels → Create. Validates code (unique, alpha-dash), hostname (unique), locales/currencies/inventory_sources (non-empty arrays), default_locale_id and base_currency_id (must appear in the respective arrays), root_category_id (must exist).',
+                summary: 'Create a New Channel',
+                description: 'Works like *Settings → Channels → Create* in the admin panel. Validates code (unique, alpha-dash), hostname (unique), locales/currencies/inventory_sources (non-empty arrays), default_locale_id and base_currency_id (must appear in the respective arrays), root_category_id (must exist).',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -82,7 +82,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsChannelWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Channels'],
-                summary: 'Update a channel',
+                summary: 'Update a Channel',
                 description: 'Code/hostname uniqueness excludes the current id. Use the `translations` map for locale-nested attributes (name, description, seo_*, maintenance_mode_text). Top-level scalar fields broadcast to every configured locale via the repository.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Channel ID.', true, schema: [
@@ -134,8 +134,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsChannelWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Channels'],
-                summary: 'Delete a channel',
-                description: 'Refuses with HTTP 400 if this is the only remaining channel OR if its code matches the application-wide default channel (config("app.channel")).',
+                summary: 'Delete a Channel',
+                description: 'Refuses with `400` if this is the only remaining channel OR if its code matches the application-wide default channel (config("app.channel")).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Channel ID.', true, schema: [
                         'type' => 'integer',
@@ -156,8 +156,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsChannelWriteProvider;
             output: AdminSettingsChannelRestDto::class,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Channels'],
-                summary: 'Channel detail',
-                description: 'One channel with its translations, locales, currencies and inventory sources as object arrays, and its home page SEO. Needs the `settings.channels` permission.',
+                summary: 'Get a Channel',
+                description: 'One channel with its translations, locales, currencies and inventory sources as object arrays, and its home page SEO. Requires the `settings.channels` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Channel ID.', true, schema: [
                         'type' => 'integer',
@@ -177,7 +177,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsChannelWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Channels'],
-                summary: 'List channels (datagrid parity)',
+                summary: 'List Channels',
                 description: 'Paginated, filterable, sortable channels list. Filters: code, name, hostname. Sort: id, code, name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -212,7 +212,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsChannelWriteProvider;
                     ]),
                 ],
                 responses: [
-                    '200' => new Model\Response(description: 'Paginated channels in the { data, meta } envelope.'),
+                    '200' => new Model\Response(description: 'Paginated channels in a `{ data, meta }` envelope.'),
                 ],
             ),
         ),
@@ -228,7 +228,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsChannelWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin channels listing (cursor pagination).',
+            description: 'Lists the channels with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsChannelItemProvider::class,
@@ -334,8 +334,8 @@ class AdminSettingsChannel extends EloquentModel
     }
 
     /**
-     * Assigned locales (GraphQL connection — `locales { edges }`). belongsToMany
-     * over `channel_locales` — pivot has no own id, so the node `_id` is the.
+     * The assigned locales as a GraphQL connection; the `channel_locales` pivot has no id of its own,
+     * so a node's `_id` is the locale's real id.
      */
     #[ApiProperty(writable: false)]
     public function locales(): BelongsToMany
@@ -363,8 +363,8 @@ class AdminSettingsChannel extends EloquentModel
     }
 
     /**
-     * Home-SEO triplet, field-selectable as flat top-level STRING accessors
-     * (`seoMetaTitle`/`seoMetaDescription`/`seoMetaKeywords`), read from the.
+     * The home SEO meta title, one of three flat accessors (`seoMetaTitle`, `seoMetaDescription`,
+     * `seoMetaKeywords`) read from the channel's own `home_seo` JSON column.
      */
     #[ApiProperty(writable: false)]
     public function getSeoMetaTitleAttribute(): ?string

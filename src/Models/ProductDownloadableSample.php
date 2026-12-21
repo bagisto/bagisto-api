@@ -26,11 +26,11 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
             uriTemplate: '/product-downloadable-samples',
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List downloadable samples',
+                summary: 'List Downloadable Samples',
                 description: 'Returns sample/preview files for downloadable-type products. Visible to all visitors before purchase.',
                 responses: [
                     '200' => new Response(
-                        description: 'List of downloadable samples',
+                        description: 'List of downloadable samples.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -44,8 +44,8 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
                                         'updatedAt' => '2026-04-03T00:14:55+05:30',
                                         'fileUrl' => 'http://localhost:8000/api/downloadable/download-sample/sample/1',
                                         'product' => '/api/shop/products/2506',
-                                        'translation' => '/api/shop/product_downloadable_sample_translations/1',
-                                        'translations' => ['/api/shop/product_downloadable_sample_translations/1'],
+                                        'translation' => '/api/shop/product-downloadable-sample-translations/1',
+                                        'translations' => ['/api/shop/product-downloadable-sample-translations/1'],
                                     ],
                                 ],
                             ],
@@ -58,11 +58,11 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
             uriTemplate: '/product-downloadable-samples/{id}',
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'Get a single downloadable sample',
+                summary: 'Get a Single Downloadable Sample',
                 description: 'Returns one sample/preview file for a downloadable-type product. Visible to all visitors before purchase.',
                 responses: [
                     '200' => new Response(
-                        description: 'The downloadable sample',
+                        description: 'The downloadable sample.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -75,8 +75,8 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
                                     'updatedAt' => '2026-04-03T00:14:55+05:30',
                                     'fileUrl' => 'http://localhost:8000/api/downloadable/download-sample/sample/1',
                                     'product' => '/api/shop/products/2506',
-                                    'translation' => '/api/shop/product_downloadable_sample_translations/1',
-                                    'translations' => ['/api/shop/product_downloadable_sample_translations/1'],
+                                    'translation' => '/api/shop/product-downloadable-sample-translations/1',
+                                    'translations' => ['/api/shop/product-downloadable-sample-translations/1'],
                                 ],
                             ],
                         ]),
@@ -91,7 +91,7 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
     graphQlOperations: [
         new QueryCollection(
             provider: DownloadableSamplesProvider::class,
-            description: 'Every downloadable sample of every downloadable product. Read one product\'s samples through its `downloadableSamples` field instead, which returns the first page of that product. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every downloadable sample of every downloadable product. Read one product\'s samples through its `downloadableSamples` field instead, which returns the first page of that product. Standard cursor pagination with `first`/`after` or `last`/`before`, 10 rows by default and at most 50.',
             links: [
                 new Link(
                     fromProperty: 'downloadableSamples',
@@ -103,16 +103,16 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One downloadable sample. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One downloadable sample. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ]
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductDownloadableSample',
-    uriTemplate: '/products/{productId}/downloadable-samples',
+    uriTemplate: '/products/{product_id}/downloadable-samples',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'downloadable_samples',
             identifiers: ['id']
@@ -122,11 +122,11 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
         new GetCollection(
             openapi: new Operation(
                 tags: ['Product Types'],
-                summary: 'List downloadable samples for a product',
+                summary: 'List Downloadable Samples for a Product',
                 description: 'Downloadable-type only. Returns sample/preview files visible to all visitors before purchase.',
                 responses: [
                     '200' => new Response(
-                        description: 'List of downloadable samples for the product',
+                        description: 'List of downloadable samples for the product.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -140,8 +140,8 @@ use Webkul\Product\Models\ProductDownloadableSample as BaseProductDownloadableSa
                                         'updatedAt' => '2026-04-03T00:14:55+05:30',
                                         'fileUrl' => 'http://localhost:8000/api/downloadable/download-sample/sample/1',
                                         'product' => '/api/shop/products/2506',
-                                        'translation' => '/api/shop/product_downloadable_sample_translations/1',
-                                        'translations' => ['/api/shop/product_downloadable_sample_translations/1'],
+                                        'translation' => '/api/shop/product-downloadable-sample-translations/1',
+                                        'translations' => ['/api/shop/product-downloadable-sample-translations/1'],
                                     ],
                                 ],
                             ],
@@ -361,6 +361,7 @@ class ProductDownloadableSample extends BaseProductDownloadableSample
             return false;
         }
 
-        return str_starts_with($url, 'http://') || str_starts_with($url, 'https://');
+        return str_starts_with($url, 'http://')
+            || str_starts_with($url, 'https://');
     }
 }

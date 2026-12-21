@@ -10,7 +10,7 @@ class CreateWishlistInput
     /**
      * Product ID to add to wishlist.
      */
-    #[ApiProperty(description: 'The ID of the product to add to wishlist')]
+    #[ApiProperty(description: 'The ID of the product to add to wishlist.')]
     #[Groups(['mutation'])]
     public ?int $product_id = null;
 

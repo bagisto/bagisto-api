@@ -18,7 +18,7 @@ class PlaceOrderTest extends AdminApiTestCase
      */
     public function test_requires_auth(): void
     {
-        $resp = $this->postJson('/api/admin/orders/place/1');
+        $resp = $this->postJson('/api/admin/carts/1/place-order');
         expect($resp->getStatusCode())->toBeIn([401, 403]);
     }
 
@@ -28,7 +28,7 @@ class PlaceOrderTest extends AdminApiTestCase
     public function test_unknown_cart_returns_404(): void
     {
         $admin = $this->createAdmin();
-        $this->adminPost($admin, '/api/admin/orders/place/999999999')->assertStatus(404);
+        $this->adminPost($admin, '/api/admin/carts/999999999/place-order')->assertStatus(404);
     }
 
     /**
@@ -48,7 +48,7 @@ class PlaceOrderTest extends AdminApiTestCase
         $cart->is_active = 1;
         $cart->save();
 
-        $this->adminPost($admin, '/api/admin/orders/place/'.$cart->id)->assertStatus(403);
+        $this->adminPost($admin, '/api/admin/carts/'.$cart->id.'/place-order')->assertStatus(403);
     }
 
     /**
@@ -64,7 +64,7 @@ class PlaceOrderTest extends AdminApiTestCase
             'is_active' => false,
         ]);
 
-        $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cart->id);
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cart->id.'/place-order');
         expect($resp->getStatusCode())->toBe(409);
     }
 
@@ -76,7 +76,7 @@ class PlaceOrderTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $cartId = $this->bootstrapDraftCart();
 
-        $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
         expect($resp->getStatusCode())->toBe(409);
     }
 
@@ -90,7 +90,7 @@ class PlaceOrderTest extends AdminApiTestCase
 
         $channel = core()->getRequestedChannelCode();
         DB::table('core_config')
-            ->where('code', 'like', 'sales.order_settings.minimum_order.%')->delete();
+            ->where('code', db_grammar()->caseInsensitiveLike(), 'sales.order_settings.minimum_order.%')->delete();
         DB::table('core_config')->insert([
             [
                 'code' => 'sales.order_settings.minimum_order.enable',
@@ -110,7 +110,7 @@ class PlaceOrderTest extends AdminApiTestCase
         ]);
         $this->forgetCoreConfigCache();
 
-        $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
 
         expect($resp->getStatusCode())->toBe(422);
         expect(strtolower($resp->getContent()))->toContain('minimum order');
@@ -125,7 +125,7 @@ class PlaceOrderTest extends AdminApiTestCase
         $cartId = $this->bootstrapDraftCart();
         $this->saveAddresses($cartId, $admin);
 
-        $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
         expect($resp->getStatusCode())->toBe(409);
     }
 
@@ -143,7 +143,7 @@ class PlaceOrderTest extends AdminApiTestCase
             $rates->getStatusCode() !== 200
             || empty($rates->json('data'))
         ) {
-            $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+            $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
             expect($resp->getStatusCode())->toBe(409);
 
             return;
@@ -152,7 +152,7 @@ class PlaceOrderTest extends AdminApiTestCase
             'shippingMethod' => $rates->json('data.0.method'),
         ]);
 
-        $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
         expect($resp->getStatusCode())->toBe(409);
     }
 
@@ -197,7 +197,7 @@ class PlaceOrderTest extends AdminApiTestCase
             'method' => $payment,
         ]);
 
-        $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
 
         expect($resp->getStatusCode())->toBeIn([200, 201, 500]);
         if (in_array($resp->getStatusCode(), [200, 201], true)) {
@@ -243,7 +243,7 @@ class PlaceOrderTest extends AdminApiTestCase
 
         $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/payment-methods', ['method' => $other]);
 
-        $resp = $this->adminPost($admin, '/api/admin/orders/place/'.$cartId);
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
         expect($resp->getStatusCode())->toBe(422);
     }
 

@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'توکن احراز هویت مورد نیاز است',
             'invalid-token' => 'توکن احراز هویت نامعتبر یا منقضی شده است',
             'unauthorized-access' => 'دسترسی غیرمجاز به سبد خرید',
-            'authenticated-only' => 'فقط کاربران احراز هویت‌شده می‌توانند سبد خرید خود را دریافت کنند',
             'merge-requires-auth' => 'ادغام مهمان به احراز هویت نیاز دارد',
             'unknown-operation' => 'عملیات ناشناخته سبد خرید',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'این روش پرداخت از ارز فروشگاه پشتیبانی نمی‌کند. ارزهای پشتیبانی‌شده: :currencies.',
             'payment-method-mismatch' => 'روش پرداخت با روش ذخیره‌شده در سبد خرید مطابقت ندارد.',
             'payment-initiation-failed' => 'پرداخت آغاز نشد. لطفاً دوباره تلاش کنید یا روش پرداخت دیگری انتخاب کنید.',
-            'paypal-smart-button-payment-flow' => 'پرداخت‌های PayPal Smart Button با checkout-payments/initiate آغاز و با checkout-payments/confirm تأیید می‌شوند و مستقیماً ثبت نمی‌شوند.',
+            'paypal-smart-button-payment-flow' => 'پرداخت‌های PayPal Smart Button با cart/payments/initiate آغاز و با cart/payments/confirm تأیید می‌شوند و مستقیماً ثبت نمی‌شوند.',
             'payment-reference-not-found' => 'هیچ پرداختی برای این مرجع یافت نشد.',
             'payment-reference-required' => 'مرجعی را که هنگام آغاز پرداخت برگردانده شد ارسال کنید.',
             'payment-no-confirmation' => 'روش پرداخت انتخاب‌شده نیازی به تأیید ندارد.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'آرایه "order" الزامی است و نباید خالی باشد.',
                 'order-invalid' => 'هر ورودی در "order" باید یک شیء با id و position باشد.',
                 'id-not-on-product' => 'تصویر :id متعلق به این محصول نیست.',
-                'graphql-upload-unsupported' => 'بارگذاری تصویر از طریق GraphQL پشتیبانی نمی‌شود. از POST /api/admin/catalog/products/{productId}/images با multipart/form-data استفاده کنید.',
+                'graphql-upload-unsupported' => 'بارگذاری تصویر از طریق GraphQL پشتیبانی نمی‌شود. از POST /api/admin/catalog/products/{product_id}/images با multipart/form-data استفاده کنید.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'شما مجوز مدیریت ویدیوهای محصول را ندارید.',
                 'upload-failed' => 'بارگذاری ویدیوی محصول ناموفق بود.',
                 'delete-failed' => 'حذف ویدیوی محصول ناموفق بود.',
-                'graphql-upload-unsupported' => 'بارگذاری ویدیو از طریق GraphQL پشتیبانی نمی‌شود. از POST /api/admin/catalog/products/{productId}/videos با multipart/form-data استفاده کنید.',
+                'graphql-upload-unsupported' => 'بارگذاری ویدیو از طریق GraphQL پشتیبانی نمی‌شود. از POST /api/admin/catalog/products/{product_id}/videos با multipart/form-data استفاده کنید.',
             ],
 
             'inventory' => [

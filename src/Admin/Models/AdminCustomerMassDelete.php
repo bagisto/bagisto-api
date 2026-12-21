@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerMassDeleteInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerMassDeleteProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: 'Mass delete customers',
+                summary: 'Mass Delete Customers',
                 description: 'Customers with pending/processing orders are skipped with a reason.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -65,13 +64,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerMassDeleteProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCustomerMassDeleteInput::class,
-            processor: AdminCustomerMassDeleteProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCustomerMassDelete
 {

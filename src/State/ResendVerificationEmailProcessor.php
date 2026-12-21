@@ -48,11 +48,11 @@ class ResendVerificationEmailProcessor implements ProcessorInterface
         ];
 
         $isRestPost = $operation instanceof Post;
-        $isGraphQlCreate = $operation->getName() === 'create';
+        $isGraphQlMutation = $operation->getName() === 'resend';
 
         if (
             ! $isRestPost
-            && ! $isGraphQlCreate
+            && ! $isGraphQlMutation
         ) {
             $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-operation');
 

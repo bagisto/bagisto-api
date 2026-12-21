@@ -80,7 +80,7 @@ class AdminCustomerGroupMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminCustomerGroupMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->skipped = $skipped;
         $result->message = __('bagistoapi::app.admin.customer.group.mass-delete-success');

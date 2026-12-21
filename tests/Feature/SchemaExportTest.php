@@ -210,7 +210,6 @@ class SchemaExportTest extends BagistoApiTest
      */
     public function test_exported_graphql_matches_the_running_schema(): void
     {
-        $this->skipUnlessCoreSupports($this->core()->hasAppearanceSections(), 'The storefront Theme type');
 
         $sdl = (string) file_get_contents(self::$exportPath.'/shop.graphql');
 

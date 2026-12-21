@@ -7,29 +7,25 @@ export const SHOP_CART_ENDPOINTS = {
   CUSTOMER_LOGIN: '/api/shop/customer/login',
   PRODUCTS: '/api/shop/products',
   PRODUCT: (id: number | string) => `/api/shop/products/${id}`,
-  CART_TOKENS: '/api/shop/cart-tokens',
-  READ_CART: '/api/shop/cart',
-  ADD_PRODUCT_IN_CART: '/api/shop/add-product-in-cart',
+  CART: '/api/shop/cart',
+  CART_ITEMS: '/api/shop/cart/items',
+  CART_ITEMS_MASS_DELETE: '/api/shop/cart/items/mass-delete',
+  CART_ITEMS_MOVE_TO_WISHLIST: '/api/shop/cart/items/move-to-wishlist',
   CART_CROSS_SELLS: '/api/shop/cart/cross-sells',
-  REMOVE_CART_ITEMS: '/api/shop/remove-cart-items',
-  MOVE_TO_WISHLISTS: '/api/shop/move-to-wishlists',
-  MERGE_CARTS: '/api/shop/merge-carts',
-  VERIFY_TOKENS: '/api/shop/verify-tokens',
-  CHECKOUT_ADDRESSES: '/api/shop/checkout-addresses',
-  CHECKOUT_SHIPPING_METHODS: '/api/shop/checkout-shipping-methods',
-  PAYMENT_METHODS: '/api/shop/payment-methods',
-  CHECKOUT_PAYMENT_METHODS: '/api/shop/checkout-payment-methods',
-  CHECKOUT_ORDERS: '/api/shop/checkout-orders',
+  CART_MERGE: '/api/shop/cart/merge',
+  CART_ADDRESSES: '/api/shop/cart/addresses',
+  CART_SHIPPING_METHODS: '/api/shop/cart/shipping-methods',
+  CART_PAYMENT_METHODS: '/api/shop/cart/payment-methods',
+  CART_PLACE_ORDER: '/api/shop/cart/place-order',
+  CART_PAYMENTS_INITIATE: '/api/shop/cart/payments/initiate',
+  CART_PAYMENTS_CONFIRM: '/api/shop/cart/payments/confirm',
+  VERIFY_TOKENS: '/api/shop/customer/verify-token',
   CHECKOUT_MESSAGE: (orderId: number | string) => `/api/shop/checkout-messages/${orderId}`,
-  CHECKOUT_PAYMENTS_INITIATE: '/api/shop/checkout-payments/initiate',
-  CHECKOUT_PAYMENTS_CONFIRM: '/api/shop/checkout-payments/confirm',
-  COMPARE_ITEMS: '/api/shop/compare_items',
-  COMPARE_ITEM: (id: number | string) => `/api/shop/compare_items/${id}`,
-  DELETE_ALL_COMPARE_ITEMS: '/api/shop/delete-all-compare-items',
+  COMPARE_ITEMS: '/api/shop/compare-items',
+  COMPARE_ITEM: (id: number | string) => `/api/shop/compare-items/${id}`,
   WISHLISTS: '/api/shop/wishlists',
   WISHLIST: (id: number | string) => `/api/shop/wishlists/${id}`,
-  DELETE_ALL_WISHLISTS: '/api/shop/delete-all-wishlists',
-  MOVE_WISHLIST_TO_CARTS: '/api/shop/move-wishlist-to-carts',
+  MOVE_WISHLIST_TO_CART: (id: number | string) => `/api/shop/wishlists/${id}/move-to-cart`,
 };
 
 export const SHOP_CART_MESSAGES = {
@@ -208,7 +204,7 @@ export async function registerShopCustomer(request: APIRequestContext): Promise<
 }
 
 export async function createGuestCart(request: APIRequestContext): Promise<ShopGuestCart> {
-  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_TOKENS, {
+  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART, {
     method: 'POST',
     data: { createNew: true },
   });
@@ -226,7 +222,7 @@ export async function addProductToCart(
   productId: number,
   quantity = 1
 ): Promise<APIResponse> {
-  return sendRestRequest(request, SHOP_CART_ENDPOINTS.ADD_PRODUCT_IN_CART, {
+  return sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS, {
     method: 'POST',
     data: { productId, quantity },
     headers: bearer(token),
@@ -257,9 +253,8 @@ export async function addCartLine(
 }
 
 export async function readCart(request: APIRequestContext, token: string): Promise<APIResponse> {
-  return sendRestRequest(request, SHOP_CART_ENDPOINTS.READ_CART, {
-    method: 'POST',
-    data: {},
+  return sendRestRequest(request, SHOP_CART_ENDPOINTS.CART, {
+    method: 'GET',
     headers: bearer(token),
   });
 }
@@ -346,7 +341,7 @@ export async function saveCheckoutAddress(
   token: string,
   billing: ShopCheckoutBilling
 ): Promise<void> {
-  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_ADDRESSES, {
+  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ADDRESSES, {
     method: 'POST',
     data: { ...billing },
     headers: bearer(token),
@@ -358,7 +353,7 @@ export async function saveCheckoutAddress(
 }
 
 export async function chooseFirstShippingMethod(request: APIRequestContext, token: string): Promise<string> {
-  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_SHIPPING_METHODS, {
+  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_SHIPPING_METHODS, {
     headers: bearer(token),
   });
   const body = await readJson(response);
@@ -369,7 +364,7 @@ export async function chooseFirstShippingMethod(request: APIRequestContext, toke
 
   test.skip(methods.length === 0, 'no shipping carrier is available for a US address');
 
-  const save = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_SHIPPING_METHODS, {
+  const save = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_SHIPPING_METHODS, {
     method: 'POST',
     data: { shippingMethod: methods[0] },
     headers: bearer(token),
@@ -383,7 +378,7 @@ export async function chooseFirstShippingMethod(request: APIRequestContext, toke
 }
 
 export async function listPaymentMethodCodes(request: APIRequestContext, token: string): Promise<string[]> {
-  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.PAYMENT_METHODS, {
+  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENT_METHODS, {
     headers: bearer(token),
   });
   const body = await readJson(response);
@@ -394,7 +389,7 @@ export async function listPaymentMethodCodes(request: APIRequestContext, token: 
 }
 
 export async function choosePaymentMethod(request: APIRequestContext, token: string, method: string): Promise<void> {
-  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_PAYMENT_METHODS, {
+  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PAYMENT_METHODS, {
     method: 'POST',
     data: { paymentMethod: method },
     headers: bearer(token),
@@ -442,7 +437,7 @@ export async function placeCustomerOrder(
 
   await choosePaymentMethod(request, customer.token, offline!);
 
-  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CHECKOUT_ORDERS, {
+  const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_PLACE_ORDER, {
     method: 'POST',
     data: {},
     headers: bearer(customer.token),

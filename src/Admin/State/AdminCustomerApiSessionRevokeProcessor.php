@@ -31,8 +31,8 @@ class AdminCustomerApiSessionRevokeProcessor implements ProcessorInterface
     {
         $admin = $this->authorizedAdmin('customers.api_sessions.delete', 'bagistoapi::app.admin.customer-api-sessions.errors.no-permission');
 
-        $customerId = (int) ($uriVariables['customerId']
-            ?? request()->route('customerId')
+        $customerId = (int) ($uriVariables['customer_id']
+            ?? request()->route('customer_id')
             ?? $this->authInput($operation, $context)['customer_id']
             ?? 0);
 
@@ -45,6 +45,7 @@ class AdminCustomerApiSessionRevokeProcessor implements ProcessorInterface
         $output = new AdminCustomerApiSessionRevoke;
 
         $output->customer_id = (int) $customer->id;
+        $output->id = (int) $customer->id;
         $output->revoked = $this->authService->revokeAllAsAdmin($admin, $customer, request());
         $output->message = __('bagistoapi::app.admin.auth.sessions.revoked-for-admin', ['count' => $output->revoked]);
 

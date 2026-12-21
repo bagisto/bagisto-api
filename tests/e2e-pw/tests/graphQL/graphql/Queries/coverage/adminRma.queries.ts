@@ -84,9 +84,9 @@ export const DELETE_ADMIN_RMA_STATUS = `
 `;
 
 export const ADMIN_RMA_STATUS_MASS_DELETE = `
-  mutation createAdminRmaStatusMassDelete($indices: Iterable) {
-    createAdminRmaStatusMassDelete(input: { indices: $indices }) {
-      adminRmaStatusMassDelete {
+  mutation massDeleteAdminRmaStatus($indices: Iterable) {
+    massDeleteAdminRmaStatus(input: { indices: $indices }) {
+      adminRmaStatus {
         deleted
         message
       }
@@ -95,9 +95,9 @@ export const ADMIN_RMA_STATUS_MASS_DELETE = `
 `;
 
 export const ADMIN_RMA_STATUS_MASS_UPDATE_STATUS = `
-  mutation createAdminRmaStatusMassUpdateStatus($indices: Iterable, $value: Int) {
-    createAdminRmaStatusMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminRmaStatusMassUpdateStatus {
+  mutation massUpdateStatusAdminRmaStatus($indices: Iterable, $value: Int) {
+    massUpdateStatusAdminRmaStatus(input: { indices: $indices, value: $value }) {
+      adminRmaStatus {
         updated
         message
       }
@@ -191,9 +191,9 @@ export const DELETE_ADMIN_RMA_REASON = `
 `;
 
 export const ADMIN_RMA_REASON_MASS_DELETE = `
-  mutation createAdminRmaReasonMassDelete($indices: Iterable) {
-    createAdminRmaReasonMassDelete(input: { indices: $indices }) {
-      adminRmaReasonMassDelete {
+  mutation massDeleteAdminRmaReason($indices: Iterable) {
+    massDeleteAdminRmaReason(input: { indices: $indices }) {
+      adminRmaReason {
         deleted
         message
       }
@@ -202,9 +202,9 @@ export const ADMIN_RMA_REASON_MASS_DELETE = `
 `;
 
 export const ADMIN_RMA_REASON_MASS_UPDATE_STATUS = `
-  mutation createAdminRmaReasonMassUpdateStatus($indices: Iterable, $value: Int) {
-    createAdminRmaReasonMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminRmaReasonMassUpdateStatus {
+  mutation massUpdateStatusAdminRmaReason($indices: Iterable, $value: Int) {
+    massUpdateStatusAdminRmaReason(input: { indices: $indices, value: $value }) {
+      adminRmaReason {
         updated
         message
       }
@@ -298,9 +298,9 @@ export const DELETE_ADMIN_RMA_RULE = `
 `;
 
 export const ADMIN_RMA_RULE_MASS_DELETE = `
-  mutation createAdminRmaRuleMassDelete($indices: Iterable) {
-    createAdminRmaRuleMassDelete(input: { indices: $indices }) {
-      adminRmaRuleMassDelete {
+  mutation massDeleteAdminRmaRule($indices: Iterable) {
+    massDeleteAdminRmaRule(input: { indices: $indices }) {
+      adminRmaRule {
         deleted
         message
       }
@@ -309,9 +309,9 @@ export const ADMIN_RMA_RULE_MASS_DELETE = `
 `;
 
 export const ADMIN_RMA_RULE_MASS_UPDATE_STATUS = `
-  mutation createAdminRmaRuleMassUpdateStatus($indices: Iterable, $value: Int) {
-    createAdminRmaRuleMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminRmaRuleMassUpdateStatus {
+  mutation massUpdateStatusAdminRmaRule($indices: Iterable, $value: Int) {
+    massUpdateStatusAdminRmaRule(input: { indices: $indices, value: $value }) {
+      adminRmaRule {
         updated
         message
       }
@@ -455,9 +455,9 @@ export const DELETE_ADMIN_RMA_CUSTOM_FIELD = `
 `;
 
 export const ADMIN_RMA_CUSTOM_FIELD_MASS_DELETE = `
-  mutation createAdminRmaCustomFieldMassDelete($indices: Iterable) {
-    createAdminRmaCustomFieldMassDelete(input: { indices: $indices }) {
-      adminRmaCustomFieldMassDelete {
+  mutation massDeleteAdminRmaCustomField($indices: Iterable) {
+    massDeleteAdminRmaCustomField(input: { indices: $indices }) {
+      adminRmaCustomField {
         deleted
         message
       }
@@ -466,9 +466,9 @@ export const ADMIN_RMA_CUSTOM_FIELD_MASS_DELETE = `
 `;
 
 export const ADMIN_RMA_CUSTOM_FIELD_MASS_UPDATE_STATUS = `
-  mutation createAdminRmaCustomFieldMassUpdateStatus($indices: Iterable, $value: Int) {
-    createAdminRmaCustomFieldMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminRmaCustomFieldMassUpdateStatus {
+  mutation massUpdateStatusAdminRmaCustomField($indices: Iterable, $value: Int) {
+    massUpdateStatusAdminRmaCustomField(input: { indices: $indices, value: $value }) {
+      adminRmaCustomField {
         updated
         message
       }

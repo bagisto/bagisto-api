@@ -27,8 +27,8 @@ class ProductAttributeFileProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): Response
     {
-        $productId = (int) ($uriVariables['productId'] ?? 0);
-        $attributeId = (int) ($uriVariables['attributeId'] ?? 0);
+        $productId = (int) ($uriVariables['product_id'] ?? 0);
+        $attributeId = (int) ($uriVariables['attribute_id'] ?? 0);
 
         return Storage::download($this->resolvePath($productId, $attributeId));
     }

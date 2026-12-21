@@ -31,7 +31,7 @@ class AdminInvoiceCreateProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AdminInvoice|AdminInvoiceRestDto
     {
         $admin = $this->guard->resolveAdmin();
-        $order = $this->guard->resolveOrder($uriVariables, $context, 'orderId');
+        $order = $this->guard->resolveOrder($uriVariables, $context, 'order_id');
 
         $this->guard->assertCanInvoice($order, $admin);
 

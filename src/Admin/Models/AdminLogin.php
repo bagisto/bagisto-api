@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminLoginInput;
@@ -25,7 +24,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Authentication'],
-                summary: 'Log in with email and password',
+                summary: 'Log In with Email and Password',
                 description: 'Starts a session and returns a short-lived JWT access token and a refresh token. Send the access token as `Authorization: Bearer <accessToken>` and exchange the refresh token at `/api/admin/auth/refresh` before or after the access token expires. When the admin has two-factor authentication enabled, the response is `202` with `twoFactorRequired: true` and a single-use `challengeToken` valid for 5 minutes by default, and no tokens: send it with the code to `/api/admin/auth/two-factor`. Five failed attempts per email and address lock the login for 60 seconds by default; both are configurable under Configuration → API → Admin Authentication → Login Protection.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -138,15 +137,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminLoginInput::class,
-            output: self::class,
-            processor: AdminLoginProcessor::class,
-            description: 'Log in with email and password and get an access and refresh token, or a challengeToken for createAdminTwoFactorVerify when twoFactorRequired is true. Becomes createAdminLogin; reachable without a token.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminLogin extends AdminAuthTokenResponse
 {

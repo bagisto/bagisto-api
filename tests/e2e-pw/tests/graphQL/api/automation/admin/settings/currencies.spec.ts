@@ -37,9 +37,9 @@ const CURRENCY_DELETE = `
 `;
 
 const CURRENCY_MASS_DELETE = `
-  mutation createAdminSettingsCurrencyMassDelete($indices: Iterable!) {
-    createAdminSettingsCurrencyMassDelete(input: { indices: $indices }) {
-      adminSettingsCurrencyMassDelete { deleted message }
+  mutation massDeleteAdminSettingsCurrency($indices: Iterable!) {
+    massDeleteAdminSettingsCurrency(input: { indices: $indices }) {
+      adminSettingsCurrency { deleted message }
     }
   }
 `;
@@ -187,8 +187,8 @@ test.describe('admin settings currencies graphql api', () => {
 
     const result = dataOf(
       await gql(request, CURRENCY_MASS_DELETE, { indices: [first._id, second._id] }),
-      'createAdminSettingsCurrencyMassDelete',
-    ).adminSettingsCurrencyMassDelete;
+      'massDeleteAdminSettingsCurrency',
+    ).adminSettingsCurrency;
     expect([...result.deleted].sort((a: number, b: number) => a - b)).toEqual([first._id, second._id].sort((a, b) => a - b));
     expect(result.message).toBe(MASS_DELETED);
     created = [];

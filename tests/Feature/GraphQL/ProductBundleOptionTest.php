@@ -61,7 +61,7 @@ class ProductBundleOptionTest extends GraphQLTestCase
 
         $response = $this->graphQL(<<<GQL
             query {
-              productBundleOption(id: "/api/shop/product_bundle_options/{$option->id}") {
+              productBundleOption(id: "/api/shop/product-bundle-options/{$option->id}") {
                 _id
                 type
                 isRequired
@@ -97,7 +97,7 @@ class ProductBundleOptionTest extends GraphQLTestCase
     {
         $response = $this->graphQL(<<<'GQL'
             query {
-              productBundleOption(id: "/api/shop/product_bundle_options/999999999") {
+              productBundleOption(id: "/api/shop/product-bundle-options/999999999") {
                 _id
               }
             }

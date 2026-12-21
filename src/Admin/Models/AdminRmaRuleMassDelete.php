@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminRmaRuleMassDeleteInput;
@@ -18,8 +17,8 @@ use Webkul\BagistoApi\Admin\State\AdminRmaRuleMassDeleteProcessor;
     operations: [
         new Post(uriTemplate: '/rma/rules/mass-delete', input: AdminRmaRuleMassDeleteInput::class, processor: AdminRmaRuleMassDeleteProcessor::class, openapi: new Model\Operation(
             tags: ['Admin Sales: RMA'],
-            summary: 'Mass-delete RMA rules',
-            description: 'Permission: sales.rma.rules.delete.',
+            summary: 'Mass Delete RMA Rules',
+            description: 'Requires the `sales.rma.rules.delete` permission.',
             requestBody: new Model\RequestBody(
                 required: true,
                 content: new \ArrayObject([
@@ -54,9 +53,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaRuleMassDeleteProcessor;
             ],
         )),
     ],
-    graphQlOperations: [
-        new Mutation(name: 'create', input: AdminRmaRuleMassDeleteInput::class, processor: AdminRmaRuleMassDeleteProcessor::class),
-    ],
+    graphQlOperations: [],
 )]
 class AdminRmaRuleMassDelete
 {

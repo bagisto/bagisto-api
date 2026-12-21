@@ -4,28 +4,36 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\GraphQl\Query;
+use ApiPlatform\Metadata\NotExposed;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
 use Symfony\Component\Serializer\Annotation\Groups;
+use Webkul\BagistoApi\Admin\Dto\AdminAccountUpdateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsUserDeleteSelfInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\Resolver\AdminProfileQueryResolver;
+use Webkul\BagistoApi\Admin\State\AdminAccountUpdateProcessor;
 use Webkul\BagistoApi\Admin\State\AdminProfileProvider;
+use Webkul\BagistoApi\Admin\State\AdminSettingsUserDeleteSelfProcessor;
 
 #[ApiResource(
     routePrefix: '/api/admin',
-    shortName: 'AdminProfile',
-    paginationEnabled: false,
+    shortName: 'AdminAccount',
     operations: [
-        new GetCollection(
-            uriTemplate: '/get',
+        new NotExposed(
+            uriTemplate: '/accounts/{id}',
+        ),
+        new Get(
+            uriTemplate: '/account',
+            uriVariables: [],
             provider: AdminProfileProvider::class,
-            paginationEnabled: false,
             normalizationContext: ['skip_null_values' => false],
             openapi: new Operation(
                 tags: ['Admin Authentication'],
-                summary: "Get logged-in admin user's details",
+                summary: 'Get My Account',
                 description: 'Returns the profile of the currently authenticated admin, with the kind of token sent (`session` for a login access token, `api_token` for an API token), its session or API token id, and when it expires (null for an API token without expiry).',
                 responses: [
                     '200' => new Response(
@@ -33,20 +41,18 @@ use Webkul\BagistoApi\Admin\State\AdminProfileProvider;
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
-                                    [
-                                        'id' => '1',
-                                        'name' => 'Example Admin',
-                                        'email' => 'admin@example.com',
-                                        'image' => null,
-                                        'status' => '1',
-                                        'roleId' => 1,
-                                        'roleName' => 'Administrator',
-                                        'tokenKind' => 'session',
-                                        'tokenId' => 12,
-                                        'tokenExpiresAt' => '2026-10-21T10:15:00+05:30',
-                                        'success' => true,
-                                        'message' => null,
-                                    ],
+                                    'id' => '1',
+                                    'name' => 'Example Admin',
+                                    'email' => 'admin@example.com',
+                                    'image' => null,
+                                    'status' => '1',
+                                    'roleId' => 1,
+                                    'roleName' => 'Administrator',
+                                    'tokenKind' => 'session',
+                                    'tokenId' => 12,
+                                    'tokenExpiresAt' => '2026-10-21T10:15:00+05:30',
+                                    'success' => true,
+                                    'message' => null,
                                 ],
                             ],
                         ]),
@@ -57,13 +63,37 @@ use Webkul\BagistoApi\Admin\State\AdminProfileProvider;
     ],
     graphQlOperations: [
         new Query(
-            name: 'read',
             resolver: AdminProfileQueryResolver::class,
             args: [],
-            normalizationContext: ['groups' => ['query']],
             description: "Read the authenticated admin's profile and the kind, id and expiry of the token in the Authorization header.",
         ),
-    ]
+        new Mutation(
+            name: 'update',
+            args: [
+                'currentPassword' => ['type' => 'String', 'description' => 'Current password; required.'],
+                'email' => ['type' => 'String', 'description' => 'Email address; left unchanged when omitted.'],
+                'name' => ['type' => 'String', 'description' => 'Name.'],
+                'password' => ['type' => 'String', 'description' => 'New password (min 6); omit to keep the current one.'],
+                'passwordConfirmation' => ['type' => 'String', 'description' => 'New password again, required with password.'],
+            ],
+            input: AdminAccountUpdateInput::class,
+            output: AdminAccountUpdate::class,
+            read: false,
+            processor: AdminAccountUpdateProcessor::class,
+            description: "Update the signed-in admin's name, email and password; currentPassword is required. Needs a login session access token.",
+        ),
+        new Mutation(
+            name: 'delete',
+            args: [
+                'password' => ['type' => 'String', 'description' => 'The calling admin\'s current password, for confirmation.'],
+            ],
+            input: AdminSettingsUserDeleteSelfInput::class,
+            output: AdminSettingsUserDeleteSelf::class,
+            read: false,
+            processor: AdminSettingsUserDeleteSelfProcessor::class,
+            description: 'Delete your own admin account (password-confirmed).',
+        ),
+    ],
 )]
 class AdminProfile
 {

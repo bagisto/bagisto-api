@@ -39,7 +39,7 @@ class AdminCatalogProductDownloadableFileProcessor implements ProcessorInterface
             throw new AuthorizationException(__('bagistoapi::app.admin.product.downloadable.no-permission'));
         }
 
-        $productId = (int) ($uriVariables['productId'] ?? request()->route('productId') ?? 0);
+        $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
 
         if (! Product::find($productId)) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.product.not-found'));

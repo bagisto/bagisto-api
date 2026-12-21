@@ -14,7 +14,7 @@ class OrderCancelTest extends AdminApiTestCase
      */
     public function test_cancel_requires_authentication(): void
     {
-        $mutation = 'mutation($input: createAdminCancelOrderInput!){ createAdminCancelOrder(input:$input){ adminOrderDetail { id } } }';
+        $mutation = 'mutation($input: cancelAdminOrderInput!){ cancelAdminOrder(input:$input){ adminOrderDetail { id } } }';
         $response = $this->adminGraphQL($mutation, ['input' => ['orderId' => 1]]);
         $errors = $response->json('errors');
         expect($errors)->toBeArray();
@@ -26,7 +26,7 @@ class OrderCancelTest extends AdminApiTestCase
     public function test_cancel_returns_errors_for_unknown_order(): void
     {
         $admin = $this->createAdmin();
-        $mutation = 'mutation($input: createAdminCancelOrderInput!){ createAdminCancelOrder(input:$input){ adminOrderDetail { id } } }';
+        $mutation = 'mutation($input: cancelAdminOrderInput!){ cancelAdminOrder(input:$input){ adminOrderDetail { id } } }';
         $response = $this->adminGraphQL($mutation, ['input' => ['orderId' => 999999999]], $admin);
         expect($response->json('errors'))->toBeArray();
     }
@@ -39,9 +39,9 @@ class OrderCancelTest extends AdminApiTestCase
         $order = $this->bootstrapAdminOrder();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCancelOrderInput!) {
-              createAdminCancelOrder(input: $input) {
-                adminCancelOrder {
+            mutation($input: cancelAdminOrderInput!) {
+              cancelAdminOrder(input: $input) {
+                adminOrder {
                   _id orderId incrementId status statusLabel grandTotal baseGrandTotal totalQtyOrdered success message
                 }
               }
@@ -52,7 +52,7 @@ class OrderCancelTest extends AdminApiTestCase
 
         expect($response->json('errors'))->toBeNull();
 
-        $node = $response->json('data.createAdminCancelOrder.adminCancelOrder');
+        $node = $response->json('data.cancelAdminOrder.adminOrder');
 
         expect($node['_id'])->toBe($order->id);
         expect($node['orderId'])->toBe($order->id);

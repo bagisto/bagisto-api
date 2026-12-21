@@ -19,13 +19,13 @@ class AddToCartBundleProductTest extends GraphQLTestCase
         $payload = $this->createBundleProductPayload();
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart(
+            mutation addItemCart(
               $productId: Int!
               $quantity: Int!
               $bundleOptions: String
               $bundleOptionQty: String
             ) {
-              createAddProductInCart(
+              addItemCart(
                 input: {
                   productId: $productId
                   quantity: $quantity
@@ -33,7 +33,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
                   bundleOptionQty: $bundleOptionQty
                 }
               ) {
-                addProductInCart {
+                cart {
                   id
                   cartToken
                   success
@@ -68,7 +68,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
             $this->fail('GraphQL returned errors while adding bundle product to cart: '.json_encode($json['errors']));
         }
 
-        $data = $response->json('data.createAddProductInCart.addProductInCart');
+        $data = $response->json('data.addItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -87,13 +87,13 @@ class AddToCartBundleProductTest extends GraphQLTestCase
         $payload = $this->createBundleProductPayload();
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart(
+            mutation addItemCart(
               $productId: Int!
               $quantity: Int!
               $bundleOptions: String
               $bundleOptionQty: String
             ) {
-              createAddProductInCart(
+              addItemCart(
                 input: {
                   productId: $productId
                   quantity: $quantity
@@ -101,7 +101,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
                   bundleOptionQty: $bundleOptionQty
                 }
               ) {
-                addProductInCart {
+                cart {
                   id
                   customerId
                   success
@@ -136,7 +136,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
             $this->fail('GraphQL returned errors while adding bundle product to cart as customer: '.json_encode($json['errors']));
         }
 
-        $data = $response->json('data.createAddProductInCart.addProductInCart');
+        $data = $response->json('data.addItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -167,7 +167,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
             $this->fail('GraphQL errors: '.json_encode($json['errors']));
         }
 
-        $data = $response->json('data.createAddProductInCart.addProductInCart');
+        $data = $response->json('data.addItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -258,7 +258,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
             $this->fail('GraphQL errors: '.json_encode($json['errors']));
         }
 
-        $data = $response->json('data.createAddProductInCart.addProductInCart');
+        $data = $response->json('data.addItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -314,7 +314,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
             $this->fail('GraphQL errors: '.json_encode($json['errors']));
         }
 
-        $data = $response->json('data.createAddProductInCart.addProductInCart');
+        $data = $response->json('data.addItemCart.cart');
 
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -354,8 +354,8 @@ class AddToCartBundleProductTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation createCart {
-              createCartToken(input: {}) {
-                cartToken {
+              createCart(input: {}) {
+                cart {
                   cartToken
                   success
                 }
@@ -366,7 +366,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
         $response = $this->graphQL($mutation);
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCartToken.cartToken');
+        $data = $response->json('data.createCart.cart');
 
         $this->assertNotNull($data, 'cartToken response is null');
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -510,13 +510,13 @@ class AddToCartBundleProductTest extends GraphQLTestCase
     private function fullAddToCartMutation(): string
     {
         return <<<'GQL'
-            mutation createAddProductInCart(
+            mutation addItemCart(
               $productId: Int!
               $quantity: Int!
               $bundleOptions: String
               $bundleOptionQty: String
             ) {
-              createAddProductInCart(
+              addItemCart(
                 input: {
                   productId: $productId
                   quantity: $quantity
@@ -524,7 +524,7 @@ class AddToCartBundleProductTest extends GraphQLTestCase
                   bundleOptionQty: $bundleOptionQty
                 }
               ) {
-                addProductInCart {
+                cart {
                   id
                   _id
                   cartToken

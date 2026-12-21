@@ -6,12 +6,17 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Webkul\BagistoApi\Admin\Dto\AdminCancelOrderInput;
 use Webkul\BagistoApi\Admin\Dto\AdminOrderListDto;
+use Webkul\BagistoApi\Admin\Dto\AdminReorderInput;
+use Webkul\BagistoApi\Admin\State\AdminCancelOrderProcessor;
 use Webkul\BagistoApi\Admin\State\AdminOrderExportProvider;
+use Webkul\BagistoApi\Admin\State\AdminReorderProcessor;
 use Webkul\BagistoApi\Admin\State\OrderCollectionProvider;
 
 #[ApiResource(
@@ -26,7 +31,7 @@ use Webkul\BagistoApi\Admin\State\OrderCollectionProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'List orders',
+                summary: 'List Orders',
                 description: 'Paginated, filterable list of all orders across every customer. Returns a slim row per order in a `{ data, meta }` envelope; use the order detail and sub-resources for items / invoices / shipments.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: [
@@ -72,7 +77,7 @@ use Webkul\BagistoApi\Admin\State\OrderCollectionProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of orders in the { data, meta } envelope.',
+                        description: 'Paginated list of orders in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -137,8 +142,8 @@ use Webkul\BagistoApi\Admin\State\OrderCollectionProvider;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Export orders as csv, xls or xlsx',
-                description: 'Downloads the orders datagrid as a csv, xls or xlsx file — the same data the admin Export button produces. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with ?format=csv|xls|xlsx (default csv).',
+                summary: 'Export Orders as CSV, XLS or XLSX',
+                description: 'Downloads the orders grid as a CSV, XLS or XLSX file, with the same data as the admin panel export. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with `?format=csv|xls|xlsx` (default csv).',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [
                         'type' => 'string',
@@ -190,6 +195,28 @@ use Webkul\BagistoApi\Admin\State\OrderCollectionProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
+        ),
+        new Mutation(
+            name: 'cancel',
+            args: [
+                'orderId' => ['type' => 'Int', 'description' => 'Order id to cancel.'],
+            ],
+            input: AdminCancelOrderInput::class,
+            output: AdminCancelOrder::class,
+            read: false,
+            processor: AdminCancelOrderProcessor::class,
+            description: 'Cancel an order and return the updated order summary.',
+        ),
+        new Mutation(
+            name: 'reorder',
+            args: [
+                'orderId' => ['type' => 'String'],
+            ],
+            input: AdminReorderInput::class,
+            output: AdminReorder::class,
+            read: false,
+            processor: AdminReorderProcessor::class,
+            description: "Build a fresh admin draft cart from a previous order's items.",
         ),
     ]
 )]

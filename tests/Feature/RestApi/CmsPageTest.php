@@ -231,7 +231,7 @@ class CmsPageTest extends RestApiTestCase
 
         expect($json['id'])->toMatch('/^\/api\/shop\/pages\/\d+$/');
 
-        expect($json['translation']['id'])->toMatch('/^\/api\/shop\/page_translations\/\d+$/');
+        expect($json['translation']['id'])->toMatch('/^\/api\/shop\/page-translations\/\d+$/');
     }
 
     /**

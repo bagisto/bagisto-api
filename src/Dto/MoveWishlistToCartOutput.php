@@ -17,20 +17,20 @@ class MoveWishlistToCartOutput
      * The success.
      */
     #[Groups(['query', 'mutation'])]
-    #[ApiProperty(description: 'Whether the operation was successful')]
+    #[ApiProperty(description: 'Whether the operation was successful.')]
     public ?bool $success = null;
 
     /**
      * The message.
      */
     #[Groups(['query', 'mutation'])]
-    #[ApiProperty(description: 'Message describing the result')]
+    #[ApiProperty(description: 'Message describing the result.')]
     public ?string $message = null;
 
     /**
      * The wishlist item id.
      */
     #[Groups(['query', 'mutation'])]
-    #[ApiProperty(description: 'ID of the wishlist item that was moved')]
+    #[ApiProperty(description: 'ID of the wishlist item that was moved.')]
     public ?int $wishlistItemId = null;
 }

@@ -22,7 +22,7 @@ class AdminMarketingCatalogRuleCreateInput
     public ?string $description = null;
 
     /**
-     * The starts from.
+     * The date the rule starts.
      */
     #[ApiProperty(description: 'Start date (Y-m-d). Nullable = no lower bound.')]
     #[Groups(['mutation'])]

@@ -35,9 +35,9 @@ const CAMPAIGN_DELETE_MUTATION = `
 `;
 
 const CAMPAIGN_SEND_MUTATION = `
-  mutation createAdminMarketingCampaignSend($input: createAdminMarketingCampaignSendInput!) {
-    createAdminMarketingCampaignSend(input: $input) {
-      adminMarketingCampaignSend { queued message }
+  mutation sendAdminMarketingCampaign($input: sendAdminMarketingCampaignInput!) {
+    sendAdminMarketingCampaign(input: $input) {
+      adminMarketingCampaign { queued message }
     }
   }
 `;
@@ -173,6 +173,6 @@ test.describe('admin marketing campaigns graphql', () => {
 
     const body = await gql(request, CAMPAIGN_SEND_MUTATION, { input: { campaignId: campaign._id } });
     expect(firstError(body)).toBe('Cannot send an inactive campaign. Enable it first.');
-    expect(body.data?.createAdminMarketingCampaignSend ?? null).toBeNull();
+    expect(body.data?.sendAdminMarketingCampaign ?? null).toBeNull();
   });
 });

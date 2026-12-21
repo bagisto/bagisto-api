@@ -15,7 +15,7 @@ export const ADMIN_SALES_COVERAGE = {
   CART_COUPON: (id: number | string) => `/api/admin/carts/${id}/coupon`,
   CART_SHIPPING_METHODS: (id: number | string) => `/api/admin/carts/${id}/shipping-methods`,
   CART_PAYMENT_METHODS: (id: number | string) => `/api/admin/carts/${id}/payment-methods`,
-  PLACE_ORDER: (cartId: number | string) => `/api/admin/orders/place/${cartId}`,
+  PLACE_ORDER: (cartId: number | string) => `/api/admin/carts/${cartId}/place-order`,
   ORDER: (id: number | string) => `/api/admin/orders/${id}`,
   ORDER_INVOICES: (id: number | string) => `/api/admin/orders/${id}/invoices`,
   INVOICE: (id: number | string) => `/api/admin/invoices/${id}`,
@@ -39,9 +39,9 @@ export const ADMIN_SALES_COVERAGE = {
   CART_RULE: (id: number | string) => `/api/admin/marketing/cart-rules/${id}`,
   CONFIGURATION: '/api/admin/configuration',
   SHOP_CUSTOMER_LOGIN: '/api/shop/customer/login',
-  SHOP_ADD_PRODUCT_IN_CART: '/api/shop/add-product-in-cart',
+  SHOP_ADD_PRODUCT_IN_CART: '/api/shop/cart/items',
   SHOP_WISHLISTS: '/api/shop/wishlists',
-  SHOP_COMPARE_ITEMS: '/api/shop/compare_items',
+  SHOP_COMPARE_ITEMS: '/api/shop/compare-items',
   SHOP_EU_WITHDRAWALS: '/api/shop/eu-withdrawals',
 };
 

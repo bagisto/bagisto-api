@@ -53,7 +53,7 @@ class PageTranslationTest extends GraphQLTestCase
 
         $response = $this->graphQL(<<<GQL
             query {
-              pageTranslation(id: "/api/shop/page_translations/{$translation->id}") {
+              pageTranslation(id: "/api/shop/page-translations/{$translation->id}") {
                 _id
                 pageTitle
                 urlKey
@@ -80,7 +80,7 @@ class PageTranslationTest extends GraphQLTestCase
     {
         $response = $this->graphQL(<<<'GQL'
             query {
-              pageTranslation(id: "/api/shop/page_translations/999999999") {
+              pageTranslation(id: "/api/shop/page-translations/999999999") {
                 _id
               }
             }

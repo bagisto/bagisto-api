@@ -17,7 +17,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerReviewDetailDto;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerReviewListDto;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerReviewMassDeleteInput;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerReviewMassUpdateStatusInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerReviewUpdateInput;
+use Webkul\BagistoApi\Admin\State\AdminCustomerReviewMassDeleteProcessor;
+use Webkul\BagistoApi\Admin\State\AdminCustomerReviewMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerReviewProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerReviewProvider;
 use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
@@ -34,8 +38,8 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
             processor: AdminCustomerReviewProcessor::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin Customer Reviews'],
-                summary: 'Update review status',
+                tags: ['Admin Customers: Reviews'],
+                summary: 'Update Review Status',
                 description: 'Only the status field is editable; reviews originate from the storefront.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Review ID', true, schema: ['type' => 'integer']),
@@ -101,9 +105,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
             requirements: ['id' => '\d+'],
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Customer Reviews'],
-                summary: 'Delete a review',
-                description: 'Deletes the product review. An unknown ID is a 404.',
+                tags: ['Admin Customers: Reviews'],
+                summary: 'Delete a Review',
+                description: 'Deletes the product review. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Review ID', true, schema: ['type' => 'integer']),
                 ],
@@ -126,9 +130,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
             output: AdminCustomerReviewDetailDto::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin Customer Reviews'],
-                summary: 'Review detail (with linked product + customer)',
-                description: 'One product review by ID, with its product, the customer who wrote it and its images. An unknown ID is a 404.',
+                tags: ['Admin Customers: Reviews'],
+                summary: 'Get a Product Review',
+                description: 'One product review by ID, with its product, the customer who wrote it and its images. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Review ID', true, schema: ['type' => 'integer']),
                 ],
@@ -173,9 +177,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
             output: AdminCustomerReviewListDto::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Admin Customer Reviews'],
-                summary: 'List customer reviews',
-                description: 'Paginated, filterable, sortable list. Returns { data, meta } envelope.',
+                tags: ['Admin Customers: Reviews'],
+                summary: 'List Customer Reviews',
+                description: 'Paginated, filterable, sortable list. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -196,7 +200,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated reviews in the { data, meta } envelope.',
+                        description: 'Paginated reviews in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -250,7 +254,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin customer reviews listing (cursor pagination).',
+            description: 'Lists the customer reviews with cursor pagination.',
         ),
         new Query(
             provider: AdminCustomerReviewProvider::class,
@@ -260,13 +264,34 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerReviewWriteProvider;
             name: 'update',
             input: AdminCustomerReviewUpdateInput::class,
             processor: AdminCustomerReviewProcessor::class,
-            description: 'Update review status. Becomes updateAdminCustomerReview.',
+            description: 'Update review status.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCustomerReviewUpdateInput::class,
             processor: AdminCustomerReviewProcessor::class,
-            description: 'Delete review. Becomes deleteAdminCustomerReview.',
+            description: 'Delete review.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable'],
+            ],
+            input: AdminCustomerReviewMassDeleteInput::class,
+            output: AdminCustomerReviewMassDelete::class,
+            read: false,
+            processor: AdminCustomerReviewMassDeleteProcessor::class,
+        ),
+        new Mutation(
+            name: 'massUpdateStatus',
+            args: [
+                'indices' => ['type' => 'Iterable'],
+                'value' => ['type' => 'String', 'description' => 'One of `pending`, `approved` or `disapproved`.'],
+            ],
+            input: AdminCustomerReviewMassUpdateStatusInput::class,
+            output: AdminCustomerReviewMassUpdateStatus::class,
+            read: false,
+            processor: AdminCustomerReviewMassUpdateStatusProcessor::class,
         ),
     ],
 )]

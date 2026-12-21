@@ -29,9 +29,9 @@ const MSG = {
 };
 
 const CUSTOMER_LOGIN = `
-  mutation createCustomerLogin($email: String!, $password: String!) {
-    createCustomerLogin(input: { email: $email, password: $password }) {
-      customerLogin {
+  mutation createCustomerSession($email: String!, $password: String!) {
+    createCustomerSession(input: { email: $email, password: $password }) {
+      customerSession {
         token
         accessToken
         refreshToken
@@ -43,9 +43,9 @@ const CUSTOMER_LOGIN = `
 `;
 
 const PROFILE_UPDATE_WITH_RESULT = `
-  mutation updateCustomerProfile($input: createCustomerProfileUpdateInput!) {
-    createCustomerProfileUpdate(input: $input) {
-      customerProfileUpdate {
+  mutation updateCustomerProfile($input: updateCustomerProfileInput!) {
+    updateCustomerProfile(input: $input) {
+      customerProfile {
         success
         message
         firstName
@@ -57,9 +57,9 @@ const PROFILE_UPDATE_WITH_RESULT = `
 `;
 
 const PROFILE_DELETE_WITH_PASSWORD = `
-  mutation deleteCustomerProfile($input: createCustomerProfileDeleteInput!) {
-    createCustomerProfileDelete(input: $input) {
-      customerProfileDelete {
+  mutation deleteCustomerProfile($input: deleteCustomerProfileInput!) {
+    deleteCustomerProfile(input: $input) {
+      customerProfile {
         id
       }
     }
@@ -124,9 +124,9 @@ async function registerCustomer(request: APIRequestContext, firstName = 'Graph',
 async function fixtureHeaders(request: APIRequestContext, customer: E2eCustomerFixture): Promise<Record<string, string>> {
   const body = await gql(request, CUSTOMER_LOGIN, { email: customer.email, password: customer.password });
   expect(body.errors).toBeUndefined();
-  expect(body.data.createCustomerLogin.customerLogin.success).toBe(true);
+  expect(body.data.createCustomerSession.customerSession.success).toBe(true);
 
-  return { Authorization: `Bearer ${body.data.createCustomerLogin.customerLogin.token}` };
+  return { Authorization: `Bearer ${body.data.createCustomerSession.customerSession.token}` };
 }
 
 function nodeIds(connection: any): number[] {
@@ -138,16 +138,16 @@ test.describe('customer graphql api', () => {
     const customer = await registerCustomer(request, 'Profile', 'Reader');
     const body = await gql(request, SHOP_DOCS_QUERIES.getCustomerProfile, {}, customer.headers);
 
-    expectGraphQLSuccess(body, 'data.readCustomerProfile');
-    expect(body.data.readCustomerProfile.email).toBe(customer.email);
-    expect(body.data.readCustomerProfile.firstName).toBe('Profile');
-    expect(body.data.readCustomerProfile.lastName).toBe('Reader');
+    expectGraphQLSuccess(body, 'data.customerProfile');
+    expect(body.data.customerProfile.email).toBe(customer.email);
+    expect(body.data.customerProfile.firstName).toBe('Profile');
+    expect(body.data.customerProfile.lastName).toBe('Reader');
   });
 
   test('should refuse the profile without a customer token', async ({ request }) => {
     const body = await gql(request, SHOP_DOCS_QUERIES.getCustomerProfile);
 
-    expect(body.data?.readCustomerProfile ?? null).toBeNull();
+    expect(body.data?.customerProfile ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([MSG.UNAUTHENTICATED]);
   });
 
@@ -264,7 +264,7 @@ test.describe('customer graphql api', () => {
 
     expect(errorCode(body)).toBe('invalid_credentials');
     expect(graphQLErrorMessages(body)).toEqual([MSG.INVALID_CREDENTIALS]);
-    expect(body.data?.createCustomerLogin ?? null).toBeNull();
+    expect(body.data?.createCustomerSession ?? null).toBeNull();
   });
 
   test('should log a registered customer in and verify the issued token', async ({ request }) => {
@@ -272,7 +272,7 @@ test.describe('customer graphql api', () => {
 
     const loginBody = await gql(request, CUSTOMER_LOGIN, { email: customer.email, password: customer.password });
     expect(loginBody.errors).toBeUndefined();
-    const login = loginBody.data.createCustomerLogin.customerLogin;
+    const login = loginBody.data.createCustomerSession.customerSession;
     expect(login.success).toBe(true);
     expect(login.message).toBe(MSG.LOGIN_SUCCESS);
     expect(login.token).toBe(login.accessToken);
@@ -281,16 +281,16 @@ test.describe('customer graphql api', () => {
 
     const verifyBody = await gql(request, CREATE_VERIFY_TOKEN, {}, { Authorization: `Bearer ${login.token}` });
     expect(verifyBody.errors).toBeUndefined();
-    expect(verifyBody.data.createVerifyToken.verifyToken.isValid).toBe(true);
-    expect(verifyBody.data.createVerifyToken.verifyToken.message).toBe(MSG.TOKEN_VALID);
+    expect(verifyBody.data.verifyCustomerSession.customerSession.isValid).toBe(true);
+    expect(verifyBody.data.verifyCustomerSession.customerSession.message).toBe(MSG.TOKEN_VALID);
   });
 
   test('should report a token verification without a token as unauthenticated', async ({ request }) => {
     const body = await gql(request, CREATE_VERIFY_TOKEN);
 
     expect(body.errors).toBeUndefined();
-    expect(body.data.createVerifyToken.verifyToken.isValid).toBe(false);
-    expect(body.data.createVerifyToken.verifyToken.message).toBe(MSG.UNAUTHENTICATED);
+    expect(body.data.verifyCustomerSession.customerSession.isValid).toBe(false);
+    expect(body.data.verifyCustomerSession.customerSession.message).toBe(MSG.UNAUTHENTICATED);
   });
 
   test('should register a customer with full details', async ({ request }) => {
@@ -324,8 +324,8 @@ test.describe('customer graphql api', () => {
     const body = await gql(request, CREATE_FORGOT_PASSWORD, { email: `bagisto.playwright+${uniqueSuffix()}@example.com` });
 
     expect(body.errors).toBeUndefined();
-    expect(body.data.createForgotPassword.forgotPassword.success).toBe(true);
-    expect(body.data.createForgotPassword.forgotPassword.message).toBe(MSG.RESET_LINK_SENT);
+    expect(body.data.requestResetCustomerPassword.customerPassword.success).toBe(true);
+    expect(body.data.requestResetCustomerPassword.customerPassword.message).toBe(MSG.RESET_LINK_SENT);
   });
 
   test('should update the customer profile and read the change back', async ({ request }) => {
@@ -338,14 +338,14 @@ test.describe('customer graphql api', () => {
       customer.headers
     );
     expect(updateBody.errors, graphQLErrorMessages(updateBody).join(' | ')).toBeUndefined();
-    const updated = updateBody.data.createCustomerProfileUpdate.customerProfileUpdate;
+    const updated = updateBody.data.updateCustomerProfile.customerProfile;
     expect(updated.success).toBe(true);
     expect(updated.message).toBe(MSG.PROFILE_UPDATED);
 
     const profile = await gql(request, SHOP_DOCS_QUERIES.getCustomerProfile, {}, customer.headers);
-    expectGraphQLSuccess(profile, 'data.readCustomerProfile');
-    expect(profile.data.readCustomerProfile.firstName).toBe('Jane');
-    expect(profile.data.readCustomerProfile.lastName).toBe('Doe');
+    expectGraphQLSuccess(profile, 'data.customerProfile');
+    expect(profile.data.customerProfile.firstName).toBe('Jane');
+    expect(profile.data.customerProfile.lastName).toBe('Doe');
   });
 
   test('should log the customer out and revoke the token', async ({ request }) => {
@@ -353,18 +353,18 @@ test.describe('customer graphql api', () => {
 
     const logoutBody = await gql(request, CREATE_LOGOUT, {}, customer.headers);
     expect(logoutBody.errors).toBeUndefined();
-    expect(logoutBody.data.createLogout.logout.success).toBe(true);
-    expect(logoutBody.data.createLogout.logout.message).toBe(MSG.LOGGED_OUT);
+    expect(logoutBody.data.deleteCurrentCustomerSession.customerSession.success).toBe(true);
+    expect(logoutBody.data.deleteCurrentCustomerSession.customerSession.message).toBe(MSG.LOGGED_OUT);
 
     const profile = await gql(request, SHOP_DOCS_QUERIES.getCustomerProfile, {}, customer.headers, 401);
-    expect(profile.data?.readCustomerProfile ?? null).toBeNull();
+    expect(profile.data?.customerProfile ?? null).toBeNull();
     expect(errorCode(profile)).toBe('unauthenticated');
   });
 
   test('should refuse to delete a profile without a customer token', async ({ request }) => {
     const body = await gql(request, CREATE_CUSTOMER_PROFILE_DELETE);
 
-    expect(body.data?.createCustomerProfileDelete ?? null).toBeNull();
+    expect(body.data?.deleteCustomerProfile ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([MSG.TOKEN_REQUIRED]);
   });
 
@@ -372,12 +372,12 @@ test.describe('customer graphql api', () => {
     const customer = await registerCustomer(request);
 
     const body = await gql(request, PROFILE_DELETE_WITH_PASSWORD, { input: { password: 'WrongPassw0rd!' } }, customer.headers);
-    expect(body.data?.createCustomerProfileDelete ?? null).toBeNull();
+    expect(body.data?.deleteCustomerProfile ?? null).toBeNull();
     expect(graphQLErrorMessages(body)).toEqual([MSG.DELETE_PASSWORD_INCORRECT]);
 
     const profile = await gql(request, SHOP_DOCS_QUERIES.getCustomerProfile, {}, customer.headers);
-    expectGraphQLSuccess(profile, 'data.readCustomerProfile');
-    expect(profile.data.readCustomerProfile.email).toBe(customer.email);
+    expectGraphQLSuccess(profile, 'data.customerProfile');
+    expect(profile.data.customerProfile.email).toBe(customer.email);
   });
 });
 
@@ -422,7 +422,7 @@ test.describe('customer profile update current password regression', () => {
 
     const reloginBody = await gql(request, CUSTOMER_LOGIN, { email, password: newPassword });
     expect(
-      reloginBody.data?.createCustomerLogin?.customerLogin?.token,
+      reloginBody.data?.createCustomerSession?.customerSession?.token,
       `re-login with new password failed: ${JSON.stringify(reloginBody)}`
     ).toBeTruthy();
 
@@ -465,10 +465,10 @@ test.describe('customer profile update current password regression', () => {
       { Authorization: `Bearer ${initialToken}` }
     );
 
-    expect(updateBody.data?.createCustomerProfileUpdate ?? null).toBeNull();
+    expect(updateBody.data?.updateCustomerProfile ?? null).toBeNull();
     expect(graphQLErrorMessages(updateBody)).toEqual([MSG.CURRENT_PASSWORD_INCORRECT]);
 
     const reloginBody = await gql(request, CUSTOMER_LOGIN, { email, password: oldPassword });
-    expect(reloginBody.data?.createCustomerLogin?.customerLogin?.token).toBeTruthy();
+    expect(reloginBody.data?.createCustomerSession?.customerSession?.token).toBeTruthy();
   });
 });

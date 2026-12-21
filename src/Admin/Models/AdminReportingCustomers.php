@@ -27,7 +27,7 @@ use Webkul\BagistoApi\Admin\State\AdminReportingCustomersViewProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Reporting: Customers'],
-                summary: 'Reporting — customers',
+                summary: 'Get the Customers Report',
                 description: 'Customer reporting stats. `?type=` picks the stat group.',
                 parameters: [
                     new Model\Parameter('type', 'query', 'Stat group.', false, schema: [
@@ -53,7 +53,7 @@ use Webkul\BagistoApi\Admin\State\AdminReportingCustomersViewProvider;
             normalizationContext: ['skip_null_values' => false],
             openapi: new Model\Operation(
                 tags: ['Admin Reporting: Customers'],
-                summary: 'Reporting — customers (View Details)',
+                summary: 'Get the Customers Report Details',
                 description: 'The detailed table form of a customer stat (the admin "View Details" page). `statistics` is `{ columns, records }`. `?type=` picks the stat group.',
                 parameters: [
                     new Model\Parameter('type', 'query', 'Stat group.', false, schema: [
@@ -83,8 +83,8 @@ use Webkul\BagistoApi\Admin\State\AdminReportingCustomersViewProvider;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Reporting: Customers'],
-                summary: 'Reporting — customers export (csv, xls, xlsx)',
-                description: 'Streams a customer stat as a csv, xls or xlsx download (the admin Export button). REST only; send the Accept header matching the requested format. `?type=` picks the stat group; `?format=` accepts csv, xls or xlsx (default csv).',
+                summary: 'Export the Customers Report',
+                description: 'Streams a customer stat as a CSV, XLS or XLSX download, like the admin panel export. REST only; send the Accept header matching the requested format. `?type=` picks the stat group; `?format=` accepts CSV, XLS or XLSX (default csv).',
                 parameters: [
                     new Model\Parameter('type', 'query', 'Stat group.', false, schema: ['type' => 'string']),
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [

@@ -152,8 +152,8 @@ class VerifyGraphQLStorefrontKey
     }
 
     /**
-     * Determine if the request's GraphQL documents require a storefront key.
-     * A document is public only when every root field of every operation in it is.
+     * Determine whether the GraphQL documents need a storefront key: a document is public only when every
+     * root field is introspection, `__typename`, a configured public operation or marked #[AllowPublic].
      *
      * @param  array<int, string>  $queries
      */

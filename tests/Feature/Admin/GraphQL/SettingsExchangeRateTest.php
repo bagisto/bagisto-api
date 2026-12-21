@@ -302,9 +302,9 @@ class SettingsExchangeRateTest extends AdminApiTestCase
         $id2 = $this->insertExchangeRate($this->insertCurrency(), 2.0);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsExchangeRateMassDeleteInput!) {
-              createAdminSettingsExchangeRateMassDelete(input: $input) {
-                adminSettingsExchangeRateMassDelete { _id }
+            mutation($input: massDeleteAdminSettingsExchangeRateInput!) {
+              massDeleteAdminSettingsExchangeRate(input: $input) {
+                adminSettingsExchangeRate { _id }
               }
             }
         GQL;
@@ -334,9 +334,9 @@ class SettingsExchangeRateTest extends AdminApiTestCase
         });
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsExchangeRateUpdateRatesInput!) {
-              createAdminSettingsExchangeRateUpdateRates(input: $input) {
-                adminSettingsExchangeRateUpdateRates {
+            mutation($input: updateRatesAdminSettingsExchangeRateInput!) {
+              updateRatesAdminSettingsExchangeRate(input: $input) {
+                adminSettingsExchangeRate {
                   success
                 }
               }
@@ -357,9 +357,9 @@ class SettingsExchangeRateTest extends AdminApiTestCase
         $this->fakeExchangeHelper();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsExchangeRateUpdateRatesInput!) {
-              createAdminSettingsExchangeRateUpdateRates(input: $input) {
-                adminSettingsExchangeRateUpdateRates {
+            mutation($input: updateRatesAdminSettingsExchangeRateInput!) {
+              updateRatesAdminSettingsExchangeRate(input: $input) {
+                adminSettingsExchangeRate {
                   success
                 }
               }
@@ -409,8 +409,14 @@ class SettingsExchangeRateTest extends AdminApiTestCase
     {
         $this->app->bind(ExchangeRates::class, fn () => new class($update)
         {
+            /**
+             * Create a new fake exchange helper.
+             */
             public function __construct(private $update) {}
 
+            /**
+             * Run the update callback in place of fetching rates.
+             */
             public function updateRates()
             {
                 if ($this->update) {

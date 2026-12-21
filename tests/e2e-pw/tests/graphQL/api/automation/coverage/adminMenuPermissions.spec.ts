@@ -25,7 +25,7 @@ async function adminQuery(request: APIRequestContext, query: string): Promise<an
 test.describe('admin menu and permissions graphql', () => {
   test('should return the effective permission set of the token admin', async ({ request }) => {
     const data = await adminQuery(request, ADMIN_PERMISSIONS_COVERAGE_QUERY);
-    const payload = data.getAdminPermissions;
+    const payload = data.adminPermissions;
 
     expect(['all', 'custom']).toContain(payload.permissionType);
     expect(Array.isArray(payload.permissions)).toBe(true);
@@ -48,7 +48,7 @@ test.describe('admin menu and permissions graphql', () => {
 
   test('should return the sidebar menu tree linked to api resources', async ({ request }) => {
     const data = await adminQuery(request, ADMIN_MENU_COVERAGE_QUERY);
-    const menu = data.getAdminMenu;
+    const menu = data.adminMenu;
 
     expect(Array.isArray(menu.tree)).toBe(true);
     expect(menu.tree.length).toBeGreaterThan(0);
@@ -72,7 +72,7 @@ test.describe('admin menu and permissions graphql', () => {
     }));
     expect(rest.status()).toBe(200);
 
-    expect(data.getAdminMenu.tree).toEqual((await rest.json())[0].tree);
+    expect(data.adminMenu.tree).toEqual((await rest.json())[0].tree);
   });
 
   test('should refuse the menu without an admin token', async ({ request }) => {

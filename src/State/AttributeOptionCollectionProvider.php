@@ -22,11 +22,11 @@ class AttributeOptionCollectionProvider implements ProviderInterface
     ) {}
 
     /**
-     * Provide.
+     * Provide the options of one attribute, from the path or the GraphQL `attributeId` argument.
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
-        $attributeId = $uriVariables['attribute_id'] ?? $uriVariables['attributeId'] ?? null;
+        $attributeId = $uriVariables['attribute_id'] ?? null;
 
         $args = $context['args'] ?? [];
 

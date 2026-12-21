@@ -11,13 +11,3 @@ export const GET_BOOKING_SLOTS = `
   }
 `;
 
-export const GET_BOOKING_SLOTS_RENTAL_HOURLY = `
-  query getBookingSlotsRentalHourly($id: Int!, $date: String!) {
-    bookingSlots(id: $id, date: $date) {
-      id
-      slotId
-      time
-      slots
-    }
-  }
-`;

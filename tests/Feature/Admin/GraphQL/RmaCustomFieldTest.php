@@ -75,8 +75,8 @@ class RmaCustomFieldTest extends AdminApiTestCase
         $b = $this->createField('gb_'.uniqid());
         $mutation = <<<GQL
             mutation {
-              createAdminRmaCustomFieldMassDelete(input: {indices: [{$a}, {$b}]}) {
-                adminRmaCustomFieldMassDelete { deleted message }
+              massDeleteAdminRmaCustomField(input: {indices: [{$a}, {$b}]}) {
+                adminRmaCustomField { deleted message }
               }
             }
         GQL;
@@ -100,7 +100,7 @@ class RmaCustomFieldTest extends AdminApiTestCase
 
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.createAdminRmaCustomFieldMassUpdateStatus.adminRmaCustomFieldMassUpdateStatus.updated'))->toBe([$a, $b]);
+        expect($response->json('data.massUpdateStatusAdminRmaCustomField.adminRmaCustomField.updated'))->toBe([$a, $b]);
         $this->assertDatabaseHas('rma_custom_fields', [
             'id' => $a,
             'status' => 0,
@@ -182,9 +182,9 @@ class RmaCustomFieldTest extends AdminApiTestCase
     protected function massUpdateCustomFieldStatus(array $input, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation($input: createAdminRmaCustomFieldMassUpdateStatusInput!) {
-              createAdminRmaCustomFieldMassUpdateStatus(input: $input) {
-                adminRmaCustomFieldMassUpdateStatus { updated message }
+            mutation($input: massUpdateStatusAdminRmaCustomFieldInput!) {
+              massUpdateStatusAdminRmaCustomField(input: $input) {
+                adminRmaCustomField { updated message }
               }
             }
         GQL;

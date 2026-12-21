@@ -230,10 +230,10 @@ class SettingsUserTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsUserDeleteSelfInput!) {
-              createAdminSettingsUserDeleteSelf(input: $input) {
-                adminSettingsUserDeleteSelf {
-                  success
+            mutation($input: deleteAdminAccountInput!) {
+              deleteAdminAccount(input: $input) {
+                adminAccount {
+                  id
                 }
               }
             }
@@ -242,6 +242,8 @@ class SettingsUserTest extends AdminApiTestCase
         $response = $this->adminGraphQL($mutation, ['input' => ['password' => $this->adminPassword]], $admin);
         $response->assertOk();
 
+        expect($response->json('errors'))->toBeNull();
+        expect($response->json('data.deleteAdminAccount.adminAccount.id'))->toBe('/api/admin/accounts/'.$admin->id);
         expect(Admin::find($admin->id))->toBeNull();
     }
 
@@ -254,10 +256,10 @@ class SettingsUserTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsUserDeleteSelfInput!) {
-              createAdminSettingsUserDeleteSelf(input: $input) {
-                adminSettingsUserDeleteSelf {
-                  success
+            mutation($input: deleteAdminAccountInput!) {
+              deleteAdminAccount(input: $input) {
+                adminAccount {
+                  id
                 }
               }
             }

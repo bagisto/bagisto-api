@@ -12,7 +12,7 @@ class AdminAppearanceSectionReorderInput
      *
      * @var array<int, int>|null
      */
-    #[ApiProperty(description: 'Section IDs in the order they should be drawn')]
+    #[ApiProperty(description: 'Section IDs in the order they should be drawn.')]
     #[Groups(['mutation'])]
     public ?array $section_ids = null;
 }

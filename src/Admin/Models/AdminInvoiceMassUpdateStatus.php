@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminInvoiceMassUpdateStatusInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceMassUpdateStatusProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Invoices'],
-                summary: 'Mass update invoice status',
+                summary: 'Mass Update Invoice Status',
                 description: 'Bulk-sets the status of a batch of invoices to pending, paid, or overdue. This is a manual status override — it does not capture or reverse a payment.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -68,14 +67,7 @@ use Webkul\BagistoApi\Admin\State\AdminInvoiceMassUpdateStatusProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminInvoiceMassUpdateStatusInput::class,
-            processor: AdminInvoiceMassUpdateStatusProcessor::class,
-            description: 'Mass-update status for a batch of invoices. Becomes createAdminInvoiceMassUpdateStatus.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminInvoiceMassUpdateStatus
 {

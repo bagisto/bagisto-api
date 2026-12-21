@@ -27,8 +27,8 @@ use Webkul\BagistoApi\State\CustomerReturnMessageProvider;
             uriTemplate: '/return-messages',
             provider: CustomerReturnMessageProvider::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'List the conversation messages of a return request',
+                tags: ['Customer Returns'],
+                summary: 'List the Conversation Messages of a Return Request',
                 description: 'Messages on the RMA named by `?return_id=`, newest first. Requires the RMA to belong to the authenticated customer. `attachmentUrl` points at `GET /api/shop/return-messages/{id}/attachment`, which needs the customer token.',
                 parameters: [
                     new Parameter('return_id', 'query', 'Return (RMA) id', true, schema: ['type' => 'integer']),
@@ -72,8 +72,8 @@ use Webkul\BagistoApi\State\CustomerReturnMessageProvider;
             deserialize: false,
             processor: CustomerReturnMessageProcessor::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'Send a message on a return request',
+                tags: ['Customer Returns'],
+                summary: 'Send a Message on a Return Request',
                 description: 'Sends a message on a return. Attach a file in `file`; it is stored on the private disk and downloaded through `attachmentUrl`.',
                 requestBody: new RequestBody(
                     required: true,
@@ -147,12 +147,12 @@ use Webkul\BagistoApi\State\CustomerReturnMessageProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: CustomerReturnMessageProvider::class,
-            description: 'Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer\'s orders, otherwise it is not found. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer\'s orders, otherwise it is not found.',
             paginationType: 'cursor',
             args: [
                 'returnId' => [
                     'type' => 'Int!',
-                    'description' => 'Return (RMA) id',
+                    'description' => 'Return (RMA) id.',
                 ],
             ],
         ),
@@ -197,7 +197,7 @@ class CustomerReturnMessage implements SnakeCaseFieldsResource
     public ?string $attachment_url = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 

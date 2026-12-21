@@ -9,7 +9,7 @@ class GenerateDownloadLinkInput
     /**
      * The downloadable link purchased id.
      */
-    #[ApiProperty(description: 'ID of the purchased downloadable link')]
+    #[ApiProperty(description: 'ID of the purchased downloadable link.')]
     public int $downloadableLinkPurchasedId;
 
     /**

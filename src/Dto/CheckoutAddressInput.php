@@ -8,12 +8,11 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
 
 class CheckoutAddressInput
 {
-    // Billing Address
     /**
      * The billing first name.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing first name')]
+    #[ApiProperty(description: 'Billing first name.')]
     #[SerializedName('billingFirstName')]
     public ?string $billingFirstName = null;
 
@@ -21,7 +20,7 @@ class CheckoutAddressInput
      * The billing last name.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing last name')]
+    #[ApiProperty(description: 'Billing last name.')]
     #[SerializedName('billingLastName')]
     public ?string $billingLastName = null;
 
@@ -29,7 +28,7 @@ class CheckoutAddressInput
      * The billing email.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing email')]
+    #[ApiProperty(description: 'Billing email.')]
     #[SerializedName('billingEmail')]
     public ?string $billingEmail = null;
 
@@ -37,7 +36,7 @@ class CheckoutAddressInput
      * The billing company name.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing company name')]
+    #[ApiProperty(description: 'Billing company name.')]
     #[SerializedName('billingCompanyName')]
     public ?string $billingCompanyName = null;
 
@@ -45,7 +44,7 @@ class CheckoutAddressInput
      * The billing VAT id.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing VAT id, validated against the billing country')]
+    #[ApiProperty(description: 'Billing VAT id, validated against the billing country.')]
     #[SerializedName('billingVatId')]
     public ?string $billingVatId = null;
 
@@ -53,7 +52,7 @@ class CheckoutAddressInput
      * The billing address.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing address')]
+    #[ApiProperty(description: 'Billing address.')]
     #[SerializedName('billingAddress')]
     public ?string $billingAddress = null;
 
@@ -61,7 +60,7 @@ class CheckoutAddressInput
      * The billing country.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing country')]
+    #[ApiProperty(description: 'Billing country.')]
     #[SerializedName('billingCountry')]
     public ?string $billingCountry = null;
 
@@ -69,7 +68,7 @@ class CheckoutAddressInput
      * The billing state.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing state')]
+    #[ApiProperty(description: 'Billing state.')]
     #[SerializedName('billingState')]
     public ?string $billingState = null;
 
@@ -77,7 +76,7 @@ class CheckoutAddressInput
      * The billing city.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing city')]
+    #[ApiProperty(description: 'Billing city.')]
     #[SerializedName('billingCity')]
     public ?string $billingCity = null;
 
@@ -85,7 +84,7 @@ class CheckoutAddressInput
      * The billing postcode.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing postcode')]
+    #[ApiProperty(description: 'Billing postcode.')]
     #[SerializedName('billingPostcode')]
     public ?string $billingPostcode = null;
 
@@ -93,16 +92,15 @@ class CheckoutAddressInput
      * The billing phone number.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Billing phone number')]
+    #[ApiProperty(description: 'Billing phone number.')]
     #[SerializedName('billingPhoneNumber')]
     public ?string $billingPhoneNumber = null;
 
-    // Shipping Address
     /**
      * The shipping first name.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping first name')]
+    #[ApiProperty(description: 'Shipping first name.')]
     #[SerializedName('shippingFirstName')]
     public ?string $shippingFirstName = null;
 
@@ -110,7 +108,7 @@ class CheckoutAddressInput
      * The shipping last name.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping last name')]
+    #[ApiProperty(description: 'Shipping last name.')]
     #[SerializedName('shippingLastName')]
     public ?string $shippingLastName = null;
 
@@ -118,7 +116,7 @@ class CheckoutAddressInput
      * The shipping email.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping email')]
+    #[ApiProperty(description: 'Shipping email.')]
     #[SerializedName('shippingEmail')]
     public ?string $shippingEmail = null;
 
@@ -126,7 +124,7 @@ class CheckoutAddressInput
      * The shipping company name.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping company name')]
+    #[ApiProperty(description: 'Shipping company name.')]
     #[SerializedName('shippingCompanyName')]
     public ?string $shippingCompanyName = null;
 
@@ -134,7 +132,7 @@ class CheckoutAddressInput
      * The shipping address.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping address')]
+    #[ApiProperty(description: 'Shipping address.')]
     #[SerializedName('shippingAddress')]
     public ?string $shippingAddress = null;
 
@@ -142,7 +140,7 @@ class CheckoutAddressInput
      * The shipping country.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping country')]
+    #[ApiProperty(description: 'Shipping country.')]
     #[SerializedName('shippingCountry')]
     public ?string $shippingCountry = null;
 
@@ -150,7 +148,7 @@ class CheckoutAddressInput
      * The shipping state.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping state')]
+    #[ApiProperty(description: 'Shipping state.')]
     #[SerializedName('shippingState')]
     public ?string $shippingState = null;
 
@@ -158,7 +156,7 @@ class CheckoutAddressInput
      * The shipping city.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping city')]
+    #[ApiProperty(description: 'Shipping city.')]
     #[SerializedName('shippingCity')]
     public ?string $shippingCity = null;
 
@@ -166,7 +164,7 @@ class CheckoutAddressInput
      * The shipping postcode.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping postcode')]
+    #[ApiProperty(description: 'Shipping postcode.')]
     #[SerializedName('shippingPostcode')]
     public ?string $shippingPostcode = null;
 
@@ -174,25 +172,23 @@ class CheckoutAddressInput
      * The shipping phone number.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping phone number')]
+    #[ApiProperty(description: 'Shipping phone number.')]
     #[SerializedName('shippingPhoneNumber')]
     public ?string $shippingPhoneNumber = null;
 
-    // Flags
     /**
-     * The use for shipping.
+     * Whether this address is also used for shipping.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Use address for shipping')]
+    #[ApiProperty(description: 'Use address for shipping.')]
     #[SerializedName('useForShipping')]
     public ?bool $useForShipping = null;
 
-    // Additional fields for shipping and payment methods
     /**
      * The shipping method.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Shipping method code')]
+    #[ApiProperty(description: 'Shipping method code.')]
     #[SerializedName('shippingMethod')]
     public ?string $shippingMethod = null;
 
@@ -200,32 +196,31 @@ class CheckoutAddressInput
      * The payment method.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Payment method code')]
+    #[ApiProperty(description: 'Payment method code.')]
     #[SerializedName('paymentMethod')]
     public ?string $paymentMethod = null;
 
-    // Payment callback URLs (for headless frontends)
     /**
-     * The payment success url.
+     * The URL a headless storefront returns to after a successful payment.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Payment success callback URL')]
+    #[ApiProperty(description: 'Payment success callback URL.')]
     #[SerializedName('paymentSuccessUrl')]
     public ?string $paymentSuccessUrl = null;
 
     /**
-     * The payment failure url.
+     * The URL a headless storefront returns to after a failed payment.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Payment failure callback URL')]
+    #[ApiProperty(description: 'Payment failure callback URL.')]
     #[SerializedName('paymentFailureUrl')]
     public ?string $paymentFailureUrl = null;
 
     /**
-     * The payment cancel url.
+     * The URL a headless storefront returns to after a cancelled payment.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Payment cancel callback URL')]
+    #[ApiProperty(description: 'Payment cancel callback URL.')]
     #[SerializedName('paymentCancelUrl')]
     public ?string $paymentCancelUrl = null;
 }

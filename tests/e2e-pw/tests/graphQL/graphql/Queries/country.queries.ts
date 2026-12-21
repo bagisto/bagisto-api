@@ -522,62 +522,6 @@ export const GET_COUNTRIES_WITH_FIRST_LAST = `
 `;
 
 /* ===================================================
- * QUERY 7D: Get Countries with All Pagination Params
- * Returns countries with all available pagination parameters
- * =================================================== */
-export const GET_COUNTRIES_FULL_PAGINATION = `
-  query countries($first: Int, $after: String, $last: Int, $before: String) {
-    countries(first: $first, after: $after, last: $last, before: $before) {
-      edges {
-        node {
-          id
-          _id
-          code
-          name
-        }
-        cursor
-      }
-      pageInfo {
-        endCursor
-        startCursor
-        hasNextPage
-        hasPreviousPage
-      }
-      totalCount
-    }
-  }
-`;
-
-/* ===================================================
- * QUERY 12D: Get Country States with All Pagination
- * Returns states with all pagination parameters
- * =================================================== */
-export const GET_COUNTRY_STATES_FULL_PAGINATION = `
-  query getCountryStates($countryId: Int!, $first: Int, $after: String, $last: Int, $before: String) {
-    countryStates(countryId: $countryId, first: $first, after: $after, last: $last, before: $before) {
-      edges {
-        node {
-          id
-          _id
-          code
-          defaultName
-          countryId
-          countryCode
-        }
-        cursor
-      }
-      pageInfo {
-        endCursor
-        startCursor
-        hasNextPage
-        hasPreviousPage
-      }
-      totalCount
-    }
-  }
-`;
-
-/* ===================================================
  * QUERY 13: Get Country States for Dropdown Form
  * Returns minimal state information for form dropdowns
  * =================================================== */
@@ -689,12 +633,3 @@ export const GET_COUNTRY_STATE_COMPLETE = `
  * NEGATIVE TEST QUERIES
  * =================================================== */
 
-/* Invalid ID format */
-export const GET_COUNTRY_INVALID_FORMAT = `
-  query getSingleCountry($id: ID!) {
-    country(id: $id) {
-      id
-      invalidField
-    }
-  }
-`;

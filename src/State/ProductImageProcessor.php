@@ -19,8 +19,8 @@ class ProductImageProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
-        if (isset($uriVariables['productId'])) {
-            $data->product_id = $uriVariables['productId'];
+        if (isset($uriVariables['product_id'])) {
+            $data->product_id = $uriVariables['product_id'];
         }
 
         $result = $this->persistProcessor->process($data, $operation, $uriVariables, $context);

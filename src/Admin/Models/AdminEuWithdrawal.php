@@ -30,9 +30,9 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
             provider: AdminEuWithdrawalCollectionProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Admin Sales: EU Withdrawal'],
-                summary: 'List EU right-of-withdrawal declarations',
-                description: 'Filters: order_increment_id (LIKE), customer_email (LIKE), status (received|refunded|declined), channel_code, received_at_from/to, confirmation_sent_at_from/to. Sort: id (default desc), received_at, status. Permission: sales.eu_withdrawals.',
+                tags: ['Admin Sales: EU Withdrawals'],
+                summary: 'List EU Right-of-Withdrawal Declarations',
+                description: 'Filters: order_increment_id (LIKE), customer_email (LIKE), status (received|refunded|declined), channel_code, received_at_from/to, confirmation_sent_at_from/to. Sort: id (default desc), received_at, status. Requires the `sales.eu_withdrawals` permission.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The withdrawal declarations.',
@@ -92,9 +92,9 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
             requirements: ['id' => '\d+'],
             provider: AdminEuWithdrawalItemProvider::class,
             openapi: new Model\Operation(
-                tags: ['Admin Sales: EU Withdrawal'],
-                summary: 'Get a withdrawal declaration (evidence + timeline)',
-                description: 'One EU right-of-withdrawal declaration by ID, with the evidence the customer submitted and its timeline. An unknown ID is a 404.',
+                tags: ['Admin Sales: EU Withdrawals'],
+                summary: 'Get a Withdrawal Declaration',
+                description: 'One EU right-of-withdrawal declaration by ID, with the evidence the customer submitted and its timeline. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The withdrawal declaration with its full evidence timeline.',
@@ -143,9 +143,9 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
             provider: AdminEuWithdrawalWriteProvider::class,
             processor: AdminEuWithdrawalProcessor::class,
             openapi: new Model\Operation(
-                tags: ['Admin Sales: EU Withdrawal'],
-                summary: 'Decline a withdrawal (merchant contests entitlement)',
-                description: 'Sets status=declined and clears any prior refund metadata. Permission: sales.eu_withdrawals.decline.',
+                tags: ['Admin Sales: EU Withdrawals'],
+                summary: 'Decline a Withdrawal',
+                description: 'Sets status=declined and clears any prior refund metadata. Requires the `sales.eu_withdrawals.decline` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -197,9 +197,9 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
             provider: AdminEuWithdrawalWriteProvider::class,
             processor: AdminEuWithdrawalProcessor::class,
             openapi: new Model\Operation(
-                tags: ['Admin Sales: EU Withdrawal'],
-                summary: 'Mark a withdrawal refunded (recorded out-of-band)',
-                description: 'Sets status=refunded and clears any prior decline metadata. Permission: sales.eu_withdrawals.mark_refunded.',
+                tags: ['Admin Sales: EU Withdrawals'],
+                summary: 'Mark a Withdrawal as Refunded',
+                description: 'Sets status=refunded and clears any prior decline metadata. Requires the `sales.eu_withdrawals.mark_refunded` permission.',
                 requestBody: new Model\RequestBody(
                     required: false,
                     content: new \ArrayObject([
@@ -251,9 +251,9 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
             provider: AdminEuWithdrawalWriteProvider::class,
             processor: AdminEuWithdrawalProcessor::class,
             openapi: new Model\Operation(
-                tags: ['Admin Sales: EU Withdrawal'],
-                summary: 'Resend the durable-medium confirmation email',
-                description: 'Empty body. Re-sends the confirmation email in the declaration\'s locale. Permission: sales.eu_withdrawals.resend_confirmation.',
+                tags: ['Admin Sales: EU Withdrawals'],
+                summary: 'Resend the Durable-Medium Confirmation Email',
+                description: 'Empty body. Re-sends the confirmation email in the declaration\'s locale. Requires the `sales.eu_withdrawals.resend_confirmation` permission.',
                 responses: [
                     '201' => new Model\Response(
                         description: 'The declaration after the confirmation email was re-sent (confirmationSentAt refreshed).',
@@ -281,7 +281,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
         new QueryCollection(
             provider: AdminEuWithdrawalCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'EU right-of-withdrawal declarations, newest first by default. Filters: `order_increment_id` and `customer_email` (partial match), `status` (received, refunded or declined), `channel_code`, and `received_at_from`/`_to` and `confirmation_sent_at_from`/`_to` dates. Sortable by id, received_at or status. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Needs the `sales.eu_withdrawals` permission.',
+            description: 'EU right-of-withdrawal declarations, newest first by default. Filters: `order_increment_id` and `customer_email` (partial match), `status` (received, refunded or declined), `channel_code`, and `received_at_from`/`_to` and `confirmation_sent_at_from`/`_to` dates. Sortable by id, received_at or status. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page\'s `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.eu_withdrawals` permission.',
             args: [
                 'order_increment_id' => ['type' => 'String'],
                 'customer_email' => ['type' => 'String'],
@@ -299,7 +299,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
         ),
         new Query(
             provider: AdminEuWithdrawalItemProvider::class,
-            description: 'One withdrawal declaration with its evidence and timeline. Needs the `sales.eu_withdrawals.view` permission.',
+            description: 'One withdrawal declaration with its evidence and timeline. Requires the `sales.eu_withdrawals.view` permission.',
         ),
         new Mutation(name: 'decline', input: AdminEuWithdrawalDeclineInput::class, processor: AdminEuWithdrawalProcessor::class),
         new Mutation(name: 'markRefunded', input: AdminEuWithdrawalMarkRefundedInput::class, processor: AdminEuWithdrawalProcessor::class),
@@ -377,12 +377,12 @@ class AdminEuWithdrawal
     public ?string $status = null;
 
     /**
-     * The received at.
+     * When the withdrawal was received.
      */
     public ?string $received_at = null;
 
     /**
-     * The confirmation sent at.
+     * When the confirmation was sent.
      */
     public ?string $confirmation_sent_at = null;
 
@@ -397,7 +397,7 @@ class AdminEuWithdrawal
     public ?string $confirmation_error = null;
 
     /**
-     * The declined at.
+     * When the withdrawal was declined.
      */
     public ?string $declined_at = null;
 
@@ -417,7 +417,7 @@ class AdminEuWithdrawal
     public ?string $declined_by_name = null;
 
     /**
-     * The refunded at.
+     * When the withdrawal was refunded.
      */
     public ?string $refunded_at = null;
 
@@ -442,12 +442,12 @@ class AdminEuWithdrawal
     public ?string $message = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 }

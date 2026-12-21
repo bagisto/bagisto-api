@@ -22,8 +22,8 @@ use Webkul\BagistoApi\State\FeatureStatusProvider;
             provider: FeatureStatusProvider::class,
             paginationEnabled: false,
             openapi: new Operation(
-                tags: ['EU Withdrawal'],
-                summary: 'Check whether EU withdrawal is enabled',
+                tags: ['EU Withdrawals'],
+                summary: 'Check Whether EU Withdrawal Is Enabled',
                 description: 'Returns whether customers can file an EU withdrawal on the current channel.',
                 responses: [
                     '200' => new Response(
@@ -47,7 +47,7 @@ use Webkul\BagistoApi\State\FeatureStatusProvider;
     graphQlOperations: [
         new Query(
             resolver: EuWithdrawalStatusQueryResolver::class,
-            description: 'Whether customers can file an EU withdrawal on the current channel. Takes no arguments and needs no customer login. Needs the X-STOREFRONT-KEY header.',
+            description: 'Whether customers can file an EU withdrawal on the current channel. Takes no arguments and needs no customer login.',
             args: [],
         ),
     ],

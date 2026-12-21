@@ -171,8 +171,8 @@ test.describe('admin rma statuses graphql', () => {
 
     const result = dataOf(
       await gql(request, ADMIN_RMA_STATUS_MASS_UPDATE_STATUS, { indices: [first._id, second._id, 999999999], value: 0 }),
-      'createAdminRmaStatusMassUpdateStatus',
-    ).adminRmaStatusMassUpdateStatus;
+      'massUpdateStatusAdminRmaStatus',
+    ).adminRmaStatus;
     expect(result.updated).toEqual([first._id, second._id]);
     expect(result.message).toBe('Selected items updated.');
 
@@ -196,8 +196,8 @@ test.describe('admin rma statuses graphql', () => {
 
     const result = dataOf(
       await gql(request, ADMIN_RMA_STATUS_MASS_DELETE, { indices: [1, first._id, second._id] }),
-      'createAdminRmaStatusMassDelete',
-    ).adminRmaStatusMassDelete;
+      'massDeleteAdminRmaStatus',
+    ).adminRmaStatus;
     expect(result.deleted).toEqual([first._id, second._id]);
     expect(result.message).toBe('Selected items deleted.');
 

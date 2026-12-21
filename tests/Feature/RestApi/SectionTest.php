@@ -282,7 +282,6 @@ class SectionTest extends RestApiTestCase
     {
         parent::setUp();
 
-        $this->skipUnlessCoreSupports($this->core()->hasAppearanceSections(), 'Appearance sections');
     }
 
     /**

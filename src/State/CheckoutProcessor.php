@@ -8,18 +8,17 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Validator;
-use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\CheckoutAddressInput;
 use Webkul\BagistoApi\Dto\CheckoutAddressOutput;
+use Webkul\BagistoApi\Dto\CheckoutOrderOutput;
+use Webkul\BagistoApi\Dto\CheckoutPaymentMethodOutput;
+use Webkul\BagistoApi\Dto\CheckoutShippingMethodOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
-use Webkul\BagistoApi\Models\CheckoutOrder;
-use Webkul\BagistoApi\Models\CheckoutPaymentMethod;
-use Webkul\BagistoApi\Models\CheckoutShippingMethod;
 use Webkul\BagistoApi\State\Concerns\ResolvesCartToken;
 use Webkul\BagistoApi\State\Concerns\ValidatesCheckoutCart;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
@@ -37,6 +36,16 @@ class CheckoutProcessor implements ProcessorInterface
 {
     use ResolvesCartToken;
     use ValidatesCheckoutCart;
+
+    /**
+     * The checkout step each REST operation runs, keyed by operation name; a GraphQL mutation is named after its step.
+     */
+    private const REST_ACTIONS = [
+        'shop_cart_save_address' => 'saveAddress',
+        'shop_cart_set_shipping_method' => 'setShippingMethod',
+        'shop_cart_set_payment_method' => 'setPaymentMethod',
+        'shop_cart_place_order' => 'placeOrder',
+    ];
 
     /**
      * Create a new instance.
@@ -57,23 +66,7 @@ class CheckoutProcessor implements ProcessorInterface
         array $context = []
     ): mixed {
         $request = Request::instance() ?? ($context['request'] ?? null);
-        $operationName = $this->mapOperation($operation);
-
-        if ($operationName === 'read') {
-            $token = TokenHeaderFacade::getAuthorizationBearerToken($request);
-
-            if (! $token) {
-                throw new AuthenticationException(__('bagistoapi::app.graphql.cart.authentication-required'));
-            }
-
-            $cart = CartTokenFacade::getCartByToken($token);
-
-            if (! $cart) {
-                throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
-            }
-
-            return $this->fetchAddresses($cart);
-        }
+        $action = self::REST_ACTIONS[$operation->getName()] ?? $operation->getName();
 
         if (
             $operation instanceof Post
@@ -101,31 +94,12 @@ class CheckoutProcessor implements ProcessorInterface
             throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
         }
 
-        return match ($operationName) {
+        return match ($action) {
             'saveAddress' => $this->saveAddress($cart, $data),
-            'saveShippingMethod' => $this->saveShippingMethod($cart, $data),
-            'savePaymentMethod' => $this->savePaymentMethod($cart, $data),
-            'createOrder' => $this->createOrder($cart, $data),
-            default => throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.unknown-operation', ['operation' => $operationName])),
-        };
-    }
-
-    /**
-     * Map BagistoApi operation name to internal operation type.
-     */
-    private function mapOperation(Operation $operation): string
-    {
-        $operationName = $operation->getName();
-        $resourceClass = $operation->getClass();
-        $resourceClassName = $resourceClass ? class_basename($resourceClass) : '';
-
-        return match ($resourceClassName) {
-            'CheckoutAddress' => 'saveAddress',
-            'MutationCheckoutAddress' => 'saveAddress',
-            'CheckoutShippingMethod' => 'saveShippingMethod',
-            'CheckoutPaymentMethod' => 'savePaymentMethod',
-            'CheckoutOrder' => 'createOrder',
-            default => $operationName,
+            'setShippingMethod' => $this->saveShippingMethod($cart, $data),
+            'setPaymentMethod' => $this->savePaymentMethod($cart, $data),
+            'placeOrder' => $this->createOrder($cart, $data),
+            default => throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.unknown-operation', ['operation' => $action])),
         };
     }
 
@@ -294,8 +268,8 @@ class CheckoutProcessor implements ProcessorInterface
                 'id' => (string) $cart->id,
                 'success' => true,
                 'message' => __('bagistoapi::app.graphql.checkout.shipping-method-saved'),
-                'cartToken' => $this->resolveCartToken($cart),
-                'shippingMethod' => (string) ($cart->shipping_method ?? ''),
+                'cart_token' => $this->resolveCartToken($cart),
+                'shipping_method' => (string) ($cart->shipping_method ?? ''),
             ]);
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
@@ -337,12 +311,13 @@ class CheckoutProcessor implements ProcessorInterface
             [$paymentGatewayUrl, $paymentData] = $this->resolvePaymentGateway($cart, $paymentMethodConfig, $input);
 
             return $this->paymentMethodOutput([
+                'id' => (string) $cart->id,
                 'success' => true,
                 'message' => __('bagistoapi::app.graphql.checkout.payment-method-saved'),
-                'cartToken' => $this->resolveCartToken($cart),
-                'paymentMethod' => (string) ($cart->payment?->method ?? ''),
-                'paymentGatewayUrl' => $paymentGatewayUrl,
-                'paymentData' => $paymentData,
+                'cart_token' => $this->resolveCartToken($cart),
+                'payment_method' => (string) ($cart->payment?->method ?? ''),
+                'payment_gateway_url' => $paymentGatewayUrl,
+                'payment_data' => $paymentData,
             ]);
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
@@ -430,9 +405,9 @@ class CheckoutProcessor implements ProcessorInterface
             if ($redirectUrl = Payment::getRedirectUrl($cart)) {
                 return $this->orderOutput([
                     'id' => $cart->id,
-                    'cartToken' => $this->resolveCartToken($cart),
+                    'cart_token' => $this->resolveCartToken($cart),
                     'redirect' => true,
-                    'redirectUrl' => $redirectUrl,
+                    'redirect_url' => $redirectUrl,
                     'success' => true,
                     'message' => __('bagistoapi::app.graphql.checkout.order-redirect-required'),
                 ]);
@@ -467,10 +442,10 @@ class CheckoutProcessor implements ProcessorInterface
 
             return $this->orderOutput([
                 'id' => $cart->id,
-                'cartToken' => $this->resolveCartToken($cart),
-                'orderId' => (string) $order->id,
+                'cart_token' => $this->resolveCartToken($cart),
+                'order_id' => (string) $order->id,
                 'redirect' => false,
-                'redirectUrl' => null,
+                'redirect_url' => null,
                 'success' => true,
                 'message' => __('bagistoapi::app.graphql.checkout.order-placed'),
             ]);
@@ -524,16 +499,6 @@ class CheckoutProcessor implements ProcessorInterface
     }
 
     /**
-     * Build CartData from cart model.
-     */
-    private function buildCartData($cart): CartData
-    {
-        $cartData = CartData::fromModel($cart);
-
-        return $cartData;
-    }
-
-    /**
      * Build CheckoutAddressOutput from cart address models.
      */
     private function buildAddressOutput($billingAddress = null, $shippingAddress = null)
@@ -544,96 +509,44 @@ class CheckoutProcessor implements ProcessorInterface
 
         if ($billingAddress) {
             $output->id = $billingAddress->id;
-            $output->cartToken = $this->resolveCartToken($billingAddress->cart);
-            $output->customerId = $billingAddress->cart->customer_id;
+            $output->cart_token = $this->resolveCartToken($billingAddress->cart);
+            $output->customer_id = $billingAddress->cart->customer_id;
 
-            $output->billingFirstName = (string) ($billingAddress->first_name ?? '');
-            $output->billingLastName = (string) ($billingAddress->last_name ?? '');
-            $output->billingEmail = (string) ($billingAddress->email ?? '');
-            $output->billingCompanyName = (string) ($billingAddress->company_name ?? '');
-            $output->billingVatId = $billingAddress->vat_id;
-            $output->billingAddress = (string) ($billingAddress->address ?? '');
-            $output->billingCountry = (string) ($billingAddress->country ?? '');
-            $output->billingState = (string) ($billingAddress->state ?? '');
-            $output->billingCity = (string) ($billingAddress->city ?? '');
-            $output->billingPostcode = (string) ($billingAddress->postcode ?? '');
-            $output->billingPhoneNumber = (string) ($billingAddress->phone ?? '');
+            $output->billing_first_name = (string) ($billingAddress->first_name ?? '');
+            $output->billing_last_name = (string) ($billingAddress->last_name ?? '');
+            $output->billing_email = (string) ($billingAddress->email ?? '');
+            $output->billing_company_name = (string) ($billingAddress->company_name ?? '');
+            $output->billing_vat_id = $billingAddress->vat_id;
+            $output->billing_address = (string) ($billingAddress->address ?? '');
+            $output->billing_country = (string) ($billingAddress->country ?? '');
+            $output->billing_state = (string) ($billingAddress->state ?? '');
+            $output->billing_city = (string) ($billingAddress->city ?? '');
+            $output->billing_postcode = (string) ($billingAddress->postcode ?? '');
+            $output->billing_phone_number = (string) ($billingAddress->phone ?? '');
         }
 
         if ($shippingAddress) {
-            $output->shippingFirstName = (string) ($shippingAddress->first_name ?? '');
-            $output->shippingLastName = (string) ($shippingAddress->last_name ?? '');
-            $output->shippingEmail = (string) ($shippingAddress->email ?? '');
-            $output->shippingCompanyName = (string) ($shippingAddress->company_name ?? '');
-            $output->shippingAddress = (string) ($shippingAddress->address ?? '');
-            $output->shippingCountry = (string) ($shippingAddress->country ?? '');
-            $output->shippingState = (string) ($shippingAddress->state ?? '');
-            $output->shippingCity = (string) ($shippingAddress->city ?? '');
-            $output->shippingPostcode = (string) ($shippingAddress->postcode ?? '');
-            $output->shippingPhoneNumber = (string) ($shippingAddress->phone ?? '');
+            $output->shipping_first_name = (string) ($shippingAddress->first_name ?? '');
+            $output->shipping_last_name = (string) ($shippingAddress->last_name ?? '');
+            $output->shipping_email = (string) ($shippingAddress->email ?? '');
+            $output->shipping_company_name = (string) ($shippingAddress->company_name ?? '');
+            $output->shipping_address = (string) ($shippingAddress->address ?? '');
+            $output->shipping_country = (string) ($shippingAddress->country ?? '');
+            $output->shipping_state = (string) ($shippingAddress->state ?? '');
+            $output->shipping_city = (string) ($shippingAddress->city ?? '');
+            $output->shipping_postcode = (string) ($shippingAddress->postcode ?? '');
+            $output->shipping_phone_number = (string) ($shippingAddress->phone ?? '');
         }
 
         return $output;
     }
 
     /**
-     * Fetch billing and shipping addresses for cart.
-     */
-    private function fetchAddresses($cart)
-    {
-        try {
-            $output = new CheckoutAddressOutput;
-
-            $output->id = $cart->id;
-            $output->cartToken = $this->resolveCartToken($cart);
-            $output->customerId = $cart->customer_id;
-
-            $billingAddress = $cart->billing_address;
-            if ($billingAddress) {
-                $output->billingFirstName = $billingAddress->first_name;
-                $output->billingLastName = $billingAddress->last_name;
-                $output->billingEmail = $billingAddress->email;
-                $output->billingCompanyName = $billingAddress->company_name;
-                $output->billingVatId = $billingAddress->vat_id;
-                $output->billingAddress = $billingAddress->address;
-                $output->billingCountry = $billingAddress->country;
-                $output->billingState = $billingAddress->state;
-                $output->billingCity = $billingAddress->city;
-                $output->billingPostcode = $billingAddress->postcode;
-                $output->billingPhoneNumber = $billingAddress->phone;
-            }
-
-            $shippingAddress = $cart->shipping_address;
-            if ($shippingAddress) {
-                $output->shippingFirstName = $shippingAddress->first_name;
-                $output->shippingLastName = $shippingAddress->last_name;
-                $output->shippingEmail = $shippingAddress->email;
-                $output->shippingCompanyName = $shippingAddress->company_name;
-                $output->shippingAddress = $shippingAddress->address;
-                $output->shippingCountry = $shippingAddress->country;
-                $output->shippingState = $shippingAddress->state;
-                $output->shippingCity = $shippingAddress->city;
-                $output->shippingPostcode = $shippingAddress->postcode;
-                $output->shippingPhoneNumber = $shippingAddress->phone;
-            }
-
-            $output->success = true;
-            $output->message = __('bagistoapi::app.graphql.address.retrieved');
-
-            return $output;
-        } catch (HttpExceptionInterface $exception) {
-            throw $exception;
-        } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
-        }
-    }
-
-    /**
      * Shipping method output.
      */
-    private function shippingMethodOutput(array $data): CheckoutShippingMethod
+    private function shippingMethodOutput(array $data): CheckoutShippingMethodOutput
     {
-        $output = new CheckoutShippingMethod;
+        $output = new CheckoutShippingMethodOutput;
 
         foreach ($data as $property => $value) {
             $output->{$property} = $value;
@@ -645,9 +558,9 @@ class CheckoutProcessor implements ProcessorInterface
     /**
      * Payment method output.
      */
-    private function paymentMethodOutput(array $data): CheckoutPaymentMethod
+    private function paymentMethodOutput(array $data): CheckoutPaymentMethodOutput
     {
-        $output = new CheckoutPaymentMethod;
+        $output = new CheckoutPaymentMethodOutput;
 
         foreach ($data as $property => $value) {
             $output->{$property} = $value;
@@ -659,9 +572,9 @@ class CheckoutProcessor implements ProcessorInterface
     /**
      * Order output.
      */
-    private function orderOutput(array $data): CheckoutOrder
+    private function orderOutput(array $data): CheckoutOrderOutput
     {
-        $output = new CheckoutOrder;
+        $output = new CheckoutOrderOutput;
 
         foreach ($data as $property => $value) {
             $output->{$property} = $value;

@@ -1,12 +1,22 @@
 {
+    "activateAdminAppearanceTheme": {
+        "kind": "mutation",
+        "tag": "Admin Appearance: Themes",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceTheme"
+    },
     "addItemAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "productId": 142,
             "quantity": 1
         }
+    },
+    "adminAccount": {
+        "kind": "query",
+        "tag": "Admin Authentication",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminProfile"
     },
     "adminApiSessions": {
         "kind": "query",
@@ -90,17 +100,17 @@
     },
     "adminCart": {
         "kind": "query",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart"
     },
     "adminCartPaymentMethods": {
         "kind": "query",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCartPaymentMethod"
     },
     "adminCartShippingRates": {
         "kind": "query",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCartShippingRate"
     },
     "adminCatalogProduct": {
@@ -140,13 +150,28 @@
     },
     "adminCmsPage": {
         "kind": "query",
-        "tag": "Admin CMS",
+        "tag": "Admin CMS: Pages",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCmsPage"
     },
     "adminCmsPages": {
         "kind": "query",
-        "tag": "Admin CMS",
+        "tag": "Admin CMS: Pages",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCmsPage"
+    },
+    "adminConfigurationMenu": {
+        "kind": "query",
+        "tag": "Admin Configuration",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfigurationMenu"
+    },
+    "adminConfigurationSlugs": {
+        "kind": "query",
+        "tag": "Admin Configuration",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfigurationSlug"
+    },
+    "adminConfigurationValues": {
+        "kind": "query",
+        "tag": "Admin Configuration",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfigurationValues"
     },
     "adminCustomer": {
         "kind": "query",
@@ -180,22 +205,22 @@
     },
     "adminCustomerGdprRequest": {
         "kind": "query",
-        "tag": "Admin Customer GDPR",
+        "tag": "Admin Customers: GDPR Requests",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGdprRequest"
     },
     "adminCustomerGdprRequests": {
         "kind": "query",
-        "tag": "Admin Customer GDPR",
+        "tag": "Admin Customers: GDPR Requests",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGdprRequest"
     },
     "adminCustomerGroup": {
         "kind": "query",
-        "tag": "Admin Customer Groups",
+        "tag": "Admin Customers: Groups",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGroup"
     },
     "adminCustomerGroups": {
         "kind": "query",
-        "tag": "Admin Customer Groups",
+        "tag": "Admin Customers: Groups",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGroup"
     },
     "adminCustomerNotes": {
@@ -210,12 +235,12 @@
     },
     "adminCustomerReview": {
         "kind": "query",
-        "tag": "Admin Customer Reviews",
+        "tag": "Admin Customers: Reviews",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReview"
     },
     "adminCustomerReviews": {
         "kind": "query",
-        "tag": "Admin Customer Reviews",
+        "tag": "Admin Customers: Reviews",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReview"
     },
     "adminCustomerWishlistItems": {
@@ -230,12 +255,12 @@
     },
     "adminEuWithdrawal": {
         "kind": "query",
-        "tag": "Admin Sales: EU Withdrawal",
+        "tag": "Admin Sales: EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminEuWithdrawal"
     },
     "adminEuWithdrawals": {
         "kind": "query",
-        "tag": "Admin Sales: EU Withdrawal",
+        "tag": "Admin Sales: EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminEuWithdrawal"
     },
     "adminInvoice": {
@@ -353,6 +378,11 @@
         "tag": "Admin Marketing: Search & SEO",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingUrlRewrite"
     },
+    "adminMenu": {
+        "kind": "query",
+        "tag": "Admin Menu",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMenu"
+    },
     "adminOrderComments": {
         "kind": "query",
         "tag": "Admin Sales: Orders",
@@ -368,9 +398,14 @@
         "tag": "Admin Sales: Orders",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminOrder"
     },
+    "adminPermissions": {
+        "kind": "query",
+        "tag": "Admin Menu",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminPermissions"
+    },
     "adminProducts": {
         "kind": "query",
-        "tag": "Admin Products",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminProduct"
     },
     "adminRefund": {
@@ -590,16 +625,119 @@
     },
     "applyCouponAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "code": "WELCOME10"
         }
     },
-    "cancelAdminSettingsDataTransferImportCancel": {
+    "cancelAdminOrder": {
+        "kind": "mutation",
+        "tag": "Admin Sales: Orders",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminOrder"
+    },
+    "cancelAdminSettingsDataTransferImport": {
         "kind": "mutation",
         "tag": "Admin Settings: Data Transfer",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImportCancel"
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImport",
+        "example": {
+            "type": "products",
+            "action": "append",
+            "validation_strategy": "stop-on-errors",
+            "allowed_errors": 0,
+            "field_separator": ",",
+            "process_in_queue": false,
+            "images_directory_path": "",
+            "image_source": "directory"
+        }
+    },
+    "copyAdminCatalogProduct": {
+        "kind": "mutation",
+        "tag": "Admin Catalog: Products",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCatalogProduct",
+        "example": {
+            "sku": "sp-001",
+            "name": "Arctic Beanie",
+            "product_number": "PN-1001",
+            "url_key": "arctic-beanie",
+            "status": 1,
+            "visible_individually": 1,
+            "guest_checkout": 1,
+            "new": 1,
+            "featured": 1,
+            "manage_stock": 1,
+            "tax_category_id": 2,
+            "color": 1,
+            "size": 6,
+            "brand": 10,
+            "price": "99.99",
+            "cost": "40.00",
+            "special_price": "79.99",
+            "special_price_from": "2026-08-01",
+            "special_price_to": "2026-08-31",
+            "GST": "5.00",
+            "short_description": "Warm knit beanie.",
+            "description": "Full HTML description.",
+            "length": "10",
+            "width": "5",
+            "height": "3",
+            "weight": "0.5",
+            "meta_title": "Arctic Beanie",
+            "meta_keywords": "beanie, winter",
+            "meta_description": "Buy the Arctic Beanie.",
+            "categories": [
+                1,
+                8
+            ],
+            "channels": [
+                1
+            ],
+            "up_sells": [
+                2
+            ],
+            "cross_sells": [
+                3
+            ],
+            "related_products": [
+                2
+            ],
+            "customizable_options": {
+                "option_1": {
+                    "en": {
+                        "label": "Engraving text"
+                    },
+                    "type": "text",
+                    "is_required": "1",
+                    "max_characters": "30",
+                    "sort_order": "1",
+                    "price": "5.00"
+                },
+                "option_2": {
+                    "en": {
+                        "label": "Gift wrap"
+                    },
+                    "type": "checkbox",
+                    "is_required": "0",
+                    "sort_order": "2",
+                    "prices": {
+                        "price_1": {
+                            "en": {
+                                "label": "Standard"
+                            },
+                            "price": "3.00",
+                            "sort_order": "1"
+                        },
+                        "price_2": {
+                            "en": {
+                                "label": "Premium"
+                            },
+                            "price": "6.00",
+                            "sort_order": "2"
+                        }
+                    }
+                }
+            }
+        }
     },
     "copyAdminMarketingCartRule": {
         "kind": "mutation",
@@ -643,17 +781,10 @@
             "status": 1
         }
     },
-    "createAdminAccountUpdate": {
+    "createAdminApiSession": {
         "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAccountUpdate",
-        "example": {
-            "name": "Example Admin",
-            "email": "admin@example.com",
-            "password": "new-secret",
-            "password_confirmation": "new-secret",
-            "current_password": "admin123"
-        }
+        "tag": "Admin Settings: API Sessions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsApiSession"
     },
     "createAdminAppearanceSection": {
         "kind": "mutation",
@@ -662,70 +793,6 @@
         "example": {
             "name": "Summer Banner",
             "type": "image_carousel"
-        }
-    },
-    "createAdminAppearanceSectionDiscard": {
-        "kind": "mutation",
-        "tag": "Admin Appearance: Sections",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSectionDiscard",
-        "example": {
-            "channel": 1
-        }
-    },
-    "createAdminAppearanceSectionDraft": {
-        "kind": "mutation",
-        "tag": "Admin Appearance: Sections",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSectionDraft",
-        "example": {
-            "options": {
-                "title": "Summer Sale"
-            }
-        }
-    },
-    "createAdminAppearanceSectionDuplicate": {
-        "kind": "mutation",
-        "tag": "Admin Appearance: Sections",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSectionDuplicate"
-    },
-    "createAdminAppearanceSectionPublish": {
-        "kind": "mutation",
-        "tag": "Admin Appearance: Sections",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSectionPublish",
-        "example": {
-            "channel": 1
-        }
-    },
-    "createAdminAppearanceSectionReorder": {
-        "kind": "mutation",
-        "tag": "Admin Appearance: Sections",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSectionReorder",
-        "example": {
-            "sectionIds": [
-                5,
-                3,
-                2,
-                1,
-                4,
-                6
-            ]
-        }
-    },
-    "createAdminAppearanceSectionStatus": {
-        "kind": "mutation",
-        "tag": "Admin Appearance: Sections",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSectionStatus",
-        "example": {
-            "status": true
-        }
-    },
-    "createAdminAppearanceThemeActivate": {
-        "kind": "mutation",
-        "tag": "Admin Appearance: Themes",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceThemeActivate",
-        "example": {
-            "channelIds": [
-                1
-            ]
         }
     },
     "createAdminAttribute": {
@@ -798,17 +865,6 @@
             ]
         }
     },
-    "createAdminAttributeMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Catalog: Attributes",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAttributeMassDelete",
-        "example": {
-            "indices": [
-                24,
-                31
-            ]
-        }
-    },
     "createAdminAttributeOption": {
         "kind": "mutation",
         "tag": "Admin Catalog: Attributes",
@@ -827,10 +883,14 @@
             }
         }
     },
-    "createAdminCancelOrder": {
+    "createAdminCart": {
         "kind": "mutation",
-        "tag": "Admin Sales: Orders",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCancelOrder"
+        "tag": "Admin Sales: Order Creation",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
+        "example": {
+            "productId": 142,
+            "quantity": 1
+        }
     },
     "createAdminCatalogProduct": {
         "kind": "mutation",
@@ -841,11 +901,6 @@
             "attribute_family_id": 1,
             "type": "simple"
         }
-    },
-    "createAdminCatalogProductCopy": {
-        "kind": "mutation",
-        "tag": "Admin Catalog: Products",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCatalogProductCopy"
     },
     "createAdminCatalogProductCustomerGroupPrice": {
         "kind": "mutation",
@@ -873,29 +928,6 @@
                     "position": 1
                 }
             ]
-        }
-    },
-    "createAdminCatalogProductMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Catalog: Products",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCatalogProductMassDelete",
-        "example": {
-            "indices": [
-                12,
-                18
-            ]
-        }
-    },
-    "createAdminCatalogProductMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Catalog: Products",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCatalogProductMassUpdateStatus",
-        "example": {
-            "indices": [
-                12,
-                18
-            ],
-            "value": 1
         }
     },
     "createAdminCatalogProductVideo": {
@@ -926,32 +958,9 @@
             "meta_title": "Apparel"
         }
     },
-    "createAdminCategoryMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Catalog: Categories",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCategoryMassDelete",
-        "example": {
-            "indices": [
-                12,
-                18
-            ]
-        }
-    },
-    "createAdminCategoryMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Catalog: Categories",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCategoryMassUpdateStatus",
-        "example": {
-            "indices": [
-                12,
-                18
-            ],
-            "value": 1
-        }
-    },
     "createAdminCmsPage": {
         "kind": "mutation",
-        "tag": "Admin CMS",
+        "tag": "Admin CMS: Pages",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCmsPage",
         "example": {
             "url_key": "about-us",
@@ -963,31 +972,6 @@
             "meta_title": "About Us",
             "meta_keywords": "about,us,company",
             "meta_description": "Learn more about our company."
-        }
-    },
-    "createAdminCmsPageMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin CMS",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCmsPageMassDelete",
-        "example": {
-            "indices": [
-                12,
-                18
-            ]
-        }
-    },
-    "createAdminConfigurationUpdate": {
-        "kind": "mutation",
-        "tag": "Admin Configuration",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfigurationUpdate",
-        "example": {
-            "slug": "sales.order_settings",
-            "channel": "default",
-            "locale": "en",
-            "values": {
-                "sales.order_settings.reorder.admin": "1",
-                "sales.order_settings.reorder.shop": "0"
-            }
         }
     },
     "createAdminCustomer": {
@@ -1023,68 +1007,13 @@
             "default_address": true
         }
     },
-    "createAdminCustomerApiSessionRevoke": {
-        "kind": "mutation",
-        "tag": "Admin Customers: API Sessions",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerApiSessionRevoke"
-    },
-    "createAdminCustomerGdprDownloadData": {
-        "kind": "mutation",
-        "tag": "Admin Customer GDPR",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGdprDownloadData"
-    },
-    "createAdminCustomerGdprProcess": {
-        "kind": "mutation",
-        "tag": "Admin Customer GDPR",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGdprProcess",
-        "example": {
-            "message": "Approved and processed per customer request."
-        }
-    },
     "createAdminCustomerGroup": {
         "kind": "mutation",
-        "tag": "Admin Customer Groups",
+        "tag": "Admin Customers: Groups",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGroup",
         "example": {
             "code": "vip_buyers",
             "name": "VIP Buyers"
-        }
-    },
-    "createAdminCustomerGroupMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Customer Groups",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGroupMassDelete",
-        "example": {
-            "indices": [
-                5,
-                6,
-                7
-            ]
-        }
-    },
-    "createAdminCustomerMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Customers",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerMassDelete",
-        "example": {
-            "indices": [
-                14,
-                15,
-                16
-            ]
-        }
-    },
-    "createAdminCustomerMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Customers",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerMassUpdateStatus",
-        "example": {
-            "indices": [
-                14,
-                15,
-                16
-            ],
-            "value": 1
         }
     },
     "createAdminCustomerNote": {
@@ -1094,44 +1023,6 @@
         "example": {
             "note": "Called the customer about delivery.",
             "customer_notified": false
-        }
-    },
-    "createAdminCustomerReviewMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Customer Reviews",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReviewMassDelete",
-        "example": {
-            "indices": [
-                21,
-                22,
-                23
-            ]
-        }
-    },
-    "createAdminCustomerReviewMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Customer Reviews",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReviewMassUpdateStatus",
-        "example": {
-            "indices": [
-                21,
-                22,
-                23
-            ],
-            "value": "approved"
-        }
-    },
-    "createAdminDraftCart": {
-        "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminDraftCart"
-    },
-    "createAdminForgotPassword": {
-        "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminForgotPassword",
-        "example": {
-            "email": "admin@example.com"
         }
     },
     "createAdminInvoice": {
@@ -1152,47 +1043,6 @@
             "can_create_transaction": true
         }
     },
-    "createAdminInvoiceMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Sales: Invoices",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminInvoiceMassUpdateStatus",
-        "example": {
-            "indices": [
-                560,
-                561
-            ],
-            "value": "paid"
-        }
-    },
-    "createAdminInvoiceSendDuplicate": {
-        "kind": "mutation",
-        "tag": "Admin Sales: Invoices",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminInvoiceSendDuplicate",
-        "example": {
-            "email": "customer@example.com"
-        }
-    },
-    "createAdminLogin": {
-        "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminLogin",
-        "example": {
-            "email": "admin@example.com",
-            "password": "admin123",
-            "device_name": "iPhone",
-            "client_type": "mobile"
-        }
-    },
-    "createAdminLogout": {
-        "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminLogout"
-    },
-    "createAdminLogoutAll": {
-        "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminLogoutAll"
-    },
     "createAdminMarketingCampaign": {
         "kind": "mutation",
         "tag": "Admin Marketing: Communications",
@@ -1206,11 +1056,6 @@
             "customer_group_id": 1,
             "status": 1
         }
-    },
-    "createAdminMarketingCampaignSend": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Communications",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCampaignSend"
     },
     "createAdminMarketingCartRule": {
         "kind": "mutation",
@@ -1265,41 +1110,6 @@
             "expired_at": "2027-12-31"
         }
     },
-    "createAdminMarketingCartRuleCouponGenerate": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Promotions",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCartRuleCouponGenerate",
-        "example": {
-            "length": 10,
-            "format": "alphanumeric",
-            "prefix": "SAVE-",
-            "suffix": "-2026",
-            "coupon_qty": 5
-        }
-    },
-    "createAdminMarketingCartRuleCouponMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Promotions",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCartRuleCouponMassDelete",
-        "example": {
-            "indices": [
-                12,
-                13,
-                14
-            ]
-        }
-    },
-    "createAdminMarketingCartRuleMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Promotions",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCartRuleMassDelete",
-        "example": {
-            "indices": [
-                3,
-                5
-            ]
-        }
-    },
     "createAdminMarketingCatalogRule": {
         "kind": "mutation",
         "tag": "Admin Marketing: Promotions",
@@ -1325,17 +1135,6 @@
             ]
         }
     },
-    "createAdminMarketingCatalogRuleMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Promotions",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCatalogRuleMassDelete",
-        "example": {
-            "indices": [
-                12,
-                18
-            ]
-        }
-    },
     "createAdminMarketingEvent": {
         "kind": "mutation",
         "tag": "Admin Marketing: Communications",
@@ -1355,17 +1154,6 @@
             "terms": "shirt,tshirt,tee"
         }
     },
-    "createAdminMarketingSearchSynonymMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Search & SEO",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingSearchSynonymMassDelete",
-        "example": {
-            "indices": [
-                12,
-                18
-            ]
-        }
-    },
     "createAdminMarketingSearchTerm": {
         "kind": "mutation",
         "tag": "Admin Marketing: Search & SEO",
@@ -1375,17 +1163,6 @@
             "redirect_url": "https://example.com/shirts",
             "channel_id": 1,
             "locale": "en"
-        }
-    },
-    "createAdminMarketingSearchTermMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Search & SEO",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingSearchTermMassDelete",
-        "example": {
-            "indices": [
-                12,
-                18
-            ]
         }
     },
     "createAdminMarketingSitemap": {
@@ -1399,11 +1176,6 @@
                 1
             ]
         }
-    },
-    "createAdminMarketingSitemapGenerate": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Search & SEO",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingSitemapGenerate"
     },
     "createAdminMarketingTemplate": {
         "kind": "mutation",
@@ -1427,17 +1199,6 @@
             "locale": "en"
         }
     },
-    "createAdminMarketingUrlRewriteMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Marketing: Search & SEO",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingUrlRewriteMassDelete",
-        "example": {
-            "indices": [
-                12,
-                18
-            ]
-        }
-    },
     "createAdminOrderComment": {
         "kind": "mutation",
         "tag": "Admin Sales: Orders",
@@ -1446,11 +1207,6 @@
             "comment": "Customer called to confirm shipping address.",
             "customerNotified": true
         }
-    },
-    "createAdminPlaceOrder": {
-        "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminPlaceOrder"
     },
     "createAdminRefund": {
         "kind": "mutation",
@@ -1466,22 +1222,6 @@
             "shipping": 0,
             "adjustmentRefund": 0,
             "adjustmentFee": 0
-        }
-    },
-    "createAdminReorder": {
-        "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminReorder"
-    },
-    "createAdminResetPassword": {
-        "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminResetPassword",
-        "example": {
-            "token": "6f1c0e...",
-            "email": "admin@example.com",
-            "password": "new-secret",
-            "password_confirmation": "new-secret"
         }
     },
     "createAdminReturn": {
@@ -1531,29 +1271,6 @@
             ]
         }
     },
-    "createAdminRmaCustomFieldMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaCustomFieldMassDelete",
-        "example": {
-            "indices": [
-                4,
-                6
-            ]
-        }
-    },
-    "createAdminRmaCustomFieldMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaCustomFieldMassUpdateStatus",
-        "example": {
-            "indices": [
-                4,
-                6
-            ],
-            "value": 1
-        }
-    },
     "createAdminRmaReason": {
         "kind": "mutation",
         "tag": "Admin Sales: RMA",
@@ -1568,30 +1285,6 @@
             ]
         }
     },
-    "createAdminRmaReasonMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaReasonMassDelete",
-        "example": {
-            "indices": [
-                2,
-                3,
-                4
-            ]
-        }
-    },
-    "createAdminRmaReasonMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaReasonMassUpdateStatus",
-        "example": {
-            "indices": [
-                2,
-                3
-            ],
-            "value": 1
-        }
-    },
     "createAdminRmaRule": {
         "kind": "mutation",
         "tag": "Admin Sales: RMA",
@@ -1603,29 +1296,6 @@
             "return_period": 30
         }
     },
-    "createAdminRmaRuleMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaRuleMassDelete",
-        "example": {
-            "indices": [
-                3,
-                5
-            ]
-        }
-    },
-    "createAdminRmaRuleMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaRuleMassUpdateStatus",
-        "example": {
-            "indices": [
-                3,
-                5
-            ],
-            "value": 1
-        }
-    },
     "createAdminRmaStatus": {
         "kind": "mutation",
         "tag": "Admin Sales: RMA",
@@ -1634,29 +1304,6 @@
             "title": "Awaiting inspection",
             "status": 1,
             "color": "#FDB022"
-        }
-    },
-    "createAdminRmaStatusMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaStatusMassDelete",
-        "example": {
-            "indices": [
-                9,
-                10
-            ]
-        }
-    },
-    "createAdminRmaStatusMassUpdateStatus": {
-        "kind": "mutation",
-        "tag": "Admin Sales: RMA",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaStatusMassUpdateStatus",
-        "example": {
-            "indices": [
-                9,
-                10
-            ],
-            "value": 1
         }
     },
     "createAdminSettingsChannel": {
@@ -1701,17 +1348,6 @@
             "currency_position": "left"
         }
     },
-    "createAdminSettingsCurrencyMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Settings: Currencies",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsCurrencyMassDelete",
-        "example": {
-            "indices": [
-                2,
-                3
-            ]
-        }
-    },
     "createAdminSettingsDataTransferImport": {
         "kind": "mutation",
         "tag": "Admin Settings: Data Transfer",
@@ -1736,22 +1372,6 @@
             "rate": 1.085
         }
     },
-    "createAdminSettingsExchangeRateMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Settings: Exchange Rates",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsExchangeRateMassDelete",
-        "example": {
-            "indices": [
-                4,
-                7
-            ]
-        }
-    },
-    "createAdminSettingsExchangeRateUpdateRates": {
-        "kind": "mutation",
-        "tag": "Admin Settings: Exchange Rates",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsExchangeRateUpdateRates"
-    },
     "createAdminSettingsInventorySource": {
         "kind": "mutation",
         "tag": "Admin Settings: Inventory Sources",
@@ -1775,17 +1395,6 @@
             "status": 1
         }
     },
-    "createAdminSettingsInventorySourceMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Settings: Inventory Sources",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsInventorySourceMassDelete",
-        "example": {
-            "indices": [
-                2,
-                3
-            ]
-        }
-    },
     "createAdminSettingsLocale": {
         "kind": "mutation",
         "tag": "Admin Settings: Locales",
@@ -1795,17 +1404,6 @@
             "name": "French",
             "direction": "ltr",
             "logo_path": "locales/fr.png"
-        }
-    },
-    "createAdminSettingsLocaleMassDelete": {
-        "kind": "mutation",
-        "tag": "Admin Settings: Locales",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsLocaleMassDelete",
-        "example": {
-            "indices": [
-                5,
-                7
-            ]
         }
     },
     "createAdminSettingsRole": {
@@ -1862,14 +1460,6 @@
             "image": "admins/jane.png"
         }
     },
-    "createAdminSettingsUserDeleteSelf": {
-        "kind": "mutation",
-        "tag": "Admin Settings: Users",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsUserDeleteSelf",
-        "example": {
-            "password": "current-password"
-        }
-    },
     "createAdminShipment": {
         "kind": "mutation",
         "tag": "Admin Sales: Shipments",
@@ -1887,14 +1477,6 @@
             "trackNumber": "1Z999AA1"
         }
     },
-    "createAdminTokenRefresh": {
-        "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminTokenRefresh",
-        "example": {
-            "refresh_token": "77|3f9c0d..."
-        }
-    },
     "createAdminTransaction": {
         "kind": "mutation",
         "tag": "Admin Sales: Transactions",
@@ -1905,22 +1487,18 @@
             "amount": 99.99
         }
     },
-    "createAdminTwoFactorVerify": {
-        "kind": "mutation",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminTwoFactorVerify",
-        "example": {
-            "challenge_token": "41|9b1e7c...",
-            "code": "123456"
-        }
-    },
     "declineAdminEuWithdrawal": {
         "kind": "mutation",
-        "tag": "Admin Sales: EU Withdrawal",
+        "tag": "Admin Sales: EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminEuWithdrawal",
         "example": {
             "declined_reason": "Item was a personalised good, exempt from withdrawal."
         }
+    },
+    "deleteAdminAccount": {
+        "kind": "mutation",
+        "tag": "Admin Authentication",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminProfile"
     },
     "deleteAdminApiToken": {
         "kind": "mutation",
@@ -2162,7 +1740,7 @@
     },
     "deleteAdminCmsPage": {
         "kind": "mutation",
-        "tag": "Admin CMS",
+        "tag": "Admin CMS: Pages",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCmsPage",
         "example": {
             "locale": "en",
@@ -2220,7 +1798,7 @@
     },
     "deleteAdminCustomerGdprRequest": {
         "kind": "mutation",
-        "tag": "Admin Customer GDPR",
+        "tag": "Admin Customers: GDPR Requests",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGdprRequest",
         "example": {
             "status": "processing",
@@ -2229,7 +1807,7 @@
     },
     "deleteAdminCustomerGroup": {
         "kind": "mutation",
-        "tag": "Admin Customer Groups",
+        "tag": "Admin Customers: Groups",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGroup",
         "example": {
             "code": "vip_buyers",
@@ -2238,7 +1816,7 @@
     },
     "deleteAdminCustomerReview": {
         "kind": "mutation",
-        "tag": "Admin Customer Reviews",
+        "tag": "Admin Customers: Reviews",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReview",
         "example": {
             "status": "approved"
@@ -2626,43 +2204,746 @@
             "image": "admins/jane.png"
         }
     },
-    "getAdminMenu": {
-        "kind": "query",
-        "tag": "Admin Menu",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMenu"
+    "deleteAllAdminApiSession": {
+        "kind": "mutation",
+        "tag": "Admin Settings: API Sessions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsApiSession"
     },
-    "getAdminPermissions": {
-        "kind": "query",
-        "tag": "Admin Menu",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminPermissions"
+    "deleteCurrentAdminApiSession": {
+        "kind": "mutation",
+        "tag": "Admin Settings: API Sessions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsApiSession"
     },
-    "indexAdminSettingsDataTransferImportIndex": {
+    "discardSectionsAdminAppearanceTheme": {
+        "kind": "mutation",
+        "tag": "Admin Appearance: Themes",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceTheme"
+    },
+    "downloadGdprDataAdminCustomer": {
+        "kind": "mutation",
+        "tag": "Admin Customers",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomer",
+        "example": {
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "email": "jane@example.com",
+            "date_of_birth": "1990-01-01",
+            "customer_group_id": 2,
+            "status": 1,
+            "send_password": true
+        }
+    },
+    "duplicateAdminAppearanceSection": {
+        "kind": "mutation",
+        "tag": "Admin Appearance: Sections",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSection",
+        "example": {
+            "name": "Summer Banner",
+            "type": "image_carousel"
+        }
+    },
+    "generateAdminMarketingCartRuleCoupon": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Promotions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCartRuleCoupon",
+        "example": {
+            "code": "WELCOME10",
+            "usage_limit": 100,
+            "usage_per_customer": 1,
+            "expired_at": "2027-12-31"
+        }
+    },
+    "generateAdminMarketingSitemap": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Search & SEO",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingSitemap",
+        "example": {
+            "file_name": "sitemap.xml",
+            "path": "/",
+            "channels": [
+                1
+            ]
+        }
+    },
+    "indexAdminSettingsDataTransferImport": {
         "kind": "mutation",
         "tag": "Admin Settings: Data Transfer",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImportIndex"
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImport",
+        "example": {
+            "type": "products",
+            "action": "append",
+            "validation_strategy": "stop-on-errors",
+            "allowed_errors": 0,
+            "field_separator": ",",
+            "process_in_queue": false,
+            "images_directory_path": "",
+            "image_source": "directory"
+        }
     },
-    "linkAdminSettingsDataTransferImportLink": {
+    "linkAdminSettingsDataTransferImport": {
         "kind": "mutation",
         "tag": "Admin Settings: Data Transfer",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImportLink"
-    },
-    "listAdminConfigurationSlug": {
-        "kind": "query",
-        "tag": "Admin Configuration",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfigurationSlug"
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImport",
+        "example": {
+            "type": "products",
+            "action": "append",
+            "validation_strategy": "stop-on-errors",
+            "allowed_errors": 0,
+            "field_separator": ",",
+            "process_in_queue": false,
+            "images_directory_path": "",
+            "image_source": "directory"
+        }
     },
     "markRefundedAdminEuWithdrawal": {
         "kind": "mutation",
-        "tag": "Admin Sales: EU Withdrawal",
+        "tag": "Admin Sales: EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminEuWithdrawal",
         "example": {
             "refund_note": "Refunded via original payment method."
         }
     },
-    "menuAdminConfigurationMenu": {
-        "kind": "query",
-        "tag": "Admin Configuration",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfigurationMenu"
+    "massDeleteAdminAttribute": {
+        "kind": "mutation",
+        "tag": "Admin Catalog: Attributes",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAttribute",
+        "example": {
+            "code": "material",
+            "admin_name": "Material",
+            "type": "select",
+            "swatch_type": "text",
+            "is_required": false,
+            "is_unique": false,
+            "is_filterable": true,
+            "is_configurable": false,
+            "is_visible_on_front": true,
+            "is_comparable": false,
+            "value_per_locale": false,
+            "value_per_channel": false,
+            "enable_wysiwyg": false,
+            "validation": null,
+            "default_value": null,
+            "position": 10,
+            "translations": {
+                "en": {
+                    "name": "Material"
+                },
+                "fr": {
+                    "name": "Matière"
+                }
+            },
+            "options": [
+                {
+                    "admin_name": "Cotton",
+                    "sort_order": 1,
+                    "translations": {
+                        "en": {
+                            "label": "Cotton"
+                        },
+                        "fr": {
+                            "label": "Coton"
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "massDeleteAdminCatalogProduct": {
+        "kind": "mutation",
+        "tag": "Admin Catalog: Products",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCatalogProduct",
+        "example": {
+            "sku": "sp-001",
+            "name": "Arctic Beanie",
+            "product_number": "PN-1001",
+            "url_key": "arctic-beanie",
+            "status": 1,
+            "visible_individually": 1,
+            "guest_checkout": 1,
+            "new": 1,
+            "featured": 1,
+            "manage_stock": 1,
+            "tax_category_id": 2,
+            "color": 1,
+            "size": 6,
+            "brand": 10,
+            "price": "99.99",
+            "cost": "40.00",
+            "special_price": "79.99",
+            "special_price_from": "2026-08-01",
+            "special_price_to": "2026-08-31",
+            "GST": "5.00",
+            "short_description": "Warm knit beanie.",
+            "description": "Full HTML description.",
+            "length": "10",
+            "width": "5",
+            "height": "3",
+            "weight": "0.5",
+            "meta_title": "Arctic Beanie",
+            "meta_keywords": "beanie, winter",
+            "meta_description": "Buy the Arctic Beanie.",
+            "categories": [
+                1,
+                8
+            ],
+            "channels": [
+                1
+            ],
+            "up_sells": [
+                2
+            ],
+            "cross_sells": [
+                3
+            ],
+            "related_products": [
+                2
+            ],
+            "customizable_options": {
+                "option_1": {
+                    "en": {
+                        "label": "Engraving text"
+                    },
+                    "type": "text",
+                    "is_required": "1",
+                    "max_characters": "30",
+                    "sort_order": "1",
+                    "price": "5.00"
+                },
+                "option_2": {
+                    "en": {
+                        "label": "Gift wrap"
+                    },
+                    "type": "checkbox",
+                    "is_required": "0",
+                    "sort_order": "2",
+                    "prices": {
+                        "price_1": {
+                            "en": {
+                                "label": "Standard"
+                            },
+                            "price": "3.00",
+                            "sort_order": "1"
+                        },
+                        "price_2": {
+                            "en": {
+                                "label": "Premium"
+                            },
+                            "price": "6.00",
+                            "sort_order": "2"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "massDeleteAdminCategory": {
+        "kind": "mutation",
+        "tag": "Admin Catalog: Categories",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCategory",
+        "example": {
+            "slug": "apparel",
+            "name": "Apparel",
+            "description": "Men's and women's apparel",
+            "position": 1,
+            "attributes": [
+                11,
+                23
+            ],
+            "parent_id": 1,
+            "display_mode": "products_and_description",
+            "status": 1,
+            "locale": "en",
+            "meta_title": "Apparel"
+        }
+    },
+    "massDeleteAdminCmsPage": {
+        "kind": "mutation",
+        "tag": "Admin CMS: Pages",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCmsPage",
+        "example": {
+            "url_key": "about-us",
+            "page_title": "About Us",
+            "html_content": "<h1>About Us</h1><p>Welcome.</p>",
+            "channels": [
+                1
+            ],
+            "meta_title": "About Us",
+            "meta_keywords": "about,us,company",
+            "meta_description": "Learn more about our company."
+        }
+    },
+    "massDeleteAdminCustomer": {
+        "kind": "mutation",
+        "tag": "Admin Customers",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomer",
+        "example": {
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "email": "jane@example.com",
+            "date_of_birth": "1990-01-01",
+            "customer_group_id": 2,
+            "status": 1,
+            "send_password": true
+        }
+    },
+    "massDeleteAdminCustomerGroup": {
+        "kind": "mutation",
+        "tag": "Admin Customers: Groups",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGroup",
+        "example": {
+            "code": "vip_buyers",
+            "name": "VIP Buyers"
+        }
+    },
+    "massDeleteAdminCustomerReview": {
+        "kind": "mutation",
+        "tag": "Admin Customers: Reviews",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReview",
+        "example": {
+            "status": "approved"
+        }
+    },
+    "massDeleteAdminMarketingCartRule": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Promotions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCartRule",
+        "example": {
+            "name": "10% off summer",
+            "description": "Sitewide 10% off summer collection",
+            "channels": [
+                1
+            ],
+            "customer_groups": [
+                1,
+                2,
+                3
+            ],
+            "coupon_type": 1,
+            "use_auto_generation": 0,
+            "coupon_code": "SUMMER10",
+            "uses_per_coupon": 100,
+            "usage_per_customer": 1,
+            "condition_type": 1,
+            "conditions": [
+                {
+                    "attribute": "cart|base_sub_total",
+                    "operator": ">=",
+                    "value": "100",
+                    "attribute_type": "price"
+                }
+            ],
+            "action_type": "by_percent",
+            "discount_amount": 10,
+            "discount_quantity": 1,
+            "discount_step": "0",
+            "apply_to_shipping": 0,
+            "free_shipping": 0,
+            "end_other_rules": 0,
+            "sort_order": 0,
+            "starts_from": "2026-06-01 00:00:00",
+            "ends_till": "2026-08-31 23:59:59",
+            "status": 1
+        }
+    },
+    "massDeleteAdminMarketingCartRuleCoupon": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Promotions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCartRuleCoupon",
+        "example": {
+            "code": "WELCOME10",
+            "usage_limit": 100,
+            "usage_per_customer": 1,
+            "expired_at": "2027-12-31"
+        }
+    },
+    "massDeleteAdminMarketingCatalogRule": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Promotions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCatalogRule",
+        "example": {
+            "name": "Summer 10% off",
+            "description": "Sitewide 10% off summer collection",
+            "starts_from": "2026-06-01",
+            "ends_till": "2026-08-31",
+            "status": 1,
+            "sort_order": 0,
+            "condition_type": 1,
+            "conditions": [],
+            "end_other_rules": 0,
+            "action_type": "by_percent",
+            "discount_amount": 10,
+            "channels": [
+                1
+            ],
+            "customer_groups": [
+                1,
+                2
+            ]
+        }
+    },
+    "massDeleteAdminMarketingSearchSynonym": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Search & SEO",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingSearchSynonym",
+        "example": {
+            "name": "shirt-group",
+            "terms": "shirt,tshirt,tee"
+        }
+    },
+    "massDeleteAdminMarketingSearchTerm": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Search & SEO",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingSearchTerm",
+        "example": {
+            "term": "red shirt",
+            "redirect_url": "https://example.com/shirts",
+            "channel_id": 1,
+            "locale": "en"
+        }
+    },
+    "massDeleteAdminMarketingUrlRewrite": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Search & SEO",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingUrlRewrite",
+        "example": {
+            "entity_type": "product",
+            "request_path": "old-path",
+            "target_path": "new-path",
+            "redirect_type": "301",
+            "locale": "en"
+        }
+    },
+    "massDeleteAdminRmaCustomField": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaCustomField",
+        "example": {
+            "code": "preferred_resolution",
+            "label": "Preferred resolution",
+            "type": "select",
+            "is_required": 1,
+            "position": 1,
+            "input_validation": null,
+            "status": 1,
+            "options": [
+                {
+                    "name": "Refund",
+                    "value": "refund"
+                },
+                {
+                    "name": "Replacement",
+                    "value": "replacement"
+                }
+            ]
+        }
+    },
+    "massDeleteAdminRmaReason": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaReason",
+        "example": {
+            "title": "Damaged product",
+            "status": 1,
+            "position": 1,
+            "resolution_type": [
+                "return",
+                "cancel_items"
+            ]
+        }
+    },
+    "massDeleteAdminRmaRule": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaRule",
+        "example": {
+            "name": "Apparel 30-day returns",
+            "description": "Return window for all clothing.",
+            "status": 1,
+            "return_period": 30
+        }
+    },
+    "massDeleteAdminRmaStatus": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaStatus",
+        "example": {
+            "title": "Awaiting inspection",
+            "status": 1,
+            "color": "#FDB022"
+        }
+    },
+    "massDeleteAdminSettingsCurrency": {
+        "kind": "mutation",
+        "tag": "Admin Settings: Currencies",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsCurrency",
+        "example": {
+            "code": "EUR",
+            "name": "Euro",
+            "symbol": "€",
+            "decimal": 2,
+            "group_separator": ",",
+            "decimal_separator": ".",
+            "currency_position": "left"
+        }
+    },
+    "massDeleteAdminSettingsExchangeRate": {
+        "kind": "mutation",
+        "tag": "Admin Settings: Exchange Rates",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsExchangeRate",
+        "example": {
+            "target_currency": 2,
+            "rate": 1.085
+        }
+    },
+    "massDeleteAdminSettingsInventorySource": {
+        "kind": "mutation",
+        "tag": "Admin Settings: Inventory Sources",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsInventorySource",
+        "example": {
+            "code": "warehouse-1",
+            "name": "Warehouse 1",
+            "description": "Primary warehouse.",
+            "contact_name": "Jane Doe",
+            "contact_email": "jane@example.com",
+            "contact_number": "1234567890",
+            "contact_fax": null,
+            "country": "US",
+            "state": "CA",
+            "city": "Los Angeles",
+            "street": "123 Main St",
+            "postcode": "90001",
+            "priority": 0,
+            "latitude": 34.05,
+            "longitude": -118.24,
+            "status": 1
+        }
+    },
+    "massDeleteAdminSettingsLocale": {
+        "kind": "mutation",
+        "tag": "Admin Settings: Locales",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsLocale",
+        "example": {
+            "code": "fr",
+            "name": "French",
+            "direction": "ltr",
+            "logo_path": "locales/fr.png"
+        }
+    },
+    "massUpdateStatusAdminCatalogProduct": {
+        "kind": "mutation",
+        "tag": "Admin Catalog: Products",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCatalogProduct",
+        "example": {
+            "sku": "sp-001",
+            "name": "Arctic Beanie",
+            "product_number": "PN-1001",
+            "url_key": "arctic-beanie",
+            "status": 1,
+            "visible_individually": 1,
+            "guest_checkout": 1,
+            "new": 1,
+            "featured": 1,
+            "manage_stock": 1,
+            "tax_category_id": 2,
+            "color": 1,
+            "size": 6,
+            "brand": 10,
+            "price": "99.99",
+            "cost": "40.00",
+            "special_price": "79.99",
+            "special_price_from": "2026-08-01",
+            "special_price_to": "2026-08-31",
+            "GST": "5.00",
+            "short_description": "Warm knit beanie.",
+            "description": "Full HTML description.",
+            "length": "10",
+            "width": "5",
+            "height": "3",
+            "weight": "0.5",
+            "meta_title": "Arctic Beanie",
+            "meta_keywords": "beanie, winter",
+            "meta_description": "Buy the Arctic Beanie.",
+            "categories": [
+                1,
+                8
+            ],
+            "channels": [
+                1
+            ],
+            "up_sells": [
+                2
+            ],
+            "cross_sells": [
+                3
+            ],
+            "related_products": [
+                2
+            ],
+            "customizable_options": {
+                "option_1": {
+                    "en": {
+                        "label": "Engraving text"
+                    },
+                    "type": "text",
+                    "is_required": "1",
+                    "max_characters": "30",
+                    "sort_order": "1",
+                    "price": "5.00"
+                },
+                "option_2": {
+                    "en": {
+                        "label": "Gift wrap"
+                    },
+                    "type": "checkbox",
+                    "is_required": "0",
+                    "sort_order": "2",
+                    "prices": {
+                        "price_1": {
+                            "en": {
+                                "label": "Standard"
+                            },
+                            "price": "3.00",
+                            "sort_order": "1"
+                        },
+                        "price_2": {
+                            "en": {
+                                "label": "Premium"
+                            },
+                            "price": "6.00",
+                            "sort_order": "2"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "massUpdateStatusAdminCategory": {
+        "kind": "mutation",
+        "tag": "Admin Catalog: Categories",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCategory",
+        "example": {
+            "slug": "apparel",
+            "name": "Apparel",
+            "description": "Men's and women's apparel",
+            "position": 1,
+            "attributes": [
+                11,
+                23
+            ],
+            "parent_id": 1,
+            "display_mode": "products_and_description",
+            "status": 1,
+            "locale": "en",
+            "meta_title": "Apparel"
+        }
+    },
+    "massUpdateStatusAdminCustomer": {
+        "kind": "mutation",
+        "tag": "Admin Customers",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomer",
+        "example": {
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "email": "jane@example.com",
+            "date_of_birth": "1990-01-01",
+            "customer_group_id": 2,
+            "status": 1,
+            "send_password": true
+        }
+    },
+    "massUpdateStatusAdminCustomerReview": {
+        "kind": "mutation",
+        "tag": "Admin Customers: Reviews",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReview",
+        "example": {
+            "status": "approved"
+        }
+    },
+    "massUpdateStatusAdminInvoice": {
+        "kind": "mutation",
+        "tag": "Admin Sales: Invoices",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminInvoice",
+        "example": {
+            "items": [
+                {
+                    "orderItemId": 42,
+                    "quantity": 3
+                },
+                {
+                    "orderItemId": 43,
+                    "quantity": 1
+                }
+            ],
+            "can_create_transaction": true
+        }
+    },
+    "massUpdateStatusAdminRmaCustomField": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaCustomField",
+        "example": {
+            "code": "preferred_resolution",
+            "label": "Preferred resolution",
+            "type": "select",
+            "is_required": 1,
+            "position": 1,
+            "input_validation": null,
+            "status": 1,
+            "options": [
+                {
+                    "name": "Refund",
+                    "value": "refund"
+                },
+                {
+                    "name": "Replacement",
+                    "value": "replacement"
+                }
+            ]
+        }
+    },
+    "massUpdateStatusAdminRmaReason": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaReason",
+        "example": {
+            "title": "Damaged product",
+            "status": 1,
+            "position": 1,
+            "resolution_type": [
+                "return",
+                "cancel_items"
+            ]
+        }
+    },
+    "massUpdateStatusAdminRmaRule": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaRule",
+        "example": {
+            "name": "Apparel 30-day returns",
+            "description": "Return window for all clothing.",
+            "status": 1,
+            "return_period": 30
+        }
+    },
+    "massUpdateStatusAdminRmaStatus": {
+        "kind": "mutation",
+        "tag": "Admin Sales: RMA",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminRmaStatus",
+        "example": {
+            "title": "Awaiting inspection",
+            "status": 1,
+            "color": "#FDB022"
+        }
+    },
+    "placeOrderAdminCart": {
+        "kind": "mutation",
+        "tag": "Admin Sales: Order Creation",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
+        "example": {
+            "productId": 142,
+            "quantity": 1
+        }
     },
     "previewAdminRefund": {
         "kind": "mutation",
@@ -2680,14 +2961,28 @@
             "adjustmentFee": 0
         }
     },
-    "readAdminProfile": {
-        "kind": "query",
-        "tag": "Admin Authentication",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminProfile"
+    "processAdminCustomerGdprRequest": {
+        "kind": "mutation",
+        "tag": "Admin Customers: GDPR Requests",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGdprRequest",
+        "example": {
+            "status": "processing",
+            "message": "Reviewing the request."
+        }
+    },
+    "publishSectionsAdminAppearanceTheme": {
+        "kind": "mutation",
+        "tag": "Admin Appearance: Themes",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceTheme"
+    },
+    "refreshAdminApiSession": {
+        "kind": "mutation",
+        "tag": "Admin Settings: API Sessions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsApiSession"
     },
     "removeCouponAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "code": "WELCOME10"
@@ -2695,7 +2990,7 @@
     },
     "removeItemAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "cartItemId": 41
@@ -2715,6 +3010,15 @@
             "package_condition": "opened"
         }
     },
+    "reorderAdminAppearanceSection": {
+        "kind": "mutation",
+        "tag": "Admin Appearance: Sections",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSection",
+        "example": {
+            "name": "Summer Banner",
+            "type": "image_carousel"
+        }
+    },
     "reorderAdminCatalogProductImage": {
         "kind": "mutation",
         "tag": "Admin Catalog: Products",
@@ -2732,12 +3036,41 @@
             ]
         }
     },
+    "reorderAdminOrder": {
+        "kind": "mutation",
+        "tag": "Admin Sales: Orders",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminOrder"
+    },
+    "requestResetAdminPassword": {
+        "kind": "mutation",
+        "tag": "Admin Authentication",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminPassword"
+    },
     "resendConfirmationAdminEuWithdrawal": {
         "kind": "mutation",
-        "tag": "Admin Sales: EU Withdrawal",
+        "tag": "Admin Sales: EU Withdrawals",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminEuWithdrawal",
         "example": {
             "declined_reason": "Item was a personalised good, exempt from withdrawal."
+        }
+    },
+    "resetAdminPassword": {
+        "kind": "mutation",
+        "tag": "Admin Authentication",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminPassword"
+    },
+    "revokeSessionsAdminCustomer": {
+        "kind": "mutation",
+        "tag": "Admin Customers",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomer",
+        "example": {
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "email": "jane@example.com",
+            "date_of_birth": "1990-01-01",
+            "customer_group_id": 2,
+            "status": 1,
+            "send_password": true
         }
     },
     "revokeSessionsAdminSettingsUser": {
@@ -2755,7 +3088,7 @@
     },
     "saveAddressAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "billing": {
@@ -2772,6 +3105,54 @@
                 "phone": "+4930123456",
                 "useForShipping": true
             }
+        }
+    },
+    "saveDraftAdminAppearanceSection": {
+        "kind": "mutation",
+        "tag": "Admin Appearance: Sections",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSection",
+        "example": {
+            "name": "Summer Banner",
+            "type": "image_carousel",
+            "sortOrder": 2,
+            "channelId": 1,
+            "themeCode": "default",
+            "status": true,
+            "options": {
+                "images": []
+            }
+        }
+    },
+    "sendAdminMarketingCampaign": {
+        "kind": "mutation",
+        "tag": "Admin Marketing: Communications",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminMarketingCampaign",
+        "example": {
+            "name": "July Newsletter",
+            "subject": "Big July deals inside!",
+            "marketing_template_id": 1,
+            "marketing_event_id": 1,
+            "channel_id": 1,
+            "customer_group_id": 1,
+            "status": 1
+        }
+    },
+    "sendDuplicateAdminInvoice": {
+        "kind": "mutation",
+        "tag": "Admin Sales: Invoices",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminInvoice",
+        "example": {
+            "items": [
+                {
+                    "orderItemId": 42,
+                    "quantity": 3
+                },
+                {
+                    "orderItemId": 43,
+                    "quantity": 1
+                }
+            ],
+            "can_create_transaction": true
         }
     },
     "setDefaultAdminCustomerAddress": {
@@ -2795,7 +3176,7 @@
     },
     "setPaymentMethodAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "method": "cashondelivery"
@@ -2803,16 +3184,26 @@
     },
     "setShippingMethodAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "shippingMethod": "flatrate_flatrate"
         }
     },
-    "startAdminSettingsDataTransferImportStart": {
+    "startAdminSettingsDataTransferImport": {
         "kind": "mutation",
         "tag": "Admin Settings: Data Transfer",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImportStart"
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImport",
+        "example": {
+            "type": "products",
+            "action": "append",
+            "validation_strategy": "stop-on-errors",
+            "allowed_errors": 0,
+            "field_separator": ",",
+            "process_in_queue": false,
+            "images_directory_path": "",
+            "image_source": "directory"
+        }
     },
     "statsAdminDashboard": {
         "kind": "query",
@@ -2838,6 +3229,11 @@
         "kind": "query",
         "tag": "Admin Reporting: Sales",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminReportingSales"
+    },
+    "updateAdminAccount": {
+        "kind": "mutation",
+        "tag": "Admin Authentication",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminProfile"
     },
     "updateAdminAppearanceSection": {
         "kind": "mutation",
@@ -3068,7 +3464,7 @@
     },
     "updateAdminCmsPage": {
         "kind": "mutation",
-        "tag": "Admin CMS",
+        "tag": "Admin CMS: Pages",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCmsPage",
         "example": {
             "locale": "en",
@@ -3084,6 +3480,11 @@
                 "meta_description": "Updated description."
             }
         }
+    },
+    "updateAdminConfiguration": {
+        "kind": "mutation",
+        "tag": "Admin Configuration",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfiguration"
     },
     "updateAdminCustomer": {
         "kind": "mutation",
@@ -3118,7 +3519,7 @@
     },
     "updateAdminCustomerGdprRequest": {
         "kind": "mutation",
-        "tag": "Admin Customer GDPR",
+        "tag": "Admin Customers: GDPR Requests",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGdprRequest",
         "example": {
             "status": "processing",
@@ -3127,7 +3528,7 @@
     },
     "updateAdminCustomerGroup": {
         "kind": "mutation",
-        "tag": "Admin Customer Groups",
+        "tag": "Admin Customers: Groups",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerGroup",
         "example": {
             "name": "General Customers"
@@ -3135,7 +3536,7 @@
     },
     "updateAdminCustomerReview": {
         "kind": "mutation",
-        "tag": "Admin Customer Reviews",
+        "tag": "Admin Customers: Reviews",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCustomerReview",
         "example": {
             "status": "approved"
@@ -3473,12 +3874,37 @@
     },
     "updateItemsAdminCart": {
         "kind": "mutation",
-        "tag": "Admin: Customer Order creation",
+        "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
             "qty": {
                 "12": 3,
                 "13": 1
+            }
+        }
+    },
+    "updateRatesAdminSettingsExchangeRate": {
+        "kind": "mutation",
+        "tag": "Admin Settings: Exchange Rates",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsExchangeRate",
+        "example": {
+            "target_currency": 2,
+            "rate": 1.085
+        }
+    },
+    "updateStatusAdminAppearanceSection": {
+        "kind": "mutation",
+        "tag": "Admin Appearance: Sections",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminAppearanceSection",
+        "example": {
+            "name": "Summer Banner",
+            "type": "image_carousel",
+            "sortOrder": 2,
+            "channelId": 1,
+            "themeCode": "default",
+            "status": true,
+            "options": {
+                "images": []
             }
         }
     },
@@ -3491,15 +3917,25 @@
             "shipping": 0
         }
     },
-    "validateAdminSettingsDataTransferImportValidate": {
+    "validateAdminSettingsDataTransferImport": {
         "kind": "mutation",
         "tag": "Admin Settings: Data Transfer",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImportValidate"
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsDataTransferImport",
+        "example": {
+            "type": "products",
+            "action": "append",
+            "validation_strategy": "stop-on-errors",
+            "allowed_errors": 0,
+            "field_separator": ",",
+            "process_in_queue": false,
+            "images_directory_path": "",
+            "image_source": "directory"
+        }
     },
-    "valuesAdminConfigurationValues": {
-        "kind": "query",
-        "tag": "Admin Configuration",
-        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminConfigurationValues"
+    "verifyTwoFactorAdminApiSession": {
+        "kind": "mutation",
+        "tag": "Admin Settings: API Sessions",
+        "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminSettingsApiSession"
     },
     "viewStatsAdminReportingCustomers": {
         "kind": "query",

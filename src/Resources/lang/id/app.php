@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Token autentikasi diperlukan',
             'invalid-token' => 'Token autentikasi tidak valid atau telah kedaluwarsa',
             'unauthorized-access' => 'Akses tidak sah ke keranjang',
-            'authenticated-only' => 'Hanya pengguna terautentikasi yang dapat mengambil keranjang mereka',
             'merge-requires-auth' => 'Penggabungan tamu memerlukan autentikasi',
             'unknown-operation' => 'Operasi keranjang tidak dikenal',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Metode pembayaran ini tidak mendukung mata uang toko. Mata uang yang didukung: :currencies.',
             'payment-method-mismatch' => 'Metode pembayaran tidak cocok dengan yang disimpan di keranjang.',
             'payment-initiation-failed' => 'Pembayaran tidak dapat dimulai. Silakan coba lagi atau pilih metode pembayaran lain.',
-            'paypal-smart-button-payment-flow' => 'Pembayaran PayPal Smart Button dimulai dengan checkout-payments/initiate dan dikonfirmasi dengan checkout-payments/confirm, tidak dibuat secara langsung.',
+            'paypal-smart-button-payment-flow' => 'Pembayaran PayPal Smart Button dimulai dengan cart/payments/initiate dan dikonfirmasi dengan cart/payments/confirm, tidak dibuat secara langsung.',
             'payment-reference-not-found' => 'Tidak ada pembayaran yang ditemukan untuk referensi ini.',
             'payment-reference-required' => 'Kirim referensi yang dikembalikan saat pembayaran dimulai.',
             'payment-no-confirmation' => 'Metode pembayaran yang dipilih tidak memerlukan konfirmasi.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'Larik "order" diperlukan dan tidak boleh kosong.',
                 'order-invalid' => 'Setiap entri dalam "order" harus berupa objek dengan id dan position.',
                 'id-not-on-product' => 'Gambar :id bukan milik produk ini.',
-                'graphql-upload-unsupported' => 'Unggahan gambar melalui GraphQL tidak didukung. Gunakan POST /api/admin/catalog/products/{productId}/images dengan multipart/form-data.',
+                'graphql-upload-unsupported' => 'Unggahan gambar melalui GraphQL tidak didukung. Gunakan POST /api/admin/catalog/products/{product_id}/images dengan multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'Anda tidak memiliki izin untuk mengelola video produk.',
                 'upload-failed' => 'Gagal mengunggah video produk.',
                 'delete-failed' => 'Gagal menghapus video produk.',
-                'graphql-upload-unsupported' => 'Unggahan video melalui GraphQL tidak didukung. Gunakan POST /api/admin/catalog/products/{productId}/videos dengan multipart/form-data.',
+                'graphql-upload-unsupported' => 'Unggahan video melalui GraphQL tidak didukung. Gunakan POST /api/admin/catalog/products/{product_id}/videos dengan multipart/form-data.',
             ],
 
             'inventory' => [

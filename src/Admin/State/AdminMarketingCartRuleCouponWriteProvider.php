@@ -21,7 +21,7 @@ class AdminMarketingCartRuleCouponWriteProvider implements ProviderInterface
 
         $placeholder = new AdminMarketingCartRuleCoupon;
         $placeholder->id = isset($uriVariables['id']) ? (int) $uriVariables['id'] : 0;
-        $placeholder->cartRuleId = isset($uriVariables['cartRuleId']) ? (int) $uriVariables['cartRuleId'] : null;
+        $placeholder->cartRuleId = isset($uriVariables['cart_rule_id']) ? (int) $uriVariables['cart_rule_id'] : null;
 
         return $placeholder;
     }

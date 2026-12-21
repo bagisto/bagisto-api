@@ -14,9 +14,9 @@ use Webkul\Product\Models\ProductCustomerGroupPrice as BaseProductCustomerGroupP
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductCustomerGroupPrice',
-    uriTemplate: '/products/{productId}/customer-group-prices',
+    uriTemplate: '/products/{product_id}/customer-group-prices',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'customer_group_prices',
             identifiers: ['id']
@@ -27,12 +27,12 @@ use Webkul\Product\Models\ProductCustomerGroupPrice as BaseProductCustomerGroupP
         new GetCollection(
             provider: ProductCustomerGroupPriceProvider::class,
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List tier (customer-group) prices for a product',
+                tags: ['Products'],
+                summary: 'List the Customer Group Prices of a Product',
                 description: 'Returns the per-customer-group quantity-based discount rows ("buy N for X") for the given product. Read-only — admin endpoints under /api/admin handle creation/edits. A null customerGroupId applies to all groups; valueType is "fixed" or "discount".',
                 responses: [
                     '200' => new Response(
-                        description: 'Tier prices for the product',
+                        description: 'Tier prices for the product.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

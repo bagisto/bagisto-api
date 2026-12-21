@@ -21,7 +21,7 @@ class ForgotPasswordProcessor implements ProcessorInterface
 
         if (
             ! $isRestPost
-            && $operation->getName() !== 'create'
+            && $operation->getName() !== 'requestReset'
         ) {
             throw new InvalidInputException(__('bagistoapi::app.graphql.forgot-password.invalid-operation'));
         }

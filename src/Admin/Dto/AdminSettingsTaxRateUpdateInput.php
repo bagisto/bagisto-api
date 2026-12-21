@@ -36,14 +36,14 @@ class AdminSettingsTaxRateUpdateInput
     public ?string $zip_code = null;
 
     /**
-     * The zip from.
+     * The first zip code of the range.
      */
     #[ApiProperty]
     #[Groups(['mutation'])]
     public ?string $zip_from = null;
 
     /**
-     * The zip to.
+     * The last zip code of the range.
      */
     #[ApiProperty]
     #[Groups(['mutation'])]

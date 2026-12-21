@@ -12,14 +12,14 @@ class AdminRmaCustomFieldMassUpdateStatusInput
      *
      * @var array<int,int>|null
      */
-    #[ApiProperty(description: 'RMA custom field ids')]
+    #[ApiProperty(description: 'RMA custom field ids.')]
     #[Groups(['mutation'])]
     public ?array $indices = null;
 
     /**
      * The value.
      */
-    #[ApiProperty(description: 'New status: 0 or 1')]
+    #[ApiProperty(description: 'New status: 0 or 1.')]
     #[Groups(['mutation'])]
     public ?int $value = null;
 

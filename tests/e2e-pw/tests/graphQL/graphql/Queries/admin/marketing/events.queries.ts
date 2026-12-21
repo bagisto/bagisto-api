@@ -1,13 +1,5 @@
 // Admin Marketing — Events GraphQL operations.
 
-export const ADMIN_EVENTS_QUERY = `
-  query adminMarketingEvents($first: Int, $name: String) {
-    adminMarketingEvents(first: $first, name: $name) {
-      edges { node { id _id name date } }
-    }
-  }
-`;
-
 export const ADMIN_EVENT_QUERY = `
   query adminMarketingEvent($id: ID!) {
     adminMarketingEvent(id: $id) {
@@ -32,10 +24,3 @@ export const ADMIN_EVENT_UPDATE_MUTATION = `
   }
 `;
 
-export const ADMIN_EVENT_DELETE_MUTATION = `
-  mutation deleteAdminMarketingEvent($input: deleteAdminMarketingEventInput!) {
-    deleteAdminMarketingEvent(input: $input) {
-      adminMarketingEvent { id }
-    }
-  }
-`;

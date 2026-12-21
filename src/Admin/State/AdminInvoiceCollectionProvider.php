@@ -261,8 +261,8 @@ class AdminInvoiceCollectionProvider extends AbstractAdminCollectionProvider
     }
 
     /**
-     * GraphQL listing row → Eloquent AdminInvoice. Order-context columns are
-     * pre-filled (so the model's accessors don't re-query per row) and the.
+     * Map a GraphQL listing row to an AdminInvoice, pre-filling the order context so its accessors do not
+     * re-query per row and leaving the detail-only items and addresses empty.
      */
     protected function mapRowToEloquent(object $row): AdminInvoice
     {
@@ -314,8 +314,8 @@ class AdminInvoiceCollectionProvider extends AbstractAdminCollectionProvider
     }
 
     /**
-     * Format a price in the given currency code, falling back to the base-currency
-     * format (and then the raw numeric string) when the code can't be resolved to a.
+     * Format a price in the given currency, falling back to the base currency and then the raw number
+     * when the code has no Currency row, such as an order whose snapshot currency was later deleted.
      */
     protected function safeFormatPrice(float $amount, ?string $currencyCode): string
     {

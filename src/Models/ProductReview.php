@@ -34,11 +34,11 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
             uriTemplate: '/reviews',
             provider: ProductReviewProvider::class,
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List product reviews',
-                description: 'Returns product reviews. Defaults to `approved` reviews only; pass `status` to override. Supports filtering by `product_id`, `status`, and `rating`, with `page` + `per_page` (alias `limit`, max 50) pagination. Mirrors the GraphQL `productReviews` query.',
+                tags: ['Products'],
+                summary: 'List Product Reviews',
+                description: 'Returns product reviews. Defaults to `approved` reviews only; pass `status` to override. Supports filtering by `product_id`, `status`, and `rating`, with `page` + `per_page` (alias `limit`, max 50) pagination. It is the REST form of the GraphQL `productReviews` query.',
                 parameters: [
-                    new Parameter(name: 'product_id', in: 'query', description: 'Filter by product ID', required: false, schema: [
+                    new Parameter(name: 'product_id', in: 'query', description: 'Filter by product ID.', required: false, schema: [
                         'type' => 'integer',
                         'example' => 1,
                     ]),
@@ -47,13 +47,13 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                         'enum' => ['approved', 'pending'],
                         'example' => 'approved',
                     ]),
-                    new Parameter(name: 'rating', in: 'query', description: 'Filter by star rating (1-5)', required: false, schema: [
+                    new Parameter(name: 'rating', in: 'query', description: 'Filter by star rating (1-5).', required: false, schema: [
                         'type' => 'integer',
                         'minimum' => 1,
                         'maximum' => 5,
                         'example' => 5,
                     ]),
-                    new Parameter(name: 'page', in: 'query', description: 'Page number (1-based)', required: false, schema: [
+                    new Parameter(name: 'page', in: 'query', description: 'Page number (1-based).', required: false, schema: [
                         'type' => 'integer',
                         'default' => 1,
                         'example' => 1,
@@ -92,9 +92,9 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
             uriTemplate: '/reviews/{id}',
             provider: ProductReviewItemProvider::class,
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'Get a single product review by ID',
-                description: 'One product review by ID. Only approved reviews are returned; an unknown, pending or disapproved review is a 404. Needs the X-STOREFRONT-KEY header.',
+                tags: ['Products'],
+                summary: 'Get a Single Product Review by ID',
+                description: 'One product review by ID. Only approved reviews are returned; an unknown, pending or disapproved review answers `404`.',
                 responses: [
                     '200' => new Response(
                         description: 'The product review.',
@@ -125,8 +125,8 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                 'allow_extra_attributes' => true,
             ],
             openapi: new Operation(
-                tags: ['Customer Review'],
-                summary: 'Create a product review',
+                tags: ['Customer Reviews'],
+                summary: 'Create a Product Review',
                 description: 'Creates a review for a product on behalf of the authenticated customer. Review starts in `pending` status until approved by admin.',
                 requestBody: new RequestBody(
                     required: true,
@@ -140,19 +140,19 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                                     'product_id' => [
                                         'type' => 'integer',
                                         'example' => 2,
-                                        'description' => 'ID of the product being reviewed',
+                                        'description' => 'ID of the product being reviewed.',
                                     ],
 
                                     'title' => [
                                         'type' => 'string',
                                         'example' => 'Great product',
-                                        'description' => 'Short review title',
+                                        'description' => 'Short review title.',
                                     ],
 
                                     'comment' => [
                                         'type' => 'string',
                                         'example' => 'Works exactly as described, highly recommended.',
-                                        'description' => 'Full review body',
+                                        'description' => 'Full review body.',
                                     ],
 
                                     'rating' => [
@@ -160,25 +160,25 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                                         'minimum' => 1,
                                         'maximum' => 5,
                                         'example' => 5,
-                                        'description' => 'Star rating (1-5)',
+                                        'description' => 'Star rating (1-5).',
                                     ],
 
                                     'name' => [
                                         'type' => 'string',
                                         'example' => 'John Doe',
-                                        'description' => 'Reviewer display name',
+                                        'description' => 'Reviewer display name.',
                                     ],
 
                                     'email' => [
                                         'type' => 'string',
                                         'format' => 'email',
                                         'example' => 'john@example.com',
-                                        'description' => 'Optional: reviewer email (for guests)',
+                                        'description' => 'Optional: reviewer email (for guests).',
                                     ],
 
                                     'attachments' => [
                                         'type' => 'string',
-                                        'description' => 'Optional: JSON-encoded attachment metadata',
+                                        'description' => 'Optional: JSON-encoded attachment metadata.',
                                     ],
                                 ],
                             ],
@@ -223,9 +223,9 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                 'allow_extra_attributes' => true,
             ],
             openapi: new Operation(
-                tags: ['Customer Review'],
-                summary: 'Update an existing product review',
-                description: 'Updates a customer-owned product review. Only the author (matched via Bearer token) can modify their review.',
+                tags: ['Customer Reviews'],
+                summary: 'Update an Existing Product Review',
+                description: 'Updates a customer-owned product review. Only the author (matched via bearer token) can modify their review.',
                 requestBody: new RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -292,9 +292,9 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
             uriTemplate: '/reviews/{id}',
             processor: ProductReviewProcessor::class,
             openapi: new Operation(
-                tags: ['Customer Review'],
-                summary: 'Delete a product review',
-                description: 'Deletes a customer-owned product review. Returns 204 No Content on success.',
+                tags: ['Customer Reviews'],
+                summary: 'Delete a Product Review',
+                description: 'Deletes a customer-owned product review. Returns `204` No Content on success.',
                 responses: [
                     '204' => new Response(description: 'Review deleted. No content.'),
                     '404' => new Response(description: 'Review not found or not owned by the caller.'),
@@ -305,47 +305,47 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
     graphQlOperations: [
         new QueryCollection(
             provider: ProductReviewProvider::class,
-            description: 'Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page.',
             args: [
                 'product_id' => [
                     'type' => 'Int',
-                    'description' => 'Filter reviews by product ID',
+                    'description' => 'Filter reviews by product ID.',
                 ],
 
                 'status' => [
                     'type' => 'String',
-                    'description' => 'Filter reviews by status (pending, approved, rejected)',
+                    'description' => 'Filter reviews by status (pending, approved, rejected).',
                 ],
 
                 'rating' => [
                     'type' => 'Int',
-                    'description' => 'Filter reviews by rating (1-5 stars)',
+                    'description' => 'Filter reviews by rating (1-5 stars).',
                 ],
 
                 'first' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the start',
+                    'description' => 'Number of items to return from the start.',
                 ],
 
                 'last' => [
                     'type' => 'Int',
-                    'description' => 'Number of items to return from the end',
+                    'description' => 'Number of items to return from the end.',
                 ],
 
                 'after' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination after',
+                    'description' => 'Cursor to start pagination after.',
                 ],
 
                 'before' => [
                     'type' => 'String',
-                    'description' => 'Cursor to start pagination before',
+                    'description' => 'Cursor to start pagination before.',
                 ],
             ]
         ),
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One approved product review; a pending or disapproved review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One approved product review; a pending or disapproved review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new Mutation(
             name: 'create',
@@ -359,21 +359,21 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
             output: ProductReview::class,
             provider: ProductReviewUpdateProvider::class,
             processor: ProductReviewProcessor::class,
-            description: 'Update an existing product review'
+            description: 'Update an existing product review.'
         ),
         new Mutation(
             name: 'delete',
             processor: ProductReviewProcessor::class,
-            description: 'Delete a product review'
+            description: 'Delete a product review.'
         ),
     ]
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductReview',
-    uriTemplate: '/products/{productId}/reviews',
+    uriTemplate: '/products/{product_id}/reviews',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'reviews',
             identifiers: ['id']
@@ -383,8 +383,8 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
         new GetCollection(
             provider: ProductReviewProvider::class,
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List reviews for a product',
+                tags: ['Products'],
+                summary: 'List Reviews for a Product',
                 description: 'Returns reviews scoped to the given product ID. Defaults to `approved` reviews only; pass `status` to override. Supports filtering by `status` and `rating`, with `page` + `per_page` (alias `limit`, max 50) pagination.',
                 parameters: [
                     new Parameter(name: 'status', in: 'query', description: 'Filter by status. Defaults to `approved` when omitted.', required: false, schema: [
@@ -392,13 +392,13 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                         'enum' => ['approved', 'pending'],
                         'example' => 'approved',
                     ]),
-                    new Parameter(name: 'rating', in: 'query', description: 'Filter by star rating (1-5)', required: false, schema: [
+                    new Parameter(name: 'rating', in: 'query', description: 'Filter by star rating (1-5).', required: false, schema: [
                         'type' => 'integer',
                         'minimum' => 1,
                         'maximum' => 5,
                         'example' => 5,
                     ]),
-                    new Parameter(name: 'page', in: 'query', description: 'Page number (1-based)', required: false, schema: [
+                    new Parameter(name: 'page', in: 'query', description: 'Page number (1-based).', required: false, schema: [
                         'type' => 'integer',
                         'default' => 1,
                         'example' => 1,

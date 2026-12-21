@@ -63,7 +63,7 @@ class AdminMarketingUrlRewriteMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminMarketingUrlRewriteMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.marketing.url-rewrite.mass-deleted');
 

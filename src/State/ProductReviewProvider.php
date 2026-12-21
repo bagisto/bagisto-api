@@ -79,7 +79,7 @@ class ProductReviewProvider implements ProviderInterface
 
         $args = request()->query();
 
-        $productId = $uriVariables['productId'] ?? $uriVariables['id'] ?? ($args['product_id'] ?? null);
+        $productId = $uriVariables['product_id'] ?? $uriVariables['id'] ?? ($args['product_id'] ?? null);
 
         if ($productId !== null) {
             $args['product_id'] = $productId;

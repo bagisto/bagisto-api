@@ -3,7 +3,6 @@
 namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Dto\CustomerTokenRefreshInput;
@@ -23,7 +22,7 @@ use Webkul\BagistoApi\State\CustomerTokenRefreshProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Exchange a customer refresh token for a new token pair',
+                summary: 'Refresh the Access Token',
                 description: 'Returns a new access token and a new refresh token in the same session; the refresh token sent stops working. Presenting a refresh token that was already used revokes the whole session. Once the refresh token expires, or the session reaches its absolute lifetime, log in again. Needs the storefront key only.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -78,14 +77,6 @@ use Webkul\BagistoApi\State\CustomerTokenRefreshProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: CustomerTokenRefreshInput::class,
-            output: self::class,
-            processor: CustomerTokenRefreshProcessor::class,
-            description: 'Exchange a customer refresh token for a new access and refresh token. Becomes createCustomerTokenRefresh; needs the storefront key only.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class CustomerTokenRefresh extends CustomerAuthTokenResponse {}

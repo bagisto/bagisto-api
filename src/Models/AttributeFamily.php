@@ -10,8 +10,8 @@ use Webkul\Attribute\Models\AttributeFamily as BaseAttributeFamily;
 class AttributeFamily extends BaseAttributeFamily
 {
     /**
-     * `configurable_attributes` is an accessor returning a collection of models; API Platform
-     * types it `String`, so selecting it threw. Hiding it keeps it out of the schema while the.
+     * Hide `configurable_attributes`, an accessor returning models that API Platform types as `String`,
+     * so selecting it threw; code that calls the accessor directly still can.
      *
      * @var list<string>
      */
@@ -27,8 +27,8 @@ class AttributeFamily extends BaseAttributeFamily
     }
 
     /**
-     * Core exposes these as query builders rather than relations or scalars, so API Platform
-     * types them `String` and serialising one throws — every query selecting them returned a.
+     * Keep core's query-builder accessors out of the schema: API Platform types them `String` and
+     * serialising one throws, so every query selecting them returned a 500.
      */
     #[ApiProperty(readable: false, writable: false)]
     public function custom_attributes()

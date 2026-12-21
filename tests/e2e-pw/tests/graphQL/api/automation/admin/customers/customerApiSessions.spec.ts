@@ -11,8 +11,8 @@ const REGISTER = `
 `;
 
 const LOGIN = `
-  mutation login($input: createCustomerLoginInput!) {
-    createCustomerLogin(input: $input) { customerLogin { accessToken session customer } }
+  mutation login($input: createCustomerSessionInput!) {
+    createCustomerSession(input: $input) { customerSession { accessToken session customer } }
   }
 `;
 
@@ -31,8 +31,8 @@ const DELETE_SESSION = `
 `;
 
 const REVOKE_ALL = `
-  mutation revokeAll($input: createAdminCustomerApiSessionRevokeInput!) {
-    createAdminCustomerApiSessionRevoke(input: $input) { adminCustomerApiSessionRevoke { customerId revoked } }
+  mutation revokeAll($input: revokeSessionsAdminCustomerInput!) {
+    revokeSessionsAdminCustomer(input: $input) { adminCustomer { customerId revoked } }
   }
 `;
 
@@ -54,7 +54,7 @@ async function signedIn(request: APIRequestContext, count: number): Promise<{ cu
 
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
-    const login = body.data.createCustomerLogin.customerLogin;
+    const login = body.data.createCustomerSession.customerSession;
 
     customerId = Number(login.customer.id);
     sessionIds.push(Number(login.session.id));
@@ -77,7 +77,7 @@ test.describe('admin customer api sessions graphql api', () => {
     expect(nodes[0].customerId).toBe(customerId);
   });
 
-  test('deleteAdminCustomerApiSession and createAdminCustomerApiSessionRevoke end sessions', async ({ request }) => {
+  test('deleteAdminCustomerApiSession and revokeSessionsAdminCustomer end sessions', async ({ request }) => {
     const { customerId, sessionIds } = await signedIn(request, 3);
 
     const deleted = await (await sendAdminGraphQLRequest(request, DELETE_SESSION, {
@@ -90,6 +90,6 @@ test.describe('admin customer api sessions graphql api', () => {
     const revoked = await (await sendAdminGraphQLRequest(request, REVOKE_ALL, { input: { customerId } })).json();
 
     expect(revoked.errors, JSON.stringify(revoked.errors)).toBeUndefined();
-    expect(revoked.data.createAdminCustomerApiSessionRevoke.adminCustomerApiSessionRevoke.revoked).toBe(3);
+    expect(revoked.data.revokeSessionsAdminCustomer.adminCustomer.revoked).toBe(3);
   });
 });

@@ -4,10 +4,8 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use Webkul\BagistoApi\Admin\Dto\AdminConfigurationUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminConfigurationUpdateProcessor;
 
 #[ApiResource(
@@ -28,7 +26,7 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationUpdateProcessor;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Admin Configuration'],
-                summary: 'Bulk-update configuration values for one slug',
+                summary: 'Update the Configuration Values of a Slug',
                 description: 'Upserts every value in `values` under the given slug, validating server-side against each field\'s registered `validation` string. Send as `application/json` for scalars or as `multipart/form-data` (with `values[<dotted.code>]` as the file part) when uploading file/image fields.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -124,14 +122,7 @@ use Webkul\BagistoApi\Admin\State\AdminConfigurationUpdateProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminConfigurationUpdateInput::class,
-            processor: AdminConfigurationUpdateProcessor::class,
-            description: 'Bulk-update configuration. Becomes createAdminConfigurationUpdate. File/image-type fields are REST-only.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminConfigurationUpdate
 {

@@ -18,7 +18,7 @@ test.describe.configure({ timeout: 120_000 });
 
 test.describe('shop cart token rest api', () => {
   test('should create a guest cart with a fresh session token', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_TOKENS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART, {
       method: 'POST',
       data: { createNew: true },
     });
@@ -46,7 +46,7 @@ test.describe('shop cart token rest api', () => {
   test('should return the same customer cart to an authenticated customer', async ({ request }) => {
     const customer = await registerShopCustomer(request);
 
-    const first = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_TOKENS, {
+    const first = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART, {
       method: 'POST',
       data: {},
       headers: bearer(customer.token),
@@ -60,7 +60,7 @@ test.describe('shop cart token rest api', () => {
     expect(firstBody.customerId).toBe(customer.id);
     expect(firstBody.sessionToken ?? null).toBeNull();
 
-    const second = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_TOKENS, {
+    const second = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART, {
       method: 'POST',
       data: {},
       headers: bearer(customer.token),
@@ -72,7 +72,7 @@ test.describe('shop cart token rest api', () => {
   });
 
   test('should refuse a cart token request without a storefront key', async ({ request }) => {
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_TOKENS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART, {
       method: 'POST',
       data: { createNew: true },
       headers: { 'X-STOREFRONT-KEY': '' },
@@ -143,7 +143,7 @@ test.describe('shop merge cart rest api', () => {
     const line = await addCartLine(request, guest.token, productId, 2);
     const customer = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MERGE_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_MERGE, {
       method: 'POST',
       data: { guest_cart_token: guest.token, cart_id: line.cartId },
       headers: bearer(customer.token),
@@ -172,7 +172,7 @@ test.describe('shop merge cart rest api', () => {
     const guest = await createGuestCart(request);
     await addCartLine(request, guest.token, productId, 3);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MERGE_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_MERGE, {
       method: 'POST',
       data: { guest_cart_token: guest.token },
       headers: bearer(customer.token),
@@ -191,7 +191,7 @@ test.describe('shop merge cart rest api', () => {
   test('should refuse a merge without a bearer token', async ({ request }) => {
     const guest = await createGuestCart(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MERGE_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_MERGE, {
       method: 'POST',
       data: { guest_cart_token: guest.token },
     });
@@ -202,7 +202,7 @@ test.describe('shop merge cart rest api', () => {
   test('should refuse a merge authorised only by a guest cart token', async ({ request }) => {
     const guest = await createGuestCart(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MERGE_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_MERGE, {
       method: 'POST',
       data: { guest_cart_token: guest.token },
       headers: bearer(guest.token),
@@ -214,7 +214,7 @@ test.describe('shop merge cart rest api', () => {
   test('should report an unknown guest cart token as not found', async ({ request }) => {
     const customer = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MERGE_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_MERGE, {
       method: 'POST',
       data: { guest_cart_token: randomUuid() },
       headers: bearer(customer.token),
@@ -229,7 +229,7 @@ test.describe('shop merge cart rest api', () => {
     const line = await addCartLine(request, guest.token, productId, 1);
     const customer = await registerShopCustomer(request);
 
-    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.MERGE_CARTS, {
+    const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_MERGE, {
       method: 'POST',
       data: { guest_cart_token: guest.token, cart_id: line.cartId + 100000 },
       headers: bearer(customer.token),
@@ -240,7 +240,7 @@ test.describe('shop merge cart rest api', () => {
     const guestCart = await readCart(request, guest.token);
     const guestBody = await readJson(guestCart);
 
-    expect(guestCart.status(), JSON.stringify(guestBody)).toBe(201);
+    expect(guestCart.status(), JSON.stringify(guestBody)).toBe(200);
     expect(guestBody.isGuest).toBe(true);
     expect(guestBody.itemsCount).toBe(1);
   });

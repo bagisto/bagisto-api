@@ -22,9 +22,9 @@ use Webkul\Core\Models\Country as BaseCountry;
             paginationClientItemsPerPage: true,
             paginationMaximumItemsPerPage: 300,
             openapi: new Operation(
-                tags: ['Country'],
-                summary: 'List countries',
-                description: 'Returns the countries with their `states` and per-locale `translations`, 10 per page by default; `per_page` takes up to 300, so every country fits in one request. Public endpoint.',
+                tags: ['Countries'],
+                summary: 'List Countries',
+                description: 'Returns the countries with their `states` and per-locale `translations`, 10 per page by default; `per_page` takes up to 300, so every country fits in one request.',
                 responses: [
                     '200' => new Response(
                         description: 'List of countries.',
@@ -60,9 +60,9 @@ use Webkul\Core\Models\Country as BaseCountry;
         ),
         new Get(
             openapi: new Operation(
-                tags: ['Country'],
-                summary: 'Get a country by ID',
-                description: 'Returns one country with its `states` and per-locale `translations`. Public endpoint.',
+                tags: ['Countries'],
+                summary: 'Get a Country by ID',
+                description: 'Returns one country with its `states` and per-locale `translations`.',
                 responses: [
                     '200' => new Response(
                         description: 'The country.',
@@ -99,12 +99,12 @@ use Webkul\Core\Models\Country as BaseCountry;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One country with its states. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One country with its states. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
             paginationMaximumItemsPerPage: 300,
-            description: 'Every country with its states, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 300, so every country fits in one request, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every country with its states, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 300, so every country fits in one request, and `first: 0` returns an empty page.',
         ),
     ]
 )]
@@ -154,7 +154,7 @@ class Country extends BaseCountry
     /**
      * Get translations.
      */
-    #[ApiProperty(readableLink: true, description: 'Translations for the country')]
+    #[ApiProperty(readableLink: true, description: 'Translations for the country.')]
     public function getTranslations()
     {
         return $this->getAttribute('translations') ?? parent::translations();

@@ -17,10 +17,12 @@ use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignRestDto;
+use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignSendInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignUpdateInput;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignItemProvider;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignProcessor;
+use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignSendProcessor;
 use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
 
 #[ApiResource(
@@ -36,7 +38,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Create a marketing campaign',
+                summary: 'Create a Marketing Campaign',
                 description: 'Creates an email campaign. `name`, `subject`, `marketing_template_id`, `channel_id` and `customer_group_id` are required and must exist; `marketing_event_id` is optional and `status` is 0 or 1.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -135,8 +137,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Update a marketing campaign',
-                description: 'Updates the campaign; the payload is validated as on create (`name`, `subject`, `marketing_template_id`, `channel_id` and `customer_group_id`). An unknown ID is a 404.',
+                summary: 'Update a Marketing Campaign',
+                description: 'Updates the campaign; the payload is validated as on create (`name`, `subject`, `marketing_template_id`, `channel_id` and `customer_group_id`). An unknown ID answers `404`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -234,8 +236,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Delete a marketing campaign',
-                description: 'Deletes the marketing campaign. An unknown ID is a 404.',
+                summary: 'Delete a Marketing Campaign',
+                description: 'Deletes the marketing campaign. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Campaign deleted.',
@@ -256,8 +258,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
             output: AdminMarketingCampaignRestDto::class,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'Campaign detail',
-                description: 'One marketing campaign by ID, with its channel, customer group, email template and event embedded. An unknown ID is a 404.',
+                summary: 'Get a Campaign',
+                description: 'One marketing campaign by ID, with its channel, customer group, email template and event embedded. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Campaign with embedded channel / customerGroup / marketingTemplate / marketingEvent objects.',
@@ -310,7 +312,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Communications'],
-                summary: 'List marketing campaigns',
+                summary: 'List Marketing Campaigns',
                 description: 'Filters: name (LIKE), status (0/1), marketing_template_id, marketing_event_id, channel_id, customer_group_id. Sort: id (default desc), name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -338,7 +340,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list in the { data, meta } envelope. The channel / customerGroup / marketingTemplate / marketingEvent objects are detail-only and null on list rows.',
+                        description: 'Paginated list in a `{ data, meta }` envelope. The channel / customerGroup / marketingTemplate / marketingEvent objects are detail-only and null on list rows.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -387,7 +389,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin marketing campaigns listing (cursor pagination).',
+            description: 'Lists the campaigns with cursor pagination.',
         ),
         new Query(
             provider: AdminMarketingCampaignItemProvider::class,
@@ -397,19 +399,30 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCampaignWriteProvider;
             name: 'create',
             input: AdminMarketingCampaignCreateInput::class,
             processor: AdminMarketingCampaignProcessor::class,
-            description: 'Create a marketing campaign. Becomes createAdminMarketingCampaign.',
+            description: 'Create a marketing campaign.',
         ),
         new Mutation(
             name: 'update',
             input: AdminMarketingCampaignUpdateInput::class,
             processor: AdminMarketingCampaignProcessor::class,
-            description: 'Update a marketing campaign. Becomes updateAdminMarketingCampaign.',
+            description: 'Update a marketing campaign.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminMarketingCampaignUpdateInput::class,
             processor: AdminMarketingCampaignProcessor::class,
-            description: 'Delete a marketing campaign. Becomes deleteAdminMarketingCampaign.',
+            description: 'Delete a marketing campaign.',
+        ),
+        new Mutation(
+            name: 'send',
+            args: [
+                'campaignId' => ['type' => 'Int', 'description' => 'Campaign id to send. REST takes it from the URL; GraphQL takes it from this field.'],
+            ],
+            input: AdminMarketingCampaignSendInput::class,
+            output: AdminMarketingCampaignSend::class,
+            read: false,
+            processor: AdminMarketingCampaignSendProcessor::class,
+            description: 'Manually trigger a marketing campaign send.',
         ),
     ],
 )]
@@ -452,8 +465,8 @@ class AdminMarketingCampaign extends EloquentModel
     }
 
     /**
-     * Channel this campaign targets (GraphQL to-one object —
-     * `channel { id _id code name }`). The belongsTo on `channel_id` consumes the.
+     * The channel the campaign targets, as a GraphQL to-one object; the belongsTo consumes `channel_id`,
+     * replacing the old channelId and channelName scalars.
      */
     #[ApiProperty(writable: false)]
     public function channel(): BelongsTo
@@ -480,8 +493,8 @@ class AdminMarketingCampaign extends EloquentModel
     }
 
     /**
-     * Marketing event — REST-only `marketingEvent` object `{id, name, date}` (or
-     * null). It is NOT exposed as a GraphQL belongsTo: `marketing_event_id` is.
+     * The marketing event as a REST-only `{id, name, date}` object or null; it is not a GraphQL belongsTo
+     * because the event is nullable and a null to-one relation makes API Platform fail the query with a 500.
      */
     #[ApiProperty(writable: false)]
     public function getMarketingEventAttribute(): ?string

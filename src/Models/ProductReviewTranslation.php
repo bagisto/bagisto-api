@@ -15,20 +15,20 @@ use Webkul\BagistoApi\State\ProductReviewTranslationProvider;
     shortName: 'ProductReviewTranslation',
     operations: [
         new Get(
-            uriTemplate: '/products/{productId}/reviews/{reviewId}/translation',
+            uriTemplate: '/products/{product_id}/reviews/{review_id}/translation',
             requirements: [
-                'productId' => '\\d+',
-                'reviewId' => '\\d+',
+                'product_id' => '\\d+',
+                'review_id' => '\\d+',
             ],
             output: ProductReviewTranslationOutput::class,
             provider: ProductReviewTranslationProvider::class,
             openapi: new Model\Operation(
-                tags: ['Product'],
-                summary: 'Translate an approved product review',
+                tags: ['Products'],
+                summary: 'Translate an Approved Product Review',
                 description: 'Returns the review comment translated into the current store locale. Requires Magic AI and storefront review translation to be enabled.',
                 parameters: [
-                    new Model\Parameter('productId', 'path', 'Product ID.', true, schema: ['type' => 'integer']),
-                    new Model\Parameter('reviewId', 'path', 'Approved review ID.', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('product_id', 'path', 'Product ID.', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('review_id', 'path', 'Approved review ID.', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     200 => new Model\Response(description: 'Translated review content.'),

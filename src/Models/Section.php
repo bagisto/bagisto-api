@@ -29,8 +29,8 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
             ],
             openapi: new Operation(
                 tags: ['Theme'],
-                summary: 'Get a storefront section by ID',
-                description: 'Returns one published section (carousel, static content, footer links, etc.) of the current channel\'s active theme, with its current-locale `translation` and all `translations`. The `options` field is a JSON-encoded string. Public endpoint.',
+                summary: 'Get a Storefront Section by ID',
+                description: 'Returns one published section (carousel, static content, footer links, etc.) of the current channel\'s active theme, with its current-locale `translation` and all `translations`. The `options` field is a JSON-encoded string.',
                 responses: [
                     '200' => new Response(
                         description: 'The section.',
@@ -86,8 +86,8 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
             ],
             openapi: new Operation(
                 tags: ['Theme'],
-                summary: 'List storefront sections',
-                description: 'Returns the published sections of the current channel\'s active theme, in render order. A channel holds one page worth of sections, so the default page size is 50 — enough to draw the storefront in a single call. Filter by `?type=` (`image_carousel`, `product_carousel`, `category_carousel`, `footer_links`, `static_content`, `services_content`). Public endpoint.',
+                summary: 'List Storefront Sections',
+                description: 'Returns the published sections of the current channel\'s active theme, in render order. A channel holds one page worth of sections, so the default page size is 50 — enough to draw the storefront in a single call. Filter by `?type=` (`image_carousel`, `product_carousel`, `category_carousel`, `footer_links`, `static_content`, `services_content`).',
                 responses: [
                     '200' => new Response(
                         description: 'List of sections.',
@@ -135,11 +135,11 @@ use Webkul\BagistoApi\Traits\ServesLoadedTranslation;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One active theme section of the current channel\'s theme; a switched-off section or one of another channel or theme is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One active theme section of the current channel\'s theme; a switched-off section or one of another channel or theme is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'The active sections of the current channel\'s theme in display order; `type` filters by section type. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'The active sections of the current channel\'s theme in display order; `type` filters by section type. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             parameters: [
                 'type' => new QueryParameter(key: 'type', property: 'type', filter: new EqualsFilter),
             ],
@@ -189,7 +189,7 @@ class Section extends \Webkul\Theme\Models\Section
     /**
      * Get translation.
      */
-    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'Current locale translation')]
+    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'Current locale translation.')]
     public function getTranslation(?string $locale = null, ?bool $withFallback = null): ?Model
     {
         return $this->translation;
@@ -198,7 +198,7 @@ class Section extends \Webkul\Theme\Models\Section
     /**
      * Get translations.
      */
-    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'All translations')]
+    #[ApiProperty(readable: true, writable: false, readableLink: true, description: 'All translations.')]
     public function getTranslations()
     {
         return $this->translations;

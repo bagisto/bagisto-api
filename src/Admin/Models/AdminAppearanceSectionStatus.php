@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminAppearanceSectionStatusInput;
@@ -22,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionStatusProcessor;
             processor: AdminAppearanceSectionStatusProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Sections'],
-                summary: 'Stage a section on/off',
+                summary: 'Stage the Status of a Section',
                 description: 'Stages switching one section on or off as a draft (`status` is required). The storefront keeps the published status until the theme\'s staged edits are published; the answer says whether the section still has a draft.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Section ID', true, schema: ['type' => 'integer']),
@@ -59,13 +58,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionStatusProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminAppearanceSectionStatusInput::class,
-            processor: AdminAppearanceSectionStatusProcessor::class,
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminAppearanceSectionStatus
 {
@@ -76,6 +69,12 @@ class AdminAppearanceSectionStatus
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?int $section_id = null;
+
+    /**
+     * The section id again, which names the section as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = null;
 
     /**
      * The draft status.

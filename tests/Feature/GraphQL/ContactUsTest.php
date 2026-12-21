@@ -16,9 +16,9 @@ class ContactUsTest extends GraphQLTestCase
         Mail::fake();
 
         $query = <<<'GQL'
-            mutation createContactUs($input: createContactUsInput!) {
-                createContactUs(input: $input) {
-                    contactUs {
+            mutation sendContactMessage($input: sendContactMessageInput!) {
+                sendContactMessage(input: $input) {
+                    contactMessage {
                         success
                         message
                     }
@@ -40,10 +40,10 @@ class ContactUsTest extends GraphQLTestCase
         $response->assertSuccessful();
 
         $this->assertArrayHasKey('data', $response->json());
-        $this->assertArrayHasKey('createContactUs', $response->json('data'));
-        $this->assertArrayHasKey('contactUs', $response->json('data.createContactUs'));
+        $this->assertArrayHasKey('sendContactMessage', $response->json('data'));
+        $this->assertArrayHasKey('contactMessage', $response->json('data.sendContactMessage'));
 
-        $contactUs = $response->json('data.createContactUs.contactUs');
+        $contactUs = $response->json('data.sendContactMessage.contactMessage');
 
         $this->assertTrue($contactUs['success'], 'Contact Us submission should be successful');
         $this->assertEquals(
@@ -61,9 +61,9 @@ class ContactUsTest extends GraphQLTestCase
         Mail::fake();
 
         $query = <<<'GQL'
-            mutation createContactUs($input: createContactUsInput!) {
-                createContactUs(input: $input) {
-                    contactUs {
+            mutation sendContactMessage($input: sendContactMessageInput!) {
+                sendContactMessage(input: $input) {
+                    contactMessage {
                         success
                         message
                     }
@@ -87,11 +87,11 @@ class ContactUsTest extends GraphQLTestCase
         $response->assertSuccessful();
 
         $this->assertArrayHasKey('data', $response->json());
-        $this->assertArrayHasKey('createContactUs', $response->json('data'));
-        $this->assertArrayHasKey('contactUs', $response->json('data.createContactUs'));
-        $this->assertArrayHasKey('clientMutationId', $response->json('data.createContactUs'));
+        $this->assertArrayHasKey('sendContactMessage', $response->json('data'));
+        $this->assertArrayHasKey('contactMessage', $response->json('data.sendContactMessage'));
+        $this->assertArrayHasKey('clientMutationId', $response->json('data.sendContactMessage'));
 
-        $contactUs = $response->json('data.createContactUs.contactUs');
+        $contactUs = $response->json('data.sendContactMessage.contactMessage');
 
         $this->assertTrue($contactUs['success'], 'Contact Us submission should be successful');
         $this->assertEquals(
@@ -101,7 +101,7 @@ class ContactUsTest extends GraphQLTestCase
 
         $this->assertEquals(
             'contact-form-001',
-            $response->json('data.createContactUs.clientMutationId')
+            $response->json('data.sendContactMessage.clientMutationId')
         );
     }
 }

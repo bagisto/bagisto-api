@@ -14,7 +14,6 @@ return [
             'authentication-required' => '需要身份验证令牌',
             'invalid-token' => '身份验证令牌无效或已过期',
             'unauthorized-access' => '未授权访问购物车',
-            'authenticated-only' => '只有已通过身份验证的用户才能获取其购物车',
             'merge-requires-auth' => '合并访客购物车需要身份验证',
             'unknown-operation' => '未知的购物车操作',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => '此支付方式不支持店铺货币。支持的货币：:currencies。',
             'payment-method-mismatch' => '支付方式与购物车中保存的不一致。',
             'payment-initiation-failed' => '无法开始支付。请重试或选择其他支付方式。',
-            'paypal-smart-button-payment-flow' => 'PayPal Smart Button 支付通过 checkout-payments/initiate 开始，通过 checkout-payments/confirm 确认，不能直接下单。',
+            'paypal-smart-button-payment-flow' => 'PayPal Smart Button 支付通过 cart/payments/initiate 开始，通过 cart/payments/confirm 确认，不能直接下单。',
             'payment-reference-not-found' => '未找到此参考号对应的支付。',
             'payment-reference-required' => '请发送开始支付时返回的参考号。',
             'payment-no-confirmation' => '所选支付方式无需确认。',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => '"order"数组为必填项且不能为空。',
                 'order-invalid' => '"order"中的每个条目都必须是包含 id 和 position 的对象。',
                 'id-not-on-product' => '图片 :id 不属于此产品。',
-                'graphql-upload-unsupported' => '不支持通过 GraphQL 上传图片。请使用 multipart/form-data 调用 POST /api/admin/catalog/products/{productId}/images。',
+                'graphql-upload-unsupported' => '不支持通过 GraphQL 上传图片。请使用 multipart/form-data 调用 POST /api/admin/catalog/products/{product_id}/images。',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => '您没有管理产品视频的权限。',
                 'upload-failed' => '上传产品视频失败。',
                 'delete-failed' => '删除产品视频失败。',
-                'graphql-upload-unsupported' => '不支持通过 GraphQL 上传视频。请使用 multipart/form-data 调用 POST /api/admin/catalog/products/{productId}/videos。',
+                'graphql-upload-unsupported' => '不支持通过 GraphQL 上传视频。请使用 multipart/form-data 调用 POST /api/admin/catalog/products/{product_id}/videos。',
             ],
 
             'inventory' => [

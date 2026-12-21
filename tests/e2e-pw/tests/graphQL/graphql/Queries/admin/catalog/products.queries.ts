@@ -95,9 +95,9 @@ export const ADMIN_PRODUCT_DELETE_MUTATION = `
 `;
 
 export const ADMIN_PRODUCT_COPY_MUTATION = `
-  mutation createAdminCatalogProductCopy($sourceId: Int!) {
-    createAdminCatalogProductCopy(input: { sourceId: $sourceId }) {
-      adminCatalogProductCopy {
+  mutation copyAdminCatalogProduct($sourceId: Int!) {
+    copyAdminCatalogProduct(input: { sourceId: $sourceId }) {
+      adminCatalogProduct {
         id
         _id
       }
@@ -106,9 +106,9 @@ export const ADMIN_PRODUCT_COPY_MUTATION = `
 `;
 
 export const ADMIN_PRODUCT_MASS_DELETE_MUTATION = `
-  mutation createAdminCatalogProductMassDelete($indices: Iterable!) {
-    createAdminCatalogProductMassDelete(input: { indices: $indices }) {
-      adminCatalogProductMassDelete {
+  mutation massDeleteAdminCatalogProduct($indices: Iterable!) {
+    massDeleteAdminCatalogProduct(input: { indices: $indices }) {
+      adminCatalogProduct {
         id
         _id
       }
@@ -117,9 +117,9 @@ export const ADMIN_PRODUCT_MASS_DELETE_MUTATION = `
 `;
 
 export const ADMIN_PRODUCT_MASS_UPDATE_STATUS_MUTATION = `
-  mutation createAdminCatalogProductMassUpdateStatus($indices: Iterable!, $value: Int!) {
-    createAdminCatalogProductMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminCatalogProductMassUpdateStatus {
+  mutation massUpdateStatusAdminCatalogProduct($indices: Iterable!, $value: Int!) {
+    massUpdateStatusAdminCatalogProduct(input: { indices: $indices, value: $value }) {
+      adminCatalogProduct {
         id
         _id
       }

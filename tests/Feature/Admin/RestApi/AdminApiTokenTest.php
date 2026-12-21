@@ -14,7 +14,7 @@ class AdminApiTokenTest extends AdminApiTestCase
     /**
      * The REST profile path, used to prove a token works.
      */
-    protected const PROFILE = '/api/admin/get';
+    protected const PROFILE = '/api/admin/account';
 
     /**
      * The REST API token collection path.

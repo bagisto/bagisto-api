@@ -32,9 +32,9 @@ const IMPORT_DETAIL = `
 `;
 
 const IMPORT_CANCEL = `
-  mutation cancelAdminSettingsDataTransferImportCancel($id: ID!, $importId: Int) {
-    cancelAdminSettingsDataTransferImportCancel(input: { id: $id, importId: $importId }) {
-      adminSettingsDataTransferImportCancel { _id state success message }
+  mutation cancelAdminSettingsDataTransferImport($importId: Int) {
+    cancelAdminSettingsDataTransferImport(input: { importId: $importId }) {
+      adminSettingsDataTransferImport { _id state success message }
     }
   }
 `;
@@ -63,7 +63,7 @@ function firstError(body: any): string | undefined {
 }
 
 function cancelVariables(importId: number): Record<string, any> {
-  return { id: `${IMPORT_IRI(importId)}/cancel`, importId };
+  return { importId };
 }
 
 test.describe('admin settings data transfer imports graphql api', () => {
@@ -101,8 +101,8 @@ test.describe('admin settings data transfer imports graphql api', () => {
   });
 
   test('cancel moves a pending import to cancelled and refuses a second cancel', async ({ request }) => {
-    const result = dataOf(await gql(request, IMPORT_CANCEL, cancelVariables(importId)), 'cancelAdminSettingsDataTransferImportCancel')
-      .adminSettingsDataTransferImportCancel;
+    const result = dataOf(await gql(request, IMPORT_CANCEL, cancelVariables(importId)), 'cancelAdminSettingsDataTransferImport')
+      .adminSettingsDataTransferImport;
     expect(result).toEqual({ _id: importId, state: 'cancelled', success: true, message: CANCELLED });
 
     expect(dataOf(await gql(request, IMPORT_DETAIL, { id: IMPORT_IRI(importId) }), 'adminSettingsDataTransferImport').state).toBe('cancelled');
@@ -113,7 +113,7 @@ test.describe('admin settings data transfer imports graphql api', () => {
   test('cancel of an unknown import reports not found', async ({ request }) => {
     const body = await gql(request, IMPORT_CANCEL, cancelVariables(UNKNOWN_ID));
     expect(firstError(body)).toBe(NOT_FOUND);
-    expect(body.data?.cancelAdminSettingsDataTransferImportCancel ?? null).toBeNull();
+    expect(body.data?.cancelAdminSettingsDataTransferImport ?? null).toBeNull();
   });
 
   test('delete removes the created import', async ({ request }) => {

@@ -14,9 +14,9 @@ use ApiPlatform\OpenApi\Model\Response;
     operations: [
         new Get(
             openapi: new Operation(
-                tags: ['Channel'],
-                summary: 'Get a channel translation by ID',
-                description: 'Returns the locale-specific translation row for a channel (homeSeo, name, etc.). Referenced from /api/shop/channels/{id} responses via the `translation` and `translations` IRI fields. Public endpoint.',
+                tags: ['Channels'],
+                summary: 'Get a Channel Translation by ID',
+                description: 'Returns the locale-specific translation row for a channel (homeSeo, name, etc.). Referenced from /api/shop/channels/{id} responses via the `translation` and `translations` IRI fields.',
                 responses: [
                     '200' => new Response(
                         description: 'Translation found.',
@@ -50,9 +50,9 @@ use ApiPlatform\OpenApi\Model\Response;
         ),
         new GetCollection(
             openapi: new Operation(
-                tags: ['Channel'],
-                summary: 'List channel translations',
-                description: 'Lists all channel translation rows. Public endpoint.',
+                tags: ['Channels'],
+                summary: 'List Channel Translations',
+                description: 'Lists all channel translation rows.',
                 responses: [
                     '200' => new Response(
                         description: 'Translations listed.',

@@ -20,8 +20,8 @@ use Webkul\BagistoApi\State\ReturnCustomFieldProvider;
             uriTemplate: '/return-custom-fields',
             provider: ReturnCustomFieldProvider::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'List the active custom fields of the return form',
+                tags: ['Customer Returns'],
+                summary: 'List the Active Custom Fields of the Return Form',
                 description: 'The additional fields the storefront return form renders. Answer them with `customAttributes` when creating a return, keyed by the field `id`. Fields with `isRequired: true` must be answered; `select`/`radio` answers must be one of the option `value`s, `multiselect`/`checkbox` answers a list of them.',
                 responses: [
                     '200' => new Response(
@@ -70,7 +70,7 @@ use Webkul\BagistoApi\State\ReturnCustomFieldProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: ReturnCustomFieldProvider::class,
-            description: 'The active custom fields the return form must collect, with their options and validation, as a plain list (not paginated). Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'The active custom fields the return form must collect, with their options and validation, as a plain list (not paginated).',
             paginationType: 'cursor',
         ),
     ],

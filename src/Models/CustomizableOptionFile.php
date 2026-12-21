@@ -26,8 +26,8 @@ use Webkul\BagistoApi\State\CustomizableOptionFileProcessor;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Cart'],
-                summary: 'Upload a file for a customizable option',
-                description: 'Stages a file for a file-type customizable option and returns a token. Send the token on add-to-cart as customizableOptions: { "<optionId>": ["<token>"] }. Requires the storefront key and a cart/customer Bearer token.',
+                summary: 'Upload a File for a Customizable Option',
+                description: 'Stages a file for a file-type customizable option and returns a token. Send the token on add-to-cart as customizableOptions: { "<optionId>": ["<token>"] }.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([

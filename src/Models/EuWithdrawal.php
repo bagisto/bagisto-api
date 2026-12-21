@@ -25,9 +25,9 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
             uriTemplate: '/eu-withdrawals',
             provider: EuWithdrawalProvider::class,
             openapi: new Model\Operation(
-                tags: ['EU Withdrawal'],
-                summary: 'List the authenticated customer\'s EU right-of-withdrawal declarations',
-                description: 'Returns the customer\'s own withdrawal declarations, newest first. Requires a customer Bearer token.',
+                tags: ['EU Withdrawals'],
+                summary: 'List the Authenticated Customer\'s EU Right-of-Withdrawal Declarations',
+                description: 'Returns the customer\'s own withdrawal declarations, newest first.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The customer\'s withdrawal declarations.',
@@ -64,9 +64,9 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
             requirements: ['id' => '\d+'],
             provider: EuWithdrawalProvider::class,
             openapi: new Model\Operation(
-                tags: ['EU Withdrawal'],
-                summary: 'Get one of the customer\'s withdrawal declarations',
-                description: 'Full detail of a single withdrawal owned by the authenticated customer (ownership via the underlying order). 404 if it is not the customer\'s.',
+                tags: ['EU Withdrawals'],
+                summary: 'Get One of the Customer\'s Withdrawal Declarations',
+                description: 'Full detail of a single withdrawal owned by the authenticated customer (ownership via the underlying order). `404` if it is not the customer\'s.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The withdrawal declaration detail.',
@@ -100,9 +100,9 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
             uriTemplate: '/eu-withdrawals',
             processor: EuWithdrawalProcessor::class,
             openapi: new Model\Operation(
-                tags: ['EU Withdrawal'],
-                summary: 'File an EU right-of-withdrawal declaration (authenticated customer)',
-                description: 'Records a withdrawal for one of the customer\'s own orders and triggers the durable-medium confirmation email. Idempotent — a second call for the same order returns the existing declaration. 404 if the order is not the customer\'s or the channel does not have EU withdrawal enabled.',
+                tags: ['EU Withdrawals'],
+                summary: 'File a Withdrawal Declaration as a Customer',
+                description: 'Records a withdrawal for one of the customer\'s own orders and triggers the durable-medium confirmation email. Idempotent — a second call for the same order returns the existing declaration. `404` if the order is not the customer\'s or the channel does not have EU withdrawal enabled.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -159,11 +159,11 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
     graphQlOperations: [
         new Query(
             provider: EuWithdrawalProvider::class,
-            description: 'One EU withdrawal declaration on an order of the authenticated customer; any other declaration is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One EU withdrawal declaration on an order of the authenticated customer; any other declaration is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: EuWithdrawalProvider::class,
-            description: 'EU withdrawal declarations on the authenticated customer\'s orders, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'EU withdrawal declarations on the authenticated customer\'s orders, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`.',
             paginationType: 'cursor',
             args: [
                 'first' => ['type' => 'Int'],
@@ -217,17 +217,17 @@ class EuWithdrawal implements SnakeCaseFieldsResource
     public ?string $reason_text = null;
 
     /**
-     * The received at.
+     * When the withdrawal was received.
      */
     public ?string $received_at = null;
 
     /**
-     * The confirmation sent at.
+     * When the confirmation was sent.
      */
     public ?string $confirmation_sent_at = null;
 
     /**
-     * The declined at.
+     * When the withdrawal was declined.
      */
     public ?string $declined_at = null;
 
@@ -237,7 +237,7 @@ class EuWithdrawal implements SnakeCaseFieldsResource
     public ?string $declined_reason = null;
 
     /**
-     * The refunded at.
+     * When the withdrawal was refunded.
      */
     public ?string $refunded_at = null;
 
@@ -247,12 +247,12 @@ class EuWithdrawal implements SnakeCaseFieldsResource
     public ?string $refund_note = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 }

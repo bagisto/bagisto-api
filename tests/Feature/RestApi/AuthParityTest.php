@@ -14,7 +14,7 @@ class AuthParityTest extends RestApiTestCase
      * @var list<string>
      */
     private const GUARDED_COLLECTIONS = [
-        '/api/shop/customer-profile',
+        '/api/shop/customer/profile',
         '/api/shop/customer-addresses',
         '/api/shop/customer-orders',
         '/api/shop/customer-invoices',
@@ -42,7 +42,7 @@ class AuthParityTest extends RestApiTestCase
     private const PUBLIC_COLLECTIONS = [
         '/api/shop/products',
         '/api/shop/categories',
-        '/api/shop/category-trees',
+        '/api/shop/categories/tree',
         '/api/shop/attributes',
         '/api/shop/attribute-options',
         '/api/shop/countries',
@@ -100,7 +100,7 @@ class AuthParityTest extends RestApiTestCase
      */
     public function test_customer_profile_refuses_an_anonymous_caller(): void
     {
-        $response = $this->publicGet('/api/shop/customer-profile');
+        $response = $this->publicGet('/api/shop/customer/profile');
 
         $response->assertStatus(401);
 
@@ -125,10 +125,10 @@ class AuthParityTest extends RestApiTestCase
      */
     public function test_order_cancel_refuses_an_anonymous_caller(): void
     {
-        $response = $this->publicPost('/api/shop/cancel-order', ['order_id' => 1]);
+        $response = $this->publicPost('/api/shop/customer-orders/1/cancel');
 
         expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('cancel-order answered '.$response->getStatusCode().' to an anonymous caller');
+            ->toBeTrue('customer-orders/{id}/cancel answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -136,10 +136,10 @@ class AuthParityTest extends RestApiTestCase
      */
     public function test_reorder_refuses_an_anonymous_caller(): void
     {
-        $response = $this->publicPost('/api/shop/reorder', ['order_id' => 1]);
+        $response = $this->publicPost('/api/shop/customer-orders/1/reorder');
 
         expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('reorder answered '.$response->getStatusCode().' to an anonymous caller');
+            ->toBeTrue('customer-orders/{id}/reorder answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -196,10 +196,10 @@ class AuthParityTest extends RestApiTestCase
      */
     public function test_delete_all_wishlists_refuses_an_anonymous_caller(): void
     {
-        $response = $this->publicPost('/api/shop/delete-all-wishlists');
+        $response = $this->publicDelete('/api/shop/wishlists');
 
         expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('delete-all-wishlists answered '.$response->getStatusCode().' to an anonymous caller');
+            ->toBeTrue('DELETE wishlists answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -207,7 +207,7 @@ class AuthParityTest extends RestApiTestCase
      */
     public function test_payment_methods_refuses_a_caller_without_a_cart_token(): void
     {
-        $response = $this->publicGet('/api/shop/payment-methods');
+        $response = $this->publicGet('/api/shop/cart/payment-methods');
 
         expect(in_array($response->getStatusCode(), [401, 403, 404], true))
             ->toBeTrue('payment-methods answered '.$response->getStatusCode().' to a caller with no cart token');

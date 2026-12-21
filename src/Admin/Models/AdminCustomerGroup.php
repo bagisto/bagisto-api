@@ -14,10 +14,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerGroupCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminCustomerGroupMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerGroupUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGroupCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGroupItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminCustomerGroupMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGroupProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
 
@@ -32,8 +34,8 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
             processor: AdminCustomerGroupProcessor::class,
             status: 201,
             openapi: new Model\Operation(
-                tags: ['Admin Customer Groups'],
-                summary: 'Create a new customer group',
+                tags: ['Admin Customers: Groups'],
+                summary: 'Create a New Customer Group',
                 description: 'New groups are always created with is_user_defined=1 (system groups cannot be created via API).',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -82,9 +84,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
             processor: AdminCustomerGroupProcessor::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin Customer Groups'],
-                summary: 'Update a customer group',
-                description: 'System groups refuse code/is_user_defined changes (422). Only name can be updated for system groups.',
+                tags: ['Admin Customers: Groups'],
+                summary: 'Update a Customer Group',
+                description: 'System groups refuse code/is_user_defined changes (`422`). Only name can be updated for system groups.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Customer group ID', true, schema: ['type' => 'integer']),
                 ],
@@ -131,9 +133,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
             requirements: ['id' => '\d+'],
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Customer Groups'],
-                summary: 'Delete a customer group',
-                description: 'Refuses if the group is a system group (is_user_defined=0) or has customers attached (400).',
+                tags: ['Admin Customers: Groups'],
+                summary: 'Delete a Customer Group',
+                description: 'Refuses if the group is a system group (is_user_defined=0) or has customers attached (`400`).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Customer group ID', true, schema: ['type' => 'integer']),
                 ],
@@ -155,9 +157,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
             provider: AdminCustomerGroupItemProvider::class,
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
-                tags: ['Admin Customer Groups'],
-                summary: 'Customer group detail',
-                description: 'One customer group by ID, with whether it is user-defined and how many customers belong to it. An unknown ID is a 404.',
+                tags: ['Admin Customers: Groups'],
+                summary: 'Get a Customer Group',
+                description: 'One customer group by ID, with whether it is user-defined and how many customers belong to it. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Customer group ID', true, schema: ['type' => 'integer']),
                 ],
@@ -183,9 +185,9 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
             provider: AdminCustomerGroupCollectionProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
-                tags: ['Admin Customer Groups'],
-                summary: 'List customer groups',
-                description: 'Paginated, filterable, sortable list. Returns the standard { data, meta } admin envelope.',
+                tags: ['Admin Customers: Groups'],
+                summary: 'List Customer Groups',
+                description: 'Paginated, filterable, sortable list. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -203,7 +205,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated customer groups in the { data, meta } envelope.',
+                        description: 'Paginated customer groups in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -242,7 +244,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin customer groups listing (cursor pagination).',
+            description: 'Lists the customer groups with cursor pagination.',
         ),
         new Query(
             provider: AdminCustomerGroupItemProvider::class,
@@ -252,19 +254,29 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGroupWriteProvider;
             name: 'create',
             input: AdminCustomerGroupCreateInput::class,
             processor: AdminCustomerGroupProcessor::class,
-            description: 'Create a new customer group. Becomes createAdminCustomerGroup.',
+            description: 'Create a new customer group.',
         ),
         new Mutation(
             name: 'update',
             input: AdminCustomerGroupUpdateInput::class,
             processor: AdminCustomerGroupProcessor::class,
-            description: 'Update a customer group. Becomes updateAdminCustomerGroup.',
+            description: 'Update a customer group.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminCustomerGroupUpdateInput::class,
             processor: AdminCustomerGroupProcessor::class,
-            description: 'Delete a customer group. Becomes deleteAdminCustomerGroup.',
+            description: 'Delete a customer group.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable'],
+            ],
+            input: AdminCustomerGroupMassDeleteInput::class,
+            output: AdminCustomerGroupMassDelete::class,
+            read: false,
+            processor: AdminCustomerGroupMassDeleteProcessor::class,
         ),
     ],
 )]
@@ -303,13 +315,13 @@ class AdminCustomerGroup
     public ?int $customers_count = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

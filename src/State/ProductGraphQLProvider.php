@@ -302,6 +302,8 @@ class ProductGraphQLProvider implements ProviderInterface
      */
     private function sortByPrice($query, string $direction): array
     {
+        $prefix = \DB::getTablePrefix();
+
         $customerGroup = $this->currentCustomerGroup();
 
         $channelId = (int) core()->getCurrentChannel()->id;
@@ -315,7 +317,7 @@ class ProductGraphQLProvider implements ProviderInterface
             ->orderBy('products.id', $direction)
             ->select('products.*');
 
-        return ['product_price_indices.min_price as sort_price'];
+        return ["{$prefix}product_price_indices.min_price as sort_price"];
     }
 
     /**

@@ -28,9 +28,9 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
             uriTemplate: '/returns',
             provider: CustomerReturnProvider::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'List the authenticated customer\'s return (RMA) requests',
-                description: 'Returns the customer\'s own RMA requests, newest first. Optional `?status=<id>` filter. Requires a customer Bearer token.',
+                tags: ['Customer Returns'],
+                summary: 'List the Customer\'s Return Requests',
+                description: 'Returns the customer\'s own RMA requests, newest first. Optional `?status=<id>` filter.',
                 responses: [
                     '200' => new Response(
                         description: 'The customer\'s return requests (detail-only fields — canClose/canReopen/isExpired/images — are null on the listing).',
@@ -78,9 +78,9 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
             uriTemplate: '/returns/{id}',
             provider: CustomerReturnProvider::class,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'Get one of the customer\'s return (RMA) requests',
-                description: 'Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). 404 if it is not the customer\'s. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.',
+                tags: ['Customer Returns'],
+                summary: 'Get One of the Customer\'s Return Requests',
+                description: 'Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). `404` if it is not the customer\'s. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.',
                 responses: [
                     '200' => new Response(
                         description: 'The return request detail.',
@@ -140,8 +140,8 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
             read: false,
             validate: false,
             openapi: new Operation(
-                tags: ['Customer Return'],
-                summary: 'Raise a new return (RMA) request',
+                tags: ['Customer Returns'],
+                summary: 'Raise a Return Request',
                 description: 'Raises a return for one returnable order item. Attach evidence images as `images[]` files (multipart) or as `images` base64 data URIs (JSON and GraphQL).',
                 requestBody: new RequestBody(
                     required: true,
@@ -341,8 +341,8 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                         ],
                     ]),
                 ),
-                tags: ['Customer Return'],
-                summary: 'Cancel a return request',
+                tags: ['Customer Returns'],
+                summary: 'Cancel a Return Request',
                 description: 'Cancels the customer\'s own RMA (unless it is already canceled). Empty body. Returns the updated RMA.',
                 responses: [
                     '201' => new Response(
@@ -382,9 +382,9 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                         ],
                     ]),
                 ),
-                tags: ['Customer Return'],
-                summary: 'Reopen a return request',
-                description: 'Reopens a canceled/declined RMA back to pending — only when store settings allow it (otherwise 400). Empty body. Returns the updated RMA.',
+                tags: ['Customer Returns'],
+                summary: 'Reopen a Return Request',
+                description: 'Reopens a canceled/declined RMA back to pending — only when store settings allow it (otherwise `400`). Empty body. Returns the updated RMA.',
                 responses: [
                     '201' => new Response(
                         description: 'The reopened return request.',
@@ -423,8 +423,8 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                         ],
                     ]),
                 ),
-                tags: ['Customer Return'],
-                summary: 'Close (mark solved) a return request',
+                tags: ['Customer Returns'],
+                summary: 'Close a Return Request',
                 description: 'Marks the customer\'s own RMA as solved and adds a conversation note. Empty body. Returns the updated RMA.',
                 responses: [
                     '201' => new Response(
@@ -454,7 +454,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
     graphQlOperations: [
         new Query(
             provider: CustomerReturnProvider::class,
-            description: 'One return request on an order of the authenticated customer; any other return is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'One return request on an order of the authenticated customer; any other return is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new Mutation(
             name: 'create',
@@ -478,12 +478,12 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
         ),
         new QueryCollection(
             provider: CustomerReturnProvider::class,
-            description: 'Return requests on the authenticated customer\'s orders, newest first; `status` filters by RMA status ID. Paginate forward only: `first` (default 10, between 1 and 50) and `after`. Needs the X-STOREFRONT-KEY header and a customer Bearer token.',
+            description: 'Return requests on the authenticated customer\'s orders, newest first; `status` filters by RMA status ID. Paginate forward only: `first` (default 10, between 1 and 50) and `after`.',
             paginationType: 'cursor',
             args: [
                 'status' => [
                     'type' => 'Int',
-                    'description' => 'Filter by RMA status id',
+                    'description' => 'Filter by RMA status id.',
                 ],
 
                 'first' => ['type' => 'Int'],
@@ -580,12 +580,12 @@ class CustomerReturn implements SnakeCaseFieldsResource
     public ?int $messages_count = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 }

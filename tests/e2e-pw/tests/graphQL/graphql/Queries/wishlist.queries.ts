@@ -112,8 +112,8 @@ export const DELETE_WISHLIST = `
 
 export const DELETE_ALL_WISHLISTS = `
   mutation DeleteAllWishlists {
-    createDeleteAllWishlists(input: {}) {
-      deleteAllWishlists {
+    deleteAllWishlist(input: {}) {
+      wishlist {
         message
         deletedCount
       }
@@ -122,9 +122,9 @@ export const DELETE_ALL_WISHLISTS = `
 `;
 
 export const MOVE_WISHLIST_TO_CART = `
-  mutation MoveWishlistToCart($input: moveWishlistToCartInput!) {
-    moveWishlistToCart(input: $input) {
-      wishlistToCart {
+  mutation MoveWishlistToCart($input: moveToCartWishlistInput!) {
+    moveToCartWishlist(input: $input) {
+      wishlist {
         message
       }
       clientMutationId

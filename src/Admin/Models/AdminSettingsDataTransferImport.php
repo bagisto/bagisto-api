@@ -13,9 +13,13 @@ use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportActionInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportCancelInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsDataTransferImportDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
+use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportActionProcessor;
+use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportCancelProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportCreateProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportItemProvider;
@@ -37,8 +41,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Create an import',
-                description: 'Creates a new import. Send as multipart/form-data with the binary `file` part plus type / action / validation_strategy / allowed_errors / field_separator. Binary upload is REST-only. Permission: settings.data_transfer.imports.create.',
+                summary: 'Create an Import',
+                description: 'Creates a new import. Send as multipart/form-data with the binary `file` part plus type / action / validation_strategy / allowed_errors / field_separator. Binary upload is REST-only. Requires the `settings.data_transfer.imports.create` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -125,8 +129,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
             validate: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Update an import',
-                description: 'Updates an import. Send as multipart/form-data; the `file` part is optional. Re-uploading resets the import state to pending and clears the previous counts / error report. Permission: settings.data_transfer.imports.edit.',
+                summary: 'Update an Import',
+                description: 'Updates an import. Send as multipart/form-data; the `file` part is optional. Re-uploading resets the import state to pending and clears the previous counts / error report. Requires the `settings.data_transfer.imports.edit` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Import ID.', true, schema: [
                         'type' => 'integer',
@@ -195,8 +199,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Delete an import',
-                description: 'Removes the DB row and best-effort deletes the underlying upload file from storage. Permission: settings.data_transfer.imports.delete.',
+                summary: 'Delete an Import',
+                description: 'Removes the DB row and best-effort deletes the underlying upload file from storage. Requires the `settings.data_transfer.imports.delete` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Import ID.', true, schema: [
                         'type' => 'integer',
@@ -217,8 +221,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
             provider: AdminSettingsDataTransferImportItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Import detail',
-                description: 'One import with its state, settings, row and error counts, the error report path and the summary, so a client can poll it while it validates and runs. Needs the `settings.data_transfer.imports` permission.',
+                summary: 'Get an Import',
+                description: 'One import with its state, settings, row and error counts, the error report path and the summary, so a client can poll it while it validates and runs. Requires the `settings.data_transfer.imports` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Import ID.', true, schema: [
                         'type' => 'integer',
@@ -238,7 +242,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'List imports',
+                summary: 'List Imports',
                 description: 'Paginated listing of all imports across entity types and actions. Filters: code (entity type), type (synonym for code), action, state, created_at_from, created_at_to. Sort: id (default desc), state, created_at.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: [
@@ -285,7 +289,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
                     ]),
                 ],
                 responses: [
-                    '200' => new Model\Response(description: 'Paginated imports in the { data, meta } envelope.'),
+                    '200' => new Model\Response(description: 'Paginated imports in a `{ data, meta }` envelope.'),
                 ],
             ),
         ),
@@ -304,7 +308,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin imports listing (cursor pagination).',
+            description: 'Lists the imports with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsDataTransferImportItemProvider::class,
@@ -320,7 +324,62 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportWriteProvider;
             name: 'delete',
             input: AdminSettingsDataTransferImportDeleteInput::class,
             processor: AdminSettingsDataTransferImportProcessor::class,
-            description: 'Delete an import. Becomes deleteAdminSettingsDataTransferImport.',
+            description: 'Delete an import.',
+        ),
+        new Mutation(
+            name: 'cancel',
+            args: [
+                'importId' => ['type' => 'Int', 'description' => 'ID of the import to cancel.'],
+            ],
+            input: AdminSettingsDataTransferImportCancelInput::class,
+            output: AdminSettingsDataTransferImportCancel::class,
+            read: false,
+            processor: AdminSettingsDataTransferImportCancelProcessor::class,
+            description: 'Cancel a pending/processing import. Becomes cancelAdminSettingsDataTransferImport via API Platform GraphQL naming — clients typically alias the field as `cancelAdminSettingsDataTransferImport`.',
+        ),
+        new Mutation(
+            name: 'index',
+            args: [
+                'importId' => ['type' => 'Int', 'description' => 'ID of the import to act on.'],
+            ],
+            input: AdminSettingsDataTransferImportActionInput::class,
+            output: AdminSettingsDataTransferImport::class,
+            read: false,
+            processor: AdminSettingsDataTransferImportActionProcessor::class,
+            description: 'Index an import batch.',
+        ),
+        new Mutation(
+            name: 'link',
+            args: [
+                'importId' => ['type' => 'Int', 'description' => 'ID of the import to act on.'],
+            ],
+            input: AdminSettingsDataTransferImportActionInput::class,
+            output: AdminSettingsDataTransferImport::class,
+            read: false,
+            processor: AdminSettingsDataTransferImportActionProcessor::class,
+            description: 'Link an import batch.',
+        ),
+        new Mutation(
+            name: 'start',
+            args: [
+                'importId' => ['type' => 'Int', 'description' => 'ID of the import to act on.'],
+            ],
+            input: AdminSettingsDataTransferImportActionInput::class,
+            output: AdminSettingsDataTransferImport::class,
+            read: false,
+            processor: AdminSettingsDataTransferImportActionProcessor::class,
+            description: 'Start an import batch.',
+        ),
+        new Mutation(
+            name: 'validate',
+            args: [
+                'importId' => ['type' => 'Int', 'description' => 'ID of the import to act on.'],
+            ],
+            input: AdminSettingsDataTransferImportActionInput::class,
+            output: AdminSettingsDataTransferImport::class,
+            read: false,
+            processor: AdminSettingsDataTransferImportActionProcessor::class,
+            description: 'Validate an import.',
         ),
     ],
 )]
@@ -445,25 +504,25 @@ class AdminSettingsDataTransferImport
     public ?array $summary = null;
 
     /**
-     * The started at.
+     * When the import started.
      */
     #[ApiProperty(writable: false, example: null)]
     public ?string $started_at = null;
 
     /**
-     * The completed at.
+     * When the import completed.
      */
     #[ApiProperty(writable: false, example: null)]
     public ?string $completed_at = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

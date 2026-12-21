@@ -505,7 +505,6 @@ class SectionsTest extends GraphQLTestCase
     {
         parent::setUp();
 
-        $this->skipUnlessCoreSupports($this->core()->hasAppearanceSections(), 'Appearance sections');
     }
 
     /**

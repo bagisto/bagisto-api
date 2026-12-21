@@ -14,15 +14,15 @@ class AuthenticationTest extends AdminApiTestCase
         $admin = $this->createAdmin(['name' => 'GraphQL Admin']);
 
         $query = <<<'GQL'
-            query { readAdminProfile { id name email success } }
+            query { adminAccount { id name email success } }
         GQL;
 
         $response = $this->adminGraphQL($query, [], $admin);
 
         $response->assertOk();
 
-        $data = $response->json('data.readAdminProfile');
-        $this->assertIsArray($data, 'GraphQL response missing data.readAdminProfile: '.json_encode($response->json()));
+        $data = $response->json('data.adminAccount');
+        $this->assertIsArray($data, 'GraphQL response missing data.adminAccount: '.json_encode($response->json()));
         $this->assertSame($admin->email, $data['email']);
         $this->assertSame($admin->name, $data['name']);
     }
@@ -35,7 +35,7 @@ class AuthenticationTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $query = <<<'GQL'
-            query { readAdminProfile { _id roleId roleName } }
+            query { adminAccount { _id roleId roleName } }
         GQL;
 
         $response = $this->adminGraphQL($query, [], $admin);
@@ -43,7 +43,7 @@ class AuthenticationTest extends AdminApiTestCase
         $response->assertOk();
         $this->assertNull($response->json('errors'));
 
-        $data = $response->json('data.readAdminProfile');
+        $data = $response->json('data.adminAccount');
         $this->assertSame($admin->role_id, $data['roleId']);
         $this->assertSame($admin->role?->name, $data['roleName']);
     }
@@ -54,14 +54,14 @@ class AuthenticationTest extends AdminApiTestCase
     public function test_profile_query_requires_authentication(): void
     {
         $query = <<<'GQL'
-            query { readAdminProfile { id email } }
+            query { adminAccount { id email } }
         GQL;
 
         $response = $this->adminGraphQL($query);
 
         $errors = $response->json('errors');
         $this->assertNotNull($errors, 'expected GraphQL errors[] when no Bearer token was supplied');
-        $this->assertNull($response->json('data.readAdminProfile'));
+        $this->assertNull($response->json('data.adminAccount'));
     }
 
     /**

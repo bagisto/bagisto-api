@@ -25,7 +25,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Authentication'],
-                summary: "List the signed-in admin's active sessions",
+                summary: 'List My Active Sessions',
                 description: 'Every live login session of the calling admin, newest first, with where each was last used from. `isCurrent` marks the session of the access token sent. Needs a login session access token.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page (1-based).', false, schema: [
@@ -54,7 +54,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             read: false,
             openapi: new Model\Operation(
                 tags: ['Admin Authentication'],
-                summary: 'Revoke one of my sessions',
+                summary: 'Revoke One of My Sessions',
                 description: 'Revokes one live session of the calling admin, for example a lost phone; its access and refresh tokens stop working at once. Revoking the current session logs it out.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Session ID.', true, schema: [
@@ -92,7 +92,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
             input: AdminSessionRevokeInput::class,
             processor: AdminSessionProcessor::class,
             read: false,
-            description: 'Revoke one of the signed-in admin\'s sessions. Becomes deleteAdminSession.',
+            description: 'Revoke one of the signed-in admin\'s sessions.',
         ),
     ],
 )]

@@ -63,7 +63,7 @@ class AdminCmsPageMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminCmsPageMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.cms.page.mass-deleted');
 

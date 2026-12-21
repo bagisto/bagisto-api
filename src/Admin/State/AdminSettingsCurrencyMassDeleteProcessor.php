@@ -95,7 +95,7 @@ class AdminSettingsCurrencyMassDeleteProcessor implements ProcessorInterface
     protected function buildResult(array $deleted): AdminSettingsCurrencyMassDelete
     {
         $result = new AdminSettingsCurrencyMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.settings.currency.mass-delete-success');
 

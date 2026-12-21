@@ -31,8 +31,8 @@ use Webkul\BagistoApi\Admin\State\AdminRefundProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Refunds'],
-                summary: 'List refunds (datagrid parity)',
-                description: 'Paginated refunds listing. Every refund column + billing/shipping addresses are populated per row (line items are detail-only). Returns a `{ data, meta }` envelope. Requires `sales.refunds.view`.',
+                summary: 'List Refunds',
+                description: 'Paginated refunds listing. Every refund column + billing/shipping addresses are populated per row (line items are detail-only). Returns a `{ data, meta }` envelope. Requires the `sales.refunds.view` permission.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -67,8 +67,8 @@ use Webkul\BagistoApi\Admin\State\AdminRefundProvider;
             provider: AdminRefundProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Refunds'],
-                summary: 'Get refund detail',
-                description: 'Full single-refund payload — every refund column (incl. adjustments), order/customer context, payment info, billing & shipping addresses, and embedded line items. Requires `sales.refunds.view`.',
+                summary: 'Get Refund Detail',
+                description: 'Full single-refund payload — every refund column (incl. adjustments), order/customer context, payment info, billing & shipping addresses, and embedded line items. Requires the `sales.refunds.view` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Refund ID', true, schema: ['type' => 'integer']),
                 ],
@@ -174,15 +174,15 @@ use Webkul\BagistoApi\Admin\State\AdminRefundProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/orders/{orderId}/refunds',
+            uriTemplate: '/orders/{order_id}/refunds',
             input: AdminRefundCreateInput::class,
             processor: AdminRefundCreateProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Create a refund for an order',
-                description: 'Refunds the given item quantities plus `shipping` and `adjustmentRefund`, less `adjustmentFee`. Refused with 422 for a closed or fraud order, nothing to refund, a quantity above what is refundable, or a total that is zero or above the refundable amount.',
+                summary: 'Create a Refund for an Order',
+                description: 'Refunds the given item quantities plus `shipping` and `adjustmentRefund`, less `adjustmentFee`. Refused with `422` for a closed or fraud order, nothing to refund, a quantity above what is refundable, or a total that is zero or above the refundable amount.',
                 parameters: [
-                    new Model\Parameter('orderId', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('order_id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -205,16 +205,16 @@ use Webkul\BagistoApi\Admin\State\AdminRefundProvider;
             ),
         ),
         new Post(
-            uriTemplate: '/orders/{orderId}/refunds/preview',
+            uriTemplate: '/orders/{order_id}/refunds/preview',
             input: AdminRefundCreateInput::class,
             output: RefundTotalsSummary::class,
             processor: AdminRefundPreviewProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Orders'],
-                summary: 'Preview refund totals without saving',
+                summary: 'Preview Refund Totals Without Saving',
                 description: 'Calculates the totals a refund with this payload would have (subtotal, discount, tax, shipping and adjustments) without saving anything. Takes the same body as creating a refund.',
                 parameters: [
-                    new Model\Parameter('orderId', 'path', 'Order ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('order_id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -246,8 +246,8 @@ use Webkul\BagistoApi\Admin\State\AdminRefundProvider;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Refunds'],
-                summary: 'Export refunds as csv, xls or xlsx',
-                description: 'Downloads the refunds datagrid as a csv, xls or xlsx file — the same data the admin Refunds "Export" button produces (ID, Order ID, Refunded Amount, Billed To, Refund Date). Honours the same filters as the listing (`id`, `order_id`, `state`, `base_grand_total_from`/`_to`, `billed_to`, `created_at_from`/`_to`). The response is a binary download, not JSON. Requires `sales.refunds.view`.',
+                summary: 'Export Refunds as CSV, XLS or XLSX',
+                description: 'Downloads the refunds grid as a CSV, XLS or XLSX file, with the same data as the admin panel export (ID, Order ID, Refunded Amount, Billed To, Refund Date). Honours the same filters as the listing (`id`, `order_id`, `state`, `base_grand_total_from`/`_to`, `billed_to`, `created_at_from`/`_to`). The response is a binary download, not JSON. Requires the `sales.refunds.view` permission.',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: `csv`, `xls` or `xlsx`. Defaults to `csv`.', false, schema: [
                         'type' => 'string',
@@ -304,7 +304,7 @@ use Webkul\BagistoApi\Admin\State\AdminRefundProvider;
         new QueryCollection(
             provider: AdminRefundCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'Admin refunds datagrid listing (cursor pagination).',
+            description: 'Lists the refunds with cursor pagination.',
             extraArgs: [
                 'id' => ['type' => 'String'],
                 'order_id' => ['type' => 'String'],
@@ -609,17 +609,17 @@ class AdminRefund
     public ?string $formatted_base_adjustment_fee = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 
     /**
-     * The billed to.
+     * The name the refund is billed to.
      */
     public ?string $billed_to = null;
 

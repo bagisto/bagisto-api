@@ -23,9 +23,9 @@ class OrderActionTest extends AdminApiTestCase
         $admin = $this->createAdmin();
 
         $mutation = <<<'GQL'
-            mutation reorder($input: createAdminReorderInput!) {
-              createAdminReorder(input: $input) {
-                adminReorder { success message cartId }
+            mutation reorder($input: reorderAdminOrderInput!) {
+              reorderAdminOrder(input: $input) {
+                adminOrder { success message cartId }
               }
             }
         GQL;
@@ -35,7 +35,7 @@ class OrderActionTest extends AdminApiTestCase
         ], $admin);
 
         $response->assertOk();
-        $payload = $response->json('data.createAdminReorder.adminReorder');
+        $payload = $response->json('data.reorderAdminOrder.adminOrder');
         expect($payload)->toHaveKeys(['success', 'message', 'cartId']);
 
         if ($payload['success']) {
@@ -52,9 +52,9 @@ class OrderActionTest extends AdminApiTestCase
     public function test_reorder_mutation_requires_authentication(): void
     {
         $mutation = <<<'GQL'
-            mutation reorder($input: createAdminReorderInput!) {
-              createAdminReorder(input: $input) {
-                adminReorder { success message }
+            mutation reorder($input: reorderAdminOrderInput!) {
+              reorderAdminOrder(input: $input) {
+                adminOrder { success message }
               }
             }
         GQL;
@@ -201,9 +201,9 @@ class OrderActionTest extends AdminApiTestCase
     protected function runReorder(int $orderId, $admin = null, ?string $token = null)
     {
         $mutation = <<<'GQL'
-            mutation reorder($input: createAdminReorderInput!) {
-              createAdminReorder(input: $input) {
-                adminReorder { success message cartId }
+            mutation reorder($input: reorderAdminOrderInput!) {
+              reorderAdminOrder(input: $input) {
+                adminOrder { success message cartId }
               }
             }
         GQL;

@@ -191,8 +191,8 @@ class AdminCatalogProductInventoryProcessor implements ProcessorInterface
      */
     protected function resolveProductId(mixed $data, array $uriVariables, array $context): int
     {
-        if (isset($uriVariables['productId'])) {
-            return (int) $uriVariables['productId'];
+        if (isset($uriVariables['product_id'])) {
+            return (int) $uriVariables['product_id'];
         }
 
         if (
@@ -209,7 +209,7 @@ class AdminCatalogProductInventoryProcessor implements ProcessorInterface
             return (int) $fromArgs;
         }
 
-        $fromRoute = request()->route('productId');
+        $fromRoute = request()->route('product_id');
         if ($fromRoute !== null) {
             return (int) $fromRoute;
         }

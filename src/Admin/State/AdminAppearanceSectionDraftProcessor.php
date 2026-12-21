@@ -64,6 +64,7 @@ class AdminAppearanceSectionDraftProcessor implements ProcessorInterface
         $result = new AdminAppearanceSectionDraft;
 
         $result->section_id = (int) $saved->id;
+        $result->id = (int) $saved->id;
         $result->locale = $locale;
         $result->has_draft = $this->sectionRepository->hasDraft($saved);
         $result->message = __('bagistoapi::app.admin.appearance.section.draft-saved');

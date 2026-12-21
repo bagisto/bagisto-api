@@ -80,9 +80,9 @@ class MarketingCartRuleCouponTest extends AdminApiTestCase
         $rule = $this->makeCartRule();
 
         $mutation = <<<'GQL'
-            mutation ($input: createAdminMarketingCartRuleCouponGenerateInput!) {
-              createAdminMarketingCartRuleCouponGenerate(input: $input) {
-                adminMarketingCartRuleCouponGenerate { id _id cartRuleId generated }
+            mutation ($input: generateAdminMarketingCartRuleCouponInput!) {
+              generateAdminMarketingCartRuleCoupon(input: $input) {
+                adminMarketingCartRuleCoupon { id _id cartRuleId generated }
               }
             }
         GQL;
@@ -98,7 +98,7 @@ class MarketingCartRuleCouponTest extends AdminApiTestCase
         ], $admin);
 
         $response->assertOk();
-        expect($response->json('data.createAdminMarketingCartRuleCouponGenerate.adminMarketingCartRuleCouponGenerate.cartRuleId'))->toBe($rule->id);
+        expect($response->json('data.generateAdminMarketingCartRuleCoupon.adminMarketingCartRuleCoupon.cartRuleId'))->toBe($rule->id);
         $coupons = CartRuleCoupon::where('cart_rule_id', $rule->id)->get();
         expect($coupons)->toHaveCount(3);
         foreach ($coupons as $coupon) {
@@ -147,9 +147,9 @@ class MarketingCartRuleCouponTest extends AdminApiTestCase
         $c2 = $this->makeCoupon($rule->id, ['code' => 'GQL-MD2']);
 
         $mutation = <<<'GQL'
-            mutation ($input: createAdminMarketingCartRuleCouponMassDeleteInput!) {
-              createAdminMarketingCartRuleCouponMassDelete(input: $input) {
-                adminMarketingCartRuleCouponMassDelete { id cartRuleId deleted }
+            mutation ($input: massDeleteAdminMarketingCartRuleCouponInput!) {
+              massDeleteAdminMarketingCartRuleCoupon(input: $input) {
+                adminMarketingCartRuleCoupon { id cartRuleId deleted }
               }
             }
         GQL;
@@ -162,7 +162,7 @@ class MarketingCartRuleCouponTest extends AdminApiTestCase
         ], $admin);
 
         $response->assertOk();
-        expect($response->json('data.createAdminMarketingCartRuleCouponMassDelete.adminMarketingCartRuleCouponMassDelete.cartRuleId'))->toBe($rule->id);
+        expect($response->json('data.massDeleteAdminMarketingCartRuleCoupon.adminMarketingCartRuleCoupon.cartRuleId'))->toBe($rule->id);
         $this->assertDatabaseMissing('cart_rule_coupons', ['id' => $c1->id]);
         $this->assertDatabaseMissing('cart_rule_coupons', ['id' => $c2->id]);
     }

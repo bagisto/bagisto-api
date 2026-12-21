@@ -72,7 +72,7 @@ class AdminSettingsChannelRestDto
     public ?int $root_category_id = null;
 
     /**
-     * The is maintenance on.
+     * Whether maintenance mode is on.
      */
     #[ApiProperty(writable: false)]
     public ?bool $is_maintenance_on = null;
@@ -156,13 +156,13 @@ class AdminSettingsChannelRestDto
     public ?array $translations = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false)]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false)]
     public ?string $updated_at = null;

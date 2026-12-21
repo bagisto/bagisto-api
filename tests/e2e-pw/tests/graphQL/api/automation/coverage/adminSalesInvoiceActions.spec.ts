@@ -61,7 +61,7 @@ test.describe('admin invoice mass status update graphql', () => {
 
     expectNoErrors(body);
 
-    const result = body.data.createAdminInvoiceMassUpdateStatus.adminInvoiceMassUpdateStatus;
+    const result = body.data.massUpdateStatusAdminInvoice.adminInvoice;
     expect(result.updated).toEqual([invoice.id]);
     expect(result.message).toBe(MSG.INVOICE_MASS_STATUS_SUCCESS);
     expect(await invoiceState(request, invoice.id)).toBe('overdue');
@@ -101,7 +101,7 @@ test.describe('admin invoice send duplicate graphql', () => {
 
     expectNoErrors(body);
 
-    const result = body.data.createAdminInvoiceSendDuplicate.adminInvoiceSendDuplicate;
+    const result = body.data.sendDuplicateAdminInvoice.adminInvoice;
     expect(result._id).toBe(invoice.id);
     expect(result.email).toBe(email);
     expect(result.success).toBe(true);
@@ -114,7 +114,7 @@ test.describe('admin invoice send duplicate graphql', () => {
     const body = await gql(request, ADMIN_COVERAGE_INVOICE_SEND_DUPLICATE, { input: { invoiceId: invoice.id } });
 
     expectNoErrors(body);
-    expect(body.data.createAdminInvoiceSendDuplicate.adminInvoiceSendDuplicate.email).toBe(order.customer.email);
+    expect(body.data.sendDuplicateAdminInvoice.adminInvoice.email).toBe(order.customer.email);
   });
 
   test('should report an invalid recipient address', async ({ request }) => {

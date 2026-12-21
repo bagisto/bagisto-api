@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Требуется токен аутентификации',
             'invalid-token' => 'Недействительный или истекший токен аутентификации',
             'unauthorized-access' => 'Несанкционированный доступ к корзине',
-            'authenticated-only' => 'Только аутентифицированные пользователи могут получить свои корзины',
             'merge-requires-auth' => 'Для объединения гостевой корзины требуется аутентификация',
             'unknown-operation' => 'Неизвестная операция с корзиной',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Этот способ оплаты не поддерживает валюту магазина. Поддерживаемые валюты: :currencies.',
             'payment-method-mismatch' => 'Способ оплаты не совпадает с сохранённым в корзине.',
             'payment-initiation-failed' => 'Не удалось начать оплату. Попробуйте ещё раз или выберите другой способ оплаты.',
-            'paypal-smart-button-payment-flow' => 'Оплата PayPal Smart Button начинается через checkout-payments/initiate и подтверждается через checkout-payments/confirm, а не оформляется напрямую.',
+            'paypal-smart-button-payment-flow' => 'Оплата PayPal Smart Button начинается через cart/payments/initiate и подтверждается через cart/payments/confirm, а не оформляется напрямую.',
             'payment-reference-not-found' => 'Платёж по этой ссылке не найден.',
             'payment-reference-required' => 'Отправьте ссылку, полученную при начале оплаты.',
             'payment-no-confirmation' => 'Выбранный способ оплаты не требует подтверждения.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'Массив "order" обязателен и не должен быть пустым.',
                 'order-invalid' => 'Каждый элемент в "order" должен быть объектом с id и position.',
                 'id-not-on-product' => 'Изображение :id не принадлежит этому продукту.',
-                'graphql-upload-unsupported' => 'Загрузка изображений через GraphQL не поддерживается. Используйте POST /api/admin/catalog/products/{productId}/images с multipart/form-data.',
+                'graphql-upload-unsupported' => 'Загрузка изображений через GraphQL не поддерживается. Используйте POST /api/admin/catalog/products/{product_id}/images с multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'У вас нет прав на управление видео продуктов.',
                 'upload-failed' => 'Не удалось загрузить видео продукта.',
                 'delete-failed' => 'Не удалось удалить видео продукта.',
-                'graphql-upload-unsupported' => 'Загрузка видео через GraphQL не поддерживается. Используйте POST /api/admin/catalog/products/{productId}/videos с multipart/form-data.',
+                'graphql-upload-unsupported' => 'Загрузка видео через GraphQL не поддерживается. Используйте POST /api/admin/catalog/products/{product_id}/videos с multipart/form-data.',
             ],
 
             'inventory' => [

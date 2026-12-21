@@ -200,6 +200,10 @@ trait HandlesBookingCartItems
         $hasAmPm = preg_match('/\\b(am|pm)\\b/i', $slot) === 1;
         $hasColon = str_contains($slot, ':');
 
-        return $hasSeparator && ($hasColon || $hasAmPm);
+        return $hasSeparator
+            && (
+                $hasColon
+                || $hasAmPm
+            );
     }
 }

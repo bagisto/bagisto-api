@@ -20,7 +20,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnReasonProvider;
             provider: AdminReturnReasonProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List active return reasons for a resolution type',
+                summary: 'List Active Return Reasons for a Resolution Type',
                 description: 'Reasons available when creating a return, filtered by `?resolution_type=return|cancel_items`.',
                 parameters: [
                     new Model\Parameter('resolution_type', 'query', 'return | cancel_items', true, schema: [
@@ -55,11 +55,11 @@ use Webkul\BagistoApi\Admin\State\AdminReturnReasonProvider;
         new QueryCollection(
             provider: AdminReturnReasonProvider::class,
             paginationType: 'cursor',
-            description: 'The active return reasons offered for `resolutionType` (`return` or `cancel_items`), as a plain list (not paginated). Needs the `sales.rma.requests.create` permission; any other resolution type is an error.',
+            description: 'The active return reasons offered for `resolutionType` (`return` or `cancel_items`), as a plain list (not paginated). Requires the `sales.rma.requests.create` permission; any other resolution type is an error.',
             args: [
                 'resolutionType' => [
                     'type' => 'String!',
-                    'description' => 'return | cancel_items',
+                    'description' => 'One of `return` or `cancel_items`.',
                 ],
             ],
         ),

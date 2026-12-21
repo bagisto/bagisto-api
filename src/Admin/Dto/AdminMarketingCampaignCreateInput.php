@@ -31,7 +31,7 @@ class AdminMarketingCampaignCreateInput
     /**
      * The marketing event id.
      */
-    #[ApiProperty(description: 'FK marketing_events.id. Required by monolith.')]
+    #[ApiProperty(description: 'The ID of the marketing event. Required.')]
     #[Groups(['mutation'])]
     public ?int $marketing_event_id = null;
 

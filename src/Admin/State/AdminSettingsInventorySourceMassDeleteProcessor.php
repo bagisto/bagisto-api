@@ -49,7 +49,7 @@ class AdminSettingsInventorySourceMassDeleteProcessor implements ProcessorInterf
 
         if (empty($existingIds)) {
             $result = new AdminSettingsInventorySourceMassDelete;
-            $result->id = 1;
+            $result->id = 0;
             $result->deleted = [];
             $result->message = __('bagistoapi::app.admin.settings.inventory-source.mass-delete-success');
 
@@ -95,7 +95,7 @@ class AdminSettingsInventorySourceMassDeleteProcessor implements ProcessorInterf
         }
 
         $result = new AdminSettingsInventorySourceMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.settings.inventory-source.mass-delete-success');
 

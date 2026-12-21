@@ -43,8 +43,8 @@ class AdminCustomerAddressProcessor implements ProcessorInterface
         }
 
         $isGraphQL = $operation instanceof Mutation;
-        $customerId = (int) ($uriVariables['customerId']
-            ?? request()->route('customerId')
+        $customerId = (int) ($uriVariables['customer_id']
+            ?? request()->route('customer_id')
             ?? ($context['args']['input']['customerId'] ?? null)
             ?? ($context['args']['input']['customer_id'] ?? null)
             ?? 0);

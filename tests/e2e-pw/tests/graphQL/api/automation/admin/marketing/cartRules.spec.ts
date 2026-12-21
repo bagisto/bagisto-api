@@ -38,9 +38,9 @@ const CART_RULE_DELETE_MUTATION = `
 `;
 
 const CART_RULE_MASS_DELETE_MUTATION = `
-  mutation createAdminMarketingCartRuleMassDelete($input: createAdminMarketingCartRuleMassDeleteInput!) {
-    createAdminMarketingCartRuleMassDelete(input: $input) {
-      adminMarketingCartRuleMassDelete { deleted skipped message }
+  mutation massDeleteAdminMarketingCartRule($input: massDeleteAdminMarketingCartRuleInput!) {
+    massDeleteAdminMarketingCartRule(input: $input) {
+      adminMarketingCartRule { deleted skipped message }
     }
   }
 `;
@@ -173,7 +173,7 @@ test.describe('admin marketing cart rules graphql', () => {
   test('mass-delete empty indices is rejected', async ({ request }) => {
     const body = await gql(request, CART_RULE_MASS_DELETE_MUTATION, { input: { indices: [] } });
     expect(firstError(body)).toBe('The indices field is required and must be a non-empty array.');
-    expect(body.data?.createAdminMarketingCartRuleMassDelete ?? null).toBeNull();
+    expect(body.data?.massDeleteAdminMarketingCartRule ?? null).toBeNull();
   });
 
   test('mass-delete removes the created rules and ignores unknown ids', async ({ request }) => {
@@ -182,8 +182,8 @@ test.describe('admin marketing cart rules graphql', () => {
 
     const result = dataOf(
       await gql(request, CART_RULE_MASS_DELETE_MUTATION, { input: { indices: [first._id, second._id, 999999999] } }),
-      'createAdminMarketingCartRuleMassDelete',
-    ).adminMarketingCartRuleMassDelete;
+      'massDeleteAdminMarketingCartRule',
+    ).adminMarketingCartRule;
     expect(result).toEqual({ deleted: [first._id, second._id], skipped: [], message: 'Cart rules deleted successfully.' });
     created = [];
 

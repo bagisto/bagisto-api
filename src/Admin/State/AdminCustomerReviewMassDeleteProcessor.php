@@ -62,7 +62,7 @@ class AdminCustomerReviewMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminCustomerReviewMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->skipped = $skipped;
         $result->message = __('bagistoapi::app.admin.customer.review.mass-delete-success');

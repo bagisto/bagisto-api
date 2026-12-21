@@ -120,36 +120,35 @@ test.describe('shop cms pages graphql', () => {
     const body = await shopQuery(request, SHOP_CMS_QUERIES.pageByUrlKey, { urlKey: page!.urlKey });
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
-    const pages = body.data.pageByUrlKeypages;
-    expect(pages).toHaveLength(1);
-    expect(pages[0]._id).toBe(page!.id);
-    expect(String(pages[0].id)).toMatch(new RegExp(`/${page!.id}$`));
-    expect(pages[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
-    expectTranslationOfPage(pages[0].translation, page!);
+    const found = body.data.page;
+    expect(found._id).toBe(page!.id);
+    expect(String(found.id)).toMatch(new RegExp(`/${page!.id}$`));
+    expect(found.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
+    expectTranslationOfPage(found.translation, page!);
   });
 
-  test('should return no page for a url key nothing uses', async ({ request }) => {
+  test('should report a url key nothing uses as not found', async ({ request }) => {
     const body = await shopQuery(request, SHOP_CMS_QUERIES.pageByUrlKey, { urlKey: `missing-${uniqueSuffix()}` });
-    expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    expect(body.data.pageByUrlKeypages).toEqual([]);
+    expect(graphQLErrorMessages(body)).toContain('Page not found');
+    expect(body.data?.page ?? null).toBeNull();
   });
 
-  test('should return no page for the url key of a deleted page', async ({ request }) => {
+  test('should report the url key of a deleted page as not found', async ({ request }) => {
     await sendAdminRequest(request, SHOP_CMS.ADMIN_CMS_PAGE(page!.id), { method: 'DELETE' });
     const urlKey = page!.urlKey;
     page = null;
 
     const body = await shopQuery(request, SHOP_CMS_QUERIES.pageByUrlKey, { urlKey });
-    expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-    expect(body.data.pageByUrlKeypages).toEqual([]);
+    expect(graphQLErrorMessages(body)).toContain('Page not found');
+    expect(body.data?.page ?? null).toBeNull();
   });
 
-  test('should refuse a page lookup without the required url key', async ({ request }) => {
+  test('should refuse a page lookup without a url key or an id', async ({ request }) => {
     const response = await sendGraphQLRequest(request, SHOP_CMS_QUERIES.pageByUrlKeyWithoutArgument);
     const body = await response.json();
 
-    expect(graphQLErrorMessages(body).join(' ')).toContain('argument "urlKey" of type "String!" is required');
-    expect(body.data?.pageByUrlKeypages ?? null).toBeNull();
+    expect(graphQLErrorMessages(body)).toContain('Page ID is required');
+    expect(body.data?.page ?? null).toBeNull();
   });
 
   test('should list every locale translation of a newly created page', async ({ request }) => {
@@ -189,7 +188,7 @@ test.describe('shop cms pages graphql', () => {
   });
 
   test('should report an error for a page translation that does not exist', async ({ request }) => {
-    const body = await shopQuery(request, SHOP_CMS_QUERIES.pageTranslation, { id: '/api/shop/page_translations/999999999' });
+    const body = await shopQuery(request, SHOP_CMS_QUERIES.pageTranslation, { id: '/api/shop/page-translations/999999999' });
 
     expect(graphQLErrorMessages(body).length).toBeGreaterThan(0);
     expect(body.data?.pageTranslation ?? null).toBeNull();
@@ -200,7 +199,7 @@ test.describe('shop cms pages graphql without a storefront key', () => {
   const operations = [
     { label: 'a page lookup by url key', query: SHOP_CMS_QUERIES.pageByUrlKey, variables: { urlKey: 'about-us' } },
     { label: 'the page translation connection', query: SHOP_CMS_QUERIES.pageTranslations, variables: { first: 1 } },
-    { label: 'a single page translation', query: SHOP_CMS_QUERIES.pageTranslation, variables: { id: '/api/shop/page_translations/1' } },
+    { label: 'a single page translation', query: SHOP_CMS_QUERIES.pageTranslation, variables: { id: '/api/shop/page-translations/1' } },
   ];
 
   for (const { label, query, variables } of operations) {

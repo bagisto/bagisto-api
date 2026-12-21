@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Routing;
 
 use ApiPlatform\Metadata\Exception\InvalidArgumentException;
 use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\Metadata\IriConverterInterface;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
@@ -13,18 +12,20 @@ use GraphQL\Error\ClientAware;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
+use Webkul\BagistoApi\Models\Cart;
+use Webkul\BagistoApi\Models\CartAddress;
 
 class CustomIriConverter implements IriConverterInterface
 {
     /**
      * Resources that are never resolved from an IRI, and that expose none apart from a booking slot's id.
      */
-    private const HIDDEN_RESOURCES = ['BookingSlot', 'CartToken', 'AddProductInCart', 'OrderDetailItem', 'OrderDetailInvoice', 'OrderDetailShipment'];
+    private const HIDDEN_RESOURCES = ['BookingSlot', 'OrderDetailItem', 'OrderDetailInvoice', 'OrderDetailShipment'];
 
     /**
-     * Token address resources whose item query takes a bare numeric address id.
+     * Resources the bearer token names, which have no IRI of their own and show their id as is.
      */
-    private const TOKEN_ADDRESS_RESOURCES = ['CustomerAddressInput', 'CustomerAddressToken'];
+    private const BEARER_RESOURCES = [Cart::class, CartAddress::class];
 
     /**
      * Namespace of the admin API resources.
@@ -98,7 +99,7 @@ class CustomIriConverter implements IriConverterInterface
         }
 
         try {
-            $resolvedIri = $this->normalizeIri($iri, $resourceClass, $operation);
+            $resolvedIri = $this->normalizeIri($iri, $resourceClass);
 
             return $this->decorated->getResourceFromIri($resolvedIri, $context, $realOperation);
         } catch (ClientAware $exception) {
@@ -148,6 +149,10 @@ class CustomIriConverter implements IriConverterInterface
             return $this->bookingSlotIri($resource, $context);
         }
 
+        if (in_array(is_object($resource) ? $resource::class : $resource, self::BEARER_RESOURCES, true)) {
+            return $this->bearerIdentifier($resource, $context);
+        }
+
         if ($this->isHiddenResource($resource)) {
             return null;
         }
@@ -192,7 +197,8 @@ class CustomIriConverter implements IriConverterInterface
             return in_array(class_basename($resource::class), self::HIDDEN_RESOURCES, true);
         }
 
-        return class_exists($resource) && in_array(class_basename($resource), self::HIDDEN_RESOURCES, true);
+        return class_exists($resource)
+            && in_array(class_basename($resource), self::HIDDEN_RESOURCES, true);
     }
 
     /**
@@ -212,6 +218,18 @@ class CustomIriConverter implements IriConverterInterface
         }
 
         return '/api/shop/booking-slots/'.rawurlencode((string) $identifier);
+    }
+
+    /**
+     * The id of a resource the bearer token names, shown as is.
+     */
+    private function bearerIdentifier(object|string $resource, array $context): ?string
+    {
+        $identifier = is_object($resource)
+            ? $resource->id
+            : ($context['uri_variables']['id'] ?? null);
+
+        return $identifier === null ? null : (string) $identifier;
     }
 
     /**
@@ -265,7 +283,7 @@ class CustomIriConverter implements IriConverterInterface
     /**
      * Turn a bare numeric id into a routable IRI for the resources that accept one.
      */
-    private function normalizeIri(string $iri, ?string $resourceClass, ?Operation $operation = null): string
+    private function normalizeIri(string $iri, ?string $resourceClass): string
     {
         if (
             ! $resourceClass
@@ -278,13 +296,6 @@ class CustomIriConverter implements IriConverterInterface
             return '/api/shop/customer-orders/'.$iri;
         }
 
-        if (
-            $operation instanceof Query
-            && in_array(class_basename($resourceClass), self::TOKEN_ADDRESS_RESOURCES, true)
-        ) {
-            return '/api/shop/customer-addresses/'.$iri;
-        }
-
         return $iri;
     }
 
@@ -293,7 +304,8 @@ class CustomIriConverter implements IriConverterInterface
      */
     private function isNumericOrIri(string $value): bool
     {
-        return ctype_digit($value) || str_contains($value, '/');
+        return ctype_digit($value)
+            || str_contains($value, '/');
     }
 
     /**

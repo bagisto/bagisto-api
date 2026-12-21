@@ -14,11 +14,15 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsExchangeRateCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsExchangeRateMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsExchangeRateUpdateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsExchangeRateUpdateRatesInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateProcessor;
+use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateUpdateRatesProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
 
 #[ApiResource(
@@ -33,7 +37,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Exchange Rates'],
-                summary: 'Create a new exchange rate',
+                summary: 'Create a New Exchange Rate',
                 description: 'Creates a target_currency → rate mapping. Composite uniqueness is enforced on target_currency (one exchange rate per currency).',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -91,7 +95,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Exchange Rates'],
-                summary: 'Update an exchange rate',
+                summary: 'Update an Exchange Rate',
                 description: 'Updates target_currency and/or rate. Composite-uniqueness excludes self.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Exchange rate ID.', true, schema: [
@@ -137,8 +141,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Exchange Rates'],
-                summary: 'Delete an exchange rate',
-                description: 'Deletes the exchange rate. An unknown ID is a 404.',
+                summary: 'Delete an Exchange Rate',
+                description: 'Deletes the exchange rate. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Exchange rate ID.', true, schema: [
                         'type' => 'integer',
@@ -164,8 +168,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Exchange Rates'],
-                summary: 'Exchange rate detail',
-                description: 'One exchange rate by ID: the target currency and its rate against the base currency. An unknown ID is a 404.',
+                summary: 'Exchange Rate Detail',
+                description: 'One exchange rate by ID: the target currency and its rate against the base currency. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Exchange rate ID.', true, schema: [
                         'type' => 'integer',
@@ -199,8 +203,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Exchange Rates'],
-                summary: 'List exchange rates',
-                description: 'Paginated, filterable, sortable list of currency exchange rates. Returns the standard { data, meta } admin envelope.',
+                summary: 'List Exchange Rates',
+                description: 'Paginated, filterable, sortable list of currency exchange rates. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -234,7 +238,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
                     ]),
                 ],
                 responses: [
-                    '200' => new Model\Response(description: 'Paginated list in the { data, meta } envelope.'),
+                    '200' => new Model\Response(description: 'Paginated list in a `{ data, meta }` envelope.'),
                 ],
             ),
         ),
@@ -250,7 +254,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin settings exchange-rates listing (cursor pagination).',
+            description: 'Lists the exchange rates with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsExchangeRateItemProvider::class,
@@ -260,19 +264,41 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsExchangeRateWriteProvider;
             name: 'create',
             input: AdminSettingsExchangeRateCreateInput::class,
             processor: AdminSettingsExchangeRateProcessor::class,
-            description: 'Create a new exchange rate. Becomes createAdminSettingsExchangeRate.',
+            description: 'Create a new exchange rate.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsExchangeRateUpdateInput::class,
             processor: AdminSettingsExchangeRateProcessor::class,
-            description: 'Update an exchange rate. Becomes updateAdminSettingsExchangeRate.',
+            description: 'Update an exchange rate.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsExchangeRateUpdateInput::class,
             processor: AdminSettingsExchangeRateProcessor::class,
-            description: 'Delete an exchange rate. Becomes deleteAdminSettingsExchangeRate.',
+            description: 'Delete an exchange rate.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of exchange-rate IDs to delete.'],
+            ],
+            input: AdminSettingsExchangeRateMassDeleteInput::class,
+            output: AdminSettingsExchangeRateMassDelete::class,
+            read: false,
+            processor: AdminSettingsExchangeRateMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of exchange rates.',
+        ),
+        new Mutation(
+            name: 'updateRates',
+            args: [
+                'confirm' => ['type' => 'Boolean', 'description' => 'Ignored placeholder so empty mutations validate.'],
+            ],
+            input: AdminSettingsExchangeRateUpdateRatesInput::class,
+            output: AdminSettingsExchangeRateUpdateRates::class,
+            read: false,
+            processor: AdminSettingsExchangeRateUpdateRatesProcessor::class,
+            description: 'Auto-sync exchange rates from the external provider.',
         ),
     ],
 )]
@@ -311,13 +337,13 @@ class AdminSettingsExchangeRate
     public ?float $rate = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

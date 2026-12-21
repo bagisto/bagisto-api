@@ -10,7 +10,7 @@ class AdminEuWithdrawalActionInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'Withdrawal IRI, e.g. /api/admin/eu-withdrawals/3')]
+    #[ApiProperty(description: 'Withdrawal IRI, e.g. /api/admin/eu-withdrawals/3.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 

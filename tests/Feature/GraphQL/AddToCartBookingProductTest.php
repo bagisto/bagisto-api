@@ -41,9 +41,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
+                cart {
                   id
                   cartToken
                   success
@@ -89,9 +89,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
+                cart {
                   id
                   customerId
                   success
@@ -135,9 +135,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
+                cart {
                   id
                   cartToken
                   success
@@ -181,9 +181,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
+                cart {
                   id
                   customerId
                   success
@@ -236,9 +236,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
+                cart {
                   id
                   cartToken
                   success
@@ -291,9 +291,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking }) {
+                cart {
                   id
                   customerId
                   success
@@ -339,9 +339,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int, $specialNote: String) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking, bookingNote: $specialNote }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int, $specialNote: String) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking, bookingNote: $specialNote }) {
+                cart {
                   id
                   cartToken
                   success
@@ -388,9 +388,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!, $quantity: Int, $specialNote: String) {
-              createAddProductInCart(input: { productId: $productId, quantity: $quantity, booking: $booking, bookingNote: $specialNote }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!, $quantity: Int, $specialNote: String) {
+              addItemCart(input: { productId: $productId, quantity: $quantity, booking: $booking, bookingNote: $specialNote }) {
+                cart {
                   id
                   customerId
                   success
@@ -437,9 +437,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!) {
-              createAddProductInCart(input: { productId: $productId, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!) {
+              addItemCart(input: { productId: $productId, booking: $booking }) {
+                cart {
                   id
                   cartToken
                   success
@@ -484,9 +484,9 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         ], JSON_UNESCAPED_SLASHES);
 
         $mutation = <<<'GQL'
-            mutation createAddProductInCart($productId: Int!, $booking: String!) {
-              createAddProductInCart(input: { productId: $productId, booking: $booking }) {
-                addProductInCart {
+            mutation addItemCart($productId: Int!, $booking: String!) {
+              addItemCart(input: { productId: $productId, booking: $booking }) {
+                cart {
                   id
                   customerId
                   success
@@ -543,7 +543,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, true);
     }
 
@@ -580,7 +580,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, false);
     }
 
@@ -616,7 +616,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, true);
     }
 
@@ -652,7 +652,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, false);
     }
 
@@ -686,7 +686,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, true);
     }
 
@@ -720,7 +720,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, false);
     }
 
@@ -758,7 +758,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, true);
     }
 
@@ -796,7 +796,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, false);
     }
 
@@ -839,7 +839,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, true);
     }
 
@@ -882,7 +882,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, false);
     }
 
@@ -920,7 +920,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, true);
     }
 
@@ -958,7 +958,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $json = $response->json();
         $this->assertArrayNotHasKey('errors', $json, 'GraphQL errors: '.json_encode($json['errors'] ?? []));
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'];
+        $data = $json['data']['addItemCart']['cart'];
         $this->assertFullBookingCartResponse($data, (int) $fixture['product']->id, false);
     }
 
@@ -989,8 +989,8 @@ class AddToCartBookingProductTest extends GraphQLTestCase
     {
         $mutation = <<<'GQL'
             mutation createCart {
-              createCartToken(input: {}) {
-                cartToken {
+              createCart(input: {}) {
+                cart {
                   cartToken
                   success
                 }
@@ -1001,7 +1001,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
         $response = $this->graphQL($mutation);
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCartToken.cartToken');
+        $data = $response->json('data.createCart.cart');
 
         $this->assertNotNull($data, 'cartToken response is null');
         $this->assertTrue((bool) ($data['success'] ?? false));
@@ -1197,7 +1197,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
             $this->fail('GraphQL returned errors while adding booking product to cart: '.json_encode($json['errors']));
         }
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'] ?? null;
+        $data = $json['data']['addItemCart']['cart'] ?? null;
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
         $this->assertTrue((bool) ($data['isGuest'] ?? false));
@@ -1213,7 +1213,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
             $this->fail('GraphQL returned errors while adding booking product to cart as customer: '.json_encode($json['errors']));
         }
 
-        $data = $json['data']['createAddProductInCart']['addProductInCart'] ?? null;
+        $data = $json['data']['addItemCart']['cart'] ?? null;
         $this->assertNotNull($data);
         $this->assertTrue((bool) ($data['success'] ?? false));
         $this->assertFalse((bool) ($data['isGuest'] ?? true));
@@ -1269,13 +1269,13 @@ class AddToCartBookingProductTest extends GraphQLTestCase
     private function fullBookingMutation(): string
     {
         return <<<'GQL'
-            mutation createAddProductInCart(
+            mutation addItemCart(
               $productId: Int!
               $booking: String!
               $quantity: Int
               $specialNote: String
             ) {
-              createAddProductInCart(
+              addItemCart(
                 input: {
                   productId: $productId
                   quantity: $quantity
@@ -1283,7 +1283,7 @@ class AddToCartBookingProductTest extends GraphQLTestCase
                   bookingNote: $specialNote
                 }
               ) {
-                addProductInCart {
+                cart {
                   id
                   _id
                   cartToken

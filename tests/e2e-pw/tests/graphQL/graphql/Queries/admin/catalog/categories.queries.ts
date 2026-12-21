@@ -129,9 +129,9 @@ export const ADMIN_CATEGORY_DELETE_MUTATION = `
 `;
 
 export const ADMIN_CATEGORY_MASS_DELETE_MUTATION = `
-  mutation createAdminCategoryMassDelete($indices: Iterable!) {
-    createAdminCategoryMassDelete(input: { indices: $indices }) {
-      adminCategoryMassDelete {
+  mutation massDeleteAdminCategory($indices: Iterable!) {
+    massDeleteAdminCategory(input: { indices: $indices }) {
+      adminCategory {
         id
         _id
       }
@@ -140,9 +140,9 @@ export const ADMIN_CATEGORY_MASS_DELETE_MUTATION = `
 `;
 
 export const ADMIN_CATEGORY_MASS_UPDATE_STATUS_MUTATION = `
-  mutation createAdminCategoryMassUpdateStatus($indices: Iterable!, $value: Int!) {
-    createAdminCategoryMassUpdateStatus(input: { indices: $indices, value: $value }) {
-      adminCategoryMassUpdateStatus {
+  mutation massUpdateStatusAdminCategory($indices: Iterable!, $value: Int!) {
+    massUpdateStatusAdminCategory(input: { indices: $indices, value: $value }) {
+      adminCategory {
         id
         _id
       }

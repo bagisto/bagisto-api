@@ -22,9 +22,9 @@ use Webkul\BagistoApi\State\ChannelProvider;
         new Get(
             provider: ChannelProvider::class,
             openapi: new Operation(
-                tags: ['Channel'],
-                summary: 'Get a channel by ID',
-                description: 'Returns a single storefront channel with its configuration, SEO defaults, and related locale/currency/translation references. Public endpoint.',
+                tags: ['Channels'],
+                summary: 'Get a Channel by ID',
+                description: 'Returns a single storefront channel with its configuration, SEO defaults, and related locale/currency/translation references.',
                 responses: [
                     '200' => new Response(
                         description: 'Channel found.',
@@ -54,8 +54,8 @@ use Webkul\BagistoApi\State\ChannelProvider;
                                     'currencies' => ['/api/shop/currencies/1'],
                                     'defaultLocale' => '/api/shop/locales/1',
                                     'baseCurrency' => '/api/shop/currencies/1',
-                                    'translation' => '/api/shop/channel_translations/1',
-                                    'translations' => ['/api/shop/channel_translations/1', '/api/shop/channel_translations/5'],
+                                    'translation' => '/api/shop/channel-translations/1',
+                                    'translations' => ['/api/shop/channel-translations/1', '/api/shop/channel-translations/5'],
                                 ],
                             ],
                         ]),
@@ -70,9 +70,9 @@ use Webkul\BagistoApi\State\ChannelProvider;
             provider: ChannelProvider::class,
             paginationClientItemsPerPage: true,
             openapi: new Operation(
-                tags: ['Channel'],
-                summary: 'List channels',
-                description: 'Lists all storefront channels with their configuration, SEO defaults, and related locale/currency/translation references. Public endpoint.',
+                tags: ['Channels'],
+                summary: 'List Channels',
+                description: 'Lists all storefront channels with their configuration, SEO defaults, and related locale/currency/translation references.',
                 responses: [
                     '200' => new Response(
                         description: 'Channels listed.',
@@ -103,8 +103,8 @@ use Webkul\BagistoApi\State\ChannelProvider;
                                         'currencies' => ['/api/shop/currencies/1'],
                                         'defaultLocale' => '/api/shop/locales/1',
                                         'baseCurrency' => '/api/shop/currencies/1',
-                                        'translation' => '/api/shop/channel_translations/1',
-                                        'translations' => ['/api/shop/channel_translations/1', '/api/shop/channel_translations/5'],
+                                        'translation' => '/api/shop/channel-translations/1',
+                                        'translations' => ['/api/shop/channel-translations/1', '/api/shop/channel-translations/5'],
                                     ],
                                 ],
                             ],
@@ -117,11 +117,11 @@ use Webkul\BagistoApi\State\ChannelProvider;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One storefront channel. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One storefront channel. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: ChannelProvider::class,
-            description: 'Every storefront channel with its locales, currencies, default locale and base currency, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page. Needs the X-STOREFRONT-KEY header.',
+            description: 'Every storefront channel with its locales, currencies, default locale and base currency, ordered by ID. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
         ),
     ]
 )]

@@ -97,7 +97,7 @@ async function registerShopCustomer(request: APIRequestContext): Promise<ShopCus
 
   if (!token) {
     const login = await shopGql(request, SHOP.loginCustomer, { email, password });
-    token = login.data.createCustomerLogin.customerLogin.token;
+    token = login.data.createCustomerSession.customerSession.token;
   }
 
   expect(typeof token).toBe('string');
@@ -223,7 +223,7 @@ test.describe('admin customer gdpr graphql api', () => {
   test('process of an unknown id reports gdpr request not found', async ({ request }) => {
     const body = await gql(request, ADMIN_CUSTOMER_GDPR_PROCESS, { requestId: '99999999' });
 
-    expectGraphQLError(body, 'createAdminCustomerGdprProcess', GDPR_NOT_FOUND);
+    expectGraphQLError(body, 'processAdminCustomerGdprRequest', GDPR_NOT_FOUND);
   });
 
   test('download data returns the dump of a customer the test created', async ({ request }) => {
@@ -243,7 +243,7 @@ test.describe('admin customer gdpr graphql api', () => {
       const body = await gql(request, ADMIN_CUSTOMER_GDPR_DOWNLOAD_DATA, { customerId: customer._id });
 
       expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
-      const dump = body.data.createAdminCustomerGdprDownloadData.adminCustomerGdprDownloadData;
+      const dump = body.data.downloadGdprDataAdminCustomer.adminCustomer;
       expect(dump.customerId).toBe(customer._id);
       expect(dump.customerEmail).toBe(customer.email);
       expect(Number.isNaN(Date.parse(dump.generatedAt))).toBe(false);
@@ -263,6 +263,6 @@ test.describe('admin customer gdpr graphql api', () => {
   test('download data for an unknown customer reports customer not found', async ({ request }) => {
     const body = await gql(request, ADMIN_CUSTOMER_GDPR_DOWNLOAD_DATA, { customerId: 99999999 });
 
-    expectGraphQLError(body, 'createAdminCustomerGdprDownloadData', CUSTOMER_NOT_FOUND);
+    expectGraphQLError(body, 'downloadGdprDataAdminCustomer', CUSTOMER_NOT_FOUND);
   });
 });

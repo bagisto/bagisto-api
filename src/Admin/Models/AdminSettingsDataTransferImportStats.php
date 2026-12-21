@@ -21,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsDataTransferImportStatsProvider;
             provider: AdminSettingsDataTransferImportStatsProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Data Transfer'],
-                summary: 'Import stats',
+                summary: 'Get the Statistics of an Import',
                 description: 'Returns the per-batch progress + summary for the requested state (default processed) plus the refreshed import.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Import ID.', true, schema: [

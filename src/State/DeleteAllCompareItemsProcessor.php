@@ -4,37 +4,25 @@ namespace Webkul\BagistoApi\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use Webkul\BagistoApi\Dto\DeleteAllCompareItemsInput;
+use Webkul\BagistoApi\Dto\DeleteAllOutput;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Models\CompareItem;
-use Webkul\BagistoApi\Models\DeleteAllCompareItems;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 
 class DeleteAllCompareItemsProcessor implements ProcessorInterface
 {
     /**
-     * Create a new instance.
-     */
-    public function __construct(
-        private readonly ProcessorInterface $persistProcessor,
-    ) {}
-
-    /**
      * Process delete all compare items operation.
      */
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        if ($data instanceof DeleteAllCompareItemsInput) {
-            return $this->handleDeleteAll();
-        }
-
-        return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        return $this->handleDeleteAll()->toArray();
     }
 
     /**
      * Delete all compare items for the authenticated customer.
      */
-    private function handleDeleteAll(): DeleteAllCompareItems
+    private function handleDeleteAll(): DeleteAllOutput
     {
         $user = CurrentCustomer::user();
 
@@ -46,7 +34,7 @@ class DeleteAllCompareItemsProcessor implements ProcessorInterface
 
         CompareItem::where('customer_id', $user->id)->delete();
 
-        return new DeleteAllCompareItems(
+        return new DeleteAllOutput(
             __('bagistoapi::app.graphql.compare-item.delete-all-success'),
             $deletedCount,
             $user->id

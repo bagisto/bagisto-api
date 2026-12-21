@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\RequestBody;
@@ -29,10 +28,10 @@ use Webkul\BagistoApi\State\LoginProcessor;
             ],
             openapi: new Operation(
                 tags: ['Customer Authentication'],
-                summary: 'Customer login',
+                summary: 'Log In with Email and Password',
                 description: 'Signs a customer in on the current channel with email and password, as the storefront does, and starts a session. Returns a short-lived JWT access token and a refresh token. Optional `device_name` and `client_type` (web, mobile, pos, desktop, other) label the session in the session list. An optional `guest_cart_token` merges that guest cart into the customer\'s cart in the same step and returns the cart in `cartId`; a token that no longer names a guest cart is ignored. An inactive or unverified customer is refused.',
                 requestBody: new RequestBody(
-                    description: 'Customer login credentials',
+                    description: 'Customer login credentials.',
                     required: true,
                     content: new \ArrayObject([
                         'application/json' => [
@@ -122,19 +121,7 @@ use Webkul\BagistoApi\State\LoginProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: LoginInput::class,
-            output: self::class,
-            processor: LoginProcessor::class,
-            denormalizationContext: [
-                'allow_extra_attributes' => true,
-                'groups' => ['mutation'],
-            ],
-            description: 'Sign a customer in on the current channel and return an access and refresh token pair. An optional guestCartToken merges that guest cart into the customer cart and returns its id in cartId. Errors carry extensions.code: invalid_credentials, account_inactive, account_unverified or too_many_login_attempts.',
-        ),
-    ]
+    graphQlOperations: [],
 )]
 class CustomerLogin extends CustomerAuthTokenResponse
 {
@@ -144,7 +131,6 @@ class CustomerLogin extends CustomerAuthTokenResponse
     public const LOGIN_EXAMPLE = CustomerAuthResponses::TOKEN_PAIR + [
         'id' => 1529,
         '_id' => 1529,
-        'apiToken' => 'PPKI0VNiX5qehio2q1cMeMd6TCaIKofwQ4mb7y2zcy0japYwsyc',
         'token' => 'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Ii4uLiJ9.eyJ0eXAiOiJjdXN0b21lcl9hY2Nlc3MiLCJzdWIiOjE1Mjl9.c2lnbmF0dXJl',
         'cartId' => null,
         'success' => true,
@@ -162,12 +148,6 @@ class CustomerLogin extends CustomerAuthTokenResponse
      */
     #[ApiProperty(writable: false, readable: true, required: false)]
     public ?int $_id = null;
-
-    /**
-     * The customer's device push token, not an authentication token.
-     */
-    #[ApiProperty(writable: false, readable: true)]
-    public ?string $api_token = null;
 
     /**
      * The access token again, kept for one release for clients of the old flow.

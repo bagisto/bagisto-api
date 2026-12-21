@@ -36,7 +36,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Categories'],
-                summary: 'Create a tax category',
+                summary: 'Create a Tax Category',
                 description: 'Creates a tax category and attaches the tax rates in `taxrates`. `code` (unique), `name`, `description` and `taxrates` are required.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -86,7 +86,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Categories'],
-                summary: 'Update a tax category',
+                summary: 'Update a Tax Category',
                 description: 'Code uniqueness excludes the current id. Re-syncs the tax_rates pivot to the supplied taxrates list.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -137,8 +137,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Categories'],
-                summary: 'Delete a tax category',
-                description: 'Mirrors monolith TaxCategoryController::destroy — refuses with HTTP 400 if any tax_rates are still attached to the category.',
+                summary: 'Delete a Tax Category',
+                description: 'Refused with `400` while tax rates are still attached to the category.',
                 responses: [
                     '200' => new Model\Response(description: 'Tax category deleted.'),
                     '400' => new Model\Response(description: 'Cannot delete — tax rates still attached.'),
@@ -153,8 +153,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
             output: AdminSettingsTaxCategoryRestDto::class,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Categories'],
-                summary: 'Tax category detail',
-                description: 'One tax category by ID with the tax rates attached to it. An unknown ID is a 404.',
+                summary: 'Get a Tax Category',
+                description: 'One tax category by ID with the tax rates attached to it. An unknown ID answers `404`.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'Single tax category including attached tax_rates.',
@@ -191,7 +191,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Tax Categories'],
-                summary: 'List tax categories (datagrid parity)',
+                summary: 'List Tax Categories',
                 description: 'Paginated, filterable, sortable tax categories list. Filters: code, name (LIKE). Sort: id (default desc), code, name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
@@ -214,7 +214,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
                     ]),
                 ],
                 responses: [
-                    '200' => new Model\Response(description: 'Paginated list in the { data, meta } envelope.'),
+                    '200' => new Model\Response(description: 'Paginated list in a `{ data, meta }` envelope.'),
                 ],
             ),
         ),
@@ -229,7 +229,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin tax categories listing (cursor pagination).',
+            description: 'Lists the tax categories with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsTaxCategoryItemProvider::class,
@@ -239,13 +239,13 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsTaxCategoryWriteProvider;
             name: 'create',
             input: AdminSettingsTaxCategoryCreateInput::class,
             processor: AdminSettingsTaxCategoryProcessor::class,
-            description: 'Create a tax category. Becomes createAdminSettingsTaxCategory.',
+            description: 'Create a tax category.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsTaxCategoryUpdateInput::class,
             processor: AdminSettingsTaxCategoryProcessor::class,
-            description: 'Update a tax category. Becomes updateAdminSettingsTaxCategory.',
+            description: 'Update a tax category.',
         ),
         new Mutation(
             name: 'delete',

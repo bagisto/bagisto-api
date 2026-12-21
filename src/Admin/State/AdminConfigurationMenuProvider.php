@@ -65,8 +65,8 @@ class AdminConfigurationMenuProvider implements ProviderInterface
     }
 
     /**
-     * Convert raw payload array → DTO instance.
-     * `tree` is kept as a plain nested array (a JSON scalar over GraphQL) —.
+     * Convert the raw payload to a DTO, keeping `tree` a plain nested array (a JSON scalar over GraphQL)
+     * because the synthetic configuration schema cannot resolve as typed connection nodes.
      */
     public static function toDto(array $payload): AdminConfigurationMenu
     {

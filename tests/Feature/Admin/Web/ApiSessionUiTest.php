@@ -122,7 +122,7 @@ class ApiSessionUiTest extends TestCase
         $this->assertSame(AdminApiSession::REVOKED_BY_ADMIN, $lost->session->fresh()->revoked_reason);
         $this->assertNull($kept->session->fresh()->revoked_at);
 
-        $this->getJson('/api/admin/get', ['Authorization' => 'Bearer '.$lost->accessToken])->assertStatus(401);
+        $this->getJson('/api/admin/account', ['Authorization' => 'Bearer '.$lost->accessToken])->assertStatus(401);
 
         $this->deleteJson(route('admin.settings.api_sessions.delete', $lost->session->id))->assertStatus(400);
     }

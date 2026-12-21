@@ -95,8 +95,8 @@ class AdminCartSaveAddressProcessor implements ProcessorInterface
     }
 
     /**
-     * Enforce the same required address fields as the admin CartAddressRequest:
-     * first_name, last_name, email, address (array), city, country, state,.
+     * Require the admin CartAddressRequest fields (name, email, address, city, country, state, postcode,
+     * phone) for billing, and for shipping unless use_for_shipping is set.
      */
     protected function validateAddresses(array $params): void
     {

@@ -2,6 +2,7 @@
 
 namespace Webkul\BagistoApi\Metadata;
 
+use ApiPlatform\Metadata\GraphQl\Operation as GraphQlOperation;
 use ApiPlatform\Metadata\IdentifiersExtractorInterface;
 use ApiPlatform\Metadata\Operation;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,37 @@ class CustomIdentifiersExtractor implements IdentifiersExtractorInterface
             && $item->id !== null
         ) {
             return ['id' => $item->id];
+        }
+
+        if (
+            $isClassMismatch
+            && $operation instanceof GraphQlOperation
+        ) {
+            return $this->identifiersFromLinks($item, $operation) ?: $identifiers;
+        }
+
+        return $identifiers;
+    }
+
+    /**
+     * The identifiers the operation's links name, read from an output of another class.
+     */
+    private function identifiersFromLinks(object $item, GraphQlOperation $operation): array
+    {
+        $identifiers = [];
+
+        foreach ($operation->getLinks() ?? [] as $link) {
+            $property = $link->getIdentifiers()[0] ?? null;
+
+            if (
+                $property === null
+                || ! property_exists($item, $property)
+                || $item->{$property} === null
+            ) {
+                return [];
+            }
+
+            $identifiers[$link->getParameterName() ?? $property] = $item->{$property};
         }
 
         return $identifiers;

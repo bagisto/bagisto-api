@@ -24,9 +24,9 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-              createCancelOrder(input: $input) {
-                cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+              cancelCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -50,8 +50,8 @@ class CustomerOrderCancelTest extends GraphQLTestCase
 
         $response->assertJson([
             'data' => [
-                'createCancelOrder' => [
-                    'cancelOrder' => [
+                'cancelCustomerOrder' => [
+                    'customerOrder' => [
                         'success' => true,
                         'orderId' => $testData['order']->id,
                     ],
@@ -71,9 +71,9 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-              createCancelOrder(input: $input) {
-                cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+              cancelCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -96,7 +96,7 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         );
 
         $data = $response->json();
-        $this->assertEquals(false, $data['data']['createCancelOrder']['cancelOrder']['success']);
+        $this->assertEquals(false, $data['data']['cancelCustomerOrder']['customerOrder']['success']);
     }
 
     /**
@@ -107,9 +107,9 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-              createCancelOrder(input: $input) {
-                cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+              cancelCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -142,9 +142,9 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         $otherCustomer = $this->createCustomer();
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-              createCancelOrder(input: $input) {
-                cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+              cancelCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -176,9 +176,9 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-              createCancelOrder(input: $input) {
-                cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+              cancelCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                 }
@@ -207,9 +207,9 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-              createCancelOrder(input: $input) {
-                cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+              cancelCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                 }
@@ -241,9 +241,9 @@ class CustomerOrderCancelTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $mutation = <<<'GQL'
-            mutation CancelOrder($input: createCancelOrderInput!) {
-              createCancelOrder(input: $input) {
-                cancelOrder {
+            mutation CancelOrder($input: cancelCustomerOrderInput!) {
+              cancelCustomerOrder(input: $input) {
+                customerOrder {
                   success
                   message
                   orderId
@@ -267,12 +267,12 @@ class CustomerOrderCancelTest extends GraphQLTestCase
 
         $data = $response->json();
         $this->assertArrayHasKey('data', $data);
-        $this->assertArrayHasKey('createCancelOrder', $data['data']);
-        $this->assertArrayHasKey('cancelOrder', $data['data']['createCancelOrder']);
-        $this->assertArrayHasKey('success', $data['data']['createCancelOrder']['cancelOrder']);
-        $this->assertArrayHasKey('message', $data['data']['createCancelOrder']['cancelOrder']);
-        $this->assertArrayHasKey('orderId', $data['data']['createCancelOrder']['cancelOrder']);
-        $this->assertArrayHasKey('status', $data['data']['createCancelOrder']['cancelOrder']);
+        $this->assertArrayHasKey('cancelCustomerOrder', $data['data']);
+        $this->assertArrayHasKey('customerOrder', $data['data']['cancelCustomerOrder']);
+        $this->assertArrayHasKey('success', $data['data']['cancelCustomerOrder']['customerOrder']);
+        $this->assertArrayHasKey('message', $data['data']['cancelCustomerOrder']['customerOrder']);
+        $this->assertArrayHasKey('orderId', $data['data']['cancelCustomerOrder']['customerOrder']);
+        $this->assertArrayHasKey('status', $data['data']['cancelCustomerOrder']['customerOrder']);
     }
 
     /**

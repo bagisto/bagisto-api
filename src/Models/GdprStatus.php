@@ -22,8 +22,8 @@ use Webkul\BagistoApi\State\FeatureStatusProvider;
             provider: FeatureStatusProvider::class,
             paginationEnabled: false,
             openapi: new Operation(
-                tags: ['GDPR Requests'],
-                summary: 'Check whether GDPR requests are enabled',
+                tags: ['GDPR'],
+                summary: 'Check Whether GDPR Requests Are Enabled',
                 description: 'Returns whether customers can raise GDPR data requests on the current channel.',
                 responses: [
                     '200' => new Response(
@@ -47,7 +47,7 @@ use Webkul\BagistoApi\State\FeatureStatusProvider;
     graphQlOperations: [
         new Query(
             resolver: GdprStatusQueryResolver::class,
-            description: 'Whether customers can raise GDPR data requests on the current channel. Takes no arguments and needs no customer login. Needs the X-STOREFRONT-KEY header.',
+            description: 'Whether customers can raise GDPR data requests on the current channel. Takes no arguments and needs no customer login.',
             args: [],
         ),
     ],

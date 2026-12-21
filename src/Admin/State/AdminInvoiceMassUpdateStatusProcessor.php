@@ -60,7 +60,7 @@ class AdminInvoiceMassUpdateStatusProcessor implements ProcessorInterface
         }
 
         $result = new AdminInvoiceMassUpdateStatus;
-        $result->id = 1;
+        $result->id = 0;
         $result->updated = $updated;
         $result->message = __('bagistoapi::app.admin.order.actions.invoice.mass-status-success');
 

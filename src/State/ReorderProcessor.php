@@ -6,41 +6,35 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Dto\ReorderInput;
+use Webkul\BagistoApi\Dto\ReorderOutput;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Models\ReorderOrder;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\Checkout\Facades\Cart;
 
 class ReorderProcessor implements ProcessorInterface
 {
     /**
-     * Create a new instance.
-     */
-    public function __construct(
-        private readonly ProcessorInterface $persistProcessor,
-    ) {}
-
-    /**
      * Process the reorder operation.
      */
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        if ($data instanceof ReorderInput) {
-            $this->hydrateInputFromContext($data, $context);
+        $data = $data instanceof ReorderInput ? $data : new ReorderInput;
 
-            return $this->handleReorder($data);
+        if (isset($uriVariables['id'])) {
+            $data->orderId = (int) $uriVariables['id'];
         }
 
-        return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        $this->hydrateInputFromContext($data, $context);
+
+        return $this->handleReorder($data)->toArray();
     }
 
     /**
-     * Reorder items from a previous order into the cart
-     * Business logic follows Bagisto's native reorder flow:
+     * Add the items of one of the customer's orders to their cart, the way the storefront's reorder does.
      */
-    private function handleReorder(ReorderInput $input): ReorderOrder
+    private function handleReorder(ReorderInput $input): ReorderOutput
     {
         $customer = CurrentCustomer::user();
 
@@ -100,21 +94,16 @@ class ReorderProcessor implements ProcessorInterface
             Cart::collectTotals();
         }
 
-        if ($itemsAdded > 0) {
-            return new ReorderOrder(
-                success: true,
-                message: __('bagistoapi::app.graphql.reorder.reorder-success', ['count' => $itemsAdded]),
-                orderId: $order->id,
-                itemsAddedCount: $itemsAdded,
-            );
-        }
+        $output = new ReorderOutput;
+        $output->id = $order->id;
+        $output->success = $itemsAdded > 0;
+        $output->message = $itemsAdded > 0
+            ? __('bagistoapi::app.graphql.reorder.reorder-success', ['count' => $itemsAdded])
+            : __('bagistoapi::app.graphql.reorder.no-items-added');
+        $output->order_id = $order->id;
+        $output->items_added_count = $itemsAdded;
 
-        return new ReorderOrder(
-            success: false,
-            message: __('bagistoapi::app.graphql.reorder.no-items-added'),
-            orderId: $order->id,
-            itemsAddedCount: 0,
-        );
+        return $output;
     }
 
     /**

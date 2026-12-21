@@ -8,7 +8,7 @@ use Webkul\BagistoApi\Tests\GraphQLTestCase;
 class NewsletterTest extends GraphQLTestCase
 {
     /**
-     * Bug 4 regression — `createNewsletter` mutation lost `customerEmail`
+     * Bug 4 regression — `createNewsletterSubscription` mutation lost `customerEmail`
      * because the camelCase JSON key never landed on the snake-case DTO.
      */
     public function test_create_newsletter_hydrates_customer_email_via_graphql(): void
@@ -22,9 +22,9 @@ class NewsletterTest extends GraphQLTestCase
         $email = 'nl-gql-'.uniqid().'@example.com';
 
         $mutation = <<<'GQL'
-            mutation subscribe($input: createNewsletterInput!) {
-              createNewsletter(input: $input) {
-                newsletter { success message }
+            mutation subscribe($input: createNewsletterSubscriptionInput!) {
+              createNewsletterSubscription(input: $input) {
+                newsletterSubscription { success message }
               }
             }
         GQL;
@@ -34,7 +34,7 @@ class NewsletterTest extends GraphQLTestCase
         ]);
 
         $response->assertOk();
-        expect($response->json('data.createNewsletter.newsletter.success'))->toBeTrue();
+        expect($response->json('data.createNewsletterSubscription.newsletterSubscription.success'))->toBeTrue();
         expect(DB::table('subscribers_list')->where('email', $email)->exists())->toBeTrue();
     }
 }

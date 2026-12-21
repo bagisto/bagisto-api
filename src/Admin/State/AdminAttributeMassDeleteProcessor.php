@@ -70,7 +70,7 @@ class AdminAttributeMassDeleteProcessor implements ProcessorInterface
         }
 
         $result = new AdminAttributeMassDelete;
-        $result->id = 1;
+        $result->id = 0;
         $result->deleted = $deleted;
         $result->message = __('bagistoapi::app.admin.attribute.mass-delete-success');
 

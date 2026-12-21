@@ -33,7 +33,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attribute Families'],
-                summary: 'Create a new attribute family',
+                summary: 'Create a New Attribute Family',
                 description: 'Creates an attribute family with optional nested attribute groups and per-group custom_attributes. `code` must be unique and pass the Code rule.',
                 requestBody: new Model\RequestBody(
                     required: true,
@@ -124,7 +124,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attribute Families'],
-                summary: 'Update an attribute family',
+                summary: 'Update an Attribute Family',
                 description: 'Updates an attribute family. Inside `attribute_groups`, items keyed by numeric id update existing groups; items keyed by `group_*` create new groups; omitted existing ids are deleted.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Family ID.', true, schema: [
@@ -225,8 +225,8 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attribute Families'],
-                summary: 'Delete an attribute family',
-                description: 'Refuses the default family (HTTP 400), which backs every product form, and any family a product is using (HTTP 400).',
+                summary: 'Delete an Attribute Family',
+                description: 'Refuses the default family (`400`), which backs every product form, and any family a product is using (`400`).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Family ID.', true, schema: [
                         'type' => 'integer',
@@ -275,7 +275,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attribute Families'],
-                summary: 'Attribute family detail with attribute groups and attributes',
+                summary: 'Get an Attribute Family',
                 description: 'Returns one attribute family with all attribute groups and their associated attributes (including pivot position).',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Attribute family ID.', true, schema: [
@@ -346,8 +346,8 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attribute Families'],
-                summary: 'List attribute families (datagrid parity)',
-                description: 'Paginated, filterable, sortable attribute family list mirroring the admin Catalog → Families datagrid.',
+                summary: 'List Attribute Families',
+                description: 'A paginated, filterable and sortable list of attribute families, as in the admin panel\'s *Catalog → Families* grid.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -382,7 +382,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of attribute family rows in the { data, meta } envelope.',
+                        description: 'Paginated list of attribute family rows in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -425,7 +425,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin catalog attribute families listing (cursor pagination). Mirrors GET /api/admin/catalog/families.',
+            description: 'Lists the catalog attribute families with cursor pagination. The REST form is `GET /api/admin/catalog/families`.',
         ),
         new Query(
             provider: AdminAttributeFamilyItemProvider::class,
@@ -435,19 +435,19 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeFamilyWriteProvider;
             name: 'create',
             input: AdminAttributeFamilyCreateInput::class,
             processor: AdminAttributeFamilyProcessor::class,
-            description: 'Create a new attribute family. Becomes createAdminAttributeFamily.',
+            description: 'Create a new attribute family.',
         ),
         new Mutation(
             name: 'update',
             input: AdminAttributeFamilyUpdateInput::class,
             processor: AdminAttributeFamilyProcessor::class,
-            description: 'Update an attribute family. Becomes updateAdminAttributeFamily.',
+            description: 'Update an attribute family.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminAttributeFamilyUpdateInput::class,
             processor: AdminAttributeFamilyProcessor::class,
-            description: 'Delete an attribute family. Becomes deleteAdminAttributeFamily.',
+            description: 'Delete an attribute family.',
         ),
     ],
 )]

@@ -35,8 +35,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
-                summary: 'Create a new admin user',
-                description: 'Creates an admin user. `name`, a unique `email`, a `password` of at least 6 characters and an existing `role_id` are required, and `status` is 0 or 1. A role holding a permission the caller lacks is refused with 403.',
+                summary: 'Create a New Admin User',
+                description: 'Creates an admin user. `name`, a unique `email`, a `password` of at least 6 characters and an existing `role_id` are required, and `status` is 0 or 1. A role holding a permission the caller lacks is refused with `403`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -96,7 +96,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
-                summary: 'Update an admin user',
+                summary: 'Update an Admin User',
                 description: 'Partial update: `name`, `email`, `role_id` and `status` keep their stored value when left out, `password` changes only when sent (at least 6 characters), and `image` sets or, with null, clears the stored image path. Needs `settings.users.edit`. Deactivating the user ends their API login sessions; a password change does so when *Admin Authentication* is set to.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Admin ID.', true, schema: [
@@ -173,7 +173,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
-                summary: 'Delete an admin user',
+                summary: 'Delete an Admin User',
                 description: 'Refuses if the caller is deleting themselves or if this is the last admin.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Admin ID.', true, schema: [
@@ -188,32 +188,23 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
                 ],
             ),
         ),
-        new Post(
-            uriTemplate: '/settings/users/{id}/revoke-sessions',
+        new Delete(
+            uriTemplate: '/settings/users/{id}/sessions',
+            input: false,
             processor: AdminSettingsUserRevokeSessionsProcessor::class,
             requirements: ['id' => '\d+'],
             status: 200,
             read: false,
-            deserialize: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
-                summary: 'Revoke every session of an admin user',
-                description: 'Revokes every live login session of the admin user, so their access and refresh tokens stop working at once. API tokens are not affected. Requires `settings.api.sessions.delete`.',
+                summary: 'Revoke Every Session of an Admin User',
+                description: 'Revokes every live login session of the admin user, so their access and refresh tokens stop working at once. API tokens are not affected. Requires the `settings.api.sessions.delete` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Admin ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 5,
                     ]),
                 ],
-                requestBody: new Model\RequestBody(
-                    required: false,
-                    content: new \ArrayObject([
-                        'application/json' => [
-                            'schema' => ['type' => 'object'],
-                            'example' => new \stdClass,
-                        ],
-                    ]),
-                ),
                 responses: [
                     '200' => new Model\Response(description: 'Sessions revoked; `message` says how many.'),
                     '403' => new Model\Response(description: 'The role lacks `settings.api.sessions.delete`.'),
@@ -227,8 +218,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
-                summary: 'Admin user detail',
-                description: 'One admin user by ID with their role and status. An unknown ID is a 404.',
+                summary: 'Get an Admin User',
+                description: 'One admin user by ID with their role and status. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Admin ID.', true, schema: [
                         'type' => 'integer',
@@ -247,8 +238,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Users'],
-                summary: 'List admin users',
-                description: 'Admin users with their role, in the { data, meta } envelope. Filters: `name` and `email` (partial match), `role_id`, `status`; sortable by id, name or email.',
+                summary: 'List Admin Users',
+                description: 'Admin users with their role, in a `{ data, meta }` envelope. Filters: `name` and `email` (partial match), `role_id`, `status`; sortable by id, name or email.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page (1-based).', false, schema: [
                         'type' => 'integer',
@@ -294,7 +285,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin settings users listing (cursor pagination).',
+            description: 'Lists the admin users with cursor pagination.',
         ),
         new Query(
             provider: AdminSettingsUserItemProvider::class,
@@ -304,13 +295,13 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             name: 'create',
             input: AdminSettingsUserCreateInput::class,
             processor: AdminSettingsUserProcessor::class,
-            description: 'Create a new admin user. Becomes createAdminSettingsUser.',
+            description: 'Create a new admin user.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsUserUpdateInput::class,
             processor: AdminSettingsUserProcessor::class,
-            description: 'Update an admin user. Becomes updateAdminSettingsUser.',
+            description: 'Update an admin user.',
         ),
         new Mutation(
             name: 'revokeSessions',
@@ -319,13 +310,13 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsUserWriteProvider;
             read: false,
             deserialize: false,
             write: true,
-            description: 'Revoke every login session of an admin user. Becomes revokeSessionsAdminSettingsUser; requires settings.api.sessions.delete.',
+            description: 'Revoke every login session of an admin user. Requires settings.api.sessions.delete.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsUserUpdateInput::class,
             processor: AdminSettingsUserProcessor::class,
-            description: 'Delete an admin user. Becomes deleteAdminSettingsUser.',
+            description: 'Delete an admin user.',
         ),
     ],
 )]
@@ -382,13 +373,13 @@ class AdminSettingsUser
     public ?string $image_url = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

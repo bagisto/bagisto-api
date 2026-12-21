@@ -19,8 +19,8 @@ use Webkul\BagistoApi\Admin\State\AdminReturnFileProvider;
             outputFormats: ['binary' => ['application/octet-stream']],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Show an image attached to an RMA request',
-                description: 'Streams one image of a return request for display (inline, with the stored file\'s content type), as the admin panel does. The id is an `images[].id` from `GET /api/admin/rma/requests/{id}`. Send `Accept: application/octet-stream`. Binary response, not JSON. Permission: sales.rma.requests.',
+                summary: 'Show an Image Attached to an RMA Request',
+                description: 'Streams one image of a return request for display (inline, with the stored file\'s content type), as the admin panel does. The id is an `images[].id` from `GET /api/admin/rma/requests/{id}`. Send `Accept: application/octet-stream`. Binary response, not JSON. Requires the `sales.rma.requests` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'RMA image id.', true, schema: [
                         'type' => 'integer',
@@ -52,8 +52,8 @@ use Webkul\BagistoApi\Admin\State\AdminReturnFileProvider;
             outputFormats: ['binary' => ['application/octet-stream']],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Download the attachment of an RMA message',
-                description: 'Streams the file attached to one RMA conversation message as a download under its original name, as the admin panel does. The id is a message id from `GET /api/admin/rma/messages`. Send `Accept: application/octet-stream`. Binary response, not JSON. Permission: sales.rma.requests.',
+                summary: 'Download the Attachment of an RMA Message',
+                description: 'Streams the file attached to one RMA conversation message as a download under its original name, as the admin panel does. The id is a message id from `GET /api/admin/rma/messages`. Send `Accept: application/octet-stream`. Binary response, not JSON. Requires the `sales.rma.requests` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'RMA message id.', true, schema: [
                         'type' => 'integer',

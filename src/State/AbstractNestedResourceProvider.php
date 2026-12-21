@@ -20,16 +20,16 @@ abstract class AbstractNestedResourceProvider implements ProviderInterface
         $modelClass = $this->getModelClass();
 
         if (
-            isset($uriVariables['productId'])
+            isset($uriVariables['product_id'])
             && isset($uriVariables['id'])
         ) {
             return $modelClass::where('id', $uriVariables['id'])
-                ->where('product_id', $uriVariables['productId'])
+                ->where('product_id', $uriVariables['product_id'])
                 ->first();
         }
 
-        if (isset($uriVariables['productId'])) {
-            $query = $modelClass::where('product_id', $uriVariables['productId']);
+        if (isset($uriVariables['product_id'])) {
+            $query = $modelClass::where('product_id', $uriVariables['product_id']);
 
             if ($column = $this->orderColumn()) {
                 $query->orderBy($column);

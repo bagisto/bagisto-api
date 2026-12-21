@@ -81,7 +81,7 @@ Other changes clients notice:
 
 - The guard answers with a code in the REST `error` field and in GraphQL `extensions.code`: `access_token_expired`, `unauthenticated`, `refresh_token_invalid`, `api_token_expired`, `api_token_revoked`, `api_token_domain_mismatch`. Logout, the sessions list and `PUT /api/admin/account` need a login session and refuse an API token with `403` and `access_token_required`.
 - Rate limits apply per admin for login sessions and per API token, from *Configuration → API → Admin Authentication*; the per-token limits of Integration tokens are gone.
-- `GET /api/admin/get` and `readAdminProfile` also return `tokenKind`, `tokenId` and `tokenExpiresAt`.
+- `GET /api/admin/account` and `adminAccount` also return `tokenKind`, `tokenId` and `tokenExpiresAt`.
 - The audit history moved from *Settings → Integration → History* to *Settings → API Audit*. Roles that held `integration.history` or `integration.history.delete` need `settings.api_audit` and `settings.api_audit.delete`; roles that managed Integration tokens need `settings.api_tokens` and its children, and `settings.api_sessions` to see and revoke login sessions.
 - The Postman environment replaces `adminToken` with `adminEmail`, `adminPassword`, `adminAccessToken`, `adminRefreshToken`, `adminAccessTokenExpiresAt` and `adminApiToken`; import it again.
 
@@ -137,7 +137,7 @@ On Bagisto 2.5, flag fields such as customer `status`, `isVerified` and `isSuspe
 
 ## 6. Theme endpoints
 
-On Bagisto v2.5.0 the theme endpoints are `/api/admin/appearance/themes`, `/api/admin/appearance/sections`, `/api/shop/sections` and `/api/shop/theme`, and they need the `appearance.*` permissions. The installer in step 3 clears the caches, so this set is picked up.
+On Bagisto v2.5.0 the theme endpoints are `/api/admin/appearance/themes`, the admin section operations under `/api/admin/appearance/sections/`, `/api/shop/sections` and `/api/shop/theme`, and they need the `appearance.*` permissions. The installer in step 3 clears the caches, so this set is picked up.
 
 ## 7. Admin uploads and rich text (unreleased)
 
@@ -159,7 +159,7 @@ Customers no longer authenticate with Laravel Sanctum tokens. The installer's `m
 - A refused login is now an HTTP error (`401 invalid_credentials`, `403 account_inactive` or `account_unverified`, `429 too_many_login_attempts`) instead of `201` with `success: false`.
 - An access token is tied to the channel it was issued on.
 - A request with an expired access token answers `401 access_token_expired` on every storefront operation, and one with a revoked session or another channel's token `401 unauthenticated`, before the operation runs. Refresh on the first, log in again on the second.
-- To keep a guest's cart, send its cart token as `guest_cart_token` on the login; the answer's `cartId` is the customer's cart. `POST /api/shop/merge-carts` still works.
+- To keep a guest's cart, send its cart token as `guest_cart_token` on the login; the answer's `cartId` is the customer's cart. `POST /api/shop/cart/merge` does the same afterwards.
 - Re-import the Postman environment: `customerToken` is now `customerAccessToken`, with `customerRefreshToken` and `customerAccessTokenExpiresAt`.
 - The lifetimes and limits are set under *Configuration → API → Customer Authentication*.
 - `POST /api/admin/customers/{id}/impersonate` and `createAdminCustomerImpersonate` are removed. An admin views and ends a customer's sessions under *Customers → API Sessions*, or through `/api/admin/customers/api-sessions`; grant roles `customers.api_sessions` and `customers.api_sessions.delete` for it.
@@ -178,3 +178,312 @@ mv storage/app/public/rma-conversation storage/app/private/
 On a store whose disks are not local (for example S3), copy the `rma-conversation/` prefix from the default disk to the private disk the same way and delete the public copies.
 
 The same folder also holds the files customers attached through the storefront API (`POST /api/shop/return-messages`), which this release still stores publicly. Their `attachmentUrl` in the storefront return messages is a `/storage/...` link, so a moved customer file stops opening from that link. Move the folder only if the storefront clients do not rely on those links.
+
+
+## 9. Renamed endpoints and operations (unreleased)
+
+This release renames REST paths and GraphQL operations so that both surfaces follow one convention. It is a clean break: the old names stop working, so update every client before you upgrade.
+
+### Conventions
+
+**REST**
+
+- Paths are kebab-case nouns, and collections are plural: `/cart/items`.
+- Create, read, update and delete use the HTTP method on the resource path. Any other action is a kebab-case verb after the resource it acts on, as the admin API already does: `POST /customer-orders/{id}/cancel`.
+- Bulk actions are `POST /{collection}/mass-delete` and `POST /{collection}/mass-update-status`.
+- Path parameters are snake_case: `{product_id}`.
+- The bearer's cart is `/cart`, and the signed-in customer's own account is `/customer/...`.
+
+**GraphQL**
+
+- Queries are nouns: singular for one item, plural for a collection.
+- Mutations are `{action}{Resource}`: `create`, `update` or `delete`, or a domain action such as `addItem`, `applyCoupon` or `cancel`, followed by the resource the action applies to and returns. The admin cart already works this way (`addItemAdminCart`).
+- The resource name is also the GraphQL type and the key of the mutation payload: `addItemCart(input: {...}) { cart { ... } }`.
+
+### Generated paths
+
+API Platform builds the path of any operation that declares no `uriTemplate` from the resource name. Those paths change from snake_case to kebab-case.
+
+Most of them belong to resources with no item GET of their own. Their path is used only to build resource IDs: the `id` field in GraphQL, and `@id` in JSON-LD. So any stored `id` value changes:
+
+| Before | After |
+|---|---|
+| `/api/shop/booking_slots/1` | `/api/shop/booking-slots/1` |
+| `/api/shop/page_translations/1` | `/api/shop/page-translations/1` |
+| `/api/admin/admin_order_list_dtos/1` | `/api/admin/admin-order-list-dtos/1` |
+
+Seventeen storefront resources are served on a generated path, so their REST URLs change too:
+
+| Methods | Before | After |
+|---|---|---|
+| `GET` | `/api/shop/attribute_translations`, `/{id}` | `/api/shop/attribute-translations`, `/{id}` |
+| `GET` | `/api/shop/booking_product_appointment_slots`, `/{id}` | `/api/shop/booking-product-appointment-slots`, `/{id}` |
+| `GET` | `/api/shop/booking_product_default_slots`, `/{id}` | `/api/shop/booking-product-default-slots`, `/{id}` |
+| `GET` | `/api/shop/booking_product_event_tickets`, `/{id}` | `/api/shop/booking-product-event-tickets`, `/{id}` |
+| `GET` | `/api/shop/booking_product_rental_slots`, `/{id}` | `/api/shop/booking-product-rental-slots`, `/{id}` |
+| `GET` | `/api/shop/booking_product_table_slots`, `/{id}` | `/api/shop/booking-product-table-slots`, `/{id}` |
+| `GET` | `/api/shop/channel_translations`, `/{id}` | `/api/shop/channel-translations`, `/{id}` |
+| `GET`, `POST`, `DELETE` | `/api/shop/compare_items`, `/{id}` | `/api/shop/compare-items`, `/{id}` |
+| `GET` | `/api/shop/page_translations`, `/{id}` | `/api/shop/page-translations`, `/{id}` |
+| `GET` | `/api/shop/product_bundle_option_translations`, `/{id}` | `/api/shop/product-bundle-option-translations`, `/{id}` |
+| `GET` | `/api/shop/product_bundle_options/{id}` | `/api/shop/product-bundle-options/{id}` |
+| `GET` | `/api/shop/product_customizable_option_prices`, `/{id}` | `/api/shop/product-customizable-option-prices`, `/{id}` |
+| `GET` | `/api/shop/product_customizable_option_translations`, `/{id}` | `/api/shop/product-customizable-option-translations`, `/{id}` |
+| `GET` | `/api/shop/product_customizable_options/{id}` | `/api/shop/product-customizable-options/{id}` |
+| `GET` | `/api/shop/product_downloadable_link_translations`, `/{id}` | `/api/shop/product-downloadable-link-translations`, `/{id}` |
+| `GET` | `/api/shop/product_downloadable_sample_translations`, `/{id}` | `/api/shop/product-downloadable-sample-translations`, `/{id}` |
+| `GET` | `/api/shop/product_grouped_products/{id}` | `/api/shop/product-grouped-products/{id}` |
+
+The setting lives in `config/api-platform.php`, and the copy the installer published into your application overrides the package's. Change it there, or the old paths stay:
+
+```php
+use ApiPlatform\Metadata\Operation\DashPathSegmentNameGenerator;
+
+'path_segment_name_generator' => DashPathSegmentNameGenerator::class,
+```
+
+Then rebuild the caches with `php artisan bagisto-api-platform:optimize`.
+
+### Path parameters
+
+Path parameter names change from camelCase to snake_case in the OpenAPI document and the Postman collections. The URLs themselves do not change, but a client that fills a path from the parameter names, such as a generated SDK or a Postman request, has to use the new names.
+
+| Before | After |
+|---|---|
+| `{productId}` | `{product_id}` |
+| `{customerId}` | `{customer_id}` |
+| `{orderId}` | `{order_id}` |
+| `{attributeId}` | `{attribute_id}` |
+| `{optionId}` | `{option_id}` |
+| `{cartRuleId}` | `{cart_rule_id}` |
+| `{reviewId}` | `{review_id}` |
+
+Two admin paths also name their variable after the resource the operation acts on, as the rest of their resource does. Their URLs do not change:
+
+| Before | After |
+|---|---|
+| `GET /api/admin/carts/{cartId}/payment-methods`, `/shipping-methods` | `GET /api/admin/carts/{id}/payment-methods`, `/shipping-methods` |
+| `POST /api/admin/catalog/products/{sourceId}/copy` | `POST /api/admin/catalog/products/{id}/copy` |
+
+### Storefront REST
+
+The cart and checkout mirror the admin cart (`/api/admin/carts/{id}/...`). They are implemented.
+
+| Before | After |
+|---|---|
+| `POST /api/shop/cart-tokens` | `POST /api/shop/cart` |
+| `POST /api/shop/cart` (reads the cart) | `GET /api/shop/cart` |
+| `POST /api/shop/add-product-in-cart` | `POST /api/shop/cart/items` |
+| `POST /api/shop/update-cart-item` | `PUT /api/shop/cart/items/{id}` |
+| `POST /api/shop/remove-cart-item` | `DELETE /api/shop/cart/items/{id}` |
+| `POST /api/shop/remove-cart-items` | `POST /api/shop/cart/items/mass-delete` |
+| `POST /api/shop/move-to-wishlists` | `POST /api/shop/cart/items/move-to-wishlist` |
+| `POST /api/shop/apply-coupon` | `POST /api/shop/cart/coupon` |
+| `POST /api/shop/remove-coupon` | `DELETE /api/shop/cart/coupon` |
+| `POST /api/shop/merge-carts` | `POST /api/shop/cart/merge` |
+| `POST /api/shop/estimate-shippings` | `POST /api/shop/cart/estimate-shipping` |
+| `GET`, `POST /api/shop/checkout-addresses` | `GET`, `POST /api/shop/cart/addresses` |
+| `GET`, `POST /api/shop/checkout-shipping-methods` | `GET`, `POST /api/shop/cart/shipping-methods` |
+| `GET /api/shop/payment-methods`, `POST /api/shop/checkout-payment-methods` | `GET`, `POST /api/shop/cart/payment-methods` |
+| `POST /api/shop/checkout-orders` | `POST /api/shop/cart/place-order` |
+| `POST /api/shop/checkout-payments/initiate` | `POST /api/shop/cart/payments/initiate` |
+| `POST /api/shop/checkout-payments/confirm` | `POST /api/shop/cart/payments/confirm` |
+
+Within the cart:
+
+- `GET /api/shop/cart` answers `200`. Every other cart call answers `201`, except `PUT /cart/items/{id}` and the two `DELETE` calls, which answer `200` with the cart.
+- `PUT` and `DELETE /api/shop/cart/items/{id}` take the cart item id in the path, so the body of `PUT` carries only `quantity`.
+- Moving items to the wishlist still takes `itemIds` and `quantities` in the body, so several items move in one call, as on the storefront.
+- `GET /api/shop/cart/addresses` returns the saved billing and shipping addresses as one object, in the shape `POST /api/shop/cart/addresses` returns, instead of the list of cart address rows.
+- `POST /api/shop/cart/payment-methods`, `/cart/payments/initiate` and `/cart/payments/confirm` also return the cart id as `id`.
+
+The rest of the storefront moves onto the resource each call acts on. It is implemented too.
+
+| Before | After |
+|---|---|
+| `POST /api/shop/move-wishlist-to-carts` | `POST /api/shop/wishlists/{id}/move-to-cart` |
+| `POST /api/shop/delete-all-wishlists` | `DELETE /api/shop/wishlists` |
+| `POST /api/shop/delete-all-compare-items` | `DELETE /api/shop/compare-items` |
+| `POST /api/shop/cancel-order` | `POST /api/shop/customer-orders/{id}/cancel` |
+| `POST /api/shop/reorder` | `POST /api/shop/customer-orders/{id}/reorder` |
+| `GET /api/shop/customer-profile` | `GET /api/shop/customer/profile` |
+| `PUT /api/shop/customer-profile-updates/{id}` | `PUT /api/shop/customer/profile` |
+| `POST /api/shop/customer-profile-deletes/{id}` | `DELETE /api/shop/customer/profile` |
+| `POST /api/shop/customers/social-login` | `POST /api/shop/customer/social-login` |
+| `POST /api/shop/forgot-passwords` | `POST /api/shop/customer/forgot-password` |
+| `POST /api/shop/reset-passwords` | `POST /api/shop/customer/reset-password` |
+| `POST /api/shop/verification-emails` | `POST /api/shop/customer/verification-email` |
+| `POST /api/shop/verify-accounts` | `POST /api/shop/customer/verify-account` |
+| `POST /api/shop/verify-tokens` | `POST /api/shop/customer/verify-token` |
+| `GET /api/shop/category-trees` | `GET /api/shop/categories/tree` |
+
+Within these:
+
+- The wishlist item and the order are the `{id}` in the path. `POST /wishlists/{id}/move-to-cart` takes only `quantity` in the body, `1` when it is left out, and `POST /customer-orders/{id}/cancel` and `/reorder` take no body. All three answer `201`.
+- `DELETE /api/shop/wishlists` and `DELETE /api/shop/compare-items` empty the bearer's list and answer `200` with `message` and `deletedCount`.
+- `GET /api/shop/customer/profile` returns the profile as one object instead of a list holding it. `PUT` takes the same fields as before, and `DELETE` takes `password` in the body and answers `200`.
+- A refused social login answers `id: 0`, as a refused token check does.
+- `GET /api/shop/customers/{id}` is unchanged: it only builds resource IDs and answers `404`.
+
+Unchanged: `/api/shop/customer/login`, `/logout`, `/logout-all`, `/refresh` and `/sessions`, registration (`POST /api/shop/customers`), the `customer-*` account listings, and the catalog, CMS, GDPR, EU withdrawal and return paths.
+
+### Admin REST
+
+| Before | After |
+|---|---|
+| `GET /api/admin/get` | `GET /api/admin/account` |
+| `POST /api/admin/settings/users/delete-self` | `DELETE /api/admin/account` |
+| `POST /api/admin/orders/place/{cartId}` | `POST /api/admin/carts/{id}/place-order` |
+| `POST /api/admin/customers/{customerId}/revoke-api-sessions` | `DELETE /api/admin/customers/{customer_id}/api-sessions` |
+| `POST /api/admin/settings/users/{id}/revoke-sessions` | `DELETE /api/admin/settings/users/{id}/sessions` |
+
+Within these:
+
+- `GET /api/admin/account` returns the profile as one object instead of a list holding it.
+- `DELETE /api/admin/account` takes `password` in the body, as the old call did, and answers `200`.
+- `POST /api/admin/carts/{id}/place-order` takes the draft cart id in the path. Its body stays empty.
+- The two `DELETE …/sessions` calls take no body and answer `200`, with `revoked` or `message` as before.
+
+### Storefront GraphQL: duplicates folded into one operation
+
+Each pair below did the same thing. One name remains.
+
+| Before | After |
+|---|---|
+| `createReadCart`, `readGetCartToken` | `cart` (query, no arguments) |
+| `customer`, `readCustomerProfile` | `customerProfile` (query) |
+| `createCustomerAddressToken`, `createAddUpdateCustomerAddress` | `createCustomerAddress` and `updateCustomerAddress` |
+| `createDeleteCustomerAddressToken`, `createDeleteCustomerAddress` | `deleteCustomerAddress` |
+| `readCustomerAddressToken`, `readGetCustomerAddress` | `customerAddress` (query) |
+| `getCustomerAddresses` | `customerAddresses` (query) |
+| `createCheckoutAddress`, `createMutationCheckoutAddress` | `saveAddressCart` |
+| `readCheckoutAddress`, `collectionGetCheckoutAddresses` | `cartAddress` (query, no arguments) |
+
+### Storefront GraphQL: renamed
+
+| Before | After |
+|---|---|
+| `createCartToken` | `createCart` |
+| `createAddProductInCart` | `addItemCart` |
+| `createUpdateCartItem` | `updateItemCart` |
+| `createRemoveCartItem` | `removeItemCart` |
+| `createRemoveCartItems` | `removeItemsCart` |
+| `createMoveToWishlist` | `moveItemsToWishlistCart` |
+| `createApplyCoupon` | `applyCouponCart` |
+| `createRemoveCoupon` | `removeCouponCart` |
+| `createMergeCart` | `mergeCart` |
+| `createEstimateShipping` | `estimateShippingCart` |
+| `createCheckoutShippingMethod` | `setShippingMethodCart` |
+| `createCheckoutPaymentMethod` | `setPaymentMethodCart` |
+| `createCheckoutOrder` | `placeOrderCart` |
+| `createCheckoutPaymentSession` | `initiatePaymentCart` |
+| `createCheckoutPaymentConfirmation` | `confirmPaymentCart` |
+| `collectionShippingRates` | `shippingRates` |
+| `collectionPaymentMethods` | `paymentMethods` |
+| `moveWishlistToCart` | `moveToCartWishlist` |
+| `createDeleteAllWishlists` | `deleteAllWishlist` |
+| `createDeleteAllCompareItems` | `deleteAllCompareItem` |
+| `createCancelOrder` | `cancelCustomerOrder` |
+| `createReorderOrder` | `reorderCustomerOrder` |
+| `createCustomerProfileUpdate` | `updateCustomerProfile` |
+| `createCustomerProfileDelete` | `deleteCustomerProfile` |
+| `createCustomerLogin` | `createCustomerSession` |
+| `createSocialLogin` | `createSocialCustomerSession` |
+| `createCustomerTokenRefresh` | `refreshCustomerSession` |
+| `createLogout` | `deleteCurrentCustomerSession` |
+| `createCustomerLogoutAll` | `deleteAllCustomerSession` |
+| `createVerifyToken` | `verifyCustomerSession` |
+| `createForgotPassword` | `requestResetCustomerPassword` |
+| `createResetPassword` | `resetCustomerPassword` |
+| `createVerifyAccount` | `confirmCustomerVerification` |
+| `createResendVerificationEmail` | `resendCustomerVerification` |
+| `createNewsletter` | `createNewsletterSubscription` |
+| `createNewsletterUnsubscription` | `unsubscribeNewsletterSubscription` |
+| `createContactUs` | `sendContactMessage` |
+| `collectionDefaultChannels` | `defaultChannel` |
+| `pageByUrlKeypages` | `page(urlKey:)`, the way `product(urlKey:)` already works |
+
+The GraphQL type of the page resource also changes from `page` to `Page`.
+
+Every operation in both tables is implemented:
+
+- A mutation answers under the payload key of its resource: `cart`, `wishlist`, `compareItem`, `customerOrder`, `customerProfile`, `customerAddress`, `customerSession`, `customerPassword`, `customerVerification`, `newsletterSubscription` or `contactMessage`. For example `addItemCart(input: {...}) { cart { ... } }`.
+- Each mutation's input lists only the fields that mutation reads. A field it does not read is now a validation error instead of being ignored.
+- The ids a mutation acts on are required: `wishlistItemId` of `moveToCartWishlist`, `orderId` of `cancelCustomerOrder` and `reorderCustomerOrder`, and `addressId` of `updateCustomerAddress` and `deleteCustomerAddress`. Leaving one out is a GraphQL validation error.
+- `deleteCustomerProfile` and `deleteCustomerAddress` return only `id`, the way every `delete` mutation does.
+- The newsletter unsubscribe is `unsubscribeNewsletterSubscription`, not `deleteNewsletterSubscription`: it takes the token from the email instead of an id, and it answers with success for a token it does not know.
+- `page(urlKey:)` answers a not-found error when no page has the key, instead of an empty list.
+- `defaultChannel` returns the channel itself instead of a connection holding it.
+- The `cart` query returns the `Cart` type and `cartAddress` returns `CartAddress`.
+- The shipping rate and payment method types are `ShippingRate` and `PaymentMethod` instead of `ShippingRates` and `PaymentMethods`.
+
+### Admin GraphQL: renamed
+
+| Before | After |
+|---|---|
+| `create{Resource}MassDelete`, e.g. `createAdminAttributeMassDelete` | `massDelete{Resource}`, e.g. `massDeleteAdminAttribute` (21 resources) |
+| `create{Resource}MassUpdateStatus`, e.g. `createAdminCustomerMassUpdateStatus` | `massUpdateStatus{Resource}`, e.g. `massUpdateStatusAdminCustomer` (9 resources) |
+| `createAdminCatalogProductCopy` | `copyAdminCatalogProduct` |
+| `createAdminMarketingCampaignSend` | `sendAdminMarketingCampaign` |
+| `createAdminInvoiceSendDuplicate` | `sendDuplicateAdminInvoice` |
+| `createAdminMarketingCartRuleCouponGenerate` | `generateAdminMarketingCartRuleCoupon` |
+| `createAdminMarketingSitemapGenerate` | `generateAdminMarketingSitemap` |
+| `createAdminSettingsExchangeRateUpdateRates` | `updateRatesAdminSettingsExchangeRate` |
+| `createAdminAppearanceSectionDraft` | `saveDraftAdminAppearanceSection` |
+| `createAdminAppearanceSectionDuplicate` | `duplicateAdminAppearanceSection` |
+| `createAdminAppearanceSectionReorder` | `reorderAdminAppearanceSection` |
+| `createAdminAppearanceSectionStatus` | `updateStatusAdminAppearanceSection` |
+| `createAdminAppearanceSectionDiscard` | `discardSectionsAdminAppearanceTheme` |
+| `createAdminAppearanceSectionPublish` | `publishSectionsAdminAppearanceTheme` |
+| `createAdminAppearanceThemeActivate` | `activateAdminAppearanceTheme` |
+| `createAdminCancelOrder` | `cancelAdminOrder` |
+| `createAdminReorder` | `reorderAdminOrder` |
+| `createAdminPlaceOrder` | `placeOrderAdminCart` |
+| `createAdminDraftCart` | `createAdminCart` |
+| `createAdminCustomerApiSessionRevoke` | `revokeSessionsAdminCustomer` |
+| `createAdminCustomerGdprProcess` | `processAdminCustomerGdprRequest` |
+| `createAdminCustomerGdprDownloadData` | `downloadGdprDataAdminCustomer` |
+| `createAdminConfigurationUpdate` | `updateAdminConfiguration` |
+| `createAdminAccountUpdate` | `updateAdminAccount` |
+| `createAdminSettingsUserDeleteSelf` | `deleteAdminAccount` |
+| `cancelAdminSettingsDataTransferImportCancel` | `cancelAdminSettingsDataTransferImport` |
+| `indexAdminSettingsDataTransferImportIndex` | `indexAdminSettingsDataTransferImport` |
+| `linkAdminSettingsDataTransferImportLink` | `linkAdminSettingsDataTransferImport` |
+| `startAdminSettingsDataTransferImportStart` | `startAdminSettingsDataTransferImport` |
+| `validateAdminSettingsDataTransferImportValidate` | `validateAdminSettingsDataTransferImport` |
+| `createAdminLogin` | `createAdminApiSession` |
+| `createAdminTwoFactorVerify` | `verifyTwoFactorAdminApiSession` |
+| `createAdminTokenRefresh` | `refreshAdminApiSession` |
+| `createAdminLogout` | `deleteCurrentAdminApiSession` |
+| `createAdminLogoutAll` | `deleteAllAdminApiSession` |
+| `createAdminForgotPassword` | `requestResetAdminPassword` |
+| `createAdminResetPassword` | `resetAdminPassword` |
+| `getAdminMenu` | `adminMenu` |
+| `getAdminPermissions` | `adminPermissions` |
+| `readAdminProfile` | `adminAccount` |
+| `listAdminConfigurationSlug` | `adminConfigurationSlugs` |
+| `menuAdminConfigurationMenu` | `adminConfigurationMenu` |
+| `valuesAdminConfigurationValues` | `adminConfigurationValues` |
+
+Unchanged: plain `create`, `update` and `delete` mutations, the admin cart actions (`addItemAdminCart` and the rest), and the actions already named `{action}{Resource}` (`copyAdminMarketingCartRule`, `declineAdminEuWithdrawal`, `reopenAdminReturn`, `setDefaultAdminCustomerAddress`, `revokeSessionsAdminSettingsUser`, `previewAdminRefund`).
+
+Every operation in this table is implemented:
+
+- A mutation answers under the payload key of the resource it acts on, the same way the storefront does: `massDeleteAdminAttribute(input: {...}) { adminAttribute { deleted message } }`, `createAdminApiSession(input: {...}) { adminApiSession { accessToken refreshToken } }`. The fields inside the key are unchanged.
+- The payload `id` is the IRI of that resource: `createAdminCart` returns `/api/admin/carts/{id}`, the id `addItemAdminCart` and the other cart mutations take, and `revokeSessionsAdminCustomer` returns `/api/admin/customers/{id}`. A mass action acts on several records, so its `id` ends in `0`, as its REST answer's `id` now does.
+- Each mutation's input lists only the fields it reads. The data transfer actions (`validate`, `start`, `link`, `index` and `cancel` on `AdminSettingsDataTransferImport`) take `importId` only; they no longer require an `id`.
+- `deleteAdminAccount` returns only `id`, the way every `delete` mutation does.
+- The GraphQL types `AdminProfile` and `AdminConfigurationSlug` are renamed `AdminAccount` and `AdminConfigurationSlugs`.
+- The admin GraphQL endpoint lets five mutations through without a token: `createAdminApiSession`, `verifyTwoFactorAdminApiSession`, `refreshAdminApiSession`, `requestResetAdminPassword` and `resetAdminPassword`.
+- The sign-in and sign-out payloads carry the session's IRI as `id`: `createAdminApiSession`, `verifyTwoFactorAdminApiSession` (`0` while a two-factor challenge is open), `refreshAdminApiSession`, `deleteCurrentAdminApiSession` and `deleteAllAdminApiSession`.
+
+### Removed
+
+- Registration (`POST /api/shop/customers`, `createCustomer`), the customer login and the social login no longer return `apiToken`, the legacy `api_token` column of the customer. Nothing in the API reads it, and it gave the client a second long-lived secret.
+- The `Customer` type no longer has `rememberToken`, core's *remember me* secret for the web session.
+
+### Documentation
+
+- Every operation title is in Title Case and starts with what it does, such as *Get a Channel* or *Export the Sales Report*. Descriptions no longer repeat what the **security** section shows.
+- The OpenAPI tags, which are also the Postman folders, are plural and consistent. On the storefront, `Attribute` and `AttributeTranslation` become `Attributes`, `CategoryTree` joins `Categories`, `CountryState` joins `Countries`, `Customer` becomes `Customer Profile`, `GDPR Requests` joins `GDPR`, `Catalog` becomes `URL Resolver`, and the other singular tags become plural. In the admin API, `Admin: Customer Order creation` and `Admin Products` become `Admin Sales: Order Creation`, and the customer tags move under `Admin Customers:` (`Groups`, `Reviews`, `GDPR Requests`).
+- Opening `/api/graphql` in a browser shows the storefront playground, which ships with the package, instead of API Platform's GraphiQL, which loaded its scripts from a CDN that the Content-Security-Policy blocked and stayed on *Loading*.

@@ -70,7 +70,7 @@ class CustomerInvoiceAddress extends Model
      * Full name computed from first + last name.
      * Using Laravel's accessor pattern: getNameAttribute() -> 'name' property.
      */
-    #[ApiProperty(writable: false, description: 'Full name')]
+    #[ApiProperty(writable: false, description: 'Full name.')]
     public function getNameAttribute(): string
     {
         return $this->first_name.' '.$this->last_name;
@@ -140,7 +140,7 @@ class CustomerInvoiceAddress extends Model
     }
 
     /**
-     * toArray override to ensure all address fields are included.
+     * Convert the invoice address to an array that includes every address field.
      */
     public function toArray(): array
     {

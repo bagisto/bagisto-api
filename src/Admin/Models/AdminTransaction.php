@@ -29,8 +29,8 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Transactions'],
-                summary: 'List order transactions (datagrid parity)',
-                description: 'Paginated transactions listing mirroring the admin Sales → Transactions datagrid. Every transaction column plus the raw gateway `data` blob and the linked order summary is populated on each row. Returns a `{ data, meta }` envelope. Requires `sales.transactions.view` permission.',
+                summary: 'List Order Transactions',
+                description: 'A paginated list of transactions, as in the admin panel\'s *Sales → Transactions* grid. Every transaction column plus the raw gateway `data` blob and the linked order summary is populated on each row. Returns a `{ data, meta }` envelope. Requires the `sales.transactions.view` permission.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number.', false, schema: ['type' => 'integer']),
                     new Model\Parameter('per_page', 'query', 'Items per page (default 10, max 50).', false, schema: ['type' => 'integer']),
@@ -61,7 +61,7 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated transactions in the { data, meta } envelope.',
+                        description: 'Paginated transactions in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -88,8 +88,8 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
             provider: AdminTransactionItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Transactions'],
-                summary: 'Get a transaction by id',
-                description: 'Returns a single payment transaction — every column, the raw gateway `data` blob, and a slim summary of the linked order. Requires `sales.transactions.view` permission.',
+                summary: 'Get a Transaction by ID',
+                description: 'Returns a single payment transaction — every column, the raw gateway `data` blob, and a slim summary of the linked order. Requires the `sales.transactions.view` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Transaction row ID', true, schema: ['type' => 'integer']),
                 ],
@@ -116,8 +116,8 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Transactions'],
-                summary: 'Export transactions as csv, xls or xlsx',
-                description: 'Downloads the transactions datagrid as a csv, xls or xlsx file — the same data the admin Export button produces. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with ?format=csv|xls|xlsx (default csv).',
+                summary: 'Export Transactions as CSV, XLS or XLSX',
+                description: 'Downloads the transactions grid as a CSV, XLS or XLSX file, with the same data as the admin panel export. Honours the same filters as the listing. Binary download, not JSON. Pick the file type with `?format=csv|xls|xlsx` (default csv).',
                 parameters: [
                     new Model\Parameter('format', 'query', 'Export format: csv, xls or xlsx. Defaults to csv.', false, schema: [
                         'type' => 'string',
@@ -154,8 +154,8 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
             processor: AdminTransactionCreateProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Transactions'],
-                summary: 'Record a payment (create transaction)',
-                description: 'Records a manual payment against an invoice — the admin Sales → Transactions "Record Payment" action. Inserts a paid `order_transactions` row; when the cumulative payments reach the invoice grand total it marks the invoice paid and advances the order to completed (if a shipment exists) or processing. Returns the created transaction. Requires `sales.transactions.view` permission. Errors: 422 (missing/non-numeric fields), 400 (unknown invoice, invoice already paid, amount ≤ 0, or amount would exceed the invoice grand total).',
+                summary: 'Record a Payment',
+                description: 'Records a manual payment against an invoice — the admin Sales → Transactions "Record Payment" action. Inserts a paid `order_transactions` row; when the cumulative payments reach the invoice grand total it marks the invoice paid and advances the order to completed (if a shipment exists) or processing. Returns the created transaction. Requires the `sales.transactions.view` permission. Errors: `422` (missing/non-numeric fields), `400` (unknown invoice, invoice already paid, amount ≤ 0, or amount would exceed the invoice grand total).',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -213,7 +213,7 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
         new QueryCollection(
             provider: AdminTransactionCollectionProvider::class,
             paginationType: 'cursor',
-            description: 'Admin order transactions listing (cursor pagination).',
+            description: 'Lists the order transactions with cursor pagination.',
             extraArgs: [
                 'id' => ['type' => 'String'],
                 'transaction_id' => ['type' => 'String'],
@@ -335,12 +335,12 @@ class AdminTransaction
     public ?array $data = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     public ?string $updated_at = null;
 

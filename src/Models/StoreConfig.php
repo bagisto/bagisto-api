@@ -22,9 +22,9 @@ use Webkul\BagistoApi\State\StoreConfigProvider;
             provider: StoreConfigProvider::class,
             paginationEnabled: false,
             openapi: new Operation(
-                tags: ['Store Config'],
-                summary: 'Get the public store settings of the current channel',
-                description: 'Returns the settings a storefront or app needs before the customer logs in: guest checkout, minimum order amount, review rules, compare and wishlist switches, social login providers, tax display and optional features. Only non-secret settings are returned. Send `X-Channel` and `X-Locale` to read another channel or locale. Public endpoint.',
+                tags: ['Store Configuration'],
+                summary: 'Get the Public Store Settings of the Current Channel',
+                description: 'Returns the settings a storefront or app needs before the customer logs in: guest checkout, minimum order amount, review rules, compare and wishlist switches, social login providers, tax display and optional features. Only non-secret settings are returned. Send `X-Channel` and `X-Locale` to read another channel or locale.',
                 responses: [
                     '200' => new Response(
                         description: 'The store settings of the current channel.',
@@ -151,7 +151,7 @@ use Webkul\BagistoApi\State\StoreConfigProvider;
     graphQlOperations: [
         new Query(
             resolver: StoreConfigQueryResolver::class,
-            description: 'The non-secret store settings a storefront or app needs before the customer logs in, for the current channel and locale (send `X-Channel` and `X-Locale` to read others). Takes no arguments. Needs the X-STOREFRONT-KEY header.',
+            description: 'The non-secret store settings a storefront or app needs before the customer logs in, for the current channel and locale (send `X-Channel` and `X-Locale` to read others). Takes no arguments.',
             args: [],
         ),
     ],
@@ -275,7 +275,7 @@ class StoreConfig
     public ?string $listing_mode = null;
 
     /**
-     * The default sort by.
+     * The default product sort.
      */
     public ?string $default_sort_by = null;
 

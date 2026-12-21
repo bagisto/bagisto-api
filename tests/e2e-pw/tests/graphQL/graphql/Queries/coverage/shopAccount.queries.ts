@@ -13,8 +13,8 @@ export const SHOP_ACCOUNT_QUERIES = {
 
   loginCustomer: `
     mutation shopAccountLogin($email: String!, $password: String!) {
-      createCustomerLogin(input: { email: $email, password: $password }) {
-        customerLogin {
+      createCustomerSession(input: { email: $email, password: $password }) {
+        customerSession {
           _id
           token
           success
@@ -25,9 +25,9 @@ export const SHOP_ACCOUNT_QUERIES = {
   `,
 
   createAddress: `
-    mutation shopAccountCreateAddress($input: createAddUpdateCustomerAddressInput!) {
-      createAddUpdateCustomerAddress(input: $input) {
-        addUpdateCustomerAddress {
+    mutation shopAccountCreateAddress($input: createCustomerAddressInput!) {
+      createCustomerAddress(input: $input) {
+        customerAddress {
           addressId
           firstName
           city
@@ -36,11 +36,10 @@ export const SHOP_ACCOUNT_QUERIES = {
     }
   `,
 
-  readGetCustomerAddress: `
+  customerAddress: `
     query shopAccountReadAddress($id: ID!) {
-      readGetCustomerAddress(id: $id) {
+      customerAddress(id: $id) {
         _id
-        addressId
         firstName
         lastName
         city
@@ -52,9 +51,9 @@ export const SHOP_ACCOUNT_QUERIES = {
   `,
 
   socialLogin: `
-    mutation shopAccountSocialLogin($input: createSocialLoginInput!) {
-      createSocialLogin(input: $input) {
-        socialLogin {
+    mutation shopAccountSocialLogin($input: createSocialCustomerSessionInput!) {
+      createSocialCustomerSession(input: $input) {
+        customerSession {
           success
           message
           code
@@ -65,9 +64,9 @@ export const SHOP_ACCOUNT_QUERIES = {
   `,
 
   resetPassword: `
-    mutation shopAccountResetPassword($input: createResetPasswordInput!) {
-      createResetPassword(input: $input) {
-        resetPassword {
+    mutation shopAccountResetPassword($input: resetCustomerPasswordInput!) {
+      resetCustomerPassword(input: $input) {
+        customerPassword {
           success
           message
         }
@@ -77,8 +76,8 @@ export const SHOP_ACCOUNT_QUERIES = {
 
   verifyAccount: `
     mutation shopAccountVerifyAccount($token: String!) {
-      createVerifyAccount(input: { token: $token }) {
-        verifyAccount {
+      confirmCustomerVerification(input: { token: $token }) {
+        customerVerification {
           success
           message
         }
@@ -88,8 +87,8 @@ export const SHOP_ACCOUNT_QUERIES = {
 
   resendVerificationEmail: `
     mutation shopAccountResendVerification($email: String!) {
-      createResendVerificationEmail(input: { email: $email }) {
-        resendVerificationEmail {
+      resendCustomerVerification(input: { email: $email }) {
+        customerVerification {
           success
           message
         }
@@ -99,8 +98,8 @@ export const SHOP_ACCOUNT_QUERIES = {
 
   newsletterUnsubscription: `
     mutation shopAccountNewsletterUnsubscribe($token: String) {
-      createNewsletterUnsubscription(input: { token: $token }) {
-        newsletterUnsubscription {
+      unsubscribeNewsletterSubscription(input: { token: $token }) {
+        newsletterSubscription {
           success
           message
         }

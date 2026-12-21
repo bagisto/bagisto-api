@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductMassUpdateStatusInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassUpdateStatusProcessor;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
-                summary: 'Mass update catalog product status',
-                description: 'Sets the status of a batch of products to the given value (0 or 1). Mirrors Bagisto monolith ProductController::massUpdate — best-effort, fires catalog.product.update.{before,after} per ID.',
+                summary: 'Mass Update Catalog Product Status',
+                description: 'Sets the status of a batch of products to the given value (0 or 1). Each product is updated on its own and fires `catalog.product.update.before` and `catalog.product.update.after`.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -68,14 +67,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassUpdateStatusProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCatalogProductMassUpdateStatusInput::class,
-            processor: AdminCatalogProductMassUpdateStatusProcessor::class,
-            description: 'Mass-update status for a batch of catalog products. Becomes createAdminCatalogProductMassUpdateStatus.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCatalogProductMassUpdateStatus
 {

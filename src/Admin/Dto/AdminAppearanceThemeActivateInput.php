@@ -10,7 +10,7 @@ class AdminAppearanceThemeActivateInput
     /**
      * The code.
      */
-    #[ApiProperty(description: 'Theme code to activate')]
+    #[ApiProperty(description: 'Theme code to activate.')]
     #[Groups(['mutation'])]
     public ?string $code = null;
 
@@ -19,7 +19,7 @@ class AdminAppearanceThemeActivateInput
      *
      * @var array<int, int>|null
      */
-    #[ApiProperty(description: 'Channels the theme is applied to')]
+    #[ApiProperty(description: 'Channels the theme is applied to.')]
     #[Groups(['mutation'])]
     public ?array $channel_ids = null;
 }

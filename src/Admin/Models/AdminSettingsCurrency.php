@@ -14,10 +14,12 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsCurrencyCreateInput;
+use Webkul\BagistoApi\Admin\Dto\AdminSettingsCurrencyMassDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsCurrencyUpdateInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyCollectionProvider;
 use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyItemProvider;
+use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyProcessor;
 use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
 
@@ -33,8 +35,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
             status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Currencies'],
-                summary: 'Create a new currency',
-                description: 'Mirrors Bagisto admin Settings → Currencies → Create. Validates code (required, alpha, exactly 3 chars, unique), name (required). Code is uppercased by the model mutator.',
+                summary: 'Create a New Currency',
+                description: 'Works like *Settings → Currencies → Create* in the admin panel. Validates code (required, alpha, exactly 3 chars, unique), name (required). Code is uppercased by the model mutator.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -113,8 +115,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
             requirements: ['id' => '\d+'],
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Currencies'],
-                summary: 'Update a currency',
-                description: 'Validates name (required). Code is immutable in the monolith UI; if sent here it will be ignored by the repository payload filter.',
+                summary: 'Update a Currency',
+                description: 'Validates name (required). The code cannot be changed; a `code` sent here is ignored.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Currency ID.', true, schema: [
                         'type' => 'integer',
@@ -179,8 +181,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Currencies'],
-                summary: 'Delete a currency',
-                description: 'Refuses with HTTP 400 if this is the only remaining currency, or if any channel uses it as its base_currency_id.',
+                summary: 'Delete a Currency',
+                description: 'Refuses with `400` if this is the only remaining currency, or if any channel uses it as its base_currency_id.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Currency ID.', true, schema: [
                         'type' => 'integer',
@@ -207,8 +209,8 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
             provider: AdminSettingsCurrencyItemProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Currencies'],
-                summary: 'Currency detail',
-                description: 'One currency by ID with its code, name, symbol and formatting. An unknown ID is a 404.',
+                summary: 'Get a Currency',
+                description: 'One currency by ID with its code, name, symbol and formatting. An unknown ID answers `404`.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Currency ID.', true, schema: [
                         'type' => 'integer',
@@ -245,7 +247,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Settings: Currencies'],
-                summary: 'List currencies (datagrid parity)',
+                summary: 'List Currencies',
                 description: 'Paginated, filterable, sortable currencies list. Filters: code, name, symbol. Sort: id, code, name.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
@@ -281,7 +283,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
                 ],
                 responses: [
                     '200' => new Model\Response(
-                        description: 'Paginated list of currency rows in the { data, meta } envelope.',
+                        description: 'Paginated list of currency rows in a `{ data, meta }` envelope.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -327,7 +329,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
                 'sort' => ['type' => 'String'],
                 'order' => ['type' => 'String'],
             ],
-            description: 'Admin currencies listing (cursor pagination). Mirrors REST GET /api/admin/settings/currencies.',
+            description: 'Lists the currencies with cursor pagination. The REST form is `GET /api/admin/settings/currencies`.',
         ),
         new Query(
             provider: AdminSettingsCurrencyItemProvider::class,
@@ -337,19 +339,30 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsCurrencyWriteProvider;
             name: 'create',
             input: AdminSettingsCurrencyCreateInput::class,
             processor: AdminSettingsCurrencyProcessor::class,
-            description: 'Create a new currency. Becomes createAdminSettingsCurrency.',
+            description: 'Create a new currency.',
         ),
         new Mutation(
             name: 'update',
             input: AdminSettingsCurrencyUpdateInput::class,
             processor: AdminSettingsCurrencyProcessor::class,
-            description: 'Update a currency. Becomes updateAdminSettingsCurrency.',
+            description: 'Update a currency.',
         ),
         new Mutation(
             name: 'delete',
             input: AdminSettingsCurrencyUpdateInput::class,
             processor: AdminSettingsCurrencyProcessor::class,
-            description: 'Delete a currency. Becomes deleteAdminSettingsCurrency. Refused for the last currency or any channel base currency.',
+            description: 'Delete a currency. Refused for the last currency or any channel base currency.',
+        ),
+        new Mutation(
+            name: 'massDelete',
+            args: [
+                'indices' => ['type' => 'Iterable', 'description' => 'Array of currency IDs to delete.'],
+            ],
+            input: AdminSettingsCurrencyMassDeleteInput::class,
+            output: AdminSettingsCurrencyMassDelete::class,
+            read: false,
+            processor: AdminSettingsCurrencyMassDeleteProcessor::class,
+            description: 'Mass-delete a batch of currencies.',
         ),
     ],
 )]
@@ -406,13 +419,13 @@ class AdminSettingsCurrency
     public ?string $currency_position = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:15:00+00:00')]
     public ?string $created_at = null;
 
     /**
-     * The updated at.
+     * The last update time.
      */
     #[ApiProperty(writable: false, example: '2026-05-25T08:20:00+00:00')]
     public ?string $updated_at = null;

@@ -22,21 +22,21 @@ class EnforceCustomerApiAuth
         '/api/shop/customer/login',
         '/api/shop/customer/refresh',
         '/api/shop/customers',
-        '/api/shop/customers/social-login',
-        '/api/shop/forgot-passwords',
-        '/api/shop/reset-passwords',
+        '/api/shop/customer/social-login',
+        '/api/shop/customer/forgot-password',
+        '/api/shop/customer/reset-password',
     ];
 
     /**
      * The storefront GraphQL mutations that sign a customer in, which a stale bearer never blocks.
      */
     public const PUBLIC_GRAPHQL_MUTATIONS = [
-        'createCustomerLogin',
-        'createCustomerTokenRefresh',
+        'createCustomerSession',
+        'refreshCustomerSession',
         'createCustomer',
-        'createSocialLogin',
-        'createForgotPassword',
-        'createResetPassword',
+        'createSocialCustomerSession',
+        'requestResetCustomerPassword',
+        'resetCustomerPassword',
     ];
 
     /**

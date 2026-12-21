@@ -9,7 +9,7 @@ class PaypalStandardReturnUrl
      */
     public static function success(int $cartId): string
     {
-        return route('bagistoapi.paypal_standard.success', ['cartId' => $cartId, 'signature' => self::sign($cartId)]);
+        return route('bagistoapi.paypal_standard.success', ['cart_id' => $cartId, 'signature' => self::sign($cartId)]);
     }
 
     /**
@@ -17,7 +17,7 @@ class PaypalStandardReturnUrl
      */
     public static function cancel(int $cartId): string
     {
-        return route('bagistoapi.paypal_standard.cancel', ['cartId' => $cartId, 'signature' => self::sign($cartId)]);
+        return route('bagistoapi.paypal_standard.cancel', ['cart_id' => $cartId, 'signature' => self::sign($cartId)]);
     }
 
     /**

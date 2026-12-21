@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerGdprProcessInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprProcessProcessor;
             processor: AdminCustomerGdprProcessProcessor::class,
             status: 200,
             openapi: new Model\Operation(
-                tags: ['Admin Customer GDPR'],
-                summary: 'Process (approve + execute) a GDPR request',
+                tags: ['Admin Customers: GDPR Requests'],
+                summary: 'Process a GDPR Request',
                 description: 'Sets status to "approved" and, for type=delete requests, cascades the customer deletion. Refuses to re-process an already-approved request.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'Request ID', true, schema: ['type' => 'integer']),
@@ -66,14 +65,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerGdprProcessProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCustomerGdprProcessInput::class,
-            processor: AdminCustomerGdprProcessProcessor::class,
-            description: 'Approve + execute a GDPR request. Becomes createAdminCustomerGdprProcess.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCustomerGdprProcess
 {
@@ -116,7 +108,7 @@ class AdminCustomerGdprProcess
     public ?bool $customer_deleted = null;
 
     /**
-     * The processed at.
+     * When the request was processed.
      */
     #[ApiProperty(writable: false)]
     public ?string $processed_at = null;

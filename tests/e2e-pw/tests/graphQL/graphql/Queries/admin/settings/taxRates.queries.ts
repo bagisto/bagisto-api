@@ -1,13 +1,5 @@
 // Admin Settings — Tax Rates GraphQL operations. No mass-delete.
 
-export const ADMIN_TAX_RATES_LIST = `
-  query adminSettingsTaxRates($first: Int, $after: String) {
-    adminSettingsTaxRates(first: $first, after: $after) {
-      edges { node { id _id identifier country state taxRate isZip zipCode } }
-    }
-  }
-`;
-
 export const ADMIN_TAX_RATE_DETAIL = `
   query adminSettingsTaxRate($id: ID!) {
     adminSettingsTaxRate(id: $id) { id _id identifier country state taxRate isZip zipCode zipFrom zipTo }

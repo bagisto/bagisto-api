@@ -21,7 +21,7 @@ class CustomizableOptionFileTest extends RestApiTestCase
     /**
      * The add product url.
      */
-    private string $addProductUrl = '/api/shop/add-product-in-cart';
+    private string $addProductUrl = '/api/shop/cart/items';
 
     /**
      * Test upload returns a token.
@@ -103,6 +103,9 @@ class CustomizableOptionFileTest extends RestApiTestCase
 
         $oversized = new class extends CartOptionFileStaging
         {
+            /**
+             * Cap uploads at 100 KB.
+             */
             public function maxUploadBytes(): int
             {
                 return 100 * 1024;

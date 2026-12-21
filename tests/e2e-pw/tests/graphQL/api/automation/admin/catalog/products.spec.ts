@@ -91,7 +91,7 @@ test.describe('Admin Catalog Products GraphQL', () => {
     expect(cp.status()).toBe(200);
     const cb = await cp.json();
     if (cb.errors) console.log('copy errors:', cb.errors);
-    const copy = cb.data?.createAdminCatalogProductCopy?.adminCatalogProductCopy;
+    const copy = cb.data?.copyAdminCatalogProduct?.adminCatalogProduct;
 
     await sendAdminGraphQLRequest(request, ADMIN_PRODUCT_DELETE_MUTATION, { id: src.id });
     if (copy?.id) {

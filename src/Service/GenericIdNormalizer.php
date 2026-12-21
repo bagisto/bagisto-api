@@ -7,18 +7,9 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 class GenericIdNormalizer
 {
     /**
-     * Extract numeric ID from any format (numeric or IRI).
-     *
-     * @param  mixed  $id  The ID to normalize (could be numeric or IRI string)
-     * @return int|null The numeric ID, or null if format is invalid
-     *
-     * @example
-     * extractNumericId("1") => 1
-     * extractNumericId("/api/shop/countries/1") => 1
-     * extractNumericId("/api/shop/country_states/99") => 99
-     * extractNumericId("invalid") => null
+     * Extract the numeric id from a bare number or an IRI such as `/api/shop/countries/1`, or null when neither.
      */
-    public static function extractNumericId($id): ?int
+    public static function extractNumericId(mixed $id): ?int
     {
         if (is_numeric($id)) {
             return intval($id);
@@ -40,15 +31,7 @@ class GenericIdNormalizer
     }
 
     /**
-     * Convert numeric ID to IRI format.
-     *
-     * @param  int  $id  The numeric ID
-     * @param  string  $resourceName  The resource name in kebab-case (e.g., 'countries', 'country-states')
-     * @return string The IRI formatted ID (e.g., '/api/shop/countries/1')
-     *
-     * @example
-     * toIri(1, 'countries') => '/api/shop/countries/1'
-     * toIri(5, 'channel-options') => '/api/shop/channel-options/5'
+     * Build the storefront IRI of a resource from its kebab-case path segment and numeric id.
      */
     public static function toIri(int $id, string $resourceName): string
     {
@@ -56,53 +39,28 @@ class GenericIdNormalizer
     }
 
     /**
-     * Check if ID is in IRI format.
-     *
-     * @param  mixed  $id  The ID to check
-     * @return bool True if ID is in IRI format, false otherwise
-     *
-     * @example
-     * isIri("/api/shop/countries/1") => true
-     * isIri("1") => false
-     * isIri("invalid") => false
+     * Tell whether the id is a storefront IRI.
      */
-    public static function isIri($id): bool
+    public static function isIri(mixed $id): bool
     {
-        return is_string($id) && str_starts_with($id, '/api/shop/');
+        return is_string($id)
+            && str_starts_with($id, '/api/shop/');
     }
 
     /**
-     * Check if ID is in numeric format.
-     *
-     * @param  mixed  $id  The ID to check
-     * @return bool True if ID is numeric, false otherwise
-     *
-     * @example
-     * isNumeric("1") => true
-     * isNumeric(1) => true
-     * isNumeric("/api/shop/countries/1") => false
+     * Tell whether the id is numeric.
      */
-    public static function isNumeric($id): bool
+    public static function isNumeric(mixed $id): bool
     {
         return is_numeric($id);
     }
 
     /**
-     * Validate ID format and return normalized numeric ID
-     * Throws exception if invalid format.
-     *
-     * @param  mixed  $id  The ID to validate
-     * @param  string  $errorMessageKey  Translation key for error message (without prefix)
-     * @return int The numeric ID
+     * Extract the numeric id, failing with the given `bagistoapi::app.graphql.*` message when there is none.
      *
      * @throws BadRequestHttpException
-     *
-     * @example
-     * validateAndExtract("1", 'country.id-required') => 1
-     * validateAndExtract("/api/shop/countries/5", 'country.id-required') => 5
-     * validateAndExtract("invalid", 'country.id-required') => throws exception
      */
-    public static function validateAndExtract($id, string $errorMessageKey): int
+    public static function validateAndExtract(mixed $id, string $errorMessageKey): int
     {
         $numericId = self::extractNumericId($id);
 

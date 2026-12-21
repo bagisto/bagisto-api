@@ -23,12 +23,12 @@ class BagistoApiDocumentationMiddleware
                 'rest_apis' => [
                     [
                         'name' => 'Shop API',
-                        'description' => 'Customer-facing API for shop operations, products, cart management, and orders',
+                        'description' => 'The storefront API: catalog, cart, checkout and the customer account.',
                         'url' => '/api/shop',
                         'icon' => 'shop-api.svg',
                     ], [
                         'name' => 'Admin API',
-                        'description' => 'Administrator API for store management, products, orders, and configurations',
+                        'description' => 'The admin API: every menu of the admin panel.',
                         'url' => '/api/admin',
                         'icon' => 'admin-api.svg',
                     ],

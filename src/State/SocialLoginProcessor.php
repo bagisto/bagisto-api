@@ -5,7 +5,6 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Str;
 use Webkul\BagistoApi\Dto\SocialLoginInput;
 use Webkul\BagistoApi\Exception\SocialLoginException;
 use Webkul\BagistoApi\Models\SocialLogin;
@@ -100,12 +99,6 @@ class SocialLoginProcessor implements ProcessorInterface
      */
     protected function success(mixed $customer, bool $isNew, ?string $deviceToken): SocialLogin
     {
-        if (empty($customer->api_token)) {
-            $customer->api_token = Str::random(80);
-
-            $customer->save();
-        }
-
         if ($deviceToken) {
             Event::dispatch('bagistoapi.customer.device-token.save', [
                 'customerId' => $customer->id,
@@ -120,7 +113,6 @@ class SocialLoginProcessor implements ProcessorInterface
         $output->id = (int) $customer->id;
         $output->_id = (int) $customer->id;
         $output->token = $pair->accessToken;
-        $output->api_token = $customer->api_token;
         $output->first_name = $customer->first_name;
         $output->last_name = $customer->last_name;
         $output->email = $customer->email;
@@ -140,6 +132,8 @@ class SocialLoginProcessor implements ProcessorInterface
     {
         $output = new SocialLogin;
 
+        $output->id = 0;
+        $output->_id = 0;
         $output->success = false;
         $output->message = $message;
         $output->code = $code;

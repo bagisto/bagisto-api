@@ -368,7 +368,7 @@ function AuthStatusBar() {
         msgParts.push('🔑 Admin authenticated');
         msgParts.push(React.createElement('span', { key: 't', className: 'bar-token' }, '— Bearer ' + maskToken(adminToken)));
     } else {
-        msgParts.push('🔓 No admin token — paste the access token from the createAdminLogin mutation, or an API token (Settings → API Tokens in the admin panel)');
+        msgParts.push('🔓 No admin token — paste the access token from the createAdminApiSession mutation, or an API token (Settings → API Tokens in the admin panel)');
     }
 
     function handleManualApply() {

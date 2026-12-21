@@ -4,10 +4,8 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
-use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\OpenApi\Model;
-use Webkul\BagistoApi\Admin\Dto\AdminCustomerApiSessionRevokeInput;
 use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Admin\State\AdminCustomerApiSessionRevokeProcessor;
 
@@ -16,32 +14,24 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerApiSessionRevokeProcessor;
     shortName: 'AdminCustomerApiSessionRevoke',
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new Post(
-            uriTemplate: '/customers/{customerId}/revoke-api-sessions',
-            input: AdminCustomerApiSessionRevokeInput::class,
+        new Delete(
+            uriTemplate: '/customers/{customer_id}/api-sessions',
+            input: false,
             output: self::class,
             processor: AdminCustomerApiSessionRevokeProcessor::class,
-            requirements: ['customerId' => '\d+'],
+            requirements: ['customer_id' => '\d+'],
             read: false,
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Customers: API Sessions'],
-                summary: 'End every storefront session of a customer',
-                description: 'Ends every live storefront session of the customer, on every device; their access and refresh tokens stop working at once and the customer has to log in again. Requires `customers.api_sessions.delete`.',
+                summary: 'End Every Storefront Session of a Customer',
+                description: 'Ends every live storefront session of the customer, on every device; their access and refresh tokens stop working at once and the customer has to log in again. Requires the `customers.api_sessions.delete` permission.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID.', true, schema: [
+                    new Model\Parameter('customer_id', 'path', 'Customer ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 1529,
                     ]),
                 ],
-                requestBody: new Model\RequestBody(
-                    content: new \ArrayObject([
-                        'application/json' => [
-                            'schema' => ['type' => 'object'],
-                            'example' => new \stdClass,
-                        ],
-                    ]),
-                ),
                 responses: [
                     '200' => new Model\Response(
                         description: '`revoked` is how many sessions were ended.',
@@ -61,15 +51,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerApiSessionRevokeProcessor;
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminCustomerApiSessionRevokeInput::class,
-            output: self::class,
-            processor: AdminCustomerApiSessionRevokeProcessor::class,
-            description: 'End every storefront session of a customer. Becomes createAdminCustomerApiSessionRevoke; requires customers.api_sessions.delete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminCustomerApiSessionRevoke
 {
@@ -80,6 +62,12 @@ class AdminCustomerApiSessionRevoke
      */
     #[ApiProperty(identifier: true, writable: false)]
     public ?int $customer_id = null;
+
+    /**
+     * The customer id again, which names the customer as the id of the GraphQL payload.
+     */
+    #[ApiProperty(readable: false, writable: false)]
+    public ?int $id = null;
 
     /**
      * How many sessions were ended.

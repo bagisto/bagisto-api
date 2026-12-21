@@ -11,14 +11,14 @@ class CheckoutAddressPayload
      * The checkout address.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'The created or updated cart address')]
+    #[ApiProperty(description: 'The created or updated cart address.')]
     public ?CheckoutAddressOutput $checkoutAddress = null;
 
     /**
      * The cart.
      */
     #[Groups(['mutation'])]
-    #[ApiProperty(description: 'Current cart state')]
+    #[ApiProperty(description: 'Current cart state.')]
     public ?CartData $cart = null;
 
     /**

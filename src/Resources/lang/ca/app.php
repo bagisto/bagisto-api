@@ -14,7 +14,6 @@ return [
             'authentication-required' => 'Es requereix un testimoni d\'autenticació',
             'invalid-token' => 'Testimoni d\'autenticació no vàlid o caducat',
             'unauthorized-access' => 'Accés no autoritzat al carretó',
-            'authenticated-only' => 'Només els usuaris autenticats poden obtenir els seus carretons',
             'merge-requires-auth' => 'La fusió del carretó de convidat requereix autenticació',
             'unknown-operation' => 'Operació de carretó desconeguda',
 
@@ -367,7 +366,7 @@ return [
             'payment-currency-unsupported' => 'Aquest mètode de pagament no admet la moneda de la botiga. Monedes admeses: :currencies.',
             'payment-method-mismatch' => 'El mètode de pagament no coincideix amb el desat al carretó.',
             'payment-initiation-failed' => 'No s\'ha pogut iniciar el pagament. Torneu-ho a provar o trieu un altre mètode de pagament.',
-            'paypal-smart-button-payment-flow' => 'Els pagaments amb PayPal Smart Button s\'inicien amb checkout-payments/initiate i es confirmen amb checkout-payments/confirm, no es fan directament.',
+            'paypal-smart-button-payment-flow' => 'Els pagaments amb PayPal Smart Button s\'inicien amb cart/payments/initiate i es confirmen amb cart/payments/confirm, no es fan directament.',
             'payment-reference-not-found' => 'No s\'ha trobat cap pagament per a aquesta referència.',
             'payment-reference-required' => 'Envieu la referència retornada en iniciar el pagament.',
             'payment-no-confirmation' => 'El mètode de pagament seleccionat no necessita confirmació.',
@@ -1189,7 +1188,7 @@ return [
                 'order-required' => 'La matriu "order" és obligatòria i no pot estar buida.',
                 'order-invalid' => 'Cada entrada de "order" ha de ser un objecte amb id i position.',
                 'id-not-on-product' => 'La imatge :id no pertany a aquest producte.',
-                'graphql-upload-unsupported' => 'La càrrega d\'imatges amb GraphQL no és compatible. Utilitzeu POST /api/admin/catalog/products/{productId}/images amb multipart/form-data.',
+                'graphql-upload-unsupported' => 'La càrrega d\'imatges amb GraphQL no és compatible. Utilitzeu POST /api/admin/catalog/products/{product_id}/images amb multipart/form-data.',
             ],
 
             'downloadable' => [
@@ -1210,7 +1209,7 @@ return [
                 'no-permission' => 'No teniu permís per gestionar els vídeos dels productes.',
                 'upload-failed' => 'No s\'ha pogut carregar el vídeo del producte.',
                 'delete-failed' => 'No s\'ha pogut suprimir el vídeo del producte.',
-                'graphql-upload-unsupported' => 'La càrrega de vídeos amb GraphQL no és compatible. Utilitzeu POST /api/admin/catalog/products/{productId}/videos amb multipart/form-data.',
+                'graphql-upload-unsupported' => 'La càrrega de vídeos amb GraphQL no és compatible. Utilitzeu POST /api/admin/catalog/products/{product_id}/videos amb multipart/form-data.',
             ],
 
             'inventory' => [

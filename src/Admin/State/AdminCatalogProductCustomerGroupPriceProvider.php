@@ -38,7 +38,7 @@ class AdminCatalogProductCustomerGroupPriceProvider implements ProviderInterface
         ) {
             $placeholder = new AdminCatalogProductCustomerGroupPrice;
             $placeholder->id = (int) ($uriVariables['id'] ?? 0);
-            $placeholder->productId = (int) ($uriVariables['productId'] ?? 0);
+            $placeholder->productId = (int) ($uriVariables['product_id'] ?? 0);
 
             return $placeholder;
         }
@@ -100,9 +100,9 @@ class AdminCatalogProductCustomerGroupPriceProvider implements ProviderInterface
      */
     protected function resolveProductId(array $uriVariables, array $context): int
     {
-        $raw = $uriVariables['productId']
+        $raw = $uriVariables['product_id']
             ?? $context['args']['productId']
-            ?? request()->route('productId')
+            ?? request()->route('product_id')
             ?? request()->input('productId')
             ?? 0;
 

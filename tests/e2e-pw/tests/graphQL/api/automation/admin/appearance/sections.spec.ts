@@ -308,7 +308,7 @@ test.describe('admin appearance sections graphql api', () => {
 
     const draft = (await gqlData(request, ADMIN_APPEARANCE_SECTION_DRAFT, {
       sectionId: created._id, options: { html: '<p>staged</p>', css: '' }, locale: 'en',
-    })).createAdminAppearanceSectionDraft.adminAppearanceSectionDraft;
+    })).saveDraftAdminAppearanceSection.adminAppearanceSection;
 
     expect(draft.sectionId).toBe(created._id);
     expect(draft.locale).toBe('en');
@@ -316,7 +316,7 @@ test.describe('admin appearance sections graphql api', () => {
     expect(draft.message).toBe(MSG.DRAFT_SAVED);
 
     const status = (await gqlData(request, ADMIN_APPEARANCE_SECTION_STATUS, { sectionId: created._id, status: true }))
-      .createAdminAppearanceSectionStatus.adminAppearanceSectionStatus;
+      .updateStatusAdminAppearanceSection.adminAppearanceSection;
 
     expect(status.sectionId).toBe(created._id);
     expect(status.draftStatus).toBe(true);
@@ -326,7 +326,7 @@ test.describe('admin appearance sections graphql api', () => {
     expect((await readSection(request, created._id)).status).toBe(0);
 
     const discard = (await gqlData(request, ADMIN_APPEARANCE_SECTION_DISCARD, { code: themeCode, channel: scope.channelId }))
-      .createAdminAppearanceSectionDiscard.adminAppearanceSectionDiscard;
+      .discardSectionsAdminAppearanceTheme.adminAppearanceTheme;
 
     expect(discard.themeCode).toBe(themeCode);
     expect(discard.channelId).toBe(scope.channelId);
@@ -349,7 +349,7 @@ test.describe('admin appearance sections graphql api', () => {
     expect(await listSectionIds(request, scope)).toEqual([first._id, second._id, footer._id]);
 
     const reorder = (await gqlData(request, ADMIN_APPEARANCE_SECTION_REORDER, { sectionIds: [footer._id, second._id, first._id] }))
-      .createAdminAppearanceSectionReorder.adminAppearanceSectionReorder;
+      .reorderAdminAppearanceSection.adminAppearanceSection;
 
     expect(reorder.sectionIds).toEqual([second._id, first._id, footer._id]);
     expect(reorder.message).toBe(MSG.ORDER_STAGED);
@@ -374,7 +374,7 @@ test.describe('admin appearance sections graphql api', () => {
     const created = await ownSection(request, scope);
 
     const copy = (await gqlData(request, ADMIN_APPEARANCE_SECTION_DUPLICATE, { sectionId: created._id }))
-      .createAdminAppearanceSectionDuplicate.adminAppearanceSectionDuplicate;
+      .duplicateAdminAppearanceSection.adminAppearanceSection;
 
     expect(copy.sourceId).toBe(created._id);
     expect(typeof copy.sectionId).toBe('number');

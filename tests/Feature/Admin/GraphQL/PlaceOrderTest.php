@@ -14,9 +14,9 @@ class PlaceOrderTest extends AdminApiTestCase
      * The mutation.
      */
     private string $mutation = <<<'GQL'
-        mutation Place($input: createAdminPlaceOrderInput!) {
-          createAdminPlaceOrder(input: $input) {
-            adminPlaceOrder { id }
+        mutation Place($input: placeOrderAdminCartInput!) {
+          placeOrderAdminCart(input: $input) {
+            adminCart { id }
           }
         }
     GQL;
@@ -91,9 +91,9 @@ class PlaceOrderTest extends AdminApiTestCase
         $cart = $this->bootstrapPlaceableCart();
 
         $mutation = <<<'GQL'
-            mutation Place($input: createAdminPlaceOrderInput!) {
-              createAdminPlaceOrder(input: $input) {
-                adminPlaceOrder { orderId incrementId customerId grandTotal success message }
+            mutation Place($input: placeOrderAdminCartInput!) {
+              placeOrderAdminCart(input: $input) {
+                adminCart { orderId incrementId customerId grandTotal success message }
               }
             }
         GQL;
@@ -102,7 +102,7 @@ class PlaceOrderTest extends AdminApiTestCase
 
         expect($resp->json('errors'))->toBeNull();
 
-        $node = $resp->json('data.createAdminPlaceOrder.adminPlaceOrder');
+        $node = $resp->json('data.placeOrderAdminCart.adminCart');
 
         expect($node['success'])->toBeTrue();
         expect($node['orderId'])->toBeInt()->toBeGreaterThan(0);

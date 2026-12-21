@@ -25,7 +25,7 @@ use Webkul\BagistoApi\Contracts\SnakeCaseFieldsResource;
             provider: AdminReturnMessageProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'List the conversation messages of an RMA request',
+                summary: 'List the Conversation Messages of an RMA Request',
                 description: 'Messages on the RMA named by `?return_id=`, newest first. `attachment` is the original file name and `attachmentUrl` points at `GET /api/admin/rma/messages/{id}/attachment`, which needs the admin token.',
                 parameters: [
                     new Model\Parameter('return_id', 'query', 'Return (RMA) id', true, schema: ['type' => 'integer']),
@@ -70,8 +70,8 @@ use Webkul\BagistoApi\Contracts\SnakeCaseFieldsResource;
             processor: AdminReturnMessageProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
-                summary: 'Send an admin message on an RMA request',
-                description: 'Adds an admin message to the RMA conversation and notifies the customer. Body `{ return_id, message }`; optional multipart `file` (REST only), stored on the private disk under `rmas/{return_id}/conversations/{message_id}`. Permission: sales.rma.requests.',
+                summary: 'Send an Admin Message on an RMA Request',
+                description: 'Adds an admin message to the RMA conversation and notifies the customer. Body `{ return_id, message }`; optional multipart `file` (REST only), stored on the private disk under `rmas/{return_id}/conversations/{message_id}`. Requires the `sales.rma.requests` permission.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -145,11 +145,11 @@ use Webkul\BagistoApi\Contracts\SnakeCaseFieldsResource;
         new QueryCollection(
             provider: AdminReturnMessageProvider::class,
             paginationType: 'cursor',
-            description: 'Every message in the conversation of return request `returnId`, newest first, as a plain list (not paginated). Needs the `sales.rma.requests` permission; an unknown return is an error.',
+            description: 'Every message in the conversation of return request `returnId`, newest first, as a plain list (not paginated). Requires the `sales.rma.requests` permission; an unknown return is an error.',
             args: [
                 'returnId' => [
                     'type' => 'Int!',
-                    'description' => 'Return (RMA) id',
+                    'description' => 'Return (RMA) id.',
                 ],
             ],
         ),
@@ -194,7 +194,7 @@ class AdminReturnMessage implements SnakeCaseFieldsResource
     public ?string $attachment_url = null;
 
     /**
-     * The created at.
+     * The creation time.
      */
     public ?string $created_at = null;
 

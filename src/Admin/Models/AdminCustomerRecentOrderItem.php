@@ -16,15 +16,15 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerRecentOrderItemProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/customers/{customerId}/recent-order-items',
+            uriTemplate: '/customers/{customer_id}/recent-order-items',
             provider: AdminCustomerRecentOrderItemProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(
                 tags: ['Admin Customers'],
-                summary: "Get a customer's recent order items",
+                summary: "Get a Customer's Recent Order Items",
                 description: 'Top-level (`parent_id IS NULL`) items from the customer\'s most-recent orders, distinct by product, limited to 5.',
                 parameters: [
-                    new Model\Parameter('customerId', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('customer_id', 'path', 'Customer ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
                     '200' => new Model\Response(
@@ -66,7 +66,7 @@ use Webkul\BagistoApi\Admin\State\AdminCustomerRecentOrderItemProvider;
 
             args: ['customerId' => [
                 'type' => 'Int!',
-                'description' => 'Customer ID',
+                'description' => 'Customer ID.',
             ]],
         ),
     ]

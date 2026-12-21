@@ -343,9 +343,9 @@ class SettingsInventorySourceTest extends AdminApiTestCase
         $id2 = $this->insertInventorySource();
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminSettingsInventorySourceMassDeleteInput!) {
-              createAdminSettingsInventorySourceMassDelete(input: $input) {
-                adminSettingsInventorySourceMassDelete { _id }
+            mutation($input: massDeleteAdminSettingsInventorySourceInput!) {
+              massDeleteAdminSettingsInventorySource(input: $input) {
+                adminSettingsInventorySource { _id }
               }
             }
         GQL;

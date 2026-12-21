@@ -74,6 +74,7 @@ class AdminPlaceOrderProcessor implements ProcessorInterface
             Cart::removeCart($cart);
 
             return $this->result(
+                cartId: $cart->id,
                 orderId: $order->id,
                 incrementId: $order->increment_id,
                 customerId: $order->customer_id,
@@ -99,12 +100,12 @@ class AdminPlaceOrderProcessor implements ProcessorInterface
      */
     protected function resolveCartId(array $uriVariables, array $context, mixed $data): ?int
     {
-        $raw = $uriVariables['cartId']
+        $raw = $uriVariables['cart_id']
             ?? $uriVariables['id']
             ?? $context['args']['input']['cartId']
             ?? $context['args']['cartId']
             ?? (is_object($data) ? ($data->cartId ?? null) : null)
-            ?? request()->route('cartId')
+            ?? request()->route('cart_id')
             ?? request()->input('cartId')
             ?? null;
 
@@ -121,11 +122,12 @@ class AdminPlaceOrderProcessor implements ProcessorInterface
     }
 
     /**
-     * Failed.
+     * The answer when core refuses to place the order of the cart.
      */
     protected function failed(CartModel $cart, string $message): AdminPlaceOrder
     {
         return $this->result(
+            cartId: $cart->id,
             orderId: null,
             incrementId: null,
             customerId: $cart->customer_id,
@@ -136,11 +138,12 @@ class AdminPlaceOrderProcessor implements ProcessorInterface
     }
 
     /**
-     * Result.
+     * Build the answer of placing the order of a cart.
      */
-    protected function result(?int $orderId, ?string $incrementId, ?int $customerId, ?float $grandTotal, bool $success, string $message): AdminPlaceOrder
+    protected function result(int $cartId, ?int $orderId, ?string $incrementId, ?int $customerId, ?float $grandTotal, bool $success, string $message): AdminPlaceOrder
     {
         $placeOrder = new AdminPlaceOrder;
+        $placeOrder->id = $cartId;
         $placeOrder->order_id = $orderId;
         $placeOrder->increment_id = $incrementId;
         $placeOrder->customer_id = $customerId;

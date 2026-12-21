@@ -22,12 +22,12 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
     operations: [
         new GetCollection(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List product videos (root collection)',
-                description: 'Public endpoint. Returns all product videos across the store.',
+                tags: ['Products'],
+                summary: 'List Product Videos',
+                description: 'Returns all product videos across the store.',
                 responses: [
                     '200' => new Response(
-                        description: 'Product video collection',
+                        description: 'Product video collection.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -50,11 +50,11 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
     graphQlOperations: [
         new QueryCollection(
             provider: CursorAwareCollectionProvider::class,
-            description: 'Product videos ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10. Needs the X-STOREFRONT-KEY header.',
+            description: 'Product videos ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10.',
             args: [
                 'product_id' => [
                     'type' => 'Int',
-                    'description' => 'Filter by product ID',
+                    'description' => 'Filter by product ID.',
                 ],
             ]
         ),
@@ -67,12 +67,12 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
     operations: [
         new Get(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'Get a single product video by ID',
-                description: 'Public endpoint. Returns a single product video.',
+                tags: ['Products'],
+                summary: 'Get a Single Product Video by ID',
+                description: 'Returns a single product video.',
                 responses: [
                     '200' => new Response(
-                        description: 'Product video',
+                        description: 'Product video.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
@@ -96,16 +96,16 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One product video. Pass the IRI or the numeric ID as `id`; an unknown ID is an error. Needs the X-STOREFRONT-KEY header.',
+            description: 'One product video. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
     ]
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
     shortName: 'ProductVideos',
-    uriTemplate: '/products/{productId}/videos',
+    uriTemplate: '/products/{product_id}/videos',
     uriVariables: [
-        'productId' => new Link(
+        'product_id' => new Link(
             fromClass: Product::class,
             fromProperty: 'videos',
             identifiers: ['id']
@@ -114,12 +114,12 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
     operations: [
         new GetCollection(
             openapi: new Operation(
-                tags: ['Product'],
-                summary: 'List videos for a product',
+                tags: ['Products'],
+                summary: 'List Videos for a Product',
                 description: 'Returns the video collection for the given product ID.',
                 responses: [
                     '200' => new Response(
-                        description: 'Product video collection',
+                        description: 'Product video collection.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [

@@ -7,6 +7,8 @@ use ApiPlatform\State\ProviderInterface;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
+use Webkul\BagistoApi\Helper\CustomerProfileHelper;
+use Webkul\BagistoApi\Models\CustomerProfile;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\BagistoApi\Support\DateOfBirth;
 use Webkul\Customer\Models\Customer;
@@ -14,9 +16,9 @@ use Webkul\Customer\Models\Customer;
 class CustomerProfileProvider implements ProviderInterface
 {
     /**
-     * Provide.
+     * Provide the profile of the customer the bearer token belongs to.
      */
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): CustomerProfile
     {
         $request = Request::instance() ?? ($context['request'] ?? null);
 
@@ -32,19 +34,21 @@ class CustomerProfileProvider implements ProviderInterface
             throw new AuthenticationException(__('bagistoapi::app.graphql.customer-profile.invalid-token'));
         }
 
-        return [
-            'id' => (string) $authenticatedCustomer->id,
-            'firstName' => $authenticatedCustomer->first_name,
-            'lastName' => $authenticatedCustomer->last_name,
-            'email' => $authenticatedCustomer->email,
-            'phone' => $authenticatedCustomer->phone,
-            'gender' => $authenticatedCustomer->gender,
-            'dateOfBirth' => DateOfBirth::format($authenticatedCustomer->date_of_birth),
-            'status' => $authenticatedCustomer->status,
-            'subscribedToNewsLetter' => $authenticatedCustomer->subscribed_to_news_letter,
-            'isVerified' => (string) $authenticatedCustomer->is_verified,
-            'isSuspended' => (string) $authenticatedCustomer->is_suspended,
-        ];
+        $profile = new CustomerProfile;
+        $profile->id = (string) $authenticatedCustomer->id;
+        $profile->first_name = $authenticatedCustomer->first_name;
+        $profile->last_name = $authenticatedCustomer->last_name;
+        $profile->email = $authenticatedCustomer->email;
+        $profile->phone = $authenticatedCustomer->phone;
+        $profile->gender = $authenticatedCustomer->gender;
+        $profile->date_of_birth = DateOfBirth::format($authenticatedCustomer->date_of_birth);
+        $profile->status = $authenticatedCustomer->status;
+        $profile->subscribed_to_news_letter = $authenticatedCustomer->subscribed_to_news_letter;
+        $profile->is_verified = (string) $authenticatedCustomer->is_verified;
+        $profile->is_suspended = (string) $authenticatedCustomer->is_suspended;
+        $profile->image = $authenticatedCustomer->image;
+
+        return CustomerProfileHelper::withCustomerGroup($profile, $authenticatedCustomer);
     }
 
     /**

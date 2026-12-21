@@ -4,7 +4,6 @@ namespace Webkul\BagistoApi\Admin\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchSynonymMassDeleteInput;
@@ -22,8 +21,8 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymMassDeleteProcessor
             status: 200,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Search & SEO'],
-                summary: 'Mass delete search synonyms',
-                description: 'Deletes a batch of search synonyms. Non-existent IDs are silently skipped (mirrors monolith).',
+                summary: 'Mass Delete Search Synonyms',
+                description: 'Deletes a batch of search synonyms. Non-existent IDs are silently skipped.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -61,14 +60,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingSearchSynonymMassDeleteProcessor
             ),
         ),
     ],
-    graphQlOperations: [
-        new Mutation(
-            name: 'create',
-            input: AdminMarketingSearchSynonymMassDeleteInput::class,
-            processor: AdminMarketingSearchSynonymMassDeleteProcessor::class,
-            description: 'Mass-delete search synonyms. Becomes createAdminMarketingSearchSynonymMassDelete.',
-        ),
-    ],
+    graphQlOperations: [],
 )]
 class AdminMarketingSearchSynonymMassDelete
 {

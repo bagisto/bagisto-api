@@ -680,9 +680,9 @@ class CategoryTest extends AdminApiTestCase
         $id2 = $this->insertCategory(['slug' => 'gql-md-2-'.uniqid()]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCategoryMassDeleteInput!) {
-              createAdminCategoryMassDelete(input: $input) {
-                adminCategoryMassDelete { _id }
+            mutation($input: massDeleteAdminCategoryInput!) {
+              massDeleteAdminCategory(input: $input) {
+                adminCategory { _id }
               }
             }
         GQL;
@@ -706,9 +706,9 @@ class CategoryTest extends AdminApiTestCase
         ]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCategoryMassUpdateStatusInput!) {
-              createAdminCategoryMassUpdateStatus(input: $input) {
-                adminCategoryMassUpdateStatus { _id }
+            mutation($input: massUpdateStatusAdminCategoryInput!) {
+              massUpdateStatusAdminCategory(input: $input) {
+                adminCategory { _id }
               }
             }
         GQL;

@@ -8,7 +8,7 @@ use Webkul\BagistoApi\Exception\InvalidInputException;
 class InvalidInputExceptionNormalizer implements NormalizerInterface
 {
     /**
-     * {@inheritdoc}.
+     * Normalize the exception into a 400 problem response.
      */
     public function normalize($exception, $format = null, array $context = []): array
     {
@@ -22,7 +22,7 @@ class InvalidInputExceptionNormalizer implements NormalizerInterface
     }
 
     /**
-     * {@inheritdoc}.
+     * Determine whether the data is an invalid input exception.
      */
     public function supportsNormalization($data, $format = null, array $context = []): bool
     {
@@ -30,7 +30,7 @@ class InvalidInputExceptionNormalizer implements NormalizerInterface
     }
 
     /**
-     * {@inheritdoc}.
+     * Get the types this normalizer supports.
      */
     public function getSupportedTypes(?string $format): array
     {

@@ -322,9 +322,9 @@ class CmsPageTest extends AdminApiTestCase
         $id2 = $this->insertCmsPage(['url_key' => 'gql-md2-'.uniqid()]);
 
         $mutation = <<<'GQL'
-            mutation($input: createAdminCmsPageMassDeleteInput!) {
-              createAdminCmsPageMassDelete(input: $input) {
-                adminCmsPageMassDelete { _id }
+            mutation($input: massDeleteAdminCmsPageInput!) {
+              massDeleteAdminCmsPage(input: $input) {
+                adminCmsPage { _id }
               }
             }
         GQL;

@@ -43,7 +43,7 @@ class CustomerTest extends RestApiTestCase
         ]);
 
         $response->assertCreated();
-        expect($response->json('apiToken'))->toBeString()->not()->toBeEmpty();
+        expect($response->json())->not->toHaveKey('apiToken');
         expect($response->json('token'))->toBe($response->json('accessToken'));
         expect(substr_count((string) $response->json('accessToken'), '.'))->toBe(2);
     }
@@ -168,15 +168,15 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->authenticatedGet($customer, '/api/shop/customer-profile');
+        $response = $this->authenticatedGet($customer, '/api/shop/customer/profile');
 
         $response->assertOk();
         $data = $response->json();
         expect($data)->toBeArray();
-        expect(count($data))->toBeGreaterThanOrEqual(1);
-        expect($data[0]['customerGroupId'])->toBe((int) $customer->customer_group_id)
-            ->and($data[0]['customerGroupCode'])->toBe($customer->group->code)
-            ->and($data[0]['customerGroupName'])->toBe($customer->group->name);
+        expect($data['id'])->toBe((string) $customer->id)
+            ->and($data['customerGroupId'])->toBe((int) $customer->customer_group_id)
+            ->and($data['customerGroupCode'])->toBe($customer->group->code)
+            ->and($data['customerGroupName'])->toBe($customer->group->name);
     }
 
     /**
@@ -186,7 +186,7 @@ class CustomerTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicGet('/api/shop/customer-profile');
+        $response = $this->publicGet('/api/shop/customer/profile');
 
         expect($response->getStatusCode())->toBeIn([401, 403, 500]);
     }
@@ -202,7 +202,7 @@ class CustomerTest extends RestApiTestCase
 
         $forged = $this->withTamperedPayload($token, ['sub' => $customer->id + 1]);
 
-        $response = $this->getJson('/api/shop/customer-profile', array_merge($this->storefrontHeaders(), [
+        $response = $this->getJson('/api/shop/customer/profile', array_merge($this->storefrontHeaders(), [
             'Authorization' => "Bearer {$forged}",
         ]));
 
@@ -221,10 +221,10 @@ class CustomerTest extends RestApiTestCase
             'last_name' => 'Doe',
         ]);
 
-        $response = $this->authenticatedGet($customer, '/api/shop/customer-profile');
+        $response = $this->authenticatedGet($customer, '/api/shop/customer/profile');
 
         $response->assertOk();
-        $profile = $response->json(0);
+        $profile = $response->json();
 
         expect($profile)->toHaveKey('firstName');
         expect($profile)->toHaveKey('lastName');
@@ -242,10 +242,10 @@ class CustomerTest extends RestApiTestCase
             'last_name' => 'Smith',
         ]);
 
-        $response = $this->authenticatedGet($customer, '/api/shop/customer-profile');
+        $response = $this->authenticatedGet($customer, '/api/shop/customer/profile');
 
         $response->assertOk();
-        $profile = $response->json(0);
+        $profile = $response->json();
 
         expect($profile['firstName'])->toBe('Alice');
         expect($profile['lastName'])->toBe('Smith');
@@ -262,7 +262,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             ['firstName' => 'Updated']
         );
 
@@ -280,7 +280,7 @@ class CustomerTest extends RestApiTestCase
         $customer = $this->createCustomer();
 
         $response = $this->putJson(
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             ['firstName' => 'Updated'],
             $this->storefrontHeaders()
         );
@@ -299,7 +299,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             ['email' => $other->email]
         );
 
@@ -317,7 +317,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             ['email' => 'not-an-email']
         );
 
@@ -336,7 +336,7 @@ class CustomerTest extends RestApiTestCase
 
         $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             ['email' => $other->email]
         )->assertOk();
 
@@ -353,7 +353,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             [
                 'password' => 'NewPassword123!',
                 'confirmPassword' => 'DifferentPassword!',
@@ -374,7 +374,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             [
                 'currentPassword' => 'OldPassword123!',
                 'password' => 'NewPassword456!',
@@ -399,7 +399,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$customer->id,
+            '/api/shop/customer/profile',
             [
                 'currentPassword' => 'WrongPassword!',
                 'password' => 'NewPassword456!',
@@ -412,9 +412,9 @@ class CustomerTest extends RestApiTestCase
     }
 
     /**
-     * Test cannot update other customers profile.
+     * Test a profile update changes only the bearer's own profile.
      */
-    public function test_cannot_update_other_customers_profile(): void
+    public function test_profile_update_changes_only_the_bearers_profile(): void
     {
         $this->seedRequiredData();
         $customer = $this->createCustomer();
@@ -423,11 +423,12 @@ class CustomerTest extends RestApiTestCase
 
         $this->authenticatedPut(
             $customer,
-            '/api/shop/customer-profile-updates/'.$otherCustomer->id,
-            ['firstName' => 'Hacked']
-        );
+            '/api/shop/customer/profile',
+            ['firstName' => 'Renamed']
+        )->assertOk();
 
-        expect($otherCustomer->fresh()->first_name)->toBe($originalName);
+        expect($otherCustomer->fresh()->first_name)->toBe($originalName)
+            ->and($customer->fresh()->first_name)->toBe('Renamed');
     }
 
     /**
@@ -438,9 +439,9 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer(['password' => bcrypt('Password123!')]);
 
-        $response = $this->authenticatedPost(
+        $response = $this->authenticatedDelete(
             $customer,
-            '/api/shop/customer-profile-deletes/'.$customer->id,
+            '/api/shop/customer/profile',
             ['password' => 'Password123!']
         );
 
@@ -455,7 +456,7 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer(['password' => bcrypt('Password123!')]);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/customer-profile-deletes/'.$customer->id, []);
+        $response = $this->authenticatedDelete($customer, '/api/shop/customer/profile');
 
         expect($response->getStatusCode())->toBe(422);
         expect(Customer::find($customer->id))->not()->toBeNull();
@@ -469,9 +470,9 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer(['password' => bcrypt('Password123!')]);
 
-        $response = $this->authenticatedPost(
+        $response = $this->authenticatedDelete(
             $customer,
-            '/api/shop/customer-profile-deletes/'.$customer->id,
+            '/api/shop/customer/profile',
             ['password' => 'wrong-password']
         );
 
@@ -493,9 +494,9 @@ class CustomerTest extends RestApiTestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->authenticatedPost(
+        $response = $this->authenticatedDelete(
             $customer,
-            '/api/shop/customer-profile-deletes/'.$customer->id,
+            '/api/shop/customer/profile',
             ['password' => 'Password123!']
         );
 
@@ -512,8 +513,8 @@ class CustomerTest extends RestApiTestCase
         $customer = $this->createCustomer(['password' => bcrypt('Password123!')]);
         $customerId = $customer->id;
 
-        $response = $this->withHeaders($this->authHeaders($customer))->postJson(
-            '/api/shop/customer-profile-deletes/'.$customerId,
+        $response = $this->withHeaders($this->authHeaders($customer))->deleteJson(
+            '/api/shop/customer/profile',
             ['password' => 'Password123!']
         );
 
@@ -544,6 +545,7 @@ class CustomerTest extends RestApiTestCase
 
         $response->assertCreated();
         expect($response->json('id'))->toBeInt()->toBeGreaterThan(0);
+        expect($response->json())->not->toHaveKeys(['apiToken', 'password', 'rememberToken']);
 
         expect($response->json('channelId'))->not->toBeNull();
         expect($response->json('customerGroupId'))->not->toBeNull();
@@ -710,7 +712,7 @@ class CustomerTest extends RestApiTestCase
             'last_name' => 'Lovelace',
         ]);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/verify-tokens');
+        $response = $this->authenticatedPost($customer, '/api/shop/customer/verify-token');
 
         $response->assertCreated();
         expect($response->json('isValid'))->toBeTrue();
@@ -728,7 +730,7 @@ class CustomerTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/verify-tokens');
+        $response = $this->publicPost('/api/shop/customer/verify-token');
 
         $response->assertCreated();
         expect($response->json('isValid'))->toBeFalse();
@@ -744,7 +746,7 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer(['is_suspended' => 1]);
 
-        $response = $this->authenticatedPost($customer, '/api/shop/verify-tokens');
+        $response = $this->authenticatedPost($customer, '/api/shop/customer/verify-token');
 
         $response->assertCreated();
         expect($response->json('isValid'))->toBeFalse();
@@ -759,7 +761,7 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->authenticatedPost($customer, '/api/shop/verify-tokens', []);
+        $response = $this->authenticatedPost($customer, '/api/shop/customer/verify-token', []);
 
         $response->assertCreated();
         expect($response->json('isValid'))->toBeTrue();
@@ -773,7 +775,7 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->publicPost('/api/shop/forgot-passwords', [
+        $response = $this->publicPost('/api/shop/customer/forgot-password', [
             'email' => $customer->email,
         ]);
 
@@ -790,9 +792,9 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $known = $this->publicPost('/api/shop/forgot-passwords', ['email' => $customer->email]);
+        $known = $this->publicPost('/api/shop/customer/forgot-password', ['email' => $customer->email]);
 
-        $unknown = $this->publicPost('/api/shop/forgot-passwords', [
+        $unknown = $this->publicPost('/api/shop/customer/forgot-password', [
             'email' => 'does-not-exist-'.uniqid().'@example.com',
         ]);
 
@@ -810,9 +812,9 @@ class CustomerTest extends RestApiTestCase
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $first = $this->publicPost('/api/shop/forgot-passwords', ['email' => $customer->email]);
+        $first = $this->publicPost('/api/shop/customer/forgot-password', ['email' => $customer->email]);
 
-        $repeat = $this->publicPost('/api/shop/forgot-passwords', ['email' => $customer->email]);
+        $repeat = $this->publicPost('/api/shop/customer/forgot-password', ['email' => $customer->email]);
 
         $repeat->assertCreated();
         expect($repeat->json())->toBe($first->json());
@@ -825,7 +827,7 @@ class CustomerTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/forgot-passwords', []);
+        $response = $this->publicPost('/api/shop/customer/forgot-password', []);
 
         $response->assertUnprocessable();
         expect($response->json('detail'))->toBe(__('bagistoapi::app.graphql.forgot-password.email-required'));
@@ -838,7 +840,7 @@ class CustomerTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicPost('/api/shop/forgot-passwords', ['email' => '']);
+        $response = $this->publicPost('/api/shop/customer/forgot-password', ['email' => '']);
 
         $response->assertUnprocessable();
         expect($response->json('detail'))->toBe(__('bagistoapi::app.graphql.forgot-password.email-required'));

@@ -79,7 +79,7 @@ class CustomerAddressOutput
     public ?string $postcode = null;
 
     /**
-     * The use for shipping.
+     * Whether this address is also used for shipping.
      */
     #[Groups(['read'])]
     public ?bool $useForShipping = null;

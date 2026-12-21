@@ -79,7 +79,10 @@ class FilterableAttributesProvider implements ProviderInterface
 
         $categorySlug = $args['categorySlug'] ?? $args['category_slug'] ?? null;
 
-        if (! is_string($categorySlug) || $categorySlug === '') {
+        if (
+            ! is_string($categorySlug)
+            || $categorySlug === ''
+        ) {
             return null;
         }
 

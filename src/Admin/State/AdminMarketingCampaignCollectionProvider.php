@@ -125,8 +125,8 @@ class AdminMarketingCampaignCollectionProvider extends AbstractAdminCollectionPr
     }
 
     /**
-     * GraphQL listing row → Eloquent AdminMarketingCampaign. The four to-one
-     * objects are set null (detail-only — no per-row N+1). The FK ids are NOT.
+     * Map a GraphQL listing row to an AdminMarketingCampaign, leaving the four detail-only to-one objects
+     * null; the foreign keys are not force-filled because the relations consume them.
      */
     protected function mapRowToEloquent(object $row): AdminMarketingCampaign
     {

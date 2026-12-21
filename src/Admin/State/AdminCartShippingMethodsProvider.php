@@ -21,7 +21,7 @@ class AdminCartShippingMethodsProvider implements ProviderInterface
         AdminReadPermissions::authorize($operation, AdminCartShippingRate::class);
 
         $cartId = AdminCartGuard::resolveId(
-            array_merge($uriVariables, ['id' => $uriVariables['cartId'] ?? $uriVariables['id'] ?? request()->route('cartId')]),
+            array_merge($uriVariables, ['id' => $uriVariables['cart_id'] ?? $uriVariables['id'] ?? request()->route('cart_id')]),
             $context,
         );
 

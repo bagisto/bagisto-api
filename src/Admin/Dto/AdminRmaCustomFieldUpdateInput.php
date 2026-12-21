@@ -10,7 +10,7 @@ class AdminRmaCustomFieldUpdateInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'RMA custom field IRI, e.g. /api/admin/rma/custom-fields/3')]
+    #[ApiProperty(description: 'RMA custom field IRI, e.g. /api/admin/rma/custom-fields/3.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 
@@ -31,7 +31,7 @@ class AdminRmaCustomFieldUpdateInput
     /**
      * The type.
      */
-    #[ApiProperty(description: 'text | textarea | select | multiselect | checkbox | radio | date')]
+    #[ApiProperty(description: 'One of `text`, `textarea`, `select`, `multiselect`, `checkbox`, `radio` or `date`.')]
     #[Groups(['mutation'])]
     public ?string $type = null;
 
@@ -68,7 +68,7 @@ class AdminRmaCustomFieldUpdateInput
      *
      * @var array<int,array{name:string,value:string}>|null
      */
-    #[ApiProperty(description: 'Required for select/multiselect/checkbox/radio: [{ name, value }]')]
+    #[ApiProperty(description: 'Required for select/multiselect/checkbox/radio: [{ name, value }].')]
     #[Groups(['mutation'])]
     public ?array $options = null;
 

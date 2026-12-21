@@ -81,8 +81,8 @@ class RmaReasonTest extends AdminApiTestCase
 
         $mutation = <<<GQL
             mutation {
-              createAdminRmaReasonMassDelete(input: {indices: [{$a}, {$b}]}) {
-                adminRmaReasonMassDelete {
+              massDeleteAdminRmaReason(input: {indices: [{$a}, {$b}]}) {
+                adminRmaReason {
                   deleted
                   message
                 }
@@ -111,7 +111,7 @@ class RmaReasonTest extends AdminApiTestCase
 
         $response->assertOk();
         expect($response->json('errors'))->toBeNull();
-        expect($response->json('data.createAdminRmaReasonMassUpdateStatus.adminRmaReasonMassUpdateStatus.updated'))->toBe([$a, $b]);
+        expect($response->json('data.massUpdateStatusAdminRmaReason.adminRmaReason.updated'))->toBe([$a, $b]);
         $this->assertDatabaseHas('rma_reasons', [
             'id' => $a,
             'status' => 0,
@@ -193,9 +193,9 @@ class RmaReasonTest extends AdminApiTestCase
     protected function massUpdateReasonStatus(array $input, ?Admin $admin = null, ?string $token = null): TestResponse
     {
         $mutation = <<<'GQL'
-            mutation($input: createAdminRmaReasonMassUpdateStatusInput!) {
-              createAdminRmaReasonMassUpdateStatus(input: $input) {
-                adminRmaReasonMassUpdateStatus { updated message }
+            mutation($input: massUpdateStatusAdminRmaReasonInput!) {
+              massUpdateStatusAdminRmaReason(input: $input) {
+                adminRmaReason { updated message }
               }
             }
         GQL;

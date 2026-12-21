@@ -21,7 +21,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceThemeImpactProvider;
             provider: AdminAppearanceThemeImpactProvider::class,
             openapi: new Model\Operation(
                 tags: ['Admin Appearance: Themes'],
-                summary: 'Report what activating a theme would leave behind',
+                summary: 'Preview the Impact of Activating a Theme',
                 description: 'Lists the channels that already hold sections built for their current theme, with how many. A channel whose sections would survive is not listed.',
                 parameters: [
                     new Model\Parameter('code', 'path', 'Theme code being activated', true, schema: [
@@ -62,7 +62,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceThemeImpactProvider;
     graphQlOperations: [
         new Query(
             resolver: AdminAppearanceThemeImpactQueryResolver::class,
-            description: 'Which of `channelIds` already hold sections built for their current theme, and how many, so activating theme `code` there would replace them. Needs the `appearance.themes` permission.',
+            description: 'Which of `channelIds` already hold sections built for their current theme, and how many, so activating theme `code` there would replace them. Requires the `appearance.themes` permission.',
             args: [
                 'code' => ['type' => 'String!'],
                 'channelIds' => ['type' => '[Int!]!'],

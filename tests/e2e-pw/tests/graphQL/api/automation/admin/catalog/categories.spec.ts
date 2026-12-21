@@ -113,7 +113,7 @@ test.describe('Admin Catalog Categories GraphQL', () => {
     });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
-    const ok = !!body.errors || body.data?.createAdminCategoryMassDelete?.adminCategoryMassDelete != null;
+    const ok = !!body.errors || body.data?.massDeleteAdminCategory?.adminCategory != null;
     expect(ok).toBeTruthy();
   });
 
@@ -124,7 +124,7 @@ test.describe('Admin Catalog Categories GraphQL', () => {
     });
     expect(resp.status()).toBe(200);
     const body = await resp.json();
-    const ok = !!body.errors || body.data?.createAdminCategoryMassUpdateStatus != null;
+    const ok = !!body.errors || body.data?.massUpdateStatusAdminCategory != null;
     expect(ok).toBeTruthy();
   });
 

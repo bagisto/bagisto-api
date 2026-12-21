@@ -70,11 +70,11 @@ class AdminDraftCartProcessor implements ProcessorInterface
      */
     protected function resolveCustomerId(array $uriVariables, array $context, mixed $data): int
     {
-        $raw = $uriVariables['customerId']
+        $raw = $uriVariables['customer_id']
             ?? $context['args']['input']['customerId']
             ?? $context['args']['customerId']
             ?? (is_object($data) ? ($data->customerId ?? null) : null)
-            ?? request()->route('customerId')
+            ?? request()->route('customer_id')
             ?? request()->input('customerId')
             ?? null;
 
@@ -88,6 +88,7 @@ class AdminDraftCartProcessor implements ProcessorInterface
     {
         $draftCart = new AdminDraftCart;
         $draftCart->cart_id = $cartId;
+        $draftCart->id = $cartId;
         $draftCart->customer_id = $customerId;
         $draftCart->success = $success;
         $draftCart->message = $message;

@@ -30,6 +30,11 @@ class MoveWishlistToCartProcessor implements ProcessorInterface
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
         if ($data instanceof MoveWishlistToCartInput) {
+            if (isset($uriVariables['id'])) {
+                $data->wishlistItemId = (int) $uriVariables['id'];
+                $data->quantity = (int) (request()->input('quantity') ?? 1);
+            }
+
             if ($data->wishlistItemId === null) {
                 $this->hydrateInputFromContext($data, $context);
             }

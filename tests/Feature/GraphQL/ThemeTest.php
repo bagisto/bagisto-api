@@ -52,7 +52,6 @@ class ThemeTest extends GraphQLTestCase
     {
         parent::setUp();
 
-        $this->skipUnlessCoreSupports($this->core()->hasAppearanceSections(), 'Appearance sections');
     }
 
     /**

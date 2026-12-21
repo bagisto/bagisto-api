@@ -10,7 +10,7 @@ class CustomerReturnActionInput
     /**
      * The id.
      */
-    #[ApiProperty(description: 'Return (RMA) IRI, e.g. /api/shop/returns/12')]
+    #[ApiProperty(description: 'Return (RMA) IRI, e.g. /api/shop/returns/12.')]
     #[Groups(['mutation'])]
     public ?string $id = null;
 

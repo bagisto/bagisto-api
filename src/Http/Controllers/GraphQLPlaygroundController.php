@@ -303,14 +303,14 @@ function deepFind(obj, field, maxDepth) {
 
 function interceptAuthResponse(result) {
     if (!result || !result.data) return;
-    var loginData = result.data.createCustomerLogin;
+    var loginData = result.data.createCustomerSession;
     if (loginData) {
-        var inner = loginData.customerLogin || loginData;
+        var inner = loginData.customerSession || loginData;
         if (inner && inner.success === true && inner.token) { storeToken(inner.token); return; }
     }
-    var logoutData = result.data.createLogout;
+    var logoutData = result.data.deleteCurrentCustomerSession;
     if (logoutData) {
-        var logoutInner = logoutData.logout || logoutData;
+        var logoutInner = logoutData.customerSession || logoutData;
         if (logoutInner && logoutInner.success === true) { clearAuthToken(); return; }
     }
     var cartToken = deepFind(result.data, 'cartToken', 3);
@@ -400,7 +400,7 @@ function AuthStatusBar() {
         msgParts.push('\uD83D\uDED2 Guest cart token active');
         msgParts.push(React.createElement('span', { key: 't', className: 'bar-token' }, '\u2014 Bearer ' + maskToken(cartToken)));
     } else {
-        msgParts.push('\uD83D\uDD13 No auth token \u2014 run createCustomerLogin or createCartToken mutation');
+        msgParts.push('\uD83D\uDD13 No auth token \u2014 run createCustomerSession or createCart mutation');
     }
 
     function handleManualApply() {

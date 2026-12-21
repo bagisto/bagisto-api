@@ -55,6 +55,7 @@ class AdminAppearanceSectionStatusProcessor implements ProcessorInterface
         $result = new AdminAppearanceSectionStatus;
 
         $result->section_id = (int) $saved->id;
+        $result->id = (int) $saved->id;
         $result->draft_status = is_null($saved->draft_status) ? null : (bool) $saved->draft_status;
         $result->has_draft = $this->sectionRepository->hasDraft($saved);
         $result->message = __('bagistoapi::app.admin.appearance.section.status-staged');

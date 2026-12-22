@@ -4,6 +4,26 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- LinkedIn social login can now be switched on. The token verifier read `enable_linkedin-openid`, a setting that does not exist, so `linkedin` always answered `PROVIDER_DISABLED`; it now reads `enable_linkedin`, the field the admin panel writes.
+
+- A downloadable product's private file and sample no longer report a `/storage/...` URL that serves nothing and discloses the private storage path. The admin `fileUrl` is empty and the shop one is `null`; a sample is fetched through `GET /api/downloadable/download-sample/{type}/{id}`.
+
+- A downloadable file uploaded through the admin API is now stored where the panel reads it, `products/{id}/downloadable-links` and `downloadable-samples`, instead of a directory of its own that the panel never looks in.
+
+- A review attachment uploaded through the API is now stored in `reviews/{id}`, the directory the admin panel reads, instead of `review/{id}`.
+
+- Updating a review that does not exist now answers through the API error envelope instead of a bare 404, and a review and its attachments are saved in one transaction, so a failed attachment no longer leaves the review saved.
+
+- Checkout, the coupon paths and the shipping estimate now answer 422 when collecting the totals empties the cart, instead of failing on a cart that is no longer there. The estimate response again carries the address it was quoted for.
+
+- Attribute values written through the API are stored against the store's default channel. They were written against the literal code `default`, read from a setting that does not exist, so a store whose default channel is named anything else read them back empty.
+
+- Customer and address fields are refused with 422 when they are longer than the column, instead of reaching the database and failing there.
+
+- A configuration file uploaded through the admin API is stored once, in `configurations`, instead of being stored twice and leaving the first copy behind.
+
+- An external downloadable sample no longer leaves a temporary file behind after every download, and a sample with no URL answers 404 instead of failing.
+
 - `createCustomerReturn` (GraphQL) and a JSON `POST /api/shop/returns` now accept `images`, a list of base64 data URIs, as evidence for the return. The file types allowed in the return settings apply.
 
 - Added `customerImageUrl` to `ProductReview` (GraphQL `productReviews`), the reviewer's profile image URL, or `null` for a guest review or a customer without an image.

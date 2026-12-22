@@ -69,7 +69,7 @@ class AttributeValueProcessor implements ProcessorInterface
             $attributeValue->locale = config('app.locale', 'en');
         }
         if (! $attributeValue->channel) {
-            $attributeValue->channel = config('app.default_channel', 'default');
+            $attributeValue->channel = core()->getDefaultChannelCode();
         }
 
         unset($attributeValue->value);

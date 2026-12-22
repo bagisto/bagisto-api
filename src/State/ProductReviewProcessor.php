@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
 use finfo;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Webkul\BagistoApi\Dto\CreateProductReviewInput;
 use Webkul\BagistoApi\Dto\UpdateProductReviewInput;
@@ -17,6 +18,7 @@ use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\Product;
 use Webkul\BagistoApi\Models\ProductReview;
 use Webkul\BagistoApi\Models\ProductReviewAttachment;
+use Webkul\BagistoApi\Repositories\StorefrontProductRepository;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 
 class ProductReviewProcessor implements ProcessorInterface
@@ -125,7 +127,17 @@ class ProductReviewProcessor implements ProcessorInterface
 
         $this->validateReview($data);
 
-        return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        if ($operation instanceof Post) {
+            Event::dispatch('customer.review.create.before', $data->product_id);
+        }
+
+        $review = $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+
+        if ($operation instanceof Post) {
+            Event::dispatch('customer.review.create.after', $review);
+        }
+
+        return $review;
     }
 
     /**
@@ -149,20 +161,11 @@ class ProductReviewProcessor implements ProcessorInterface
 
         $this->validateReview($review);
 
-        $review->save();
+        Event::dispatch('customer.review.create.before', $review->product_id);
 
-        $attachments = [];
+        $this->saveReview($review, $data->attachments ?? null);
 
-        if (
-            ! empty($data->attachments)
-            && $review?->id
-        ) {
-            $attachments = $this->saveAttachments($data->attachments, $review->id);
-        }
-
-        if ($attachments) {
-            $review->setAttribute('attachments', json_encode($attachments));
-        }
+        Event::dispatch('customer.review.create.after', $review);
 
         return $this->mapToOutput($review);
     }
@@ -213,9 +216,22 @@ class ProductReviewProcessor implements ProcessorInterface
             $reviewId = (int) $reviewId;
         }
 
-        $review = ProductReview::findOrFail($reviewId);
+        $customer = CurrentCustomer::user();
 
-        $this->assertOwnedReview($review);
+        if (! $customer) {
+            throw new AuthorizationException(__('bagistoapi::app.graphql.product-review.owner-required'));
+        }
+
+        $repository = app(StorefrontProductRepository::class);
+        $review = $repository->review($reviewId, $customer->id);
+
+        if (! $review) {
+            if ($repository->reviewExists($reviewId)) {
+                throw new AuthorizationException(__('bagistoapi::app.graphql.product-review.not-owned'));
+            }
+
+            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.product-review.item-not-found', ['id' => $reviewId]));
+        }
 
         if ($data->product_id !== null) {
             $review->setAttribute('product_id', $data->product_id);
@@ -234,20 +250,7 @@ class ProductReviewProcessor implements ProcessorInterface
         }
         $this->validateReview($review);
 
-        $review->save();
-
-        $attachments = [];
-
-        if (
-            ! empty($data->attachments)
-            && $review?->id
-        ) {
-            $attachments = $this->saveAttachments($data->attachments, $review->id);
-        }
-
-        if ($attachments) {
-            $review->setAttribute('attachments', json_encode($attachments));
-        }
+        $this->saveReview($review, $data->attachments ?? null);
 
         return $this->mapToOutput($review);
     }
@@ -270,7 +273,7 @@ class ProductReviewProcessor implements ProcessorInterface
 
         $snapshot = clone $data;
 
-        $data->delete();
+        app(StorefrontProductRepository::class)->deleteReview($data);
 
         return $this->isDeleteMutation($operation) ? $snapshot : null;
     }
@@ -409,6 +412,24 @@ class ProductReviewProcessor implements ProcessorInterface
     }
 
     /**
+     * Store the review and its optional base64 attachments together.
+     */
+    private function saveReview(ProductReview $review, ?string $attachments): void
+    {
+        app(StorefrontProductRepository::class)->saveReview($review, function (ProductReview $review) use ($attachments) {
+            if (empty($attachments)) {
+                return;
+            }
+
+            $urls = $this->saveAttachments($attachments, $review->id);
+
+            if ($urls) {
+                $review->setAttribute('attachments', json_encode($urls));
+            }
+        });
+    }
+
+    /**
      * Save attachments.
      */
     private function saveAttachments(string $attachmentsJson, $reviewId): array
@@ -459,7 +480,7 @@ class ProductReviewProcessor implements ProcessorInterface
 
         $mediaType = strtok($mimeType, '/');
 
-        $directory = "review/{$reviewId}";
+        $directory = "reviews/{$reviewId}";
         $filename = $directory.'/'.uniqid().'.'.$extension;
 
         try {

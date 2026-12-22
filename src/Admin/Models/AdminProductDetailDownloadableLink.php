@@ -6,7 +6,6 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 #[ApiResource(
     shortName: 'AdminProductDetailDownloadableLink',
@@ -75,12 +74,12 @@ class AdminProductDetailDownloadableLink extends Model
     }
 
     /**
-     * Get file url attribute.
+     * Keep the string field empty for a private paid file with no public URL.
      */
     #[ApiProperty(writable: false)]
     public function getFileUrlAttribute(): ?string
     {
-        return $this->file ? Storage::url($this->file) : null;
+        return $this->file ? '' : null;
     }
 
     /**
@@ -89,7 +88,7 @@ class AdminProductDetailDownloadableLink extends Model
     #[ApiProperty(writable: false)]
     public function getSampleFileUrlAttribute(): ?string
     {
-        return $this->sample_file ? Storage::url($this->sample_file) : null;
+        return $this->sample_file ? route('bagistoapi.download_sample', ['type' => 'link', 'id' => $this->id]) : null;
     }
 
     /**

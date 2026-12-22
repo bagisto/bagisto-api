@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Dto\CustomerAddressInput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
@@ -119,6 +120,7 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
         $address->address_type = 'customer';
 
         $this->assertRequiredFields($data);
+        $this->validateLengths($data);
 
         $this->mapInputToAddress($address, $data);
 
@@ -157,6 +159,27 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
     }
 
     /**
+     * Bound the values written to the address columns, which are all varchar(255).
+     */
+    private function validateLengths(CustomerAddressInput $data): void
+    {
+        $values = get_object_vars($data);
+        $values['address'] = array_filter([$data->address1, $data->address2]);
+
+        $rules = array_fill_keys([
+            'companyName', 'firstName', 'lastName', 'email', 'city', 'state', 'postcode', 'phone', 'vatId',
+        ], ['nullable', 'max:255']);
+
+        $rules['address.*'] = ['nullable', 'max:255'];
+
+        $validator = Validator::make($values, $rules);
+
+        if ($validator->fails()) {
+            throw new InvalidInputException($validator->errors()->first(), 422);
+        }
+    }
+
+    /**
      * Update one of the customer's own addresses.
      */
     private function handleUpdate(Customer $customer, CustomerAddressInput $data): array
@@ -172,6 +195,8 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
         ) {
             throw new AuthorizationException(__('bagistoapi::app.graphql.address.address-not-found'));
         }
+
+        $this->validateLengths($data);
 
         Event::dispatch('customer.addresses.update.before', $data->addressId);
 

@@ -13,7 +13,6 @@ use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Webkul\BagistoApi\Resolver\BaseQueryItemResolver;
 use Webkul\BagistoApi\State\DownloadableLinksProvider;
@@ -528,17 +527,7 @@ class ProductDownloadableLink extends BaseProductDownloadableLink
     #[ApiProperty(writable: false, readable: false)]
     public function getFileUrl(): ?string
     {
-        if (! $this->file) {
-            return null;
-        }
-
-        $url = Storage::url($this->file);
-
-        if (! $this->isAbsoluteUrl($url)) {
-            $url = config('app.url').$url;
-        }
-
-        return $url;
+        return null;
     }
 
     /**
@@ -557,18 +546,5 @@ class ProductDownloadableLink extends BaseProductDownloadableLink
         }
 
         return $url;
-    }
-
-    /**
-     * Check if the given URL is already absolute (has a protocol).
-     */
-    private function isAbsoluteUrl(?string $url): bool
-    {
-        if (! $url) {
-            return false;
-        }
-
-        return str_starts_with($url, 'http://')
-            || str_starts_with($url, 'https://');
     }
 }

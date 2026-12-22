@@ -151,7 +151,7 @@ class CheckoutProcessor implements ProcessorInterface
 
             Cart::collectTotals();
 
-            $cart = Cart::getCart();
+            $cart = Cart::getCart() ?? throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.cart-empty'), 422);
 
             if ($cart->haveStockableItems()) {
                 Shipping::collectRates();
@@ -200,16 +200,17 @@ class CheckoutProcessor implements ProcessorInterface
 
         foreach (array_keys($params) as $type) {
             $rules += [
-                "{$type}.company_name" => ['nullable'],
-                "{$type}.first_name" => ['required'],
-                "{$type}.last_name" => ['required'],
-                "{$type}.email" => ['required'],
+                "{$type}.company_name" => ['nullable', 'max:255'],
+                "{$type}.first_name" => ['required', 'max:255'],
+                "{$type}.last_name" => ['required', 'max:255'],
+                "{$type}.email" => ['required', 'max:255'],
                 "{$type}.address" => ['required', 'array', 'min:1'],
-                "{$type}.city" => ['required'],
+                "{$type}.address.*" => ['nullable', 'max:255'],
+                "{$type}.city" => ['required', 'max:255'],
                 "{$type}.country" => core()->isCountryRequired() ? ['required'] : ['nullable'],
-                "{$type}.state" => core()->isStateRequired() ? ['required'] : ['nullable'],
-                "{$type}.postcode" => core()->isPostCodeRequired() ? ['required', new PostCode] : [new PostCode],
-                "{$type}.phone" => ['required', new PhoneNumber],
+                "{$type}.state" => [core()->isStateRequired() ? 'required' : 'nullable', 'max:255'],
+                "{$type}.postcode" => core()->isPostCodeRequired() ? ['required', 'max:255', new PostCode] : ['max:255', new PostCode],
+                "{$type}.phone" => ['required', 'max:255', new PhoneNumber],
             ];
 
             $attributes += [
@@ -227,7 +228,7 @@ class CheckoutProcessor implements ProcessorInterface
         }
 
         if (isset($params['billing'])) {
-            $rules['billing.vat_id'] = [(new VatIdRule)->setCountry($params['billing']['country'] ?? null)];
+            $rules['billing.vat_id'] = ['max:255', (new VatIdRule)->setCountry($params['billing']['country'] ?? null)];
             $attributes['billing.vat_id'] = 'billingVatId';
         }
 
@@ -306,7 +307,7 @@ class CheckoutProcessor implements ProcessorInterface
 
         try {
             Cart::collectTotals();
-            $cart = Cart::getCart();
+            $cart = Cart::getCart() ?? throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.cart-empty'), 422);
 
             [$paymentGatewayUrl, $paymentData] = $this->resolvePaymentGateway($cart, $paymentMethodConfig, $input);
 
@@ -394,7 +395,7 @@ class CheckoutProcessor implements ProcessorInterface
 
             Cart::collectTotals();
 
-            $cart = Cart::getCart();
+            $cart = Cart::getCart() ?? throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.cart-empty'), 422);
 
             $this->validateOrderCreation($cart, $input);
 

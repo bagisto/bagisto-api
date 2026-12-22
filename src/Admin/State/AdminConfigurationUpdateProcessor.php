@@ -75,13 +75,9 @@ class AdminConfigurationUpdateProcessor implements ProcessorInterface
 
         $this->validateValues($values, $fieldDefs, $isGraphQL);
 
-        $nested = $this->buildNestedPayload($values, $fieldDefs);
+        $nested = $this->buildNestedPayload($values);
         $nested['channel'] = $channel ?: core()->getDefaultChannelCode();
         $nested['locale'] = $locale ?: app()->getLocale();
-
-        if (! $isGraphQL) {
-            $this->aliasMultipartFiles($values, $fieldDefs);
-        }
 
         $this->coreConfigRepository->create($nested);
 
@@ -299,42 +295,29 @@ class AdminConfigurationUpdateProcessor implements ProcessorInterface
     }
 
     /**
-     * Convert flat {dotted.code => value} into the nested array shape
-     * CoreConfigRepository::create() expects, e.g.:
+     * Build the nested payload and sanitize uploads supplied under the API's values field.
      */
-    protected function buildNestedPayload(array $values, array $fieldDefs): array
+    protected function buildNestedPayload(array $values): array
     {
         $out = [];
+
         foreach ($values as $code => $value) {
             if ($value instanceof UploadedFile) {
-                $persistValue = $value->store('configuration');
-            } else {
-                $persistValue = $value;
+                $path = $value->store('configurations');
+
+                if (! $path) {
+                    throw new InvalidInputException(__('bagistoapi::app.admin.configuration.validation-failed'), 422);
+                }
+
+                $this->coreConfigRepository->sanitizeSVG($path, $value->getMimeType());
+
+                $value = $path;
             }
 
-            data_set($out, $code, $persistValue);
+            data_set($out, $code, $value);
         }
 
         return $out;
-    }
-
-    /**
-     * Promote each multipart file to the top-level files under its full dotted code, because
-     * CoreConfigRepository::create() looks it up with request()->hasFile() rather than under `values`.
-     */
-    protected function aliasMultipartFiles(array $values, array $fieldDefs): void
-    {
-        $request = request();
-
-        $current = $request->allFiles();
-
-        foreach ($values as $code => $value) {
-            if ($value instanceof UploadedFile) {
-                data_set($current, $code, $value);
-            }
-        }
-
-        $request->files->replace($current);
     }
 
     /**

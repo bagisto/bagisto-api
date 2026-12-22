@@ -21,10 +21,10 @@ class CustomerValidator
     public function validateForCreation(Customer $customer): void
     {
         $rules = [
-            'first_name' => 'string|required',
-            'last_name' => 'string|required',
-            'email' => 'email|required|unique:customers,email,NULL,id,channel_id,'.$this->channelId($customer),
-            'phone' => 'string|nullable|unique:customers,phone',
+            'first_name' => 'string|required|max:255',
+            'last_name' => 'string|required|max:255',
+            'email' => 'email|required|max:255|unique:customers,email,NULL,id,channel_id,'.$this->channelId($customer),
+            'phone' => 'string|nullable|max:255|unique:customers,phone',
             'password' => 'min:6|required',
         ];
 
@@ -62,22 +62,22 @@ class CustomerValidator
 
         if ($customer->first_name !== null) {
             $data['first_name'] = $customer->first_name;
-            $rules['first_name'] = 'string';
+            $rules['first_name'] = 'string|max:255';
         }
 
         if ($customer->last_name !== null) {
             $data['last_name'] = $customer->last_name;
-            $rules['last_name'] = 'string';
+            $rules['last_name'] = 'string|max:255';
         }
 
         if ($customer->email !== null) {
             $data['email'] = $customer->email;
-            $rules['email'] = 'email|unique:customers,email,'.$customer->id.',id,channel_id,'.$this->channelId($customer);
+            $rules['email'] = 'email|max:255|unique:customers,email,'.$customer->id.',id,channel_id,'.$this->channelId($customer);
         }
 
         if ($customer->phone !== null) {
             $data['phone'] = $customer->phone;
-            $rules['phone'] = 'string|unique:customers,phone,'.$customer->id;
+            $rules['phone'] = 'string|max:255|unique:customers,phone,'.$customer->id;
             $this->validatePhone($customer->phone);
         }
 

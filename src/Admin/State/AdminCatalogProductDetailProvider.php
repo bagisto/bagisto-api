@@ -494,9 +494,9 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
             'formattedPrice' => $link->price !== null ? core()->formatPrice((float) $link->price) : null,
             'type' => $link->type,
             'file' => $link->file,
-            'fileUrl' => $link->file ? Storage::url($link->file) : null,
+            'fileUrl' => $link->file ? '' : null,
             'sampleFile' => $link->sample_file,
-            'sampleFileUrl' => $link->sample_file ? Storage::url($link->sample_file) : null,
+            'sampleFileUrl' => $link->sample_file ? route('bagistoapi.download_sample', ['type' => 'link', 'id' => $link->id]) : null,
             'sampleType' => $link->sample_type,
             'translations' => $link->translations->map(fn ($translation) => [
                 'locale' => $translation->locale,
@@ -509,7 +509,7 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
             'sortOrder' => (int) ($sample->sort_order ?? 0),
             'type' => $sample->type,
             'file' => $sample->file,
-            'fileUrl' => $sample->file ? Storage::url($sample->file) : null,
+            'fileUrl' => $sample->file ? route('bagistoapi.download_sample', ['type' => 'sample', 'id' => $sample->id]) : null,
             'translations' => $sample->translations->map(fn ($translation) => [
                 'locale' => $translation->locale,
                 'title' => $translation->title,

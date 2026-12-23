@@ -2993,7 +2993,8 @@
         "tag": "Admin Sales: Order Creation",
         "resource": "Webkul\\BagistoApi\\Admin\\Models\\AdminCart",
         "example": {
-            "cartItemId": 41
+            "productId": 142,
+            "quantity": 1
         }
     },
     "reopenAdminReturn": {

@@ -37821,9 +37821,11 @@
                         "adminApiToken": []
                     }
                 ]
-            },
+            }
+        },
+        "/carts/{id}/items/{itemId}": {
             "delete": {
-                "operationId": "api_apiadmincarts_iditems_delete",
+                "operationId": "api_apiadmincarts_iditems_itemId_delete",
                 "tags": [
                     "Admin Sales: Order Creation"
                 ],
@@ -37902,11 +37904,18 @@
                     },
                     "404": {
                         "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        },
                         "links": []
                     }
                 },
                 "summary": "Remove a Single Cart Item",
-                "description": "Removes the cart item identified by `cartItemId` from the draft cart and recollects totals.",
+                "description": "Removes the cart item from the draft cart and recollects totals.",
                 "parameters": [
                     {
                         "name": "id",
@@ -37915,22 +37924,25 @@
                         "required": true,
                         "deprecated": false,
                         "schema": {
-                            "type": "string"
+                            "type": "integer"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "description": "Cart item ID",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 41
                         },
                         "style": "simple",
                         "explode": false
                     }
                 ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "example": {
-                                "cartItemId": 41
-                            }
-                        }
-                    },
-                    "required": true
-                },
                 "security": [
                     {
                         "adminAccessToken": []

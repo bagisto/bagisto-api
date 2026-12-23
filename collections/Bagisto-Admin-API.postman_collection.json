@@ -8752,40 +8752,32 @@
                                     "name": "Remove a Single Cart Item",
                                     "request": {
                                         "method": "DELETE",
-                                        "header": [
-                                            {
-                                                "key": "Content-Type",
-                                                "value": "application/json"
-                                            }
-                                        ],
+                                        "header": [],
                                         "url": {
-                                            "raw": "{{baseUrl}}/carts/:id/items",
+                                            "raw": "{{baseUrl}}/carts/:id/items/:itemId",
                                             "host": [
                                                 "{{baseUrl}}"
                                             ],
                                             "path": [
                                                 "carts",
                                                 ":id",
-                                                "items"
+                                                "items",
+                                                ":itemId"
                                             ],
                                             "variable": [
                                                 {
                                                     "key": "id",
                                                     "value": "1",
                                                     "description": "Cart ID"
+                                                },
+                                                {
+                                                    "key": "itemId",
+                                                    "value": "41",
+                                                    "description": "Cart item ID"
                                                 }
                                             ]
                                         },
-                                        "description": "Removes the cart item identified by `cartItemId` from the draft cart and recollects totals.",
-                                        "body": {
-                                            "mode": "raw",
-                                            "raw": "{\n    \"cartItemId\": 41\n}",
-                                            "options": {
-                                                "raw": {
-                                                    "language": "json"
-                                                }
-                                            }
-                                        }
+                                        "description": "Removes the cart item from the draft cart and recollects totals."
                                     }
                                 },
                                 {
@@ -20898,7 +20890,7 @@
                                                     "mode": "graphql",
                                                     "graphql": {
                                                         "query": "mutation RemoveItemAdminCart($input: removeItemAdminCartInput!) {\n  removeItemAdminCart(input: $input) {\n    adminCart {\n      _id\n      billingAddress\n      couponCode\n      customerId\n      discountAmount\n      formattedDiscountAmount\n      formattedGrandTotal\n      formattedShippingAmount\n      formattedSubTotal\n      formattedTaxTotal\n      grandTotal\n      haveStockableItems\n      id\n      isActive\n      isGuest\n      items\n      itemsCount\n      itemsQty\n      message\n      paymentMethod\n      paymentMethodTitle\n      shippingAddress\n      shippingAmount\n      shippingMethod\n      subTotal\n      success\n      taxTotal\n    }\n    clientMutationId\n  }\n}\n",
-                                                        "variables": "{\n    \"input\": {\n        \"cartItemId\": 41,\n        \"id\": \"1\"\n    }\n}"
+                                                        "variables": "{\n    \"input\": {\n        \"cartId\": \"sample\",\n        \"cartItemId\": 1,\n        \"id\": \"1\"\n    }\n}"
                                                     }
                                                 },
                                                 "description": "Remove a single line item from the draft cart."

@@ -11,6 +11,7 @@ export const ADMIN_SALES_COVERAGE = {
   DRAFT_CARTS: (customerId: number | string) => `/api/admin/customers/${customerId}/draft-carts`,
   CART: (id: number | string) => `/api/admin/carts/${id}`,
   CART_ITEMS: (id: number | string) => `/api/admin/carts/${id}/items`,
+  CART_ITEM: (id: number | string, itemId: number | string) => `/api/admin/carts/${id}/items/${itemId}`,
   CART_ADDRESSES: (id: number | string) => `/api/admin/carts/${id}/addresses`,
   CART_COUPON: (id: number | string) => `/api/admin/carts/${id}/coupon`,
   CART_SHIPPING_METHODS: (id: number | string) => `/api/admin/carts/${id}/shipping-methods`,

@@ -119,6 +119,16 @@ These `?type=` values were removed: dashboard `total-visitors`, customer report 
 
 - The payment method has to be one the cart is offered. `paypal_smart_button` is refused, because it captures the payment in its own client-side flow.
 
+### Draft cart item removal
+
+`DELETE /api/admin/carts/{id}/items` no longer reads `cartItemId` from the request body. The item is named in the path:
+
+```
+DELETE /api/admin/carts/{id}/items/{itemId}
+```
+
+RFC 9110 gives a DELETE body no defined semantics, so proxies and HTTP clients are free to drop it. Sending the old form now gets a routing error rather than removing the wrong item or nothing at all. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.
+
 ### Removed fields
 
 - Product `cost`.
@@ -487,3 +497,55 @@ Every operation in this table is implemented:
 - Every operation title is in Title Case and starts with what it does, such as *Get a Channel* or *Export the Sales Report*. Descriptions no longer repeat what the **security** section shows.
 - The OpenAPI tags, which are also the Postman folders, are plural and consistent. On the storefront, `Attribute` and `AttributeTranslation` become `Attributes`, `CategoryTree` joins `Categories`, `CountryState` joins `Countries`, `Customer` becomes `Customer Profile`, `GDPR Requests` joins `GDPR`, `Catalog` becomes `URL Resolver`, and the other singular tags become plural. In the admin API, `Admin: Customer Order creation` and `Admin Products` become `Admin Sales: Order Creation`, and the customer tags move under `Admin Customers:` (`Groups`, `Reviews`, `GDPR Requests`).
 - Opening `/api/graphql` in a browser shows the storefront playground, which ships with the package, instead of API Platform's GraphiQL, which loaded its scripts from a CDN that the Content-Security-Policy blocked and stayed on *Loading*.
+
+## 10. Everything breaking in v3.0.0, in one place
+
+This section gathers every v3.0.0 change that can break a client, starting from the endpoint rename. The earlier
+sections hold the per-operation tables; this one says what to act on and where to look.
+
+### The endpoint rename is the large one
+
+Every REST path and GraphQL operation was renamed to one convention. **Section 9** carries the full tables; the scale is:
+
+| Surface | Renamed |
+|---|---:|
+| Storefront REST paths | 33 |
+| Admin REST paths | 5 |
+| Storefront GraphQL operations | 39 |
+| Admin GraphQL operations | 43 |
+| Storefront GraphQL duplicates folded into one operation | 8 |
+
+Every path segment is now lowercase kebab-case, and no exceptions remain. There is **no alias and no deprecation
+window**: the old names are gone, so a client pinned to v2.4 names stops working the moment the package is updated.
+Re-generate your client from `schema/generated/` or re-import the Postman collections rather than renaming by hand.
+
+### Deleting a customer address returns a typed payload
+
+`deleteCustomerAddress` (GraphQL) now declares `CustomerAddressInput` as its output, the same payload its create and
+update siblings return. Before this, the mutation declared the whole Eloquent resource while the processor returned the
+smaller input shape, so a selection set could ask for fields the answer never carried. Check any selection set on this
+mutation against `schema/generated/shop.graphql`.
+
+### Removing a draft-cart item takes the item in the path
+
+See **Draft cart item removal** in section 4. `DELETE /api/admin/carts/{id}/items` became
+`DELETE /api/admin/carts/{id}/items/{itemId}`, and the body is no longer read.
+
+### Private downloadable files no longer advertise a storage URL
+
+The admin API returns an empty string for a private downloadable file's URL, and the storefront returns `null`. The old
+value was a `/storage/...` URL that served nothing — the file lives on the `private` disk, which defines no public URL —
+and it disclosed the private storage path. Fetch a sample through `GET /api/downloadable/download-sample/{type}/{id}`.
+A client that rendered the URL as a link must stop doing so; nothing was ever downloadable there.
+
+### Some invalid input is now refused instead of reaching the database
+
+Customer and address fields longer than their column are refused with `422` naming the field. They previously reached a
+`varchar(255)` column and produced a database error or a silently truncated value. A client that relied on truncation
+needs to shorten the value itself.
+
+### The Bagisto 2.4 compatibility path is gone
+
+The package requires **Bagisto 2.5**. The 2.4-only admin theme resources were removed; the 2.5 theme endpoints described
+in section 6 are unchanged. If a store is still on 2.4, keep the package at its 2.4-compatible release.
+

@@ -168,15 +168,15 @@ class CartTest extends AdminApiTestCase
     }
 
     /**
-     * Test remove item requires cart item id.
+     * Test remove item without an item id has no route.
      */
-    public function test_remove_item_requires_cart_item_id(): void
+    public function test_remove_item_without_an_item_id_has_no_route(): void
     {
         $admin = $this->createAdmin();
         $cartId = $this->bootstrapDraftCart($admin);
 
         $resp = $this->json('DELETE', '/api/admin/carts/'.$cartId.'/items', [], $this->adminHeaders($admin));
-        expect($resp->getStatusCode())->toBeIn([400, 422]);
+        expect($resp->getStatusCode())->toBeIn([404, 405]);
     }
 
     /**
@@ -194,7 +194,7 @@ class CartTest extends AdminApiTestCase
         }
 
         $first = $items[0];
-        $resp = $this->json('DELETE', '/api/admin/carts/'.$cartId.'/items', ['cartItemId' => $first['id']], $this->adminHeaders($admin));
+        $resp = $this->json('DELETE', '/api/admin/carts/'.$cartId.'/items/'.$first['id'], [], $this->adminHeaders($admin));
 
         $resp->assertOk();
         expect($resp->json('success'))->toBeTrue();
@@ -529,7 +529,7 @@ class CartTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $cartId = $this->bootstrapDraftCart($admin);
 
-        $resp = $this->json('DELETE', '/api/admin/carts/'.$cartId.'/items', ['cartItemId' => 999999999], $this->adminHeaders($admin));
+        $resp = $this->json('DELETE', '/api/admin/carts/'.$cartId.'/items/999999999', [], $this->adminHeaders($admin));
         expect($resp->getStatusCode())->toBeIn([200, 400, 404, 422]);
     }
 
@@ -547,7 +547,7 @@ class CartTest extends AdminApiTestCase
         }
 
         foreach ($items as $item) {
-            $this->json('DELETE', '/api/admin/carts/'.$cartId.'/items', ['cartItemId' => $item['id']], $this->adminHeaders($admin));
+            $this->json('DELETE', '/api/admin/carts/'.$cartId.'/items/'.$item['id'], [], $this->adminHeaders($admin));
         }
 
         $resp = $this->adminGet($admin, '/api/admin/carts/'.$cartId);
@@ -678,7 +678,7 @@ class CartTest extends AdminApiTestCase
      */
     public function test_remove_item_requires_auth(): void
     {
-        $resp = $this->json('DELETE', '/api/admin/carts/1/items', ['cartItemId' => 1]);
+        $resp = $this->json('DELETE', '/api/admin/carts/1/items/1');
         expect($resp->getStatusCode())->toBeIn([401, 403]);
     }
 
@@ -730,7 +730,7 @@ class CartTest extends AdminApiTestCase
 
         expect($this->adminPost($admin, "/api/admin/carts/{$id}/items", ['productId' => 1])->getStatusCode())->toBe(403);
         expect($this->putJson("/api/admin/carts/{$id}/items", ['qty' => ['1' => 1]], $this->adminHeaders($admin))->getStatusCode())->toBe(403);
-        expect($this->json('DELETE', "/api/admin/carts/{$id}/items", ['cartItemId' => 1], $this->adminHeaders($admin))->getStatusCode())->toBe(403);
+        expect($this->json('DELETE', "/api/admin/carts/{$id}/items/1", [], $this->adminHeaders($admin))->getStatusCode())->toBe(403);
         expect($this->adminPost($admin, "/api/admin/carts/{$id}/addresses", ['billing' => ['firstName' => 'X']])->getStatusCode())->toBe(403);
         expect($this->adminPost($admin, "/api/admin/carts/{$id}/coupon", ['code' => 'X'])->getStatusCode())->toBe(403);
         expect($this->json('DELETE', "/api/admin/carts/{$id}/coupon", [], $this->adminHeaders($admin))->getStatusCode())->toBe(403);

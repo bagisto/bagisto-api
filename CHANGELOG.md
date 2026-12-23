@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{itemId}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.
+
 - LinkedIn social login can now be switched on. The token verifier read `enable_linkedin-openid`, a setting that does not exist, so `linkedin` always answered `PROVIDER_DISABLED`; it now reads `enable_linkedin`, the field the admin panel writes.
 
 - A downloadable product's private file and sample no longer report a `/storage/...` URL that serves nothing and discloses the private storage path. The admin `fileUrl` is empty and the shop one is `null`; a sample is fetched through `GET /api/downloadable/download-sample/{type}/{id}`.

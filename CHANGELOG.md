@@ -454,6 +454,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The installer no longer stops `migrate` after 60 seconds, so a long pending core migration is not cut off.
 
+- The installer now runs its Artisan sub-processes with its own memory limit, so `php -d memory_limit=-1 artisan bagisto-api-platform:install` works on a server limited to 128 MB, and every step that fails shows the real error instead of an empty message.
+
 - The OpenAPI documents now report the package version `2.5.0`.
 
 - Forgot password now sends the reset link for the account on the current channel, as core does, so an email registered on two channels resets the right account.

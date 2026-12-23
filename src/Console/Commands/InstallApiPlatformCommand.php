@@ -201,7 +201,7 @@ class InstallApiPlatformCommand extends Command
             $process->run();
 
             if (! $process->isSuccessful()) {
-                $this->warn(__('bagistoapi::app.graphql.install.publish-assets-warning', ['error' => $process->getErrorOutput()]));
+                $this->warn(__('bagistoapi::app.graphql.install.publish-assets-warning', ['error' => $this->processError($process)]));
 
                 return;
             }
@@ -348,7 +348,7 @@ class InstallApiPlatformCommand extends Command
             $process->run();
 
             if (! $process->isSuccessful()) {
-                throw new \Exception(__('bagistoapi::app.graphql.install.migrations-error').' '.$process->getErrorOutput());
+                throw new \Exception(__('bagistoapi::app.graphql.install.migrations-error').' '.$this->processError($process));
             }
 
             $this->line(__('bagistoapi::app.graphql.install.migrations-completed'));
@@ -372,7 +372,7 @@ class InstallApiPlatformCommand extends Command
 
         if (! $process->isSuccessful()) {
             throw new \Exception(__('bagistoapi::app.graphql.install.cache-error', [
-                'error' => __('bagistoapi::app.graphql.install.cache-clear-error').' '.trim($process->getErrorOutput().' '.$process->getOutput()),
+                'error' => __('bagistoapi::app.graphql.install.cache-clear-error').' '.$this->processError($process),
             ]));
         }
     }
@@ -389,7 +389,7 @@ class InstallApiPlatformCommand extends Command
         $process->run();
 
         if (! $process->isSuccessful()) {
-            $this->warn(__('bagistoapi::app.graphql.install.cache-optimize-error').' '.trim($process->getErrorOutput().' '.$process->getOutput()));
+            $this->warn(__('bagistoapi::app.graphql.install.cache-optimize-error').' '.$this->processError($process));
 
             return;
         }
@@ -398,11 +398,27 @@ class InstallApiPlatformCommand extends Command
     }
 
     /**
-     * Build an Artisan sub-process on the PHP binary running this command, from the application root.
+     * Build an Artisan sub-process on the PHP binary and memory limit running this command, from the application
+     * root, logging errors to stderr because Laravel turns their display off.
      */
     protected function artisanProcess(array $arguments): Process
     {
-        return new Process([PHP_BINARY, base_path('artisan'), ...$arguments], base_path());
+        return new Process([
+            PHP_BINARY,
+            '-d', 'memory_limit='.ini_get('memory_limit'),
+            '-d', 'log_errors=1',
+            '-d', 'error_log=',
+            base_path('artisan'),
+            ...$arguments,
+        ], base_path());
+    }
+
+    /**
+     * Everything a failed sub-process printed, as the real error can be on either stream.
+     */
+    protected function processError(Process $process): string
+    {
+        return trim($process->getErrorOutput().' '.$process->getOutput());
     }
 
     /**
@@ -429,7 +445,7 @@ class InstallApiPlatformCommand extends Command
             }
 
             if (! $process->isSuccessful()) {
-                throw new \Exception(__('bagistoapi::app.graphql.install.api-key-generation-error').' '.$process->getErrorOutput());
+                throw new \Exception(__('bagistoapi::app.graphql.install.api-key-generation-error').' '.$this->processError($process));
             }
 
             $this->line(__('bagistoapi::app.graphql.install.api-key-generated'));
@@ -454,7 +470,7 @@ class InstallApiPlatformCommand extends Command
 
         if (! $process->isSuccessful()) {
             $this->warn(__('bagistoapi::app.graphql.install.jwt-keys-warning', [
-                'error' => trim($process->getErrorOutput().' '.$process->getOutput()),
+                'error' => $this->processError($process),
             ]));
 
             return;

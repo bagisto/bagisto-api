@@ -13,6 +13,8 @@ use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceNameCollectionFactoryInterface;
 use ApiPlatform\OpenApi\Factory\OpenApiFactoryInterface;
+use GraphQL\Type\Definition\InputObjectType;
+use GraphQL\Type\Definition\WrappingType;
 use GraphQL\Type\Schema;
 use GraphQL\Utils\SchemaPrinter;
 use Illuminate\Console\Command;
@@ -320,14 +322,16 @@ class ExportSchemaCommand extends Command
         ] as $surface => $adminScope) {
             $file = "{$path}/{$surface}.graphql";
 
-            File::put($file, SchemaPrinter::doPrint($this->buildGraphQlSchema($adminScope), [
+            $schema = $this->buildGraphQlSchema($adminScope);
+
+            File::put($file, SchemaPrinter::doPrint($schema, [
                 'sortFields' => true,
                 'sortInputFields' => true,
             ]));
 
             $this->info("Wrote {$file}");
 
-            $operations = $this->graphQlOperationMap($adminScope);
+            $operations = $this->graphQlOperationMap($adminScope, $schema);
 
             $mapFile = "{$path}/graphql-operations-{$surface}.json";
 
@@ -342,7 +346,7 @@ class ExportSchemaCommand extends Command
      *
      * @return array<string, array{kind: string, tag: string, resource: string}>
      */
-    private function graphQlOperationMap(bool $adminScope): array
+    private function graphQlOperationMap(bool $adminScope, Schema $schema): array
     {
         $names = $this->laravel->make(ResourceNameCollectionFactoryInterface::class);
         $metadataFactory = $this->laravel->make(ResourceMetadataCollectionFactoryInterface::class);
@@ -358,7 +362,7 @@ class ExportSchemaCommand extends Command
                 continue;
             }
 
-            $map = array_merge($map, $this->resourceOperationMap($metadataFactory, $fieldsBuilder, $resourceClass));
+            $map = array_merge($map, $this->resourceOperationMap($metadataFactory, $fieldsBuilder, $resourceClass, $schema));
         }
 
         ksort($map);
@@ -374,7 +378,8 @@ class ExportSchemaCommand extends Command
     private function resourceOperationMap(
         ResourceMetadataCollectionFactoryInterface $metadataFactory,
         FieldsBuilderEnumInterface $fieldsBuilder,
-        string $resourceClass
+        string $resourceClass,
+        Schema $schema
     ): array {
         try {
             $collection = $metadataFactory->create($resourceClass);
@@ -402,7 +407,9 @@ class ExportSchemaCommand extends Command
                         'kind' => $kind,
                         'tag' => $tag,
                         'resource' => $resourceClass,
-                        'example' => $kind === 'mutation' ? $this->resourceRequestExample($collection, $operation) : null,
+                        'example' => $kind === 'mutation'
+                            ? $this->resourceRequestExample($collection, $operation, $this->graphQlInputFields($schema, $field))
+                            : null,
                     ], fn ($value) => $value !== null);
                 }
             }
@@ -450,18 +457,20 @@ class ExportSchemaCommand extends Command
 
     /**
      * The REST request-body example whose keys best cover the mutation's input fields.
-     * GraphQL input types are almost entirely nullable, so a skeleton built from the schema.
      *
+     * @param  list<string>  $fields
      * @return array<string, mixed>|null
      */
-    private function resourceRequestExample(iterable $collection, Mutation $mutation): ?array
+    private function resourceRequestExample(iterable $collection, Mutation $mutation, array $fields): ?array
     {
-        $fields = $this->mutationInputFields($mutation);
+        if ($fields === []) {
+            return null;
+        }
 
         $preferred = $this->preferredHttpMethod((string) $mutation->getName());
 
         $best = null;
-        $bestScore = -1;
+        $bestScore = 0;
 
         foreach ($collection as $resourceMetadata) {
             foreach ($resourceMetadata->getOperations() ?? [] as $operation) {
@@ -492,25 +501,34 @@ class ExportSchemaCommand extends Command
     }
 
     /**
-     * Snake_case names of the public properties on a mutation's input class.
+     * Snake_case names of the fields the GraphQL schema exposes on a mutation's input.
      *
      * @return list<string>
      */
-    private function mutationInputFields(Mutation $mutation): array
+    private function graphQlInputFields(Schema $schema, string $field): array
     {
-        $class = $mutation->getInput()['class'] ?? $mutation->getClass();
+        $mutationType = $schema->getMutationType();
 
         if (
-            ! is_string($class)
-            || ! class_exists($class)
+            $mutationType === null
+            || ! $mutationType->hasField($field)
         ) {
             return [];
         }
 
-        return array_values(array_map(
-            fn (\ReflectionProperty $property) => $this->snake($property->getName()),
-            (new \ReflectionClass($class))->getProperties(\ReflectionProperty::IS_PUBLIC)
-        ));
+        $type = $mutationType->getField($field)->getArg('input')?->getType();
+
+        if ($type instanceof WrappingType) {
+            $type = $type->getInnermostType();
+        }
+
+        if (! $type instanceof InputObjectType) {
+            return [];
+        }
+
+        $fields = array_map(fn (string $name) => $this->snake($name), array_keys($type->getFields()));
+
+        return array_values(array_diff($fields, ['client_mutation_id', 'id', '_id']));
     }
 
     /**

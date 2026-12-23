@@ -4,9 +4,9 @@ namespace Webkul\BagistoApi\Http\Controllers;
 
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
-use Webkul\BagistoApi\Exception\AuthorizationException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Core\Traits\PDFHandler;
 use Webkul\Sales\Models\Invoice;
 
@@ -25,7 +25,7 @@ class InvoicePdfController extends Controller
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $invoice = Invoice::where('id', $id)
@@ -37,9 +37,7 @@ class InvoicePdfController extends Controller
             ->first();
 
         if (! $invoice) {
-            throw new ResourceNotFoundException(
-                __('bagistoapi::app.graphql.customer-invoice.not-found', ['id' => $id])
-            );
+            throw OwnedResourceRefusal::make(Invoice::query(), $id, __('bagistoapi::app.graphql.customer-invoice.not-found', ['id' => $id]), $customer->id, 'order');
         }
 
         $orderCurrencyCode = $invoice->order->order_currency_code;

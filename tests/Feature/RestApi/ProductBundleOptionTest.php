@@ -35,7 +35,7 @@ class ProductBundleOptionTest extends RestApiTestCase
 
         $response = $this->publicGet($this->baseUrl.'/999999');
 
-        expect($response->getStatusCode())->toBeIn([404, 500]);
+        $response->assertNotFound();
     }
 
     /**

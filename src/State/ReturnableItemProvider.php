@@ -5,11 +5,12 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Illuminate\Support\Facades\Storage;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\ReturnableItem;
 use Webkul\BagistoApi\State\Concerns\ResolvesReturnableItems;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\RMA\Helpers\Helper as RMAHelper;
 use Webkul\RMA\Repositories\RMAItemRepository;
 use Webkul\Sales\Repositories\OrderRepository;
@@ -35,7 +36,7 @@ class ReturnableItemProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $orderId = $uriVariables['order_id']
@@ -52,7 +53,7 @@ class ReturnableItemProvider implements ProviderInterface
         ]);
 
         if (! $order) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.return.invalid-order'));
+            throw OwnedResourceRefusal::make($this->orderRepository->getModel()->newQuery(), $orderId, __('bagistoapi::app.graphql.return.invalid-order'), $customer->id);
         }
 
         return $this->resolveReturnableItems($this->rmaHelper, $this->rmaItemRepository, (int) $order->id)

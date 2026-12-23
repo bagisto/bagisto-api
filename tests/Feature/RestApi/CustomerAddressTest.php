@@ -75,39 +75,7 @@ class CustomerAddressTest extends RestApiTestCase
 
         $response = $this->publicGet($this->baseUrl);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
-    }
-
-    // ============================================================================
-    // GET Single
-    // ============================================================================
-
-    /**
-     * Test get single address.
-     */
-    public function test_get_single_address(): void
-    {
-        $this->seedRequiredData();
-        $customer = $this->createCustomer();
-        $address = $this->createAddressFor($customer);
-
-        $response = $this->authenticatedGet($customer, $this->baseUrl.'/'.$address->id);
-
-        $response->assertOk();
-        expect((int) $response->json('id'))->toBe($address->id);
-    }
-
-    /**
-     * Test get nonexistent address returns error.
-     */
-    public function test_get_nonexistent_address_returns_error(): void
-    {
-        $this->seedRequiredData();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedGet($customer, $this->baseUrl.'/999999');
-
-        expect($response->getStatusCode())->toBeIn([403, 404, 500]);
+        $response->assertUnauthorized();
     }
 
     // ============================================================================
@@ -160,7 +128,7 @@ class CustomerAddressTest extends RestApiTestCase
 
         $response = $this->publicPost($this->baseUrl, $this->dummyAddressInput());
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -189,6 +157,29 @@ class CustomerAddressTest extends RestApiTestCase
     }
 
     /**
+     * Test create address default unsets other defaults.
+     */
+    public function test_create_address_default_unsets_other_defaults(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+
+        $existing = $this->createAddressFor($customer, ['default_address' => true]);
+
+        $response = $this->authenticatedPost($customer, $this->baseUrl, $this->dummyAddressInput([
+            'firstName' => 'NewDefault',
+            'defaultAddress' => true,
+        ]));
+
+        expect($response->getStatusCode())->toBeIn([200, 201]);
+
+        $this->assertDatabaseHas('addresses', [
+            'id' => $existing->id,
+            'default_address' => false,
+        ]);
+    }
+
+    /**
      * Bug fix: PUT can replace company_name; the new value must persist and appear in the response.
      */
     public function test_update_address_response_carries_company_name(): void
@@ -213,27 +204,36 @@ class CustomerAddressTest extends RestApiTestCase
         expect($companyName)->toBe('Updated Corp.');
     }
 
+    // ============================================================================
+    // GET Single
+    // ============================================================================
+
     /**
-     * Test create address default unsets other defaults.
+     * Test get single address.
      */
-    public function test_create_address_default_unsets_other_defaults(): void
+    public function test_get_single_address(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+        $address = $this->createAddressFor($customer);
+
+        $response = $this->authenticatedGet($customer, $this->baseUrl.'/'.$address->id);
+
+        $response->assertOk();
+        expect((int) $response->json('id'))->toBe($address->id);
+    }
+
+    /**
+     * Test get nonexistent address returns error.
+     */
+    public function test_get_nonexistent_address_returns_error(): void
     {
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $existing = $this->createAddressFor($customer, ['default_address' => true]);
+        $response = $this->authenticatedGet($customer, $this->baseUrl.'/999999');
 
-        $response = $this->authenticatedPost($customer, $this->baseUrl, $this->dummyAddressInput([
-            'firstName' => 'NewDefault',
-            'defaultAddress' => true,
-        ]));
-
-        expect($response->getStatusCode())->toBeIn([200, 201]);
-
-        $this->assertDatabaseHas('addresses', [
-            'id' => $existing->id,
-            'default_address' => false,
-        ]);
+        $response->assertNotFound();
     }
 
     // ============================================================================
@@ -281,7 +281,7 @@ class CustomerAddressTest extends RestApiTestCase
             'firstName' => 'X',
         ]), $this->storefrontHeaders());
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -299,7 +299,7 @@ class CustomerAddressTest extends RestApiTestCase
             'firstName' => 'Hacked',
         ]));
 
-        expect($response->getStatusCode())->toBeIn([403, 404, 500]);
+        $response->assertForbidden();
         $this->assertDatabaseHas('addresses', [
             'id' => $address->id,
             'first_name' => 'Owner',
@@ -336,7 +336,7 @@ class CustomerAddressTest extends RestApiTestCase
 
         $response = $this->publicDelete($this->baseUrl.'/'.$address->id);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
         $this->assertDatabaseHas('addresses', ['id' => $address->id]);
     }
 
@@ -352,7 +352,7 @@ class CustomerAddressTest extends RestApiTestCase
 
         $response = $this->authenticatedDelete($intruder, $this->baseUrl.'/'.$address->id);
 
-        expect($response->getStatusCode())->toBeIn([403, 404, 500]);
+        $response->assertForbidden();
         $this->assertDatabaseHas('addresses', ['id' => $address->id]);
     }
 

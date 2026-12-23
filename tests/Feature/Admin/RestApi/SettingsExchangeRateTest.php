@@ -2,6 +2,7 @@
 
 namespace Webkul\BagistoApi\Tests\Feature\Admin\RestApi;
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Webkul\BagistoApi\Tests\AdminApiTestCase;
 use Webkul\Core\Helpers\Exchange\ExchangeRates;
@@ -490,11 +491,16 @@ class SettingsExchangeRateTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $this->fakeExchangeHelper();
 
+        Event::fake(['core.exchange_rate.update_rates.before', 'core.exchange_rate.update_rates.after']);
+
         $response = $this->adminPost($admin, '/api/admin/settings/exchange-rates/update-rates');
 
         $response->assertOk();
         expect($response->json('success'))->toBeTrue();
         expect($response->json('message'))->not->toBeNull();
+
+        Event::assertDispatchedTimes('core.exchange_rate.update_rates.before');
+        Event::assertDispatchedTimes('core.exchange_rate.update_rates.after');
     }
 
     /**
@@ -508,10 +514,15 @@ class SettingsExchangeRateTest extends AdminApiTestCase
             throw new \Exception('Fixer API key invalid');
         });
 
+        Event::fake(['core.exchange_rate.update_rates.before', 'core.exchange_rate.update_rates.after']);
+
         $response = $this->adminPost($admin, '/api/admin/settings/exchange-rates/update-rates');
 
         expect($response->getStatusCode())->toBe(422);
         expect($response->json('detail') ?? $response->json('message'))->toContain('Fixer API key invalid');
+
+        Event::assertDispatchedTimes('core.exchange_rate.update_rates.before');
+        Event::assertNotDispatched('core.exchange_rate.update_rates.after');
     }
 
     /**

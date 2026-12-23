@@ -15,6 +15,32 @@ class BookingProductTest extends RestApiTestCase
     private string $baseUrl = '/api/shop/booking-products';
 
     /**
+     * The default slot endpoint returns the booking product the slot belongs to.
+     */
+    public function test_default_slot_exposes_booking_product_id(): void
+    {
+        $this->seedRequiredData();
+        $product = $this->createBaseProduct('booking', ['sku' => 'BP-SLOT-'.uniqid()]);
+        $booking = BookingProduct::create([
+            'product_id' => $product->id,
+            'type' => 'default',
+            'qty' => 10,
+            'available_every_week' => 1,
+        ]);
+        $slot = BookingProductDefaultSlot::create([
+            'booking_product_id' => $booking->id,
+            'booking_type' => 'one',
+            'slots' => [],
+        ]);
+
+        $response = $this->publicGet('/api/shop/booking-product-default-slots/'.$slot->id);
+
+        $response->assertOk();
+        expect($response->json('bookingProductId'))->toBe($booking->id);
+        expect($response->json('bookingType'))->toBe('one');
+    }
+
+    /**
      * Test get single booking product.
      */
     public function test_get_single_booking_product(): void
@@ -84,32 +110,6 @@ class BookingProductTest extends RestApiTestCase
     }
 
     /**
-     * The default slot endpoint returns the booking product the slot belongs to.
-     */
-    public function test_default_slot_exposes_booking_product_id(): void
-    {
-        $this->seedRequiredData();
-        $product = $this->createBaseProduct('booking', ['sku' => 'BP-SLOT-'.uniqid()]);
-        $booking = BookingProduct::create([
-            'product_id' => $product->id,
-            'type' => 'default',
-            'qty' => 10,
-            'available_every_week' => 1,
-        ]);
-        $slot = BookingProductDefaultSlot::create([
-            'booking_product_id' => $booking->id,
-            'booking_type' => 'one',
-            'slots' => [],
-        ]);
-
-        $response = $this->publicGet('/api/shop/booking-product-default-slots/'.$slot->id);
-
-        $response->assertOk();
-        expect($response->json('bookingProductId'))->toBe($booking->id);
-        expect($response->json('bookingType'))->toBe('one');
-    }
-
-    /**
      * Test get nonexistent booking product returns error.
      */
     public function test_get_nonexistent_booking_product_returns_error(): void
@@ -118,6 +118,6 @@ class BookingProductTest extends RestApiTestCase
 
         $response = $this->publicGet($this->baseUrl.'/999999');
 
-        expect($response->getStatusCode())->toBeIn([404, 500]);
+        $response->assertNotFound();
     }
 }

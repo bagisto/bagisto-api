@@ -199,7 +199,10 @@ use Webkul\BagistoApi\Admin\State\OrderCollectionProvider;
         new Mutation(
             name: 'cancel',
             args: [
-                'orderId' => ['type' => 'Int', 'description' => 'Order id to cancel.'],
+                'orderId' => [
+                    'type' => 'Int',
+                    'description' => 'Order id to cancel.',
+                ],
             ],
             input: AdminCancelOrderInput::class,
             output: AdminCancelOrder::class,
@@ -226,6 +229,13 @@ class AdminOrder extends EloquentModel
      * The table.
      */
     protected $table = 'orders';
+
+    /**
+     * The order note stays out of the API so the schema matches on every supported core.
+     */
+    protected $hidden = [
+        'order_note',
+    ];
 
     /**
      * The appends.

@@ -56,14 +56,14 @@ use Webkul\Sales\Models\Order;
             openapi: new Operation(
                 tags: ['Customer Orders'],
                 summary: 'Get a Shipment of the Customer',
-                description: 'One shipment of an order placed by the authenticated customer; any other shipment or an unknown ID answers `404`.',
+                description: 'One shipment of an order placed by the authenticated customer. Answers `401` without a customer token, `403` for another customer\'s shipment and `404` for an unknown ID.',
             ),
         ),
     ],
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One shipment of an order placed by the authenticated customer; any other shipment is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One shipment of an order placed by the authenticated customer. Another customer\'s shipment is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerOrderShipmentProvider::class,

@@ -8,11 +8,12 @@ use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\EuWithdrawal;
 use Webkul\BagistoApi\State\Concerns\BuildsEuWithdrawal;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\EUWithdrawal\Repositories\WithdrawalRepository;
 
 class EuWithdrawalProvider implements ProviderInterface
@@ -32,7 +33,7 @@ class EuWithdrawalProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $isCollection = $operation instanceof GetCollection || $operation instanceof QueryCollection;
@@ -67,7 +68,7 @@ class EuWithdrawalProvider implements ProviderInterface
         $withdrawal = $this->scopedQuery($customer->id)->find(is_string($id) ? basename($id) : $id);
 
         if (! $withdrawal) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.eu-withdrawal.not-found'));
+            throw OwnedResourceRefusal::make($this->withdrawals->getModel()->newQuery(), is_string($id) ? basename($id) : $id, __('bagistoapi::app.graphql.eu-withdrawal.not-found'), $customer->id, 'order');
         }
 
         return $this->buildEuWithdrawal($withdrawal);

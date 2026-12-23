@@ -33,8 +33,9 @@ class CatalogProductDownloadableFileTest extends AdminApiTestCase
         expect($response->getStatusCode())->toBe(201);
         $body = $response->json();
         expect($body['type'])->toBe('link');
-        expect($body['path'])->toContain('product_downloadable_links/'.$product->id);
+        expect($body['path'])->toContain('products/'.$product->id.'/downloadable-links');
         expect($body['name'])->toBe('manual.zip');
+        expect($body['url'])->toBe('');
         Storage::disk('private')->assertExists($body['path']);
     }
 
@@ -56,7 +57,8 @@ class CatalogProductDownloadableFileTest extends AdminApiTestCase
         expect($response->getStatusCode())->toBe(201);
         $body = $response->json();
         expect($body['type'])->toBe('sample');
-        expect($body['path'])->toContain('product_downloadable_samples/'.$product->id);
+        expect($body['path'])->toContain('products/'.$product->id.'/downloadable-samples');
+        expect($body['url'])->toBe('');
         Storage::disk('private')->assertExists($body['path']);
     }
 
@@ -197,7 +199,7 @@ class CatalogProductDownloadableFileTest extends AdminApiTestCase
      */
     protected function customRoleAdmin(array $permissions = []): Admin
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'dl-test-'.uniqid(),
             'description' => 'downloadable-test',
             'permission_type' => 'custom',

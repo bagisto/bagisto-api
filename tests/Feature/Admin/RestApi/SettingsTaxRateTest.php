@@ -19,35 +19,6 @@ class SettingsTaxRateTest extends AdminApiTestCase
     }
 
     /**
-     * Test create requires auth.
-     */
-    public function test_create_requires_auth(): void
-    {
-        $this->seedRequiredData();
-        $this->postJson('/api/admin/settings/tax-rates', [])->assertStatus(401);
-    }
-
-    /**
-     * Test delete requires auth.
-     */
-    public function test_delete_requires_auth(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertTaxRate();
-        $this->deleteJson('/api/admin/settings/tax-rates/'.$id)->assertStatus(401);
-    }
-
-    /**
-     * Test update requires auth.
-     */
-    public function test_update_requires_auth(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertTaxRate();
-        $this->putJson('/api/admin/settings/tax-rates/'.$id, [])->assertStatus(401);
-    }
-
-    /**
      * Test listing returns envelope.
      */
     public function test_listing_returns_envelope(): void
@@ -170,50 +141,12 @@ class SettingsTaxRateTest extends AdminApiTestCase
     }
 
     /**
-     * Test detail returns full row.
+     * Test create requires auth.
      */
-    public function test_detail_returns_full_row(): void
+    public function test_create_requires_auth(): void
     {
-        $admin = $this->createAdmin();
-        $id = $this->insertTaxRate([
-            'identifier' => 'DETAIL-'.uniqid(),
-            'tax_rate' => 7.25,
-        ]);
-
-        $r = $this->adminGet($admin, '/api/admin/settings/tax-rates/'.$id);
-        $r->assertOk();
-        expect($r->json('id'))->toBe($id);
-        expect((float) $r->json('taxRate'))->toBe(7.25);
-        expect($r->json('isZip'))->toBeFalse();
-    }
-
-    /**
-     * Test detail unknown id returns 404.
-     */
-    public function test_detail_unknown_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $this->adminGet($admin, '/api/admin/settings/tax-rates/9999999')->assertStatus(404);
-    }
-
-    /**
-     * Test detail zip range row.
-     */
-    public function test_detail_zip_range_row(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertTaxRate([
-            'is_zip' => 1,
-            'zip_code' => null,
-            'zip_from' => '90000',
-            'zip_to' => '90999',
-        ]);
-
-        $r = $this->adminGet($admin, '/api/admin/settings/tax-rates/'.$id);
-        $r->assertOk();
-        expect($r->json('isZip'))->toBeTrue();
-        expect($r->json('zipFrom'))->toBe('90000');
-        expect($r->json('zipTo'))->toBe('90999');
+        $this->seedRequiredData();
+        $this->postJson('/api/admin/settings/tax-rates', [])->assertStatus(401);
     }
 
     /**
@@ -309,8 +242,7 @@ class SettingsTaxRateTest extends AdminApiTestCase
             'identifier' => 'BAD-RATE-'.uniqid(),
             'is_zip' => false, 'zip_code' => '94103', 'country' => 'US', 'tax_rate' => 'abc',
         ]);
-        expect(in_array($r->getStatusCode(), [400, 422, 500], true))->toBeTrue();
-        expect($r->getStatusCode())->not()->toBe(201);
+        $r->assertStatus(422);
     }
 
     /**
@@ -367,6 +299,136 @@ class SettingsTaxRateTest extends AdminApiTestCase
             'country' => 'US', 'tax_rate' => 8.5,
         ]);
         expect($r->getStatusCode())->toBe(422);
+    }
+
+    /**
+     * Test export returns csv.
+     */
+    public function test_export_returns_csv(): void
+    {
+        $admin = $this->createAdmin();
+        $this->insertTaxRate(['identifier' => 'EXP-'.uniqid()]);
+
+        $response = $this->get('/api/admin/settings/tax-rates/export?format=csv', array_merge(
+            $this->adminHeaders($admin),
+            ['Accept' => 'text/csv'],
+        ));
+
+        $response->assertOk();
+        expect($response->headers->get('Content-Type'))->toContain('text/csv');
+        expect($response->headers->get('Content-Disposition'))->toContain('tax-rates.csv');
+        expect($response->getContent())->toContain('ID,Identifier,State,Country');
+    }
+
+    /**
+     * Test export supports xlsx.
+     */
+    public function test_export_supports_xlsx(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->get('/api/admin/settings/tax-rates/export?format=xlsx', array_merge(
+            $this->adminHeaders($admin),
+            ['Accept' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+        ));
+
+        $response->assertStatus(200);
+
+        expect($response->headers->get('Content-Type'))->toContain('spreadsheetml');
+        expect($response->headers->get('Content-Disposition'))->toContain('.xlsx');
+    }
+
+    /**
+     * Test export unsupported format returns 422.
+     */
+    public function test_export_unsupported_format_returns_422(): void
+    {
+        $admin = $this->createAdmin();
+        $this->get('/api/admin/settings/tax-rates/export?format=pdf', array_merge(
+            $this->adminHeaders($admin),
+            ['Accept' => 'text/csv'],
+        ))->assertStatus(422);
+    }
+
+    /**
+     * Test export requires authentication.
+     */
+    public function test_export_requires_authentication(): void
+    {
+        $this->get('/api/admin/settings/tax-rates/export', ['Accept' => 'text/csv'])->assertStatus(401);
+    }
+
+    /**
+     * Test export no permission returns 403.
+     */
+    public function test_export_no_permission_returns_403(): void
+    {
+        $role = Role::factory()->create([
+            'permission_type' => 'custom',
+            'permissions' => [],
+        ]);
+        $admin = $this->createAdmin(['role_id' => $role->id]);
+        $this->get('/api/admin/settings/tax-rates/export', array_merge(
+            $this->adminHeaders($admin),
+            ['Accept' => 'text/csv'],
+        ))->assertStatus(403);
+    }
+
+    /**
+     * Test detail returns full row.
+     */
+    public function test_detail_returns_full_row(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertTaxRate([
+            'identifier' => 'DETAIL-'.uniqid(),
+            'tax_rate' => 7.25,
+        ]);
+
+        $r = $this->adminGet($admin, '/api/admin/settings/tax-rates/'.$id);
+        $r->assertOk();
+        expect($r->json('id'))->toBe($id);
+        expect((float) $r->json('taxRate'))->toBe(7.25);
+        expect($r->json('isZip'))->toBeFalse();
+    }
+
+    /**
+     * Test detail unknown id returns 404.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $this->adminGet($admin, '/api/admin/settings/tax-rates/9999999')->assertStatus(404);
+    }
+
+    /**
+     * Test detail zip range row.
+     */
+    public function test_detail_zip_range_row(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertTaxRate([
+            'is_zip' => 1,
+            'zip_code' => null,
+            'zip_from' => '90000',
+            'zip_to' => '90999',
+        ]);
+
+        $r = $this->adminGet($admin, '/api/admin/settings/tax-rates/'.$id);
+        $r->assertOk();
+        expect($r->json('isZip'))->toBeTrue();
+        expect($r->json('zipFrom'))->toBe('90000');
+        expect($r->json('zipTo'))->toBe('90999');
+    }
+
+    /**
+     * Test update requires auth.
+     */
+    public function test_update_requires_auth(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertTaxRate();
+        $this->putJson('/api/admin/settings/tax-rates/'.$id, [])->assertStatus(401);
     }
 
     /**
@@ -450,6 +512,16 @@ class SettingsTaxRateTest extends AdminApiTestCase
     }
 
     /**
+     * Test delete requires auth.
+     */
+    public function test_delete_requires_auth(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertTaxRate();
+        $this->deleteJson('/api/admin/settings/tax-rates/'.$id)->assertStatus(401);
+    }
+
+    /**
      * Test delete happy path.
      */
     public function test_delete_happy_path(): void
@@ -494,79 +566,6 @@ class SettingsTaxRateTest extends AdminApiTestCase
         $this->adminDelete($admin, '/api/admin/settings/tax-rates/'.$id)->assertOk();
         expect(\DB::table('tax_categories_tax_rates')->where('tax_rate_id', $id)->exists())->toBeFalse();
         expect(\DB::table('tax_categories')->where('id', $catId)->exists())->toBeTrue();
-    }
-
-    /**
-     * Test export returns csv.
-     */
-    public function test_export_returns_csv(): void
-    {
-        $admin = $this->createAdmin();
-        $this->insertTaxRate(['identifier' => 'EXP-'.uniqid()]);
-
-        $response = $this->get('/api/admin/settings/tax-rates/export?format=csv', array_merge(
-            $this->adminHeaders($admin),
-            ['Accept' => 'text/csv'],
-        ));
-
-        $response->assertOk();
-        expect($response->headers->get('Content-Type'))->toContain('text/csv');
-        expect($response->headers->get('Content-Disposition'))->toContain('tax-rates.csv');
-        expect($response->getContent())->toContain('ID,Identifier,State,Country');
-    }
-
-    /**
-     * Test export supports xlsx.
-     */
-    public function test_export_supports_xlsx(): void
-    {
-        $admin = $this->createAdmin();
-
-        $response = $this->get('/api/admin/settings/tax-rates/export?format=xlsx', array_merge(
-            $this->adminHeaders($admin),
-            ['Accept' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
-        ));
-
-        $response->assertStatus(200);
-
-        expect($response->headers->get('Content-Type'))->toContain('spreadsheetml');
-        expect($response->headers->get('Content-Disposition'))->toContain('.xlsx');
-    }
-
-    /**
-     * Test export unsupported format returns 422.
-     */
-    public function test_export_unsupported_format_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-        $this->get('/api/admin/settings/tax-rates/export?format=pdf', array_merge(
-            $this->adminHeaders($admin),
-            ['Accept' => 'text/csv'],
-        ))->assertStatus(422);
-    }
-
-    /**
-     * Test export requires authentication.
-     */
-    public function test_export_requires_authentication(): void
-    {
-        $this->get('/api/admin/settings/tax-rates/export', ['Accept' => 'text/csv'])->assertStatus(401);
-    }
-
-    /**
-     * Test export no permission returns 403.
-     */
-    public function test_export_no_permission_returns_403(): void
-    {
-        $role = Role::factory()->create([
-            'permission_type' => 'custom',
-            'permissions' => [],
-        ]);
-        $admin = $this->createAdmin(['role_id' => $role->id]);
-        $this->get('/api/admin/settings/tax-rates/export', array_merge(
-            $this->adminHeaders($admin),
-            ['Accept' => 'text/csv'],
-        ))->assertStatus(403);
     }
 
     /**

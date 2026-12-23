@@ -2,9 +2,9 @@
 
 namespace Webkul\BagistoApi\Http\Controllers;
 
-use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 use Webkul\Product\Repositories\ProductDownloadableLinkRepository;
 use Webkul\Product\Repositories\ProductDownloadableSampleRepository;
 use Webkul\Product\Repositories\ProductRepository;
@@ -24,12 +24,9 @@ class DownloadSampleController extends Controller
     ) {}
 
     /**
-     * Download sample file for a downloadable product.
-     *
-     * @param  string  $type  "link" or "sample"
-     * @return Response
+     * Download the sample for a product or one of its links.
      */
-    public function __invoke(string $type, int $id)
+    public function __invoke(string $type, int $id): Response
     {
         if ($type === 'link') {
             return $this->downloadLinkSample($id);
@@ -41,13 +38,13 @@ class DownloadSampleController extends Controller
     /**
      * Download link sample.
      */
-    private function downloadLinkSample(int $id)
+    private function downloadLinkSample(int $id): Response
     {
         $productDownloadableLink = $this->productDownloadableLinkRepository->find($id);
 
         if (! $productDownloadableLink) {
             return response()->json([
-                'message' => 'Downloadable link not found.',
+                'message' => __('bagistoapi::app.graphql.customer-downloadable-product.download.link-not-found'),
                 'error' => 'not_found',
             ], 404);
         }
@@ -64,35 +61,24 @@ class DownloadSampleController extends Controller
             }
 
             return response()->json([
-                'message' => 'Sample file not found.',
+                'message' => __('bagistoapi::app.graphql.customer-downloadable-product.download.file-not-found'),
                 'error' => 'file_not_found',
             ], 404);
         }
 
-        if (! $this->validateExternalUrl($productDownloadableLink->sample_url)) {
-            return response()->json([
-                'message' => 'Downloadable link not found.',
-                'error' => 'not_found',
-            ], 404);
-        }
-
-        $fileName = basename($productDownloadableLink->sample_url);
-        $tempImage = tempnam(sys_get_temp_dir(), $fileName);
-        copy($productDownloadableLink->sample_url, $tempImage);
-
-        return response()->download($tempImage, $fileName);
+        return $this->downloadExternalSample($productDownloadableLink->sample_url);
     }
 
     /**
      * Download product sample.
      */
-    private function downloadProductSample(int $id)
+    private function downloadProductSample(int $id): Response
     {
         $productDownloadableSample = $this->productDownloadableSampleRepository->find($id);
 
         if (! $productDownloadableSample) {
             return response()->json([
-                'message' => 'Downloadable sample not found.',
+                'message' => __('bagistoapi::app.graphql.product-downloadable-sample.not-found'),
                 'error' => 'not_found',
             ], 404);
         }
@@ -104,7 +90,7 @@ class DownloadSampleController extends Controller
             || ! $product->visible_individually
         ) {
             return response()->json([
-                'message' => 'Product not found.',
+                'message' => __('bagistoapi::app.admin.cart.product-not-found'),
                 'error' => 'not_found',
             ], 404);
         }
@@ -121,22 +107,56 @@ class DownloadSampleController extends Controller
             }
 
             return response()->json([
-                'message' => 'Sample file not found.',
+                'message' => __('bagistoapi::app.graphql.customer-downloadable-product.download.file-not-found'),
                 'error' => 'file_not_found',
             ], 404);
         }
 
-        if (! $this->validateExternalUrl($productDownloadableSample->url)) {
-            return response()->json([
-                'message' => 'Downloadable link not found.',
-                'error' => 'not_found',
-            ], 404);
+        return $this->downloadExternalSample($productDownloadableSample->url);
+    }
+
+    /**
+     * Keep a temporary sample only until its response is sent.
+     */
+    private function downloadExternalSample(?string $url): Response
+    {
+        if (
+            ! $url
+            || ! $this->validateExternalUrl($url)
+        ) {
+            return $this->missingSample();
         }
 
-        $fileName = basename($productDownloadableSample->url);
-        $tempImage = tempnam(sys_get_temp_dir(), $fileName);
-        copy($productDownloadableSample->url, $tempImage);
+        $fileName = basename($url);
+        $path = tempnam(sys_get_temp_dir(), 'sample-');
 
-        return response()->download($tempImage, $fileName);
+        if (! $path) {
+            return $this->missingSample();
+        }
+
+        try {
+            if (copy($url, $path)) {
+                return response()->download($path, $fileName)->deleteFileAfterSend(true);
+            }
+        } catch (\Throwable $exception) {
+            unlink($path);
+
+            throw $exception;
+        }
+
+        unlink($path);
+
+        return $this->missingSample();
+    }
+
+    /**
+     * Return the sample endpoint's missing link response.
+     */
+    private function missingSample(): Response
+    {
+        return response()->json([
+            'message' => __('bagistoapi::app.graphql.customer-downloadable-product.download.link-not-found'),
+            'error' => 'not_found',
+        ], 404);
     }
 }

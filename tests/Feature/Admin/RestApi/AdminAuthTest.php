@@ -653,12 +653,21 @@ class AdminAuthTest extends AdminApiTestCase
     public function test_the_sessions_list_is_scoped_to_the_admin(): void
     {
         $admin = $this->createAdmin();
-        $current = $this->adminTokenPair($admin, ['name' => 'Web', 'client_type' => 'web']);
-        $phone = $this->adminTokenPair($admin, ['name' => 'Phone', 'client_type' => 'mobile']);
+        $current = $this->adminTokenPair($admin, [
+            'name' => 'Web',
+            'client_type' => 'web',
+        ]);
+        $phone = $this->adminTokenPair($admin, [
+            'name' => 'Phone',
+            'client_type' => 'mobile',
+        ]);
         $revoked = $this->adminTokenPair($admin);
         $foreign = $this->adminTokenPair($this->createAdmin());
 
-        $revoked->session->update(['revoked_at' => now(), 'revoked_reason' => 'test']);
+        $revoked->session->update([
+            'revoked_at' => now(),
+            'revoked_reason' => 'test',
+        ]);
 
         $rows = collect($this->withBearer('GET', '/api/admin/auth/sessions', $current->accessToken)
             ->assertOk()
@@ -697,7 +706,7 @@ class AdminAuthTest extends AdminApiTestCase
         $mine = $this->adminAccessToken($this->createAdmin());
         $theirs = $this->adminTokenPair($this->createAdmin());
 
-        $this->withBearer('DELETE', '/api/admin/auth/sessions/'.$theirs->session->id, $mine)->assertNotFound();
+        $this->withBearer('DELETE', '/api/admin/auth/sessions/'.$theirs->session->id, $mine)->assertForbidden();
 
         $this->withBearer('GET', self::PROFILE, $theirs->accessToken)->assertOk();
     }

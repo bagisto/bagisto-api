@@ -6,7 +6,7 @@ Comprehensive REST and GraphQL APIs for seamless e-commerce integration and exte
 
 ## Requirements
 
-- [Bagisto](https://github.com/bagisto/bagisto) **v2.5.0**
+- [Bagisto](https://github.com/bagisto/bagisto) **v2.5.0**, **v2.5.1**, **v2.5.2** or **v2.5.3**. A few behaviours differ between them; see [Supported Bagisto versions](UPGRADE.md#supported-bagisto-versions).
 
 ## Installation
 

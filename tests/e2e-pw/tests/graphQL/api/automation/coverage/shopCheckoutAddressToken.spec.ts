@@ -146,7 +146,7 @@ test.describe('shop create and update customer address graphql api', () => {
       bearer(intruder.token)
     );
 
-    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ADDRESS_NOT_FOUND);
+    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
 
     const saved = await readAddress(request, owner, addressId);
 
@@ -190,7 +190,7 @@ test.describe('shop customer address query by numeric id graphql api', () => {
 
     const body = await readAddress(request, intruder, addressId);
 
-    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ADDRESS_NOT_FOUND);
+    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
     expect(body.data?.customerAddress ?? null).toBeNull();
   });
 
@@ -255,7 +255,7 @@ test.describe('shop delete customer address graphql api', () => {
       bearer(intruder.token)
     );
 
-    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ADDRESS_NOT_FOUND);
+    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
 
     const saved = await readAddress(request, owner, addressId);
 

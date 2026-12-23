@@ -55,7 +55,7 @@ test.describe('shop delete all wishlists rest api', () => {
       method: 'DELETE',
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 });
 
@@ -111,7 +111,7 @@ test.describe('shop move wishlist to cart rest api', () => {
       headers: bearer(intruder.token),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.WISHLIST_NOT_FOUND);
+    await expectProblem(response, 403, SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
     expect(await listWishlistProductIds(request, owner)).toEqual([productId]);
   });
 
@@ -125,7 +125,7 @@ test.describe('shop move wishlist to cart rest api', () => {
       data: { quantity: 1 },
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
     expect(await listWishlistProductIds(request, owner)).toEqual([productId]);
   });
 });

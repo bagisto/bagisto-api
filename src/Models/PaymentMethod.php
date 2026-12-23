@@ -23,7 +23,7 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
             openapi: new Operation(
                 tags: ['Checkout'],
                 summary: 'Get the Available Payment Methods',
-                description: 'Returns the payment methods available for the cart of the bearer token, a guest cart token or a customer token. A missing or unknown token answers `404`, not `401`.',
+                description: 'Returns the payment methods available for the cart of the bearer token, a guest cart token or a customer token. A missing or unknown token answers `401`.',
                 responses: [
                     '200' => new Response(
                         description: 'Available payment methods.',
@@ -48,6 +48,7 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                         content: new \ArrayObject([
                             'application/json' => [
                                 'schema' => ['$ref' => ApiSchemas::STOREFRONT_KEY_ERROR_REF],
+
                                 'example' => [
                                     'message' => 'X-STOREFRONT-KEY header is required',
                                     'error' => 'missing_key',
@@ -62,6 +63,7 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                         content: new \ArrayObject([
                             'application/json' => [
                                 'schema' => ['$ref' => ApiSchemas::STOREFRONT_KEY_ERROR_REF],
+
                                 'example' => [
                                     'message' => 'Invalid or inactive shop API key',
                                     'error' => 'invalid_key',
@@ -74,6 +76,7 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                         content: new \ArrayObject([
                             'application/json' => [
                                 'schema' => ['$ref' => ApiSchemas::PROBLEM_REF],
+
                                 'examples' => [
                                     'token_missing' => [
                                         'value' => [
@@ -83,6 +86,7 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                                             'detail' => 'Authentication token is required',
                                         ],
                                     ],
+
                                     'invalid_token' => [
                                         'value' => [
                                             'type' => '/errors/404',

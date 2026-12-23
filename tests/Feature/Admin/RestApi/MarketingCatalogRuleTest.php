@@ -125,60 +125,36 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
     }
 
     /**
-     * Test detail returns payload with pivots and conditions.
+     * Test filter by id.
      */
-    public function test_detail_returns_payload_with_pivots_and_conditions(): void
+    public function test_filter_by_id(): void
     {
         $admin = $this->createAdmin();
-        $cId = $this->getChannelId();
-        $gId = $this->getCustomerGroupId();
-        $id = $this->insertCatalogRule([
-            'name' => 'Detail Rule',
-            'conditions' => json_encode([
-                [
-                    'attribute' => 'product|sku',
-                    'operator' => '==',
-                    'value' => 'SKU-1',
-                ],
-            ]),
-        ]);
-        $this->attachChannel($id, $cId);
-        $this->attachGroup($id, $gId);
+        $id = $this->insertCatalogRule(['name' => 'IdFilterRule']);
+        $this->insertCatalogRule(['name' => 'AnotherRule']);
 
-        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules/'.$id);
-
+        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules?id='.$id);
         $response->assertOk();
-        expect($response->json('id'))->toBe($id);
-        expect($response->json('name'))->toBe('Detail Rule');
-        expect(collect($response->json('channels'))->pluck('id')->all())->toContain($cId);
-        expect(collect($response->json('customerGroups'))->pluck('id')->all())->toContain($gId);
-        expect($response->json('channels.0.code'))->not->toBeNull();
-        expect($response->json('channels.0.name'))->not->toBeNull();
-        expect($response->json('customerGroups.0.code'))->not->toBeNull();
-        $conditions = $response->json('conditions');
-        expect($conditions)->toBeArray();
-        expect($conditions[0]['attribute'] ?? null)->toBe('product|sku');
+        expect($response->json('data'))->toHaveCount(1);
+        expect($response->json('data.0.id'))->toBe($id);
     }
 
     /**
-     * Test detail unknown id returns 404.
+     * Test filter by sort order.
      */
-    public function test_detail_unknown_id_returns_404(): void
+    public function test_filter_by_sort_order(): void
     {
         $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules/999999');
-        $response->assertStatus(404);
-    }
+        $this->insertCatalogRule([
+            'name' => 'PrioRule',
+            'sort_order' => 88,
+        ]);
 
-    /**
-     * Test detail requires admin token.
-     */
-    public function test_detail_requires_admin_token(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertCatalogRule();
-        $response = $this->publicGet('/api/admin/marketing/catalog-rules/'.$id);
-        $response->assertStatus(401);
+        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules?sort_order=88&per_page=50');
+        $response->assertOk();
+        foreach ($response->json('data') as $row) {
+            expect($row['sortOrder'])->toBe(88);
+        }
     }
 
     /**
@@ -355,7 +331,7 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
     {
         $this->seedRequiredData();
         $response = $this->publicPost('/api/admin/marketing/catalog-rules', ['name' => 'X']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -366,6 +342,121 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
         $admin = $this->createAdminWithoutPermissions();
         $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules', $this->basePayload());
         $response->assertStatus(403);
+    }
+
+    /**
+     * Test mass delete happy path.
+     */
+    public function test_mass_delete_happy_path(): void
+    {
+        $admin = $this->createAdmin();
+        $id1 = $this->insertCatalogRule();
+        $id2 = $this->insertCatalogRule();
+
+        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', [
+            'indices' => [$id1, $id2],
+        ]);
+
+        $response->assertStatus(200);
+        expect($response->json('deleted'))->toContain($id1);
+        expect($response->json('deleted'))->toContain($id2);
+        $this->assertDatabaseMissing('catalog_rules', ['id' => $id1]);
+        $this->assertDatabaseMissing('catalog_rules', ['id' => $id2]);
+    }
+
+    /**
+     * Test mass delete skips missing ids.
+     */
+    public function test_mass_delete_skips_missing_ids(): void
+    {
+        $admin = $this->createAdmin();
+        $id1 = $this->insertCatalogRule();
+
+        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', [
+            'indices' => [$id1, 999999],
+        ]);
+
+        $response->assertStatus(200);
+        expect($response->json('deleted'))->toContain($id1);
+        expect($response->json('deleted'))->not->toContain(999999);
+    }
+
+    /**
+     * Test mass delete empty indices returns 422.
+     */
+    public function test_mass_delete_empty_indices_returns_422(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', ['indices' => []]);
+        $response->assertStatus(422);
+    }
+
+    /**
+     * Test mass delete no permission returns 403.
+     */
+    public function test_mass_delete_no_permission_returns_403(): void
+    {
+        $admin = $this->createAdminWithoutPermissions();
+        $id1 = $this->insertCatalogRule();
+        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', ['indices' => [$id1]]);
+        $response->assertStatus(403);
+    }
+
+    /**
+     * Test detail returns payload with pivots and conditions.
+     */
+    public function test_detail_returns_payload_with_pivots_and_conditions(): void
+    {
+        $admin = $this->createAdmin();
+        $cId = $this->getChannelId();
+        $gId = $this->getCustomerGroupId();
+        $id = $this->insertCatalogRule([
+            'name' => 'Detail Rule',
+            'conditions' => json_encode([
+                [
+                    'attribute' => 'product|sku',
+                    'operator' => '==',
+                    'value' => 'SKU-1',
+                ],
+            ]),
+        ]);
+        $this->attachChannel($id, $cId);
+        $this->attachGroup($id, $gId);
+
+        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules/'.$id);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($id);
+        expect($response->json('name'))->toBe('Detail Rule');
+        expect(collect($response->json('channels'))->pluck('id')->all())->toContain($cId);
+        expect(collect($response->json('customerGroups'))->pluck('id')->all())->toContain($gId);
+        expect($response->json('channels.0.code'))->not->toBeNull();
+        expect($response->json('channels.0.name'))->not->toBeNull();
+        expect($response->json('customerGroups.0.code'))->not->toBeNull();
+        $conditions = $response->json('conditions');
+        expect($conditions)->toBeArray();
+        expect($conditions[0]['attribute'] ?? null)->toBe('product|sku');
+    }
+
+    /**
+     * Test detail unknown id returns 404.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules/999999');
+        $response->assertStatus(404);
+    }
+
+    /**
+     * Test detail requires admin token.
+     */
+    public function test_detail_requires_admin_token(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertCatalogRule();
+        $response = $this->publicGet('/api/admin/marketing/catalog-rules/'.$id);
+        $response->assertStatus(401);
     }
 
     /**
@@ -433,7 +524,7 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertCatalogRule();
         $response = $this->putJson('/api/admin/marketing/catalog-rules/'.$id, ['name' => 'X']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -479,7 +570,7 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertCatalogRule();
         $response = $this->deleteJson('/api/admin/marketing/catalog-rules/'.$id);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -491,97 +582,6 @@ class MarketingCatalogRuleTest extends AdminApiTestCase
         $id = $this->insertCatalogRule();
         $response = $this->adminDelete($admin, '/api/admin/marketing/catalog-rules/'.$id);
         $response->assertStatus(403);
-    }
-
-    /**
-     * Test mass delete happy path.
-     */
-    public function test_mass_delete_happy_path(): void
-    {
-        $admin = $this->createAdmin();
-        $id1 = $this->insertCatalogRule();
-        $id2 = $this->insertCatalogRule();
-
-        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', [
-            'indices' => [$id1, $id2],
-        ]);
-
-        $response->assertStatus(200);
-        expect($response->json('deleted'))->toContain($id1);
-        expect($response->json('deleted'))->toContain($id2);
-        $this->assertDatabaseMissing('catalog_rules', ['id' => $id1]);
-        $this->assertDatabaseMissing('catalog_rules', ['id' => $id2]);
-    }
-
-    /**
-     * Test mass delete skips missing ids.
-     */
-    public function test_mass_delete_skips_missing_ids(): void
-    {
-        $admin = $this->createAdmin();
-        $id1 = $this->insertCatalogRule();
-
-        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', [
-            'indices' => [$id1, 999999],
-        ]);
-
-        $response->assertStatus(200);
-        expect($response->json('deleted'))->toContain($id1);
-        expect($response->json('deleted'))->not->toContain(999999);
-    }
-
-    /**
-     * Test mass delete empty indices returns 422.
-     */
-    public function test_mass_delete_empty_indices_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', ['indices' => []]);
-        $response->assertStatus(422);
-    }
-
-    /**
-     * Test mass delete no permission returns 403.
-     */
-    public function test_mass_delete_no_permission_returns_403(): void
-    {
-        $admin = $this->createAdminWithoutPermissions();
-        $id1 = $this->insertCatalogRule();
-        $response = $this->adminPost($admin, '/api/admin/marketing/catalog-rules/mass-delete', ['indices' => [$id1]]);
-        $response->assertStatus(403);
-    }
-
-    /**
-     * Test filter by id.
-     */
-    public function test_filter_by_id(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertCatalogRule(['name' => 'IdFilterRule']);
-        $this->insertCatalogRule(['name' => 'AnotherRule']);
-
-        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules?id='.$id);
-        $response->assertOk();
-        expect($response->json('data'))->toHaveCount(1);
-        expect($response->json('data.0.id'))->toBe($id);
-    }
-
-    /**
-     * Test filter by sort order.
-     */
-    public function test_filter_by_sort_order(): void
-    {
-        $admin = $this->createAdmin();
-        $this->insertCatalogRule([
-            'name' => 'PrioRule',
-            'sort_order' => 88,
-        ]);
-
-        $response = $this->adminGet($admin, '/api/admin/marketing/catalog-rules?sort_order=88&per_page=50');
-        $response->assertOk();
-        foreach ($response->json('data') as $row) {
-            expect($row['sortOrder'])->toBe(88);
-        }
     }
 
     /**

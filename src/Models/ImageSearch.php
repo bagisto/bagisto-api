@@ -58,7 +58,7 @@ use Webkul\BagistoApi\State\ImageSearchProcessor;
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
-                                    'imageUrl' => 'http://localhost/storage/product-search/9tQpX3cVfLr2.jpg',
+                                    'imageUrl' => 'http://localhost/storage/search-images/2026-12-01/9tQpX3cVfLr2.jpg',
                                     'keywords' => 'red sneaker, running shoe, sportswear',
                                     'engine' => 'ai',
                                 ],

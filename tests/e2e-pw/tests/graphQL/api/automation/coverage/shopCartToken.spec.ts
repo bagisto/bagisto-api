@@ -82,10 +82,10 @@ test.describe('shop cart query graphql api', () => {
     expect(body.data?.cart ?? null).toBeNull();
   });
 
-  test('should report an unknown cart token as a missing cart', async ({ request }) => {
+  test('should refuse an unknown cart token', async ({ request }) => {
     const body = await runGraphQL(request, SHOP_CART_QUERIES.cart, {}, bearer(randomUuid()));
 
-    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.CART_NOT_FOUND);
+    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
     expect(body.data?.cart ?? null).toBeNull();
   });
 });

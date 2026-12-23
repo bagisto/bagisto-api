@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'अज्ञात संसाधन',
             'cannot-update-other-profile' => 'अनधिकृत: किसी अन्य ग्राहक प्रोफ़ाइल को अपडेट नहीं कर सकते',
+            'resource-forbidden' => 'आपको इस संसाधन तक पहुँचने की अनुमति नहीं है।',
             'refresh-token-invalid' => 'रिफ्रेश टोकन अमान्य है या उसकी अवधि समाप्त हो गई है। कृपया फिर से लॉगिन करें।',
             'too-many-login-attempts' => 'बहुत अधिक लॉगिन प्रयास। कृपया :seconds सेकंड बाद पुनः प्रयास करें।',
             'too-many-refresh-requests' => 'बहुत अधिक टोकन रिफ़्रेश। कृपया :seconds सेकंड बाद पुनः प्रयास करें।',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'आपको खोज शब्द प्रबंधित करने की अनुमति नहीं है।',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API सत्र',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'एडमिन प्रमाणीकरण',

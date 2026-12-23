@@ -18,6 +18,7 @@ jobs:
       matrix:
         os: [ubuntu-22.04]
         php: ['8.4']
+        bagisto: ['v2.5.0', 'v2.5.1', 'v2.5.2', 'v2.5.3']
         db:
           - connection: mysql
             label: MySQL 8.0
@@ -100,7 +101,7 @@ jobs:
             health: pg_isready
             php-ext: pdo_pgsql
 
-    name: PHP ${{ matrix.php }} - ${{ matrix.db.label }}
+    name: Bagisto ${{ matrix.bagisto }} - PHP ${{ matrix.php }} - ${{ matrix.db.label }}
 
     services:
       database:
@@ -118,7 +119,7 @@ jobs:
         options: --health-cmd="${{ matrix.db.health }}" --health-interval=10s --health-timeout=5s --health-retries=5
 
     env:
-      BAGISTO_VERSION: v2.5.0
+      BAGISTO_VERSION: ${{ matrix.bagisto }}
 
     steps:
       - name: Checkout

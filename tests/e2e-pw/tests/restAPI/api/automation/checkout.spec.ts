@@ -30,10 +30,10 @@ test.describe('checkout endpoints without a cart token', () => {
     await expectProblem(response, 401, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
-  test('listing shipping methods without a bearer token returns 404', async ({ request }) => {
+  test('listing shipping methods without a bearer token returns 401', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CART_SHIPPING_METHODS);
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
   test('saving a shipping method without a bearer token returns 401', async ({ request }) => {
@@ -45,10 +45,10 @@ test.describe('checkout endpoints without a cart token', () => {
     await expectProblem(response, 401, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
-  test('listing payment methods without a bearer token returns 404', async ({ request }) => {
+  test('listing payment methods without a bearer token returns 401', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CART_PAYMENT_METHODS);
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
   test('placing an order without a bearer token returns 401', async ({ request }) => {
@@ -86,7 +86,7 @@ test.describe('checkout endpoints without a cart token', () => {
 });
 
 test.describe('checkout endpoints with an unknown cart token', () => {
-  test('saving a checkout address returns 404 and creates no cart', async ({ request }) => {
+  test('saving a checkout address returns 401 and creates no cart', async ({ request }) => {
     const token = randomUuid();
 
     const response = await sendRestRequest(request, ENDPOINTS.CART_ADDRESSES, {
@@ -95,28 +95,28 @@ test.describe('checkout endpoints with an unknown cart token', () => {
       headers: bearer(token),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
 
-    await expectProblem(await readCart(request, token), 404, SHOP_CART_MESSAGES.CART_NOT_FOUND);
+    await expectProblem(await readCart(request, token), 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
-  test('saving a payment method returns 404', async ({ request }) => {
+  test('saving a payment method returns 401', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CART_PAYMENT_METHODS, {
       method: 'POST',
       data: { paymentMethod: 'cashondelivery' },
       headers: bearer(randomUuid()),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
-  test('placing an order returns 404', async ({ request }) => {
+  test('placing an order returns 401', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CART_PLACE_ORDER, {
       method: 'POST',
       data: {},
       headers: bearer(randomUuid()),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 });

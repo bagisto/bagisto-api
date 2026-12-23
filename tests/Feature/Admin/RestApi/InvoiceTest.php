@@ -18,11 +18,78 @@ class InvoiceTest extends AdminApiTestCase
     use AdminFixtureFactory, ConfiguresSettings;
 
     /**
-     * Test create requires authentication.
+     * Test mass update status flips state.
      */
-    public function test_create_requires_authentication(): void
+    public function test_mass_update_status_flips_state(): void
     {
-        $this->publicPost('/api/admin/orders/1/invoices', ['items' => []])->assertStatus(401);
+        $invoiceId = $this->anInvoiceId();
+        $original = Invoice::where('id', $invoiceId)->value('state');
+        $target = $original === Invoice::STATUS_PAID ? Invoice::STATUS_PENDING : Invoice::STATUS_PAID;
+
+        $admin = $this->createAdmin();
+        $response = $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
+            'indices' => [$invoiceId],
+            'value' => $target,
+        ]);
+
+        $response->assertOk();
+        expect($response->json('updated'))->toContain($invoiceId);
+        expect(Invoice::where('id', $invoiceId)->value('state'))->toBe($target);
+
+        Invoice::where('id', $invoiceId)->update(['state' => $original]);
+    }
+
+    /**
+     * Test mass update status empty indices returns 422.
+     */
+    public function test_mass_update_status_empty_indices_returns_422(): void
+    {
+        $admin = $this->createAdmin();
+        $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
+            'indices' => [],
+            'value' => 'paid',
+        ])->assertStatus(422);
+    }
+
+    /**
+     * Test mass update status invalid value returns 422.
+     */
+    public function test_mass_update_status_invalid_value_returns_422(): void
+    {
+        $invoiceId = $this->anInvoiceId();
+        $admin = $this->createAdmin();
+        $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
+            'indices' => [$invoiceId],
+            'value' => 'banana',
+        ])->assertStatus(422);
+    }
+
+    /**
+     * Test mass update status requires authentication.
+     */
+    public function test_mass_update_status_requires_authentication(): void
+    {
+        $this->publicPost('/api/admin/invoices/mass-update-status', [
+            'indices' => [1],
+            'value' => 'paid',
+        ])->assertStatus(401);
+    }
+
+    /**
+     * Test mass update status no permission returns 403.
+     */
+    public function test_mass_update_status_no_permission_returns_403(): void
+    {
+        $invoiceId = $this->anInvoiceId();
+        $role = Role::factory()->create([
+            'permission_type' => 'custom',
+            'permissions' => [],
+        ]);
+        $admin = $this->createAdmin(['role_id' => $role->id]);
+        $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
+            'indices' => [$invoiceId],
+            'value' => 'paid',
+        ])->assertStatus(403);
     }
 
     /**
@@ -40,6 +107,137 @@ class InvoiceTest extends AdminApiTestCase
     {
         $admin = $this->createAdmin();
         $this->adminGet($admin, '/api/admin/invoices/999999999')->assertStatus(404);
+    }
+
+    /**
+     * Test view returns invoice detail.
+     */
+    public function test_view_returns_invoice_detail(): void
+    {
+        $invoiceId = Invoice::query()->value('id') ?? $this->bootstrapOrderWithInvoice()->invoices->first()->id;
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/invoices/'.$invoiceId);
+        $response->assertOk();
+        expect($response->json('id'))->toBe($invoiceId);
+        expect($response->json())->toHaveKeys([
+            'id', 'incrementId', 'state', 'totalQty',
+            'baseSubTotal', 'baseSubTotalInclTax', 'baseTaxAmount', 'baseDiscountAmount',
+            'baseShippingAmount', 'baseShippingAmountInclTax',
+            'customerName', 'customerEmail', 'channelName', 'orderStatus', 'orderDate',
+            'order', 'items',
+        ]);
+        expect($response->json('order'))->toBeArray();
+        expect($response->json('order'))->toHaveKey('addresses');
+        expect($response->json('order.id'))->not->toBeNull();
+        $items = $response->json('items');
+        if (! empty($items)) {
+            expect($items[0])->toBeArray();
+            expect($items[0])->toHaveKeys(['id', 'sku', 'name', 'qty', 'basePriceInclTax', 'baseImageUrl']);
+        }
+    }
+
+    /**
+     * Test print returns pdf or skips.
+     */
+    public function test_print_returns_pdf_or_skips(): void
+    {
+        $invoiceId = Invoice::query()->value('id') ?? $this->bootstrapOrderWithInvoice()->invoices->first()->id;
+        if (! class_exists(Pdf::class)) {
+            $this->markTestSkipped('dompdf not installed.');
+        }
+
+        $admin = $this->createAdmin();
+        $response = $this->get('/api/admin/invoices/'.$invoiceId.'/print', array_merge(
+            $this->adminHeaders($admin),
+            ['Accept' => 'application/pdf'],
+        ));
+
+        $response->assertOk();
+        expect($response->headers->get('Content-Type'))->toContain('pdf');
+    }
+
+    /**
+     * Sending a duplicate invoice rejects a request without an admin token.
+     */
+    public function test_send_duplicate_requires_authentication(): void
+    {
+        $this->publicPost('/api/admin/invoices/1/send-duplicate', ['email' => 'copy@example.com'])->assertStatus(401);
+    }
+
+    /**
+     * Sending a duplicate invoice queues the invoice email to the given address.
+     */
+    public function test_send_duplicate_queues_the_invoice_email(): void
+    {
+        Mail::fake();
+
+        $invoice = $this->anInvoiceWithMailEnabled();
+        $email = 'duplicate-'.uniqid().'@example.com';
+
+        $admin = $this->createAdmin();
+        $response = $this->adminPost($admin, '/api/admin/invoices/'.$invoice->id.'/send-duplicate', ['email' => $email]);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($invoice->id);
+        expect($response->json('email'))->toBe($email);
+        expect($response->json('success'))->toBeTrue();
+
+        Mail::assertQueued(InvoicedNotification::class, fn (InvoicedNotification $mail) => $mail->invoice->id === $invoice->id
+            && $mail->hasTo($email));
+    }
+
+    /**
+     * Sending a duplicate invoice to an invalid email address returns 422 and sends nothing.
+     */
+    public function test_send_duplicate_invalid_email_returns_422(): void
+    {
+        Mail::fake();
+
+        $invoice = $this->anInvoiceWithMailEnabled();
+
+        $admin = $this->createAdmin();
+        $this->adminPost($admin, '/api/admin/invoices/'.$invoice->id.'/send-duplicate', ['email' => 'not-an-email'])
+            ->assertStatus(422);
+
+        Mail::assertNothingQueued();
+    }
+
+    /**
+     * Sending a duplicate of an unknown invoice returns 404.
+     */
+    public function test_send_duplicate_unknown_invoice_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $this->adminPost($admin, '/api/admin/invoices/999999999/send-duplicate', ['email' => 'copy@example.com'])
+            ->assertStatus(404);
+    }
+
+    /**
+     * Sending a duplicate invoice is refused for a role without the invoice view permission.
+     */
+    public function test_send_duplicate_without_permission_returns_403(): void
+    {
+        Mail::fake();
+
+        $invoice = $this->anInvoiceWithMailEnabled();
+        $role = Role::factory()->create([
+            'permission_type' => 'custom',
+            'permissions' => ['sales', 'sales.invoices'],
+        ]);
+        $admin = $this->createAdmin(['role_id' => $role->id]);
+
+        $this->adminPost($admin, '/api/admin/invoices/'.$invoice->id.'/send-duplicate', ['email' => 'copy@example.com'], $this->adminAccessToken($admin))
+            ->assertStatus(403);
+
+        Mail::assertNothingQueued();
+    }
+
+    /**
+     * Test create requires authentication.
+     */
+    public function test_create_requires_authentication(): void
+    {
+        $this->publicPost('/api/admin/orders/1/invoices', ['items' => []])->assertStatus(401);
     }
 
     /**
@@ -161,208 +359,6 @@ class InvoiceTest extends AdminApiTestCase
 
         $response->assertStatus(201);
         expect(OrderTransaction::where('order_id', $order->id)->count())->toBe(0);
-    }
-
-    /**
-     * Test view returns invoice detail.
-     */
-    public function test_view_returns_invoice_detail(): void
-    {
-        $invoiceId = Invoice::query()->value('id') ?? $this->bootstrapOrderWithInvoice()->invoices->first()->id;
-        $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/invoices/'.$invoiceId);
-        $response->assertOk();
-        expect($response->json('id'))->toBe($invoiceId);
-        expect($response->json())->toHaveKeys([
-            'id', 'incrementId', 'state', 'totalQty',
-            'baseSubTotal', 'baseSubTotalInclTax', 'baseTaxAmount', 'baseDiscountAmount',
-            'baseShippingAmount', 'baseShippingAmountInclTax',
-            'customerName', 'customerEmail', 'channelName', 'orderStatus', 'orderDate',
-            'order', 'items',
-        ]);
-        expect($response->json('order'))->toBeArray();
-        expect($response->json('order'))->toHaveKey('addresses');
-        expect($response->json('order.id'))->not->toBeNull();
-        $items = $response->json('items');
-        if (! empty($items)) {
-            expect($items[0])->toBeArray();
-            expect($items[0])->toHaveKeys(['id', 'sku', 'name', 'qty', 'basePriceInclTax', 'baseImageUrl']);
-        }
-    }
-
-    /**
-     * Test print returns pdf or skips.
-     */
-    public function test_print_returns_pdf_or_skips(): void
-    {
-        $invoiceId = Invoice::query()->value('id') ?? $this->bootstrapOrderWithInvoice()->invoices->first()->id;
-        if (! class_exists(Pdf::class)) {
-            $this->markTestSkipped('dompdf not installed.');
-        }
-
-        $admin = $this->createAdmin();
-        $response = $this->get('/api/admin/invoices/'.$invoiceId.'/print', array_merge(
-            $this->adminHeaders($admin),
-            ['Accept' => 'application/pdf'],
-        ));
-
-        if ($response->getStatusCode() === 500) {
-            $this->markTestSkipped('dompdf rendering failed in test env: '.$response->getContent());
-        }
-
-        $response->assertOk();
-        expect($response->headers->get('Content-Type'))->toContain('pdf');
-    }
-
-    /**
-     * Test mass update status flips state.
-     */
-    public function test_mass_update_status_flips_state(): void
-    {
-        $invoiceId = $this->anInvoiceId();
-        $original = Invoice::where('id', $invoiceId)->value('state');
-        $target = $original === Invoice::STATUS_PAID ? Invoice::STATUS_PENDING : Invoice::STATUS_PAID;
-
-        $admin = $this->createAdmin();
-        $response = $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
-            'indices' => [$invoiceId],
-            'value' => $target,
-        ]);
-
-        $response->assertOk();
-        expect($response->json('updated'))->toContain($invoiceId);
-        expect(Invoice::where('id', $invoiceId)->value('state'))->toBe($target);
-
-        Invoice::where('id', $invoiceId)->update(['state' => $original]);
-    }
-
-    /**
-     * Test mass update status empty indices returns 422.
-     */
-    public function test_mass_update_status_empty_indices_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-        $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
-            'indices' => [],
-            'value' => 'paid',
-        ])->assertStatus(422);
-    }
-
-    /**
-     * Test mass update status invalid value returns 422.
-     */
-    public function test_mass_update_status_invalid_value_returns_422(): void
-    {
-        $invoiceId = $this->anInvoiceId();
-        $admin = $this->createAdmin();
-        $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
-            'indices' => [$invoiceId],
-            'value' => 'banana',
-        ])->assertStatus(422);
-    }
-
-    /**
-     * Test mass update status requires authentication.
-     */
-    public function test_mass_update_status_requires_authentication(): void
-    {
-        $this->publicPost('/api/admin/invoices/mass-update-status', [
-            'indices' => [1],
-            'value' => 'paid',
-        ])->assertStatus(401);
-    }
-
-    /**
-     * Test mass update status no permission returns 403.
-     */
-    public function test_mass_update_status_no_permission_returns_403(): void
-    {
-        $invoiceId = $this->anInvoiceId();
-        $role = Role::factory()->create([
-            'permission_type' => 'custom',
-            'permissions' => [],
-        ]);
-        $admin = $this->createAdmin(['role_id' => $role->id]);
-        $this->adminPost($admin, '/api/admin/invoices/mass-update-status', [
-            'indices' => [$invoiceId],
-            'value' => 'paid',
-        ])->assertStatus(403);
-    }
-
-    /**
-     * Sending a duplicate invoice rejects a request without an admin token.
-     */
-    public function test_send_duplicate_requires_authentication(): void
-    {
-        $this->publicPost('/api/admin/invoices/1/send-duplicate', ['email' => 'copy@example.com'])->assertStatus(401);
-    }
-
-    /**
-     * Sending a duplicate invoice queues the invoice email to the given address.
-     */
-    public function test_send_duplicate_queues_the_invoice_email(): void
-    {
-        Mail::fake();
-
-        $invoice = $this->anInvoiceWithMailEnabled();
-        $email = 'duplicate-'.uniqid().'@example.com';
-
-        $admin = $this->createAdmin();
-        $response = $this->adminPost($admin, '/api/admin/invoices/'.$invoice->id.'/send-duplicate', ['email' => $email]);
-
-        $response->assertOk();
-        expect($response->json('id'))->toBe($invoice->id);
-        expect($response->json('email'))->toBe($email);
-        expect($response->json('success'))->toBeTrue();
-
-        Mail::assertQueued(InvoicedNotification::class, fn (InvoicedNotification $mail) => $mail->invoice->id === $invoice->id
-            && $mail->hasTo($email));
-    }
-
-    /**
-     * Sending a duplicate invoice to an invalid email address returns 422 and sends nothing.
-     */
-    public function test_send_duplicate_invalid_email_returns_422(): void
-    {
-        Mail::fake();
-
-        $invoice = $this->anInvoiceWithMailEnabled();
-
-        $admin = $this->createAdmin();
-        $this->adminPost($admin, '/api/admin/invoices/'.$invoice->id.'/send-duplicate', ['email' => 'not-an-email'])
-            ->assertStatus(422);
-
-        Mail::assertNothingQueued();
-    }
-
-    /**
-     * Sending a duplicate of an unknown invoice returns 404.
-     */
-    public function test_send_duplicate_unknown_invoice_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $this->adminPost($admin, '/api/admin/invoices/999999999/send-duplicate', ['email' => 'copy@example.com'])
-            ->assertStatus(404);
-    }
-
-    /**
-     * Sending a duplicate invoice is refused for a role without the invoice view permission.
-     */
-    public function test_send_duplicate_without_permission_returns_403(): void
-    {
-        Mail::fake();
-
-        $invoice = $this->anInvoiceWithMailEnabled();
-        $role = Role::factory()->create([
-            'permission_type' => 'custom',
-            'permissions' => ['sales', 'sales.invoices'],
-        ]);
-        $admin = $this->createAdmin(['role_id' => $role->id]);
-
-        $this->adminPost($admin, '/api/admin/invoices/'.$invoice->id.'/send-duplicate', ['email' => 'copy@example.com'], $this->adminAccessToken($admin))
-            ->assertStatus(403);
-
-        Mail::assertNothingQueued();
     }
 
     /**

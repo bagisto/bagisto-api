@@ -45,13 +45,13 @@ test.describe('customer reviews rest api without a token', () => {
   test('customer reviews list without a bearer token is refused', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_REVIEWS);
 
-    await expectProblem(response, 403, MSG.UNAUTHENTICATED);
+    await expectProblem(response, 401, MSG.UNAUTHENTICATED);
   });
 
   test('customer review detail without a bearer token is refused', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_REVIEW(1));
 
-    await expectProblem(response, 403, MSG.UNAUTHENTICATED);
+    await expectProblem(response, 401, MSG.UNAUTHENTICATED);
   });
 });
 
@@ -93,14 +93,14 @@ test.describe('customer reviews rest api', () => {
     expect(body.status).toBe('pending');
   });
 
-  test('customer review detail of another customer review is not found', async ({ request }) => {
+  test('customer review detail of another customer review is forbidden', async ({ request }) => {
     const productId = reviewedProductId();
     const review = await createReview(request, customer, productId);
     const intruder = await registerShopCustomer(request);
 
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_REVIEW(review.id), { headers: bearer(intruder.token) });
 
-    await expectProblem(response, 404, MSG.REVIEW_NOT_FOUND(review.id));
+    await expectProblem(response, 403, 'You are not authorized to access this resource.');
   });
 
   test('customer reviews list of a customer without reviews is empty', async ({ request }) => {

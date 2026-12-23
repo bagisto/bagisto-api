@@ -3,6 +3,7 @@
 namespace Webkul\BagistoApi\Http\Controllers;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Paypal\Http\Controllers\SmartButtonController;
@@ -53,7 +54,13 @@ class PaypalSmartButtonCheckoutController extends SmartButtonController
 
             request()->merge(['orderData' => ['orderID' => $paypalOrderId]]);
 
-            $this->saveOrder();
+            $response = $this->saveOrder();
+
+            if ($response->getStatusCode() === 403) {
+                Log::warning('PayPal rejected the checkout after capture.', ['cart_id' => $cart->id]);
+
+                return null;
+            }
 
             return $this->orderRepository->findOneWhere(['cart_id' => $cart->id]);
         });
@@ -76,11 +83,27 @@ class PaypalSmartButtonCheckoutController extends SmartButtonController
     {
         $purchaseUnit = $paypalOrder['purchase_units'][0] ?? [];
 
-        $expected = $this->requestBodyFor($cart)['purchase_units'][0]['amount'];
+        Cart::setCart($cart);
+
+        $amount = $purchaseUnit['amount'] ?? null;
 
         return (string) ($purchaseUnit['custom_id'] ?? '') === (string) $cart->id
-            && ($purchaseUnit['amount']['currency_code'] ?? null) === $expected['currency_code']
-            && abs((float) ($purchaseUnit['amount']['value'] ?? 0) - (float) $expected['value']) < 0.005;
+            && (
+                method_exists(SmartButtonController::class, 'amountMatchesCart')
+                    ? $this->amountMatchesCart($amount, $cart)
+                    : $this->amountMatchesRequestBody($amount, $cart)
+            );
+    }
+
+    /**
+     * The amount check for a core without one, against the order body core would send for the cart.
+     */
+    protected function amountMatchesRequestBody(?array $amount, CartContract $cart): bool
+    {
+        $expected = $this->requestBodyFor($cart)['purchase_units'][0]['amount'];
+
+        return ($amount['currency_code'] ?? null) === $expected['currency_code']
+            && abs((float) ($amount['value'] ?? 0) - (float) $expected['value']) < 0.005;
     }
 
     /**

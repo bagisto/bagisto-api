@@ -57,7 +57,7 @@ test.describe('shop account order shipments rest api', () => {
   test('should refuse the shipment list without a customer token', async ({ request }) => {
     const { status, body } = await getJson(request, SHOP_ACCOUNT.SHIPMENTS);
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -67,7 +67,7 @@ test.describe('shop account order shipments rest api', () => {
 
     const { status, body } = await getJson(request, SHOP_ACCOUNT.SHIPMENT(fx.order!.shipmentId));
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -117,8 +117,8 @@ test.describe('shop account order shipments rest api', () => {
     const token = await loginToken(request, fx.otherCustomer!);
 
     const single = await getJson(request, SHOP_ACCOUNT.SHIPMENT(fx.order!.shipmentId), token);
-    expect(single.status).toBe(404);
-    expect(single.body.detail).toBe(MSG.SHIPMENT_NOT_FOUND(fx.order!.shipmentId));
+    expect(single.status).toBe(403);
+    expect(single.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const list = await getJson(request, SHOP_ACCOUNT.SHIPMENTS, token, { order_id: String(fx.order!.id) });
     expect(list.status).toBe(200);
@@ -148,7 +148,7 @@ test.describe('shop account order shipment items rest api', () => {
   test('should refuse the shipment item list without a customer token', async ({ request }) => {
     const { status, body } = await getJson(request, SHOP_ACCOUNT.SHIPMENT_ITEMS);
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -158,7 +158,7 @@ test.describe('shop account order shipment items rest api', () => {
 
     const { status, body } = await getJson(request, SHOP_ACCOUNT.SHIPMENT_ITEM(fx.order!.shipmentItemIds[0]));
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -205,8 +205,8 @@ test.describe('shop account order shipment items rest api', () => {
     const itemId = fx.order!.shipmentItemIds[0];
 
     const single = await getJson(request, SHOP_ACCOUNT.SHIPMENT_ITEM(itemId), token);
-    expect(single.status).toBe(404);
-    expect(single.body.detail).toBe(MSG.SHIPMENT_ITEM_NOT_FOUND(itemId));
+    expect(single.status).toBe(403);
+    expect(single.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const list = await getJson(request, SHOP_ACCOUNT.SHIPMENT_ITEMS, token);
     expect(list.status).toBe(200);

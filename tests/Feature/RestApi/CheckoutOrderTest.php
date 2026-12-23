@@ -24,7 +24,7 @@ class CheckoutOrderTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -52,7 +52,7 @@ class CheckoutOrderTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, $this->url);
 
-        expect($response->getStatusCode())->toBeIn([200, 201, 400, 422, 500]);
+        expect($response->getStatusCode())->toBeIn([200, 201, 400, 422]);
 
         if (in_array($response->getStatusCode(), [200, 201], true)) {
             $json = $response->json();
@@ -184,7 +184,29 @@ class CheckoutOrderTest extends RestApiTestCase
         MagicAI::shouldReceive('checkoutMessage')->never();
 
         $this->authenticatedGet($this->createAuthenticatedCustomer(), "/api/shop/checkout-messages/{$orderId}")
-            ->assertNotFound();
+            ->assertForbidden();
+    }
+
+    /**
+     * A guest cart token is free to obtain, so another's order reads as not found rather than forbidden.
+     */
+    public function test_checkout_message_answers_a_guest_token_not_found_for_a_customers_order(): void
+    {
+        $customer = $this->createAuthenticatedCustomer();
+        $this->addProductToCart($customer);
+        $this->setCheckoutAddress($customer);
+        $this->setShippingMethod($customer);
+        $this->setPaymentMethod($customer);
+
+        $orderId = $this->authenticatedPost($customer, $this->url)->assertCreated()->json('orderId');
+        $guestToken = $this->publicPost('/api/shop/cart', ['createNew' => true])->json('cartToken');
+
+        MagicAI::shouldReceive('checkoutMessage')->never();
+
+        $this->getJson("/api/shop/checkout-messages/{$orderId}", [
+            ...$this->storefrontHeaders(),
+            'Authorization' => 'Bearer '.$guestToken,
+        ])->assertNotFound();
     }
 
     /**

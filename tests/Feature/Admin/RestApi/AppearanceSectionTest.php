@@ -10,26 +10,9 @@ use Webkul\User\Models\Role;
 class AppearanceSectionTest extends AdminApiTestCase
 {
     /**
-     * Test list returns sections of the theme.
+     * Test reorder keeps footer links last.
      */
-    public function test_list_returns_sections_of_the_theme(): void
-    {
-        $admin = $this->createAdmin();
-        $section = $this->makeSection();
-
-        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/sections?channel='.$section->channel_id);
-
-        $response->assertOk();
-
-        $ids = array_column($response->json(), 'id');
-
-        expect($ids)->toContain($section->id);
-    }
-
-    /**
-     * Test list pins footer links last.
-     */
-    public function test_list_pins_footer_links_last(): void
+    public function test_reorder_keeps_footer_links_last(): void
     {
         $admin = $this->createAdmin();
         $channelId = $this->channelId();
@@ -38,95 +21,52 @@ class AppearanceSectionTest extends AdminApiTestCase
 
         $footer = $this->makeSection([
             'type' => Section::FOOTER_LINKS,
-            'sort_order' => 1,
+            'sort_order' => 5,
         ]);
         $content = $this->makeSection([
             'type' => Section::STATIC_CONTENT,
-            'sort_order' => 2,
+            'sort_order' => 6,
         ]);
 
-        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId);
+        $response = $this->adminPost($admin, '/api/admin/appearance/sections/reorder', [
+            'sectionIds' => [$footer->id, $content->id],
+        ]);
 
-        $response->assertOk();
+        $response->assertSuccessful();
 
-        $ids = array_column($response->json(), 'id');
-
-        expect(array_search($footer->id, $ids, true))->toBeGreaterThan(array_search($content->id, $ids, true));
+        expect($response->json('sectionIds'))->toBe([$content->id, $footer->id]);
     }
 
     /**
-     * Services content is pinned to the bottom of the page as well, as core's editor pins it.
+     * Test reorder without ids returns 422.
      */
-    public function test_list_pins_services_content_last(): void
+    public function test_reorder_without_ids_returns_422(): void
     {
         $admin = $this->createAdmin();
-        $channelId = $this->channelId();
 
-        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
-
-        $services = $this->makeSection([
-            'type' => Section::SERVICES_CONTENT,
-            'sort_order' => 1,
-        ]);
-        $content = $this->makeSection([
-            'type' => Section::STATIC_CONTENT,
-            'sort_order' => 2,
-        ]);
-
-        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId);
-
-        $response->assertOk();
-
-        $rows = collect($response->json())->keyBy('id');
-        $ids = array_column($response->json(), 'id');
-
-        expect(array_search($services->id, $ids, true))->toBeGreaterThan(array_search($content->id, $ids, true))
-            ->and($rows[$services->id]['isPinned'])->toBeTrue()
-            ->and($rows[$content->id]['isPinned'])->toBeFalse();
-    }
-
-    /**
-     * A second services content section is refused, as core allows one per channel.
-     */
-    public function test_create_rejects_a_second_services_content_section(): void
-    {
-        $admin = $this->createAdmin();
-        $channelId = $this->channelId();
-
-        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
-
-        $this->makeSection(['type' => Section::SERVICES_CONTENT]);
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId, [
-            'name' => 'Second services',
-            'type' => Section::SERVICES_CONTENT,
-        ]);
+        $response = $this->adminPost($admin, '/api/admin/appearance/sections/reorder', []);
 
         expect($response->getStatusCode())->toBe(422);
     }
 
     /**
-     * Test list unknown theme returns 404.
+     * Test reorder rejects a partial list.
      */
-    public function test_list_unknown_theme_returns_404(): void
+    public function test_reorder_rejects_a_partial_list(): void
     {
         $admin = $this->createAdmin();
+        $channelId = $this->channelId();
 
-        $response = $this->adminGet($admin, '/api/admin/appearance/themes/no-such-theme/sections');
+        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
 
-        $response->assertNotFound();
-    }
+        $first = $this->makeSection(['sort_order' => 1]);
+        $this->makeSection(['sort_order' => 2]);
 
-    /**
-     * Test list requires authentication.
-     */
-    public function test_list_requires_authentication(): void
-    {
-        $this->seedRequiredData();
+        $response = $this->adminPost($admin, '/api/admin/appearance/sections/reorder', [
+            'sectionIds' => [$first->id],
+        ]);
 
-        $response = $this->publicGet('/api/admin/appearance/themes/default/sections');
-
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -158,80 +98,6 @@ class AppearanceSectionTest extends AdminApiTestCase
         $response = $this->adminGet($admin, '/api/admin/appearance/sections/99999999');
 
         $response->assertNotFound();
-    }
-
-    /**
-     * Test create stages the section switched off.
-     */
-    public function test_create_stages_the_section_switched_off(): void
-    {
-        $admin = $this->createAdmin();
-        $channelId = $this->channelId();
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId, [
-            'name' => 'Summer Banner',
-            'type' => Section::IMAGE_CAROUSEL,
-        ]);
-
-        $response->assertSuccessful();
-
-        $id = $response->json('id');
-
-        expect($id)->not->toBeNull();
-
-        $row = \DB::table('theme_sections')->where('id', $id)->first();
-
-        expect((int) $row->status)->toBe(0);
-        expect((bool) $row->draft_status)->toBeTrue();
-        expect($row->theme_code)->toBe('default');
-    }
-
-    /**
-     * Test create rejects an unknown type.
-     */
-    public function test_create_rejects_an_unknown_type(): void
-    {
-        $admin = $this->createAdmin();
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections', [
-            'name' => 'Bad', 'type' => 'not_a_type',
-        ]);
-
-        expect($response->getStatusCode())->toBe(422);
-    }
-
-    /**
-     * Test create rejects a second footer links section.
-     */
-    public function test_create_rejects_a_second_footer_links_section(): void
-    {
-        $admin = $this->createAdmin();
-        $channelId = $this->channelId();
-
-        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
-
-        $this->makeSection(['type' => Section::FOOTER_LINKS]);
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId, [
-            'name' => 'Second footer',
-            'type' => Section::FOOTER_LINKS,
-        ]);
-
-        expect($response->getStatusCode())->toBe(422);
-    }
-
-    /**
-     * Test create requires the create permission.
-     */
-    public function test_create_requires_the_create_permission(): void
-    {
-        [$admin, $token] = $this->adminWithRole('custom', ['appearance.sections']);
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections', [
-            'name' => 'Nope', 'type' => Section::STATIC_CONTENT,
-        ], $token);
-
-        $response->assertForbidden();
     }
 
     /**
@@ -422,111 +288,6 @@ class AppearanceSectionTest extends AdminApiTestCase
     }
 
     /**
-     * Test status stages the on off state.
-     */
-    public function test_status_stages_the_on_off_state(): void
-    {
-        $admin = $this->createAdmin();
-        $section = $this->makeSection(['status' => 1]);
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/sections/'.$section->id.'/status', [
-            'status' => false,
-        ]);
-
-        $response->assertSuccessful();
-
-        $row = \DB::table('theme_sections')->where('id', $section->id)->first();
-
-        expect((int) $row->status)->toBe(1);
-        expect((bool) $row->draft_status)->toBeFalse();
-    }
-
-    /**
-     * Test publish promotes staged edits.
-     */
-    public function test_publish_promotes_staged_edits(): void
-    {
-        $admin = $this->createAdmin();
-        $section = $this->makeSection();
-
-        $this->adminPost($admin, '/api/admin/appearance/sections/'.$section->id.'/draft', [
-            'options' => ['html' => '<p>staged</p>'],
-        ])->assertSuccessful();
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections/publish?channel='.$section->channel_id, []);
-
-        $response->assertSuccessful();
-
-        expect($response->json('sectionIds'))->toContain($section->id);
-
-        $translation = \DB::table('theme_section_translations')->where('section_id', $section->id)->first();
-
-        expect($translation->draft_options)->toBeNull();
-        expect($translation->options)->toContain('staged');
-    }
-
-    /**
-     * Test discard throws staged edits away.
-     */
-    public function test_discard_throws_staged_edits_away(): void
-    {
-        $admin = $this->createAdmin();
-        $section = $this->makeSection();
-
-        $this->adminPost($admin, '/api/admin/appearance/sections/'.$section->id.'/draft', [
-            'options' => ['html' => '<p>staged</p>'],
-        ])->assertSuccessful();
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections/discard?channel='.$section->channel_id, []);
-
-        $response->assertSuccessful();
-
-        $translation = \DB::table('theme_section_translations')->where('section_id', $section->id)->first();
-
-        expect($translation->draft_options)->toBeNull();
-    }
-
-    /**
-     * Test reorder keeps footer links last.
-     */
-    public function test_reorder_keeps_footer_links_last(): void
-    {
-        $admin = $this->createAdmin();
-        $channelId = $this->channelId();
-
-        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
-
-        $footer = $this->makeSection([
-            'type' => Section::FOOTER_LINKS,
-            'sort_order' => 5,
-        ]);
-        $content = $this->makeSection([
-            'type' => Section::STATIC_CONTENT,
-            'sort_order' => 6,
-        ]);
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/sections/reorder', [
-            'sectionIds' => [$footer->id, $content->id],
-        ]);
-
-        $response->assertSuccessful();
-
-        expect($response->json('sectionIds'))->toBe([$content->id, $footer->id]);
-    }
-
-    /**
-     * Test reorder without ids returns 422.
-     */
-    public function test_reorder_without_ids_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-
-        $response = $this->adminPost($admin, '/api/admin/appearance/sections/reorder', []);
-
-        expect($response->getStatusCode())->toBe(422);
-    }
-
-    /**
      * Test duplicate copies the section.
      */
     public function test_duplicate_copies_the_section(): void
@@ -558,23 +319,20 @@ class AppearanceSectionTest extends AdminApiTestCase
     }
 
     /**
-     * Test reorder rejects a partial list.
+     * Test fields returns the schema and options.
      */
-    public function test_reorder_rejects_a_partial_list(): void
+    public function test_fields_returns_the_schema_and_options(): void
     {
         $admin = $this->createAdmin();
-        $channelId = $this->channelId();
+        $section = $this->makeSection();
 
-        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
+        $response = $this->adminGet($admin, '/api/admin/appearance/sections/'.$section->id.'/fields');
 
-        $first = $this->makeSection(['sort_order' => 1]);
-        $this->makeSection(['sort_order' => 2]);
+        $response->assertOk();
 
-        $response = $this->adminPost($admin, '/api/admin/appearance/sections/reorder', [
-            'sectionIds' => [$first->id],
-        ]);
-
-        expect($response->getStatusCode())->toBe(422);
+        expect($response->json('sectionId'))->toBe($section->id);
+        expect($response->json('type'))->toBe(Section::STATIC_CONTENT);
+        expect($response->json('schema'))->toBeArray();
     }
 
     /**
@@ -595,20 +353,238 @@ class AppearanceSectionTest extends AdminApiTestCase
     }
 
     /**
-     * Test fields returns the schema and options.
+     * Test status stages the on off state.
      */
-    public function test_fields_returns_the_schema_and_options(): void
+    public function test_status_stages_the_on_off_state(): void
+    {
+        $admin = $this->createAdmin();
+        $section = $this->makeSection(['status' => 1]);
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/sections/'.$section->id.'/status', [
+            'status' => false,
+        ]);
+
+        $response->assertSuccessful();
+
+        $row = \DB::table('theme_sections')->where('id', $section->id)->first();
+
+        expect((int) $row->status)->toBe(1);
+        expect((bool) $row->draft_status)->toBeFalse();
+    }
+
+    /**
+     * Test list returns sections of the theme.
+     */
+    public function test_list_returns_sections_of_the_theme(): void
     {
         $admin = $this->createAdmin();
         $section = $this->makeSection();
 
-        $response = $this->adminGet($admin, '/api/admin/appearance/sections/'.$section->id.'/fields');
+        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/sections?channel='.$section->channel_id);
 
         $response->assertOk();
 
-        expect($response->json('sectionId'))->toBe($section->id);
-        expect($response->json('type'))->toBe(Section::STATIC_CONTENT);
-        expect($response->json('schema'))->toBeArray();
+        $ids = array_column($response->json(), 'id');
+
+        expect($ids)->toContain($section->id);
+    }
+
+    /**
+     * Test list pins footer links last.
+     */
+    public function test_list_pins_footer_links_last(): void
+    {
+        $admin = $this->createAdmin();
+        $channelId = $this->channelId();
+
+        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
+
+        $footer = $this->makeSection([
+            'type' => Section::FOOTER_LINKS,
+            'sort_order' => 1,
+        ]);
+        $content = $this->makeSection([
+            'type' => Section::STATIC_CONTENT,
+            'sort_order' => 2,
+        ]);
+
+        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId);
+
+        $response->assertOk();
+
+        $ids = array_column($response->json(), 'id');
+
+        expect(array_search($footer->id, $ids, true))->toBeGreaterThan(array_search($content->id, $ids, true));
+    }
+
+    /**
+     * Services content is pinned to the bottom of the page as well, as core's editor pins it.
+     */
+    public function test_list_pins_services_content_last(): void
+    {
+        $admin = $this->createAdmin();
+        $channelId = $this->channelId();
+
+        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
+
+        $services = $this->makeSection([
+            'type' => Section::SERVICES_CONTENT,
+            'sort_order' => 1,
+        ]);
+        $content = $this->makeSection([
+            'type' => Section::STATIC_CONTENT,
+            'sort_order' => 2,
+        ]);
+
+        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId);
+
+        $response->assertOk();
+
+        $rows = collect($response->json())->keyBy('id');
+        $ids = array_column($response->json(), 'id');
+
+        expect(array_search($services->id, $ids, true))->toBeGreaterThan(array_search($content->id, $ids, true))
+            ->and($rows[$services->id]['isPinned'])->toBeTrue()
+            ->and($rows[$content->id]['isPinned'])->toBeFalse();
+    }
+
+    /**
+     * Test list unknown theme returns 404.
+     */
+    public function test_list_unknown_theme_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->adminGet($admin, '/api/admin/appearance/themes/no-such-theme/sections');
+
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test list requires authentication.
+     */
+    public function test_list_requires_authentication(): void
+    {
+        $this->seedRequiredData();
+
+        $response = $this->publicGet('/api/admin/appearance/themes/default/sections');
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * A second services content section is refused, as core allows one per channel.
+     */
+    public function test_create_rejects_a_second_services_content_section(): void
+    {
+        $admin = $this->createAdmin();
+        $channelId = $this->channelId();
+
+        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
+
+        $this->makeSection(['type' => Section::SERVICES_CONTENT]);
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId, [
+            'name' => 'Second services',
+            'type' => Section::SERVICES_CONTENT,
+        ]);
+
+        expect($response->getStatusCode())->toBe(422);
+    }
+
+    /**
+     * Test create stages the section switched off.
+     */
+    public function test_create_stages_the_section_switched_off(): void
+    {
+        $admin = $this->createAdmin();
+        $channelId = $this->channelId();
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId, [
+            'name' => 'Summer Banner',
+            'type' => Section::IMAGE_CAROUSEL,
+        ]);
+
+        $response->assertSuccessful();
+
+        $id = $response->json('id');
+
+        expect($id)->not->toBeNull();
+
+        $row = \DB::table('theme_sections')->where('id', $id)->first();
+
+        expect((int) $row->status)->toBe(0);
+        expect((bool) $row->draft_status)->toBeTrue();
+        expect($row->theme_code)->toBe('default');
+    }
+
+    /**
+     * Test create rejects an unknown type.
+     */
+    public function test_create_rejects_an_unknown_type(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections', [
+            'name' => 'Bad', 'type' => 'not_a_type',
+        ]);
+
+        expect($response->getStatusCode())->toBe(422);
+    }
+
+    /**
+     * Test create rejects a second footer links section.
+     */
+    public function test_create_rejects_a_second_footer_links_section(): void
+    {
+        $admin = $this->createAdmin();
+        $channelId = $this->channelId();
+
+        \DB::table('theme_sections')->where('channel_id', $channelId)->delete();
+
+        $this->makeSection(['type' => Section::FOOTER_LINKS]);
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections?channel='.$channelId, [
+            'name' => 'Second footer',
+            'type' => Section::FOOTER_LINKS,
+        ]);
+
+        expect($response->getStatusCode())->toBe(422);
+    }
+
+    /**
+     * Test create requires the create permission.
+     */
+    public function test_create_requires_the_create_permission(): void
+    {
+        [$admin, $token] = $this->adminWithRole('custom', ['appearance.sections']);
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections', [
+            'name' => 'Nope', 'type' => Section::STATIC_CONTENT,
+        ], $token);
+
+        $response->assertForbidden();
+    }
+
+    /**
+     * Test discard throws staged edits away.
+     */
+    public function test_discard_throws_staged_edits_away(): void
+    {
+        $admin = $this->createAdmin();
+        $section = $this->makeSection();
+
+        $this->adminPost($admin, '/api/admin/appearance/sections/'.$section->id.'/draft', [
+            'options' => ['html' => '<p>staged</p>'],
+        ])->assertSuccessful();
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections/discard?channel='.$section->channel_id, []);
+
+        $response->assertSuccessful();
+
+        $translation = \DB::table('theme_section_translations')->where('section_id', $section->id)->first();
+
+        expect($translation->draft_options)->toBeNull();
     }
 
     /**
@@ -634,6 +610,30 @@ class AppearanceSectionTest extends AdminApiTestCase
         $ids = array_column($response->json('sections'), 'id');
 
         expect($ids)->toContain($section->id);
+    }
+
+    /**
+     * Test publish promotes staged edits.
+     */
+    public function test_publish_promotes_staged_edits(): void
+    {
+        $admin = $this->createAdmin();
+        $section = $this->makeSection();
+
+        $this->adminPost($admin, '/api/admin/appearance/sections/'.$section->id.'/draft', [
+            'options' => ['html' => '<p>staged</p>'],
+        ])->assertSuccessful();
+
+        $response = $this->adminPost($admin, '/api/admin/appearance/themes/default/sections/publish?channel='.$section->channel_id, []);
+
+        $response->assertSuccessful();
+
+        expect($response->json('sectionIds'))->toContain($section->id);
+
+        $translation = \DB::table('theme_section_translations')->where('section_id', $section->id)->first();
+
+        expect($translation->draft_options)->toBeNull();
+        expect($translation->options)->toContain('staged');
     }
 
     /**

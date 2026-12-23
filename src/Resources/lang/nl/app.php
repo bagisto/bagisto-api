@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Onbekende bron',
             'cannot-update-other-profile' => 'Niet geautoriseerd: kan het profiel van een andere klant niet bijwerken',
+            'resource-forbidden' => 'U bent niet gemachtigd om deze bron te openen.',
             'refresh-token-invalid' => 'Het vernieuwingstoken is ongeldig of verlopen. Log opnieuw in.',
             'too-many-login-attempts' => 'Te veel inlogpogingen. Probeer het over :seconds seconden opnieuw.',
             'too-many-refresh-requests' => 'Te veel tokenvernieuwingen. Probeer het over :seconds seconden opnieuw.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'U hebt geen toestemming om zoektermen te beheren.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API-sessies',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Beheerdersauthenticatie',

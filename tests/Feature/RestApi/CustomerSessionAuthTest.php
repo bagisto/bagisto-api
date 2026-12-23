@@ -35,7 +35,10 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         $customer = $this->customerWithPassword();
 
-        $response = $this->login($customer->email, ['device_name' => 'iPhone 15', 'client_type' => 'mobile']);
+        $response = $this->login($customer->email, [
+            'device_name' => 'iPhone 15',
+            'client_type' => 'mobile',
+        ]);
 
         $response->assertCreated()
             ->assertJsonPath('tokenType', 'Bearer')
@@ -144,7 +147,10 @@ class CustomerSessionAuthTest extends RestApiTestCase
     {
         $pair = $this->customerTokenPair($this->createCustomer());
 
-        $pair->session->forceFill(['revoked_at' => now(), 'revoked_reason' => CustomerApiSession::REVOKED_LOGOUT])->save();
+        $pair->session->forceFill([
+            'revoked_at' => now(),
+            'revoked_reason' => CustomerApiSession::REVOKED_LOGOUT,
+        ])->save();
 
         $this->profileWith($pair->accessToken)
             ->assertStatus(401)
@@ -177,7 +183,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         CustomerApiSession::query()->whereKey($pair->session->id)->update(['channel_id' => 999]);
 
-        $this->assertContains($this->profileWith($pair->accessToken)->getStatusCode(), [401, 403]);
+        $this->profileWith($pair->accessToken)->assertUnauthorized();
     }
 
     /**
@@ -204,7 +210,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         $this->forgetCurrentChannel();
 
-        $this->assertContains($this->profileWith($login->json('accessToken'))->getStatusCode(), [401, 403]);
+        $this->profileWith($login->json('accessToken'))->assertUnauthorized();
     }
 
     /**
@@ -214,7 +220,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
     {
         $admin = app(JwtSigner::class)->signAccessToken(1, 1, now(), now()->addMinutes(15));
 
-        $this->assertContains($this->profileWith($admin)->getStatusCode(), [401, 403]);
+        $this->profileWith($admin)->assertUnauthorized();
 
         $customerToken = $this->customerAccessToken($this->createCustomer());
 
@@ -424,7 +430,10 @@ class CustomerSessionAuthTest extends RestApiTestCase
      */
     public function test_the_session_list_includes_the_customers_web_sessions(): void
     {
-        config(['session.driver' => 'database', 'auth.defaults.guard' => 'customer']);
+        config([
+            'session.driver' => 'database',
+            'auth.defaults.guard' => 'customer',
+        ]);
 
         $customer = $this->createCustomer();
         $stranger = $this->createCustomer();
@@ -464,11 +473,91 @@ class CustomerSessionAuthTest extends RestApiTestCase
         $other = $this->customerTokenPair($customer);
         $foreign = $this->customerTokenPair($this->createCustomer());
 
-        $this->deleteJson('/api/shop/customer/sessions/'.$foreign->session->id, [], $this->bearer($current->accessToken))->assertNotFound();
+        $this->deleteJson('/api/shop/customer/sessions/'.$foreign->session->id, [], $this->bearer($current->accessToken))->assertForbidden();
         $this->assertNull($foreign->session->fresh()->revoked_at);
 
         $this->deleteJson('/api/shop/customer/sessions/'.$other->session->id, [], $this->bearer($current->accessToken))->assertNoContent();
         $this->assertSame(CustomerApiSession::REVOKED_BY_CUSTOMER, $other->session->fresh()->revoked_reason);
+    }
+
+    /**
+     * Test ending a session without a token is refused and leaves the session live.
+     */
+    public function test_ending_a_session_needs_a_token(): void
+    {
+        $pair = $this->customerTokenPair($this->createCustomer());
+
+        $this->deleteJson('/api/shop/customer/sessions/'.$pair->session->id, [], $this->storefrontHeaders())
+            ->assertStatus(401)
+            ->assertJsonPath('error', 'unauthenticated');
+
+        $this->assertNull($pair->session->fresh()->revoked_at);
+    }
+
+    /**
+     * Test ending an unknown or already ended session is not found and keeps its first reason.
+     */
+    public function test_an_unknown_or_ended_session_is_not_found(): void
+    {
+        $customer = $this->createCustomer();
+
+        $current = $this->customerTokenPair($customer);
+        $ended = $this->customerTokenPair($customer);
+
+        $ended->session->forceFill([
+            'revoked_at' => now(),
+            'revoked_reason' => CustomerApiSession::REVOKED_LOGOUT,
+        ])->save();
+
+        $this->deleteJson('/api/shop/customer/sessions/999999', [], $this->bearer($current->accessToken))->assertNotFound();
+        $this->deleteJson('/api/shop/customer/sessions/'.$ended->session->id, [], $this->bearer($current->accessToken))->assertNotFound();
+
+        $this->assertSame(CustomerApiSession::REVOKED_LOGOUT, $ended->session->fresh()->revoked_reason);
+    }
+
+    /**
+     * Test ending the current session stops its access token at once.
+     */
+    public function test_ending_the_current_session_signs_it_out(): void
+    {
+        $pair = $this->customerTokenPair($this->createCustomer());
+
+        $this->deleteJson('/api/shop/customer/sessions/'.$pair->session->id, [], $this->bearer($pair->accessToken))->assertNoContent();
+
+        $this->profileWith($pair->accessToken)
+            ->assertStatus(401)
+            ->assertJsonPath('error', 'unauthenticated');
+    }
+
+    /**
+     * Test a storefront web session listed with a negative id cannot be ended through the API.
+     */
+    public function test_a_web_session_cannot_be_ended(): void
+    {
+        config([
+            'session.driver' => 'database',
+            'auth.defaults.guard' => 'customer',
+        ]);
+
+        $customer = $this->createCustomer();
+
+        $current = $this->customerTokenPair($customer);
+
+        DB::table('sessions')->insert([
+            'id' => 'web-read-only',
+            'user_id' => $customer->id,
+            'ip_address' => '203.0.113.9',
+            'user_agent' => 'Browser',
+            'payload' => '',
+            'last_activity' => now()->getTimestamp(),
+        ]);
+
+        $webId = collect($this->getJson('/api/shop/customer/sessions', $this->bearer($current->accessToken))->json())
+            ->firstWhere('source', 'web')['id'];
+
+        $this->deleteJson('/api/shop/customer/sessions/'.$webId, [], $this->bearer($current->accessToken))->assertNotFound();
+
+        $this->assertTrue(DB::table('sessions')->where('id', 'web-read-only')->exists());
     }
 
     /**

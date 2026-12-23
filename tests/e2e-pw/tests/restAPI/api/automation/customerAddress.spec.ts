@@ -163,6 +163,6 @@ test.describe('customer address company name round trip', () => {
       headers: bearer(other.token),
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.ADDRESS_NOT_FOUND);
+    await expectProblem(response, 403, SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
   });
 });

@@ -86,10 +86,8 @@ class LogApiRequests
                 || ! $this->setting('async', true)
             ) {
                 $this->logSync($logData);
-            } elseif (class_exists(LogApiRequestJob::class)) {
-                dispatch(new LogApiRequestJob($logData))->onQueue($this->setting('queue', 'api-logs'));
             } else {
-                $this->logSync($logData);
+                dispatch(new LogApiRequestJob($logData))->onQueue($this->setting('queue', 'api-logs'));
             }
         } catch (\Throwable $exception) {
             $this->logSync($logData);

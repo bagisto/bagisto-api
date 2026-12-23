@@ -80,7 +80,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
             openapi: new Operation(
                 tags: ['Customer Returns'],
                 summary: 'Get One of the Customer\'s Return Requests',
-                description: 'Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). `404` if it is not the customer\'s. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.',
+                description: 'Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). Answers `401` without a customer token, `403` for another customer\'s return and `404` for an unknown ID. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.',
                 responses: [
                     '200' => new Response(
                         description: 'The return request detail.',
@@ -114,7 +114,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                                     'images' => [
                                         [
                                             'id' => 5,
-                                            'path' => 'rma/12/damage-front.png',
+                                            'path' => 'rmas/12/images/damage-front.png',
                                             'url' => 'https://example.com/api/shop/return-images/5',
                                         ],
                                     ],
@@ -454,7 +454,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
     graphQlOperations: [
         new Query(
             provider: CustomerReturnProvider::class,
-            description: 'One return request on an order of the authenticated customer; any other return is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One return request on an order of the authenticated customer. Another customer\'s return is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new Mutation(
             name: 'create',

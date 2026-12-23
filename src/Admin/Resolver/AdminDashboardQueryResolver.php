@@ -7,7 +7,7 @@ use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminDashboard;
 use Webkul\BagistoApi\Admin\Security\AdminReadPermissions;
 use Webkul\BagistoApi\Admin\State\AdminDashboardProvider;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 
 class AdminDashboardQueryResolver implements QueryItemResolverInterface
 {
@@ -17,7 +17,7 @@ class AdminDashboardQueryResolver implements QueryItemResolverInterface
     public function __invoke(?object $item, array $context): AdminDashboard
     {
         if (! AdminAuthHelper::resolveAdmin()) {
-            throw new AuthorizationException(__('bagistoapi::app.admin.profile.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.admin.profile.unauthenticated'));
         }
 
         AdminReadPermissions::authorize(null, AdminDashboard::class);

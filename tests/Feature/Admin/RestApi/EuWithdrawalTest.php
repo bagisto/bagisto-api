@@ -52,6 +52,16 @@ class EuWithdrawalTest extends AdminApiTestCase
     }
 
     /**
+     * Test requires auth.
+     */
+    public function test_requires_auth(): void
+    {
+        $w = $this->createWithdrawal();
+        $response = $this->getJson('/api/admin/eu-withdrawals/'.$w['id']);
+        $response->assertUnauthorized();
+    }
+
+    /**
      * Test decline.
      */
     public function test_decline(): void
@@ -125,16 +135,6 @@ class EuWithdrawalTest extends AdminApiTestCase
             '"string"'
         );
         expect($withRawString->getStatusCode())->toBeIn([200, 201]);
-    }
-
-    /**
-     * Test requires auth.
-     */
-    public function test_requires_auth(): void
-    {
-        $w = $this->createWithdrawal();
-        $response = $this->getJson('/api/admin/eu-withdrawals/'.$w['id']);
-        expect($response->getStatusCode())->toBeIn([401, 403]);
     }
 
     /**

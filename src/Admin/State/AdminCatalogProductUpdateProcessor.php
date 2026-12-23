@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
 use Webkul\BagistoApi\Admin\State\Concerns\ChecksAdminPermission;
 use Webkul\BagistoApi\Admin\State\Concerns\SanitisesHtmlContent;
 use Webkul\BagistoApi\Exception\InvalidInputException;
@@ -163,6 +164,8 @@ class AdminCatalogProductUpdateProcessor implements ProcessorInterface
             Event::dispatch('catalog.product.update.after', $updated);
         } catch (InvalidInputException $exception) {
             throw $exception;
+        } catch (ValidationException $exception) {
+            throw new InvalidInputException($exception->validator->errors()->first(), 422, $exception);
         } catch (\Throwable $exception) {
             report($exception);
 
@@ -345,7 +348,7 @@ class AdminCatalogProductUpdateProcessor implements ProcessorInterface
             if ($type === 'boolean') {
                 $payload[$attribute->code] = empty($current) ? 0 : 1;
             } else {
-                $payload[$attribute->code] = ($current === null || $current === '')
+                $payload[$attribute->code] = in_array($current, [null, ''], true)
                     ? []
                     : array_values(array_filter(explode(',', (string) $current), fn ($value) => $value !== ''));
             }

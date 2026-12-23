@@ -99,6 +99,18 @@ class CategoryTest extends RestApiTestCase
     }
 
     /**
+     * Test categories includes children.
+     */
+    public function test_categories_includes_children(): void
+    {
+        $this->seedRequiredData();
+
+        $first = $this->publicGet($this->collectionUrl)->json(0);
+
+        expect($first)->toHaveKey('children');
+    }
+
+    /**
      * Test categories translation has expected fields.
      */
     public function test_categories_translation_has_expected_fields(): void
@@ -113,18 +125,6 @@ class CategoryTest extends RestApiTestCase
 
         expect($body['translation'])->toHaveKey('name');
         expect($body['translation'])->toHaveKey('slug');
-    }
-
-    /**
-     * Test categories includes children.
-     */
-    public function test_categories_includes_children(): void
-    {
-        $this->seedRequiredData();
-
-        $first = $this->publicGet($this->collectionUrl)->json(0);
-
-        expect($first)->toHaveKey('children');
     }
 
     // ============================================================================
@@ -181,105 +181,6 @@ class CategoryTest extends RestApiTestCase
 
         $response->assertOk();
         expect($response->json())->toBe([]);
-    }
-
-    // ============================================================================
-    // GET /categories/{id}
-    // ============================================================================
-
-    /**
-     * Test get single category returns ok.
-     */
-    public function test_get_single_category_returns_ok(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->firstCategory()->id;
-
-        $response = $this->publicGet($this->itemUrl($id));
-
-        $response->assertOk();
-    }
-
-    /**
-     * Test get single category returns correct id.
-     */
-    public function test_get_single_category_returns_correct_id(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->firstCategory()->id;
-
-        $body = $this->publicGet($this->itemUrl($id))->json();
-
-        expect($body['id'])->toBe($id);
-    }
-
-    /**
-     * Test get single category returns expected fields.
-     */
-    public function test_get_single_category_returns_expected_fields(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->firstCategory()->id;
-
-        $body = $this->publicGet($this->itemUrl($id))->json();
-
-        expect($body)->toHaveKey('id');
-        expect($body)->toHaveKey('position');
-        expect($body)->toHaveKey('status');
-        expect($body)->toHaveKey('displayMode');
-        expect($body)->toHaveKey('_lft');
-        expect($body)->toHaveKey('_rgt');
-        expect($body)->toHaveKey('createdAt');
-        expect($body)->toHaveKey('updatedAt');
-    }
-
-    /**
-     * Test get single category includes translation.
-     */
-    public function test_get_single_category_includes_translation(): void
-    {
-        $this->seedRequiredData();
-        $category = $this->createCategoryWithTranslation([], [
-            'name' => 'Translated Category',
-            'slug' => 'translated-category',
-        ]);
-
-        $body = $this->publicGet($this->itemUrl($category->id))->json();
-
-        expect($body)->toHaveKey('translation');
-        expect($body['translation'])->not()->toBeNull();
-        expect($body['translation']['name'])->toBe('Translated Category');
-        expect($body['translation']['slug'])->toBe('translated-category');
-    }
-
-    /**
-     * Test get single category includes children.
-     */
-    public function test_get_single_category_includes_children(): void
-    {
-        $this->seedRequiredData();
-        $parent = $this->createCategoryWithTranslation(['parent_id' => null]);
-        $this->createCategoryWithTranslation([
-            'parent_id' => $parent->id,
-            'status' => 1,
-        ]);
-
-        $body = $this->publicGet($this->itemUrl($parent->id))->json();
-
-        expect($body)->toHaveKey('children');
-        expect($body['children'])->toBeArray();
-    }
-
-    /**
-     * Test get nonexistent category returns error.
-     */
-    public function test_get_nonexistent_category_returns_error(): void
-    {
-        $this->seedRequiredData();
-
-        $response = $this->publicGet($this->itemUrl(999999));
-
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
     }
 
     // ============================================================================
@@ -412,6 +313,105 @@ class CategoryTest extends RestApiTestCase
 
         $response->assertOk();
         expect($response->json('url'))->toBeString();
+    }
+
+    // ============================================================================
+    // GET /categories/{id}
+    // ============================================================================
+
+    /**
+     * Test get single category returns ok.
+     */
+    public function test_get_single_category_returns_ok(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->firstCategory()->id;
+
+        $response = $this->publicGet($this->itemUrl($id));
+
+        $response->assertOk();
+    }
+
+    /**
+     * Test get single category returns correct id.
+     */
+    public function test_get_single_category_returns_correct_id(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->firstCategory()->id;
+
+        $body = $this->publicGet($this->itemUrl($id))->json();
+
+        expect($body['id'])->toBe($id);
+    }
+
+    /**
+     * Test get single category returns expected fields.
+     */
+    public function test_get_single_category_returns_expected_fields(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->firstCategory()->id;
+
+        $body = $this->publicGet($this->itemUrl($id))->json();
+
+        expect($body)->toHaveKey('id');
+        expect($body)->toHaveKey('position');
+        expect($body)->toHaveKey('status');
+        expect($body)->toHaveKey('displayMode');
+        expect($body)->toHaveKey('_lft');
+        expect($body)->toHaveKey('_rgt');
+        expect($body)->toHaveKey('createdAt');
+        expect($body)->toHaveKey('updatedAt');
+    }
+
+    /**
+     * Test get single category includes translation.
+     */
+    public function test_get_single_category_includes_translation(): void
+    {
+        $this->seedRequiredData();
+        $category = $this->createCategoryWithTranslation([], [
+            'name' => 'Translated Category',
+            'slug' => 'translated-category',
+        ]);
+
+        $body = $this->publicGet($this->itemUrl($category->id))->json();
+
+        expect($body)->toHaveKey('translation');
+        expect($body['translation'])->not()->toBeNull();
+        expect($body['translation']['name'])->toBe('Translated Category');
+        expect($body['translation']['slug'])->toBe('translated-category');
+    }
+
+    /**
+     * Test get single category includes children.
+     */
+    public function test_get_single_category_includes_children(): void
+    {
+        $this->seedRequiredData();
+        $parent = $this->createCategoryWithTranslation(['parent_id' => null]);
+        $this->createCategoryWithTranslation([
+            'parent_id' => $parent->id,
+            'status' => 1,
+        ]);
+
+        $body = $this->publicGet($this->itemUrl($parent->id))->json();
+
+        expect($body)->toHaveKey('children');
+        expect($body['children'])->toBeArray();
+    }
+
+    /**
+     * Test get nonexistent category returns error.
+     */
+    public function test_get_nonexistent_category_returns_error(): void
+    {
+        $this->seedRequiredData();
+
+        $response = $this->publicGet($this->itemUrl(999999));
+
+        $response->assertNotFound();
     }
 
     /**

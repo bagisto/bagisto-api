@@ -88,7 +88,7 @@ test.describe('shop compare items rest api', () => {
       data: { productId },
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 
   test('should list only the compare items of the customer', async ({ request }) => {
@@ -113,7 +113,7 @@ test.describe('shop compare items rest api', () => {
   test('should refuse to list compare items without a customer token', async ({ request }) => {
     const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.COMPARE_ITEMS);
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 
   test('should return a single compare item of the customer', async ({ request }) => {
@@ -143,7 +143,7 @@ test.describe('shop compare items rest api', () => {
       headers: bearer(intruder.token),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.COMPARE_ITEM_NOT_FOUND);
+    await expectProblem(response, 403, SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
   });
 
   test('should refuse to read a compare item without a customer token', async ({ request }) => {
@@ -153,7 +153,7 @@ test.describe('shop compare items rest api', () => {
 
     const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.COMPARE_ITEM(compareItemId));
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 
   test('should delete a compare item of the customer', async ({ request }) => {
@@ -201,7 +201,7 @@ test.describe('shop compare items rest api', () => {
       method: 'DELETE',
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
     expect(await listCompareItemIds(request, owner)).toEqual([compareItemId]);
   });
 });
@@ -246,6 +246,6 @@ test.describe('shop delete all compare items rest api', () => {
       method: 'DELETE',
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 });

@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Unknown resource',
             'cannot-update-other-profile' => 'Unauthorized: Cannot update another customer profile',
+            'resource-forbidden' => 'You are not authorized to access this resource.',
             'refresh-token-invalid' => 'The refresh token is invalid or has expired. Please log in again.',
             'too-many-login-attempts' => 'Too many login attempts. Please try again in :seconds seconds.',
             'too-many-refresh-requests' => 'Too many token refreshes. Please try again in :seconds seconds.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'You do not have permission to manage search terms.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API Sessions',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Admin Authentication',

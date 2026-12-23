@@ -9,7 +9,6 @@ use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
-use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart as CartModel;
 use Webkul\Customer\Models\Customer;
@@ -88,7 +87,7 @@ trait HandlesCartLifecycle
      */
     private function getCustomerFromToken(string $token): ?Customer
     {
-        $customer = CurrentCustomer::fromToken($token);
+        $customer = CartTokenFacade::getCustomerByToken($token);
 
         if ($customer) {
             CartTokenFacade::actAsCustomer($customer);

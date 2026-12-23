@@ -117,7 +117,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -132,7 +132,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -148,7 +148,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404, 422, 500]);
+        $response->assertNotFound();
     }
 
     /**
@@ -180,7 +180,7 @@ class CartTest extends RestApiTestCase
             'couponCode' => 'TESTCODE',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -193,7 +193,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->postWithToken($this->applyCouponUrl, $cart['token'], []);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -238,7 +238,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->publicDelete($this->removeCouponUrl);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -435,7 +435,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->publicDelete($this->cartItemUrl.'1');
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -508,8 +508,14 @@ class CartTest extends RestApiTestCase
         $product2 = $this->createSimpleProduct();
         $token = $this->createGuestCartToken();
 
-        $this->postWithToken($this->addProductUrl, $token, ['productId' => $product1->id, 'quantity' => 1])->assertSuccessful();
-        $items = collect($this->postWithToken($this->addProductUrl, $token, ['productId' => $product2->id, 'quantity' => 1])->json('items'));
+        $this->postWithToken($this->addProductUrl, $token, [
+            'productId' => $product1->id,
+            'quantity' => 1,
+        ])->assertSuccessful();
+        $items = collect($this->postWithToken($this->addProductUrl, $token, [
+            'productId' => $product2->id,
+            'quantity' => 1,
+        ])->json('items'));
         $id1 = (int) $items->firstWhere('productId', $product1->id)['id'];
 
         $response = $this->postWithToken($this->removeItemsUrl, $token, [
@@ -530,7 +536,10 @@ class CartTest extends RestApiTestCase
         $product = $this->createSimpleProduct();
         $token = $this->createGuestCartToken();
 
-        $items = collect($this->postWithToken($this->addProductUrl, $token, ['productId' => $product->id, 'quantity' => 1])->json('items'));
+        $items = collect($this->postWithToken($this->addProductUrl, $token, [
+            'productId' => $product->id,
+            'quantity' => 1,
+        ])->json('items'));
         $itemId = (int) $items->first()['id'];
 
         $response = $this->postWithToken($this->removeItemsUrl, $token, [
@@ -553,7 +562,7 @@ class CartTest extends RestApiTestCase
             'itemIds' => [1, 2],
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -566,7 +575,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->postWithToken($this->removeItemsUrl, $token, []);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -596,7 +605,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 2,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -626,7 +635,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 0,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -703,7 +712,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->getWithToken('/api/shop/cart', $customer->token);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 404])
+        expect($response->getStatusCode())->toBe(401)
             ->and($response->json('customerId'))->toBeNull()
             ->and($response->json('items'))->toBeNull();
     }
@@ -715,7 +724,7 @@ class CartTest extends RestApiTestCase
     {
         $response = $this->publicGet('/api/shop/cart');
 
-        expect(in_array($response->getStatusCode(), [401, 403, 404, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -731,7 +740,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/cart?cartId='.$victimCartId);
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertUnauthorized();
         expect($response->json('cartToken'))->toBeNull();
     }
 

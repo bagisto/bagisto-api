@@ -137,6 +137,25 @@ class LocaleTest extends RestApiTestCase
     // ============================================================================
 
     /**
+     * Bug 5 regression — locales collection used to drop `logoPath` /
+     * `logoUrl` entirely on rows where they were null. Every row must now.
+     */
+    public function test_every_locale_row_carries_logo_path_and_logo_url_keys(): void
+    {
+        $this->seedRequiredData();
+
+        $body = $this->publicGet($this->collectionUrl)->json();
+
+        $rows = is_array($body) && isset($body[0]) ? $body : ($body['hydra:member'] ?? $body['data'] ?? []);
+        expect($rows)->not->toBeEmpty();
+
+        foreach ($rows as $row) {
+            expect(array_key_exists('logoPath', $row))->toBeTrue('logoPath missing on row: '.json_encode($row));
+            expect(array_key_exists('logoUrl', $row))->toBeTrue('logoUrl missing on row: '.json_encode($row));
+        }
+    }
+
+    /**
      * Test get single locale returns ok.
      */
     public function test_get_single_locale_returns_ok(): void
@@ -187,26 +206,7 @@ class LocaleTest extends RestApiTestCase
 
         $response = $this->publicGet($this->itemUrl(999999));
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
-    }
-
-    /**
-     * Bug 5 regression — locales collection used to drop `logoPath` /
-     * `logoUrl` entirely on rows where they were null. Every row must now.
-     */
-    public function test_every_locale_row_carries_logo_path_and_logo_url_keys(): void
-    {
-        $this->seedRequiredData();
-
-        $body = $this->publicGet($this->collectionUrl)->json();
-
-        $rows = is_array($body) && isset($body[0]) ? $body : ($body['hydra:member'] ?? $body['data'] ?? []);
-        expect($rows)->not->toBeEmpty();
-
-        foreach ($rows as $row) {
-            expect(array_key_exists('logoPath', $row))->toBeTrue('logoPath missing on row: '.json_encode($row));
-            expect(array_key_exists('logoUrl', $row))->toBeTrue('logoUrl missing on row: '.json_encode($row));
-        }
+        $response->assertNotFound();
     }
 
     /**

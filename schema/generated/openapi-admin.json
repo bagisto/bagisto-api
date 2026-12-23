@@ -12,7 +12,7 @@
             "name": "",
             "url": ""
         },
-        "version": "2.5.0"
+        "version": "3.0.0"
     },
     "servers": [
         {
@@ -1122,7 +1122,7 @@
                             "application/json": {
                                 "example": {
                                     "sectionId": 3,
-                                    "path": "storage/theme/3/banner.webp",
+                                    "path": "themes/default/sections/3/banner.webp",
                                     "type": "image",
                                     "message": "Media uploaded successfully."
                                 }
@@ -4371,7 +4371,7 @@
                         }
                     },
                     "404": {
-                        "description": "No live session of the calling admin has this id.",
+                        "description": "No live session has this id. Another admin's session answers `403`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10036,7 +10036,7 @@
                                             "price": "99.9900",
                                             "formattedPrice": "$99.99",
                                             "quantity": 42,
-                                            "baseImageUrl": "http://localhost:8000/cache/medium/product/142/image.webp",
+                                            "baseImageUrl": "http://localhost:8000/cache/medium/products/142/image.webp",
                                             "imagesCount": 3,
                                             "categoryId": 5,
                                             "categoryName": "Accessories",
@@ -10141,7 +10141,7 @@
                     }
                 },
                 "summary": "List Catalog Products",
-                "description": "A paginated, filterable and sortable list of products, as in the admin panel's *Catalog → Products* grid. Routes via Elasticsearch when the admin panel is configured to. Returns a `{ data, meta }` envelope.",
+                "description": "A paginated, filterable and sortable list of products, as in the admin panel's *Catalog → Products* grid. Returns a `{ data, meta }` envelope.",
                 "parameters": [
                     {
                         "name": "page",
@@ -11062,7 +11062,7 @@
                                     "price": "99.9900",
                                     "formattedPrice": "$99.99",
                                     "quantity": 42,
-                                    "baseImageUrl": "http://localhost:8000/storage/product/42/image.webp",
+                                    "baseImageUrl": "http://localhost:8000/cache/medium/products/42/image.webp",
                                     "imagesCount": 3,
                                     "categoryId": 5,
                                     "categoryName": "Accessories",
@@ -11101,7 +11101,7 @@
                                         {
                                             "id": 1,
                                             "path": "product/42/img1.webp",
-                                            "url": "http://localhost/storage/product/42/img1.webp",
+                                            "url": "http://localhost/storage/products/42/img1.webp",
                                             "sortOrder": 0
                                         }
                                     ],
@@ -37821,9 +37821,11 @@
                         "adminApiToken": []
                     }
                 ]
-            },
+            }
+        },
+        "/carts/{id}/items/{itemId}": {
             "delete": {
-                "operationId": "api_apiadmincarts_iditems_delete",
+                "operationId": "api_apiadmincarts_iditems_itemId_delete",
                 "tags": [
                     "Admin Sales: Order Creation"
                 ],
@@ -37902,11 +37904,18 @@
                     },
                     "404": {
                         "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProblem"
+                                }
+                            }
+                        },
                         "links": []
                     }
                 },
                 "summary": "Remove a Single Cart Item",
-                "description": "Removes the cart item identified by `cartItemId` from the draft cart and recollects totals.",
+                "description": "Removes the cart item from the draft cart and recollects totals.",
                 "parameters": [
                     {
                         "name": "id",
@@ -37915,22 +37924,25 @@
                         "required": true,
                         "deprecated": false,
                         "schema": {
-                            "type": "string"
+                            "type": "integer"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "description": "Cart item ID",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 41
                         },
                         "style": "simple",
                         "explode": false
                     }
                 ],
-                "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "example": {
-                                "cartItemId": 41
-                            }
-                        }
-                    },
-                    "required": true
-                },
                 "security": [
                     {
                         "adminAccessToken": []
@@ -38884,7 +38896,7 @@
                                             "status": 1,
                                             "price": 99.99,
                                             "formattedPrice": "$99.99",
-                                            "baseImageUrl": "http://localhost:8000/cache/medium/product/142/image.webp",
+                                            "baseImageUrl": "http://localhost:8000/cache/medium/products/142/image.webp",
                                             "isSaleable": true
                                         }
                                     ],
@@ -49423,7 +49435,7 @@
                         }
                     },
                     "404": {
-                        "description": "No API token the caller may see has this id.",
+                        "description": "No API token has this id. A token of another admin answers `403` without `settings.api.tokens.manage_others`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -49538,7 +49550,7 @@
                         }
                     },
                     "404": {
-                        "description": "No API token the caller may manage has this id.",
+                        "description": "No API token has this id. A token of another admin answers `403` without `settings.api.tokens.manage_others`.",
                         "content": {
                             "application/json": {
                                 "schema": {

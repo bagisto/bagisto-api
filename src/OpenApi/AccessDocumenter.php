@@ -154,7 +154,7 @@ class AccessDocumenter
             $content = ApiSchemas::content(ApiSchemas::PROBLEM_REF, []);
 
             $responses[404] = [
-                'new' => new Response('No record with this ID exists, or it is not one the caller may see. `detail` names what was not found.', $content),
+                'new' => new Response('No record with this ID exists. `detail` names what was not found.', $content),
                 'fill' => $content,
             ];
         }
@@ -288,7 +288,7 @@ class AccessDocumenter
 
         $notAllowed = $access === OperationAccess::CART
             ? ApiSchemas::problem(403, 'Forbidden', 'Unauthorized access to cart')
-            : ApiSchemas::problem(403, 'Forbidden', 'Unauthenticated. Please login to perform this action');
+            : ApiSchemas::problem(403, 'Forbidden', 'You are not authorized to access this resource.');
 
         $unauthorized = ApiSchemas::content($both, [
             'missing_key' => $missingKey,
@@ -311,7 +311,7 @@ class AccessDocumenter
             ],
 
             403 => [
-                'new' => new Response('The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.', $forbidden),
+                'new' => new Response('The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).', $forbidden),
                 'fill' => $forbidden,
             ],
         ];

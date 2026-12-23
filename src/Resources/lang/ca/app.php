@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Recurs desconegut',
             'cannot-update-other-profile' => 'No autoritzat: No es pot actualitzar el perfil d\'un altre client',
+            'resource-forbidden' => 'No teniu autorització per accedir a aquest recurs.',
             'refresh-token-invalid' => 'El token de refresc no és vàlid o ha caducat. Torna a iniciar sessió.',
             'too-many-login-attempts' => 'Massa intents d\'inici de sessió. Torneu-ho a provar d\'aquí a :seconds segons.',
             'too-many-refresh-requests' => 'Massa renovacions de token. Torneu-ho a provar d\'aquí a :seconds segons.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'No teniu permís per gestionar els termes de cerca.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'Sessions d\'API',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Autenticació d\'administrador',

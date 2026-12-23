@@ -13,12 +13,12 @@ use Illuminate\Support\Facades\Log;
 use Webkul\BagistoApi\Dto\CreateGdprRequestInput;
 use Webkul\BagistoApi\Dto\DeleteGdprRequestInput;
 use Webkul\BagistoApi\Dto\RevokeGdprRequestInput;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\GdprRequest;
 use Webkul\BagistoApi\State\Concerns\GdprFeatureGate;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class GdprRequestProcessor implements ProcessorInterface
 {
@@ -131,7 +131,7 @@ class GdprRequestProcessor implements ProcessorInterface
             ->first();
 
         if (! $gdprRequest) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.gdpr.not-found'));
+            throw OwnedResourceRefusal::make(GdprRequest::query(), $id, __('bagistoapi::app.graphql.gdpr.not-found'), $customer->id);
         }
 
         if (! in_array($gdprRequest->status, self::ACTIVE_STATUSES, true)) {
@@ -166,7 +166,7 @@ class GdprRequestProcessor implements ProcessorInterface
             ->first();
 
         if (! $gdprRequest) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.gdpr.not-found'));
+            throw OwnedResourceRefusal::make(GdprRequest::query(), $id, __('bagistoapi::app.graphql.gdpr.not-found'), $customer->id);
         }
 
         $snapshot = clone $gdprRequest;
@@ -260,7 +260,7 @@ class GdprRequestProcessor implements ProcessorInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.gdpr.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.gdpr.unauthenticated'));
         }
 
         return $customer;

@@ -11,7 +11,6 @@ use Webkul\BagistoApi\Dto\CheckoutPaymentConfirmationInput;
 use Webkul\BagistoApi\Dto\CheckoutPaymentConfirmationOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\Http\Controllers\PaypalSmartButtonCheckoutController;
@@ -20,6 +19,7 @@ use Webkul\BagistoApi\Http\Controllers\StripeCheckoutController;
 use Webkul\BagistoApi\Repositories\GuestCartTokensRepository;
 use Webkul\BagistoApi\State\Concerns\ResolvesCheckoutCart;
 use Webkul\BagistoApi\State\Concerns\ValidatesCheckoutCart;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Checkout\Contracts\Cart as CartContract;
 use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Sales\Contracts\Order as OrderContract;
@@ -125,7 +125,7 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
             ! $guestToken
             && ! $customer
         ) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.cart.invalid-token'));
         }
 
         $session = $this->stripe->retrieveCheckoutSession($sessionId);
@@ -135,6 +135,14 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
         }
 
         $cart = $this->cartRepository->find((int) ($session->metadata->cart_id ?? 0));
+
+        if (
+            $customer
+            && $cart?->customer_id
+            && (int) $cart->customer_id !== (int) $customer->id
+        ) {
+            throw OwnedResourceRefusal::forbidden();
+        }
 
         if (
             ! $cart
@@ -147,6 +155,8 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
 
         if ($customer) {
             CartTokenFacade::actAsCustomer($customer);
+        } else {
+            CartTokenFacade::restoreGuestBasket($cart);
         }
 
         $order = $this->orderRepository->findOneWhere(['cart_id' => $cart->id])
@@ -255,7 +265,10 @@ class CheckoutPaymentConfirmationProcessor implements ProcessorInterface
             $value = $request->input($field) ?? $request->input(Str::snake($field));
         }
 
-        return is_scalar($value) && trim((string) $value) !== '' ? (string) $value : null;
+        return is_scalar($value)
+            && trim((string) $value) !== ''
+            ? (string) $value
+            : null;
     }
 
     /**

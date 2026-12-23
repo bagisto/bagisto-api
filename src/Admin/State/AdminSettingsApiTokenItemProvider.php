@@ -10,6 +10,7 @@ use Webkul\BagistoApi\Admin\Services\AdminApiTokenIssuer;
 use Webkul\BagistoApi\Admin\State\Concerns\ChecksAdminPermission;
 use Webkul\BagistoApi\Admin\State\Concerns\MapsAdminApiToken;
 use Webkul\BagistoApi\Admin\State\Concerns\ReadsAdminAuthInput;
+use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 
 class AdminSettingsApiTokenItemProvider implements ProviderInterface
@@ -40,9 +41,13 @@ class AdminSettingsApiTokenItemProvider implements ProviderInterface
             : null;
 
         if (
-            ! $token
-            || ! $this->issuer->canManage($actor, $token)
+            $token
+            && ! $this->issuer->canManage($actor, $token)
         ) {
+            throw new AuthorizationException(__('bagistoapi::app.admin.api-tokens.errors.cannot-manage'));
+        }
+
+        if (! $token) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.api-tokens.errors.not-found'));
         }
 

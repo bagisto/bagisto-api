@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Невідомий ресурс',
             'cannot-update-other-profile' => 'Несанкціоновано: Неможливо оновити профіль іншого клієнта',
+            'resource-forbidden' => 'У вас немає прав доступу до цього ресурсу.',
             'refresh-token-invalid' => 'Токен оновлення недійсний або прострочений. Увійдіть знову.',
             'too-many-login-attempts' => 'Забагато спроб входу. Спробуйте ще раз через :seconds с.',
             'too-many-refresh-requests' => 'Забагато оновлень токена. Спробуйте ще раз через :seconds секунд.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'У вас немає дозволу на керування пошуковими запитами.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API-сеанси',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Автентифікація адміністратора',

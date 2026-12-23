@@ -282,7 +282,7 @@ test.describe('customer orders rest api', () => {
   test('refuses the order list without a token', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_ORDERS);
 
-    await expectProblem(response, 403, MSG.UNAUTHENTICATED);
+    await expectProblem(response, 401, MSG.UNAUTHENTICATED);
   });
 });
 

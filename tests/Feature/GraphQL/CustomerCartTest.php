@@ -9,57 +9,78 @@ use Webkul\Checkout\Models\Cart;
 class CustomerCartTest extends GraphQLTestCase
 {
     /**
-     * Create Simple Cart (Customer).
+     * Get Cart Details (Customer).
      */
-    public function test_create_simple_cart_as_customer(): void
+    public function test_read_cart_as_customer(): void
     {
         $token = $this->loginCustomerAndGetToken();
+        $this->createCustomerCartWithItem($token, 3);
 
-        $mutation = <<<'GQL'
-            mutation createCart {
-              createCart(input: {}) {
-                cart {
-                  id
-                  _id
-                  cartToken
-                  customerId
-                  channelId
-                  itemsCount
-                  subtotal
-                  baseSubtotal
-                  discountAmount
-                  baseDiscountAmount
-                  taxAmount
-                  baseTaxAmount
-                  shippingAmount
-                  baseShippingAmount
-                  grandTotal
-                  baseGrandTotal
-                  formattedSubtotal
-                  formattedDiscountAmount
-                  formattedTaxAmount
-                  formattedShippingAmount
-                  formattedGrandTotal
-                  couponCode
-                  success
-                  message
-                  sessionToken
-                  isGuest
+        $query = <<<'GQL'
+            query cart {
+              cart {
+                id
+                _id
+                customerId
+                itemsCount
+                itemsQty
+                items {
+                  totalCount
+                  edges {
+                    node {
+                      id
+                      productId
+                      quantity
+                    }
+                  }
                 }
               }
             }
         GQL;
 
-        $response = $this->graphQL($mutation, [], $this->customerHeaders($token));
-
+        $response = $this->graphQL($query, [], $this->customerHeaders($token));
         $response->assertSuccessful();
 
-        $data = $response->json('data.createCart.cart');
+        $data = $response->json('data.cart');
 
         $this->assertNotNull($data);
-        $this->assertTrue((bool) ($data['success'] ?? false));
-        $this->assertFalse((bool) ($data['isGuest'] ?? true));
         $this->assertNotNull($data['customerId'] ?? null);
+        $this->assertGreaterThan(0, (int) ($data['itemsCount'] ?? 0));
+        $this->assertGreaterThan(0, (int) ($data['items']['totalCount'] ?? 0));
+    }
+
+    /**
+     * Reading the cart by token returns the customer's own active cart.
+     */
+    public function test_cart_query_returns_the_customers_cart(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $cart = $this->createCustomerCartWithItem($customerData['token'], 3);
+        $cartId = $this->activeCartIdOf($customerData['customer']->id);
+
+        $response = $this->graphQL($this->cartQuery(), [], $this->customerHeaders($customerData['token']));
+
+        $response->assertSuccessful();
+        expect($response->json('errors'))->toBeNull();
+
+        $data = $response->json('data.cart');
+
+        expect((int) $data['_id'])->toBe($cartId);
+        expect($data['id'])->toBe((string) $cartId);
+        expect((int) $data['customerId'])->toBe($customerData['customer']->id);
+        expect((int) $data['itemsQty'])->toBe(3);
+        expect((int) $data['items']['edges'][0]['node']['productId'])->toBe($cart['product']);
+    }
+
+    /**
+     * Reading the cart without a token is refused.
+     */
+    public function test_cart_query_requires_a_token(): void
+    {
+        $response = $this->graphQL($this->cartQuery());
+
+        expect($response->json('errors'))->not->toBeEmpty();
+        expect($response->json('data.cart'))->toBeNull();
     }
 
     /**
@@ -177,6 +198,422 @@ class CustomerCartTest extends GraphQLTestCase
     }
 
     /**
+     * Apply Coupon (Customer).
+     */
+    public function test_apply_coupon_as_customer(): void
+    {
+        $token = $this->loginCustomerAndGetToken();
+        $this->createCustomerCartWithItem($token, 1);
+
+        $mutation = <<<'GQL'
+            mutation applyCouponCart($couponCode: String!) {
+              applyCouponCart(input: {couponCode: $couponCode}) {
+                cart {
+                  id
+                  couponCode
+                  discountAmount
+                  formattedDiscountAmount
+                }
+              }
+            }
+        GQL;
+
+        $response = $this->graphQL($mutation, [
+            'couponCode' => 'DISCOUNT10',
+        ], $this->customerHeaders($token));
+
+        $response->assertSuccessful();
+
+        $json = $response->json();
+
+        if (isset($json['errors'])) {
+            $this->assertNotEmpty($json['errors']);
+
+            return;
+        }
+
+        $data = $response->json('data.applyCouponCart.cart');
+        $this->assertNotNull($data);
+        $this->assertArrayHasKey('couponCode', $data);
+    }
+
+    /**
+     * Create Simple Cart (Customer).
+     */
+    public function test_create_simple_cart_as_customer(): void
+    {
+        $token = $this->loginCustomerAndGetToken();
+
+        $mutation = <<<'GQL'
+            mutation createCart {
+              createCart(input: {}) {
+                cart {
+                  id
+                  _id
+                  cartToken
+                  customerId
+                  channelId
+                  itemsCount
+                  subtotal
+                  baseSubtotal
+                  discountAmount
+                  baseDiscountAmount
+                  taxAmount
+                  baseTaxAmount
+                  shippingAmount
+                  baseShippingAmount
+                  grandTotal
+                  baseGrandTotal
+                  formattedSubtotal
+                  formattedDiscountAmount
+                  formattedTaxAmount
+                  formattedShippingAmount
+                  formattedGrandTotal
+                  couponCode
+                  success
+                  message
+                  sessionToken
+                  isGuest
+                }
+              }
+            }
+        GQL;
+
+        $response = $this->graphQL($mutation, [], $this->customerHeaders($token));
+
+        $response->assertSuccessful();
+
+        $data = $response->json('data.createCart.cart');
+
+        $this->assertNotNull($data);
+        $this->assertTrue((bool) ($data['success'] ?? false));
+        $this->assertFalse((bool) ($data['isGuest'] ?? true));
+        $this->assertNotNull($data['customerId'] ?? null);
+    }
+
+    /**
+     * Estimating shipping returns the cart totals without saving the estimate address on the cart.
+     */
+    public function test_estimate_shipping_returns_the_cart_without_saving_an_address(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $this->createCustomerCartWithItem($customerData['token']);
+        $cartId = $this->activeCartIdOf($customerData['customer']->id);
+
+        $response = $this->graphQL($this->estimateShippingMutation(), [
+            'country' => 'US',
+            'state' => 'CA',
+            'postcode' => '90001',
+        ], $this->customerHeaders($customerData['token']));
+
+        $response->assertSuccessful();
+        expect($response->json('errors'))->toBeNull();
+
+        $data = $response->json('data.estimateShippingCart.cart');
+
+        expect((int) $data['_id'])->toBe($cartId);
+        expect((int) $data['itemsCount'])->toBe(1);
+        expect((float) $data['grandTotal'])->toBeGreaterThan(0);
+        $this->assertDatabaseMissing('addresses', ['cart_id' => $cartId]);
+    }
+
+    /**
+     * Estimating shipping without a postcode is rejected.
+     */
+    public function test_estimate_shipping_requires_the_full_address(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $this->createCustomerCartWithItem($customerData['token']);
+
+        $response = $this->graphQL($this->estimateShippingMutation(), [
+            'country' => 'US',
+            'state' => 'CA',
+            'postcode' => null,
+        ], $this->customerHeaders($customerData['token']));
+
+        expect($response->json('errors'))->not->toBeEmpty();
+    }
+
+    /**
+     * Estimating shipping without a cart token is refused.
+     */
+    public function test_estimate_shipping_requires_a_cart_token(): void
+    {
+        $response = $this->graphQL($this->estimateShippingMutation(), [
+            'country' => 'US',
+            'state' => 'CA',
+            'postcode' => '90001',
+        ]);
+
+        expect($response->json('errors'))->not->toBeEmpty();
+    }
+
+    /**
+     * Moving a cart item to the wishlist takes it out of the cart and adds the product to the wishlist.
+     */
+    public function test_move_to_wishlist_moves_the_item_out_of_the_cart(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $cart = $this->createCustomerCartWithItem($customerData['token'], 1);
+
+        $response = $this->graphQL($this->moveToWishlistMutation(), [
+            'itemIds' => [$cart['cartItemId']],
+            'quantities' => [1],
+        ], $this->customerHeaders($customerData['token']));
+
+        $response->assertSuccessful();
+        expect($response->json('errors'))->toBeNull();
+        $this->assertDatabaseMissing('cart_items', ['id' => $cart['cartItemId']]);
+        $this->assertDatabaseHas('wishlist_items', [
+            'customer_id' => $customerData['customer']->id,
+            'product_id' => $cart['product'],
+        ]);
+    }
+
+    /**
+     * Moving to the wishlist without a customer token is refused.
+     */
+    public function test_move_to_wishlist_requires_a_cart_token(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $cart = $this->createCustomerCartWithItem($customerData['token']);
+
+        $response = $this->graphQL($this->moveToWishlistMutation(), [
+            'itemIds' => [$cart['cartItemId']],
+            'quantities' => [1],
+        ]);
+
+        expect($response->json('errors'))->not->toBeEmpty();
+        $this->assertDatabaseHas('cart_items', ['id' => $cart['cartItemId']]);
+    }
+
+    /**
+     * Moving to the wishlist without any item ids is rejected.
+     */
+    public function test_move_to_wishlist_requires_item_ids(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $cart = $this->createCustomerCartWithItem($customerData['token']);
+
+        $response = $this->graphQL($this->moveToWishlistMutation(), [
+            'itemIds' => [],
+            'quantities' => [],
+        ], $this->customerHeaders($customerData['token']));
+
+        expect($response->json('errors'))->not->toBeEmpty();
+        $this->assertDatabaseHas('cart_items', ['id' => $cart['cartItemId']]);
+    }
+
+    /**
+     * Remove Coupon (Customer).
+     */
+    public function test_remove_coupon_as_customer(): void
+    {
+        $token = $this->loginCustomerAndGetToken();
+        $this->createCustomerCartWithItem($token, 1);
+
+        $mutation = <<<'GQL'
+            mutation removeCouponCart {
+              removeCouponCart(input: {}) {
+                cart {
+                  id
+                  couponCode
+                  discountAmount
+                  formattedDiscountAmount
+                }
+              }
+            }
+        GQL;
+
+        $response = $this->graphQL($mutation, [], $this->customerHeaders($token));
+        $response->assertSuccessful();
+
+        $json = $response->json();
+
+        if (isset($json['errors'])) {
+            $this->assertNotEmpty($json['errors']);
+
+            return;
+        }
+
+        $data = $response->json('data.removeCouponCart.cart');
+        $this->assertNotNull($data);
+        $this->assertArrayHasKey('couponCode', $data);
+    }
+
+    /**
+     * Remove Cart Item (Customer) -- Failed.
+     */
+    public function test_remove_cart_item_as_customer(): void
+    {
+        $token = $this->loginCustomerAndGetToken();
+        $cart = $this->createCustomerCartWithItem($token, 2);
+
+        $mutation = <<<'GQL'
+            mutation removeItemCart($cartItemId: Int!) {
+              removeItemCart(input: {cartItemId: $cartItemId}) {
+                cart {
+                  id
+                  itemsCount
+                  subtotal
+                  grandTotal
+                  discountAmount
+                }
+              }
+            }
+        GQL;
+
+        $response = $this->graphQL($mutation, [
+            'cartItemId' => $cart['cartItemId'],
+        ], $this->customerHeaders($token));
+
+        $response->assertSuccessful();
+
+        $data = $response->json('data.removeItemCart.cart');
+        $this->assertNotNull($data);
+        $this->assertLessThanOrEqual(0, (int) ($data['itemsCount'] ?? 0));
+    }
+
+    /**
+     * Remove Cart Item - full fields (matches spec).
+     */
+    public function test_remove_cart_item_full_fields(): void
+    {
+        $token = $this->loginCustomerAndGetToken();
+        $cart = $this->createCustomerCartWithItem($token, 2);
+
+        $mutation = <<<'GQL'
+            mutation removeItem($cartItemId: Int!) {
+              removeItemCart(input: {cartItemId: $cartItemId}) {
+                cart {
+                  id
+                  _id
+                  cartToken
+                  items {
+                    totalCount
+                    edges {
+                      node {
+                        id
+                        cartId
+                        productId
+                        name
+                        sku
+                        quantity
+                        price
+                        basePrice
+                        total
+                        baseTotal
+                        productUrlKey
+                        canChangeQty
+                      }
+                    }
+                  }
+                }
+              }
+            }
+        GQL;
+
+        $response = $this->graphQL($mutation, [
+            'cartItemId' => $cart['cartItemId'],
+        ], $this->customerHeaders($token));
+
+        $response->assertSuccessful();
+
+        $data = $response->json('data.removeItemCart.cart');
+        $this->assertNotNull($data);
+        $this->assertArrayHasKey('_id', $data);
+        $this->assertArrayHasKey('cartToken', $data);
+        $this->assertArrayHasKey('items', $data);
+        $this->assertArrayHasKey('totalCount', $data['items']);
+    }
+
+    /**
+     * Remove a non-existent cart item returns an error.
+     */
+    public function test_remove_nonexistent_cart_item_returns_error(): void
+    {
+        $token = $this->loginCustomerAndGetToken();
+
+        $this->createCustomerCartWithItem($token);
+
+        Event::fake(['cart.item.before.remove']);
+
+        $mutation = <<<'GQL'
+            mutation removeItemCart($cartItemId: Int!) {
+              removeItemCart(input: {cartItemId: $cartItemId}) {
+                cart {
+                  id
+                }
+              }
+            }
+        GQL;
+
+        $response = $this->graphQL($mutation, [
+            'cartItemId' => 999999,
+        ], $this->customerHeaders($token));
+
+        $response->assertSuccessful();
+
+        expect($response->json('errors.0.message'))->toBe(__('bagistoapi::app.graphql.cart.cart-item-not-found'));
+
+        Event::assertNotDispatched('cart.item.before.remove');
+    }
+
+    /**
+     * Removing several items at once empties them from the customer's cart.
+     */
+    public function test_remove_cart_items_removes_every_listed_item(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $cart = $this->createCustomerCartWithItem($customerData['token']);
+
+        $response = $this->graphQL($this->removeCartItemsMutation(), [
+            'itemIds' => [$cart['cartItemId']],
+        ], $this->customerHeaders($customerData['token']));
+
+        $response->assertSuccessful();
+        expect($response->json('errors'))->toBeNull();
+        expect((int) $response->json('data.removeItemsCart.cart.itemsCount'))->toBe(0);
+        $this->assertDatabaseMissing('cart_items', ['id' => $cart['cartItemId']]);
+    }
+
+    /**
+     * Item ids of another customer's cart are not removed through one's own cart.
+     */
+    public function test_remove_cart_items_leaves_another_customers_items_alone(): void
+    {
+        $owner = $this->createTestCustomer();
+        $ownerCart = $this->createCustomerCartWithItem($owner['token']);
+
+        $intruder = $this->createTestCustomer();
+        $this->createCustomerCartWithItem($intruder['token']);
+
+        $response = $this->graphQL($this->removeCartItemsMutation(), [
+            'itemIds' => [$ownerCart['cartItemId']],
+        ], $this->customerHeaders($intruder['token']));
+
+        expect($response->json('errors.0.message'))->toBe(__('bagistoapi::app.graphql.auth.resource-forbidden'));
+
+        $this->assertDatabaseHas('cart_items', ['id' => $ownerCart['cartItemId']]);
+    }
+
+    /**
+     * Removing items without any item ids is rejected.
+     */
+    public function test_remove_cart_items_requires_item_ids(): void
+    {
+        $customerData = $this->createTestCustomer();
+        $cart = $this->createCustomerCartWithItem($customerData['token']);
+
+        $response = $this->graphQL($this->removeCartItemsMutation(), [
+            'itemIds' => [],
+        ], $this->customerHeaders($customerData['token']));
+
+        expect($response->json('errors'))->not->toBeEmpty();
+        $this->assertDatabaseHas('cart_items', ['id' => $cart['cartItemId']]);
+    }
+
+    /**
      * Update Cart Item Quantity (Customer) --  Failed.
      */
     public function test_update_cart_item_quantity_as_customer(): void
@@ -250,80 +687,6 @@ class CustomerCartTest extends GraphQLTestCase
         $this->assertGreaterThan(0, (int) ($data['itemsCount'] ?? 0));
         $this->assertSame($product->id, $data['items']['edges'][0]['node']['productId'] ?? null);
         $this->assertSame(1, $data['items']['edges'][0]['node']['quantity'] ?? null);
-    }
-
-    /**
-     * Get Cart Details (Customer).
-     */
-    public function test_read_cart_as_customer(): void
-    {
-        $token = $this->loginCustomerAndGetToken();
-        $this->createCustomerCartWithItem($token, 3);
-
-        $query = <<<'GQL'
-            query cart {
-              cart {
-                id
-                _id
-                customerId
-                itemsCount
-                itemsQty
-                items {
-                  totalCount
-                  edges {
-                    node {
-                      id
-                      productId
-                      quantity
-                    }
-                  }
-                }
-              }
-            }
-        GQL;
-
-        $response = $this->graphQL($query, [], $this->customerHeaders($token));
-        $response->assertSuccessful();
-
-        $data = $response->json('data.cart');
-
-        $this->assertNotNull($data);
-        $this->assertNotNull($data['customerId'] ?? null);
-        $this->assertGreaterThan(0, (int) ($data['itemsCount'] ?? 0));
-        $this->assertGreaterThan(0, (int) ($data['items']['totalCount'] ?? 0));
-    }
-
-    /**
-     * Remove Cart Item (Customer) -- Failed.
-     */
-    public function test_remove_cart_item_as_customer(): void
-    {
-        $token = $this->loginCustomerAndGetToken();
-        $cart = $this->createCustomerCartWithItem($token, 2);
-
-        $mutation = <<<'GQL'
-            mutation removeItemCart($cartItemId: Int!) {
-              removeItemCart(input: {cartItemId: $cartItemId}) {
-                cart {
-                  id
-                  itemsCount
-                  subtotal
-                  grandTotal
-                  discountAmount
-                }
-              }
-            }
-        GQL;
-
-        $response = $this->graphQL($mutation, [
-            'cartItemId' => $cart['cartItemId'],
-        ], $this->customerHeaders($token));
-
-        $response->assertSuccessful();
-
-        $data = $response->json('data.removeItemCart.cart');
-        $this->assertNotNull($data);
-        $this->assertLessThanOrEqual(0, (int) ($data['itemsCount'] ?? 0));
     }
 
     /**
@@ -482,136 +845,6 @@ class CustomerCartTest extends GraphQLTestCase
     }
 
     /**
-     * Remove Cart Item - full fields (matches spec).
-     */
-    public function test_remove_cart_item_full_fields(): void
-    {
-        $token = $this->loginCustomerAndGetToken();
-        $cart = $this->createCustomerCartWithItem($token, 2);
-
-        $mutation = <<<'GQL'
-            mutation removeItem($cartItemId: Int!) {
-              removeItemCart(input: {cartItemId: $cartItemId}) {
-                cart {
-                  id
-                  _id
-                  cartToken
-                  items {
-                    totalCount
-                    edges {
-                      node {
-                        id
-                        cartId
-                        productId
-                        name
-                        sku
-                        quantity
-                        price
-                        basePrice
-                        total
-                        baseTotal
-                        productUrlKey
-                        canChangeQty
-                      }
-                    }
-                  }
-                }
-              }
-            }
-        GQL;
-
-        $response = $this->graphQL($mutation, [
-            'cartItemId' => $cart['cartItemId'],
-        ], $this->customerHeaders($token));
-
-        $response->assertSuccessful();
-
-        $data = $response->json('data.removeItemCart.cart');
-        $this->assertNotNull($data);
-        $this->assertArrayHasKey('_id', $data);
-        $this->assertArrayHasKey('cartToken', $data);
-        $this->assertArrayHasKey('items', $data);
-        $this->assertArrayHasKey('totalCount', $data['items']);
-    }
-
-    /**
-     * Apply Coupon (Customer).
-     */
-    public function test_apply_coupon_as_customer(): void
-    {
-        $token = $this->loginCustomerAndGetToken();
-        $this->createCustomerCartWithItem($token, 1);
-
-        $mutation = <<<'GQL'
-            mutation applyCouponCart($couponCode: String!) {
-              applyCouponCart(input: {couponCode: $couponCode}) {
-                cart {
-                  id
-                  couponCode
-                  discountAmount
-                  formattedDiscountAmount
-                }
-              }
-            }
-        GQL;
-
-        $response = $this->graphQL($mutation, [
-            'couponCode' => 'DISCOUNT10',
-        ], $this->customerHeaders($token));
-
-        $response->assertSuccessful();
-
-        $json = $response->json();
-
-        if (isset($json['errors'])) {
-            $this->assertNotEmpty($json['errors']);
-
-            return;
-        }
-
-        $data = $response->json('data.applyCouponCart.cart');
-        $this->assertNotNull($data);
-        $this->assertArrayHasKey('couponCode', $data);
-    }
-
-    /**
-     * Remove Coupon (Customer).
-     */
-    public function test_remove_coupon_as_customer(): void
-    {
-        $token = $this->loginCustomerAndGetToken();
-        $this->createCustomerCartWithItem($token, 1);
-
-        $mutation = <<<'GQL'
-            mutation removeCouponCart {
-              removeCouponCart(input: {}) {
-                cart {
-                  id
-                  couponCode
-                  discountAmount
-                  formattedDiscountAmount
-                }
-              }
-            }
-        GQL;
-
-        $response = $this->graphQL($mutation, [], $this->customerHeaders($token));
-        $response->assertSuccessful();
-
-        $json = $response->json();
-
-        if (isset($json['errors'])) {
-            $this->assertNotEmpty($json['errors']);
-
-            return;
-        }
-
-        $data = $response->json('data.removeCouponCart.cart');
-        $this->assertNotNull($data);
-        $this->assertArrayHasKey('couponCode', $data);
-    }
-
-    /**
      * Update cart item with zero quantity returns a validation error.
      */
     public function test_update_cart_item_with_zero_quantity_returns_error(): void
@@ -662,237 +895,6 @@ class CustomerCartTest extends GraphQLTestCase
 
         $response->assertSuccessful();
         $this->assertNotEmpty($response->json('errors'));
-    }
-
-    /**
-     * Remove a non-existent cart item returns an error.
-     */
-    public function test_remove_nonexistent_cart_item_returns_error(): void
-    {
-        $token = $this->loginCustomerAndGetToken();
-
-        $this->createCustomerCartWithItem($token);
-
-        Event::fake(['cart.item.before.remove']);
-
-        $mutation = <<<'GQL'
-            mutation removeItemCart($cartItemId: Int!) {
-              removeItemCart(input: {cartItemId: $cartItemId}) {
-                cart {
-                  id
-                }
-              }
-            }
-        GQL;
-
-        $response = $this->graphQL($mutation, [
-            'cartItemId' => 999999,
-        ], $this->customerHeaders($token));
-
-        $response->assertSuccessful();
-
-        expect($response->json('errors.0.message'))->toBe(__('bagistoapi::app.graphql.cart.cart-item-not-found'));
-
-        Event::assertNotDispatched('cart.item.before.remove');
-    }
-
-    /**
-     * Removing several items at once empties them from the customer's cart.
-     */
-    public function test_remove_cart_items_removes_every_listed_item(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $cart = $this->createCustomerCartWithItem($customerData['token']);
-
-        $response = $this->graphQL($this->removeCartItemsMutation(), [
-            'itemIds' => [$cart['cartItemId']],
-        ], $this->customerHeaders($customerData['token']));
-
-        $response->assertSuccessful();
-        expect($response->json('errors'))->toBeNull();
-        expect((int) $response->json('data.removeItemsCart.cart.itemsCount'))->toBe(0);
-        $this->assertDatabaseMissing('cart_items', ['id' => $cart['cartItemId']]);
-    }
-
-    /**
-     * Item ids of another customer's cart are not removed through one's own cart.
-     */
-    public function test_remove_cart_items_leaves_another_customers_items_alone(): void
-    {
-        $owner = $this->createTestCustomer();
-        $ownerCart = $this->createCustomerCartWithItem($owner['token']);
-
-        $intruder = $this->createTestCustomer();
-        $this->createCustomerCartWithItem($intruder['token']);
-
-        $this->graphQL($this->removeCartItemsMutation(), [
-            'itemIds' => [$ownerCart['cartItemId']],
-        ], $this->customerHeaders($intruder['token']));
-
-        $this->assertDatabaseHas('cart_items', ['id' => $ownerCart['cartItemId']]);
-    }
-
-    /**
-     * Removing items without any item ids is rejected.
-     */
-    public function test_remove_cart_items_requires_item_ids(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $cart = $this->createCustomerCartWithItem($customerData['token']);
-
-        $response = $this->graphQL($this->removeCartItemsMutation(), [
-            'itemIds' => [],
-        ], $this->customerHeaders($customerData['token']));
-
-        expect($response->json('errors'))->not->toBeEmpty();
-        $this->assertDatabaseHas('cart_items', ['id' => $cart['cartItemId']]);
-    }
-
-    /**
-     * Moving a cart item to the wishlist takes it out of the cart and adds the product to the wishlist.
-     */
-    public function test_move_to_wishlist_moves_the_item_out_of_the_cart(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $cart = $this->createCustomerCartWithItem($customerData['token'], 1);
-
-        $response = $this->graphQL($this->moveToWishlistMutation(), [
-            'itemIds' => [$cart['cartItemId']],
-            'quantities' => [1],
-        ], $this->customerHeaders($customerData['token']));
-
-        $response->assertSuccessful();
-        expect($response->json('errors'))->toBeNull();
-        $this->assertDatabaseMissing('cart_items', ['id' => $cart['cartItemId']]);
-        $this->assertDatabaseHas('wishlist_items', [
-            'customer_id' => $customerData['customer']->id,
-            'product_id' => $cart['product'],
-        ]);
-    }
-
-    /**
-     * Moving to the wishlist without a customer token is refused.
-     */
-    public function test_move_to_wishlist_requires_a_cart_token(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $cart = $this->createCustomerCartWithItem($customerData['token']);
-
-        $response = $this->graphQL($this->moveToWishlistMutation(), [
-            'itemIds' => [$cart['cartItemId']],
-            'quantities' => [1],
-        ]);
-
-        expect($response->json('errors'))->not->toBeEmpty();
-        $this->assertDatabaseHas('cart_items', ['id' => $cart['cartItemId']]);
-    }
-
-    /**
-     * Moving to the wishlist without any item ids is rejected.
-     */
-    public function test_move_to_wishlist_requires_item_ids(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $cart = $this->createCustomerCartWithItem($customerData['token']);
-
-        $response = $this->graphQL($this->moveToWishlistMutation(), [
-            'itemIds' => [],
-            'quantities' => [],
-        ], $this->customerHeaders($customerData['token']));
-
-        expect($response->json('errors'))->not->toBeEmpty();
-        $this->assertDatabaseHas('cart_items', ['id' => $cart['cartItemId']]);
-    }
-
-    /**
-     * Estimating shipping returns the cart totals without saving the estimate address on the cart.
-     */
-    public function test_estimate_shipping_returns_the_cart_without_saving_an_address(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $this->createCustomerCartWithItem($customerData['token']);
-        $cartId = $this->activeCartIdOf($customerData['customer']->id);
-
-        $response = $this->graphQL($this->estimateShippingMutation(), [
-            'country' => 'US',
-            'state' => 'CA',
-            'postcode' => '90001',
-        ], $this->customerHeaders($customerData['token']));
-
-        $response->assertSuccessful();
-        expect($response->json('errors'))->toBeNull();
-
-        $data = $response->json('data.estimateShippingCart.cart');
-
-        expect((int) $data['_id'])->toBe($cartId);
-        expect((int) $data['itemsCount'])->toBe(1);
-        expect((float) $data['grandTotal'])->toBeGreaterThan(0);
-        $this->assertDatabaseMissing('addresses', ['cart_id' => $cartId]);
-    }
-
-    /**
-     * Estimating shipping without a postcode is rejected.
-     */
-    public function test_estimate_shipping_requires_the_full_address(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $this->createCustomerCartWithItem($customerData['token']);
-
-        $response = $this->graphQL($this->estimateShippingMutation(), [
-            'country' => 'US',
-            'state' => 'CA',
-            'postcode' => null,
-        ], $this->customerHeaders($customerData['token']));
-
-        expect($response->json('errors'))->not->toBeEmpty();
-    }
-
-    /**
-     * Estimating shipping without a cart token is refused.
-     */
-    public function test_estimate_shipping_requires_a_cart_token(): void
-    {
-        $response = $this->graphQL($this->estimateShippingMutation(), [
-            'country' => 'US',
-            'state' => 'CA',
-            'postcode' => '90001',
-        ]);
-
-        expect($response->json('errors'))->not->toBeEmpty();
-    }
-
-    /**
-     * Reading the cart by token returns the customer's own active cart.
-     */
-    public function test_cart_query_returns_the_customers_cart(): void
-    {
-        $customerData = $this->createTestCustomer();
-        $cart = $this->createCustomerCartWithItem($customerData['token'], 3);
-        $cartId = $this->activeCartIdOf($customerData['customer']->id);
-
-        $response = $this->graphQL($this->cartQuery(), [], $this->customerHeaders($customerData['token']));
-
-        $response->assertSuccessful();
-        expect($response->json('errors'))->toBeNull();
-
-        $data = $response->json('data.cart');
-
-        expect((int) $data['_id'])->toBe($cartId);
-        expect($data['id'])->toBe((string) $cartId);
-        expect((int) $data['customerId'])->toBe($customerData['customer']->id);
-        expect((int) $data['itemsQty'])->toBe(3);
-        expect((int) $data['items']['edges'][0]['node']['productId'])->toBe($cart['product']);
-    }
-
-    /**
-     * Reading the cart without a token is refused.
-     */
-    public function test_cart_query_requires_a_token(): void
-    {
-        $response = $this->graphQL($this->cartQuery());
-
-        expect($response->json('errors'))->not->toBeEmpty();
-        expect($response->json('data.cart'))->toBeNull();
     }
 
     /**

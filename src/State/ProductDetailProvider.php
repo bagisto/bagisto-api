@@ -24,6 +24,7 @@ use Webkul\BagistoApi\Dto\ProductDetail\SuperAttributeOptionDto;
 use Webkul\BagistoApi\Dto\ProductDetail\VariantSummaryDto;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\Product;
+use Webkul\BagistoApi\Repositories\StorefrontProductRepository;
 use Webkul\Product\Helpers\ConfigurableOption;
 use Webkul\Product\Helpers\View;
 use Webkul\Product\Models\Product as CoreProduct;
@@ -41,27 +42,7 @@ class ProductDetailProvider implements ProviderInterface
             throw new ResourceNotFoundException(__('bagistoapi::app.graphql.product.not-found'));
         }
 
-        $product = Product::with([
-            'attribute_family',
-            'attribute_values',
-            'categories',
-            'channels',
-            'images',
-            'videos',
-            'super_attributes.options',
-            'variants' => fn ($query) => $query->without(['variants', 'super_attributes', 'attribute_family'])
-                ->with(['images', 'attribute_values']),
-            'booking_products',
-            'bundle_options.bundle_option_products.product.images',
-            'grouped_products.associated_product.images',
-            'downloadable_links',
-            'downloadable_samples',
-            'customizable_options.customizable_option_prices',
-            'related_products.images',
-            'up_sells.images',
-            'cross_sells.images',
-            'price_indices',
-        ])->reachableInStorefront(request()->attributes->get('bagisto_channel'))->find($id);
+        $product = app(StorefrontProductRepository::class)->detail((int) $id, request()->attributes->get('bagisto_channel'));
 
         if (! $product) {
             throw new ResourceNotFoundException(__('bagistoapi::app.graphql.product.not-found'));
@@ -310,7 +291,7 @@ class ProductDetailProvider implements ProviderInterface
             name: $variant->name,
             price: $variant->price !== null ? (float) $variant->price : null,
             formatted_price: $variant->formatted_price,
-            is_saleable: method_exists($variant, 'isSaleable') ? $variant->isSaleable() : null,
+            is_saleable: $variant->isSaleable(),
             base_image_url: $variant->getBaseImageUrlAttribute(),
             super_attribute_options: $optionMap,
         );
@@ -444,7 +425,7 @@ class ProductDetailProvider implements ProviderInterface
             name: $product->name,
             price: $product->price !== null ? (float) $product->price : null,
             formatted_price: $product->formatted_price ?? null,
-            base_image_url: method_exists($product, 'getBaseImageUrlAttribute') ? $product->getBaseImageUrlAttribute() : null,
+            base_image_url: $product->getBaseImageUrlAttribute(),
         );
     }
 

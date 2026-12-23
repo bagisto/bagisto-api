@@ -16,7 +16,6 @@ use Webkul\BagistoApi\Dto\CheckoutShippingMethodOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\OperationFailedException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\State\Concerns\ResolvesCartToken;
@@ -24,6 +23,7 @@ use Webkul\BagistoApi\State\Concerns\ValidatesCheckoutCart;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
+use Webkul\Core\Rules\AddressLines;
 use Webkul\Core\Rules\PhoneNumber;
 use Webkul\Core\Rules\PostCode;
 use Webkul\Customer\Repositories\CustomerRepository;
@@ -91,7 +91,7 @@ class CheckoutProcessor implements ProcessorInterface
         $cart = CartTokenFacade::getCartByToken($token);
 
         if (! $cart) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
+            throw CartTokenFacade::unresolvedCartException($token, __('bagistoapi::app.graphql.cart.invalid-token'));
         }
 
         return match ($action) {
@@ -124,7 +124,8 @@ class CheckoutProcessor implements ProcessorInterface
 
             $useForShipping = (bool) $input->useForShipping;
 
-            $needsShippingAddress = $cart->haveStockableItems() && ! $useForShipping;
+            $needsShippingAddress = $cart->haveStockableItems()
+                && ! $useForShipping;
 
             if (
                 $needsShippingAddress
@@ -151,7 +152,7 @@ class CheckoutProcessor implements ProcessorInterface
 
             Cart::collectTotals();
 
-            $cart = Cart::getCart();
+            $cart = Cart::getCart() ?? throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.cart-empty'), 422);
 
             if ($cart->haveStockableItems()) {
                 Shipping::collectRates();
@@ -200,16 +201,17 @@ class CheckoutProcessor implements ProcessorInterface
 
         foreach (array_keys($params) as $type) {
             $rules += [
-                "{$type}.company_name" => ['nullable'],
-                "{$type}.first_name" => ['required'],
-                "{$type}.last_name" => ['required'],
-                "{$type}.email" => ['required'],
-                "{$type}.address" => ['required', 'array', 'min:1'],
-                "{$type}.city" => ['required'],
+                "{$type}.company_name" => ['nullable', 'max:255'],
+                "{$type}.first_name" => ['required', 'max:255'],
+                "{$type}.last_name" => ['required', 'max:255'],
+                "{$type}.email" => ['required', 'max:255'],
+                "{$type}.address" => ['required', 'array', 'min:1', ...(class_exists(AddressLines::class) ? [new AddressLines] : [])],
+                ...(class_exists(AddressLines::class) ? [] : ["{$type}.address.*" => ['nullable', 'max:255']]),
+                "{$type}.city" => ['required', 'max:255'],
                 "{$type}.country" => core()->isCountryRequired() ? ['required'] : ['nullable'],
-                "{$type}.state" => core()->isStateRequired() ? ['required'] : ['nullable'],
-                "{$type}.postcode" => core()->isPostCodeRequired() ? ['required', new PostCode] : [new PostCode],
-                "{$type}.phone" => ['required', new PhoneNumber],
+                "{$type}.state" => [core()->isStateRequired() ? 'required' : 'nullable', 'max:255'],
+                "{$type}.postcode" => core()->isPostCodeRequired() ? ['required', 'max:255', new PostCode] : ['max:255', new PostCode],
+                "{$type}.phone" => ['required', 'max:255', new PhoneNumber],
             ];
 
             $attributes += [
@@ -227,7 +229,7 @@ class CheckoutProcessor implements ProcessorInterface
         }
 
         if (isset($params['billing'])) {
-            $rules['billing.vat_id'] = [(new VatIdRule)->setCountry($params['billing']['country'] ?? null)];
+            $rules['billing.vat_id'] = ['max:255', (new VatIdRule)->setCountry($params['billing']['country'] ?? null)];
             $attributes['billing.vat_id'] = 'billingVatId';
         }
 
@@ -306,7 +308,7 @@ class CheckoutProcessor implements ProcessorInterface
 
         try {
             Cart::collectTotals();
-            $cart = Cart::getCart();
+            $cart = Cart::getCart() ?? throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.cart-empty'), 422);
 
             [$paymentGatewayUrl, $paymentData] = $this->resolvePaymentGateway($cart, $paymentMethodConfig, $input);
 
@@ -394,7 +396,7 @@ class CheckoutProcessor implements ProcessorInterface
 
             Cart::collectTotals();
 
-            $cart = Cart::getCart();
+            $cart = Cart::getCart() ?? throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.cart-empty'), 422);
 
             $this->validateOrderCreation($cart, $input);
 
@@ -438,7 +440,7 @@ class CheckoutProcessor implements ProcessorInterface
                 throw new \Exception(__('bagistoapi::app.graphql.checkout.order-retrieval-failed', ['orderId' => $orderId]));
             }
 
-            Cart::deActivateCart($cart);
+            Cart::deActivateCart();
 
             return $this->orderOutput([
                 'id' => $cart->id,

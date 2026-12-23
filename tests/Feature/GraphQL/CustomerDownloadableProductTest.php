@@ -9,6 +9,7 @@ use Webkul\Customer\Models\Customer;
 use Webkul\Product\Models\Product;
 use Webkul\Sales\Models\DownloadableLinkPurchased;
 use Webkul\Sales\Models\Invoice;
+use Webkul\Sales\Models\InvoiceItem;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderItem;
 use Webkul\Sales\Models\OrderPayment;
@@ -97,7 +98,7 @@ class CustomerDownloadableProductTest extends GraphQLTestCase
         $testData = $this->createTestData();
 
         $otherCustomer = $this->createCustomer();
-        $channel = Channel::first();
+        $channel = Channel::query()->first();
 
         $otherOrder = Order::factory()->create([
             'customer_id' => $otherCustomer->id,
@@ -118,7 +119,7 @@ class CustomerDownloadableProductTest extends GraphQLTestCase
             'name' => 'Other Download',
         ]);
 
-        DownloadableLinkPurchased::create([
+        DownloadableLinkPurchased::query()->create([
             'product_name' => 'Other Download',
             'name' => 'Other Link',
             'type' => 'file',
@@ -493,7 +494,7 @@ class CustomerDownloadableProductTest extends GraphQLTestCase
         $this->seedRequiredData();
 
         $customer = $this->createCustomer();
-        $channel = Channel::first();
+        $channel = Channel::query()->first();
         $product = Product::factory()->create();
 
         $order = Order::factory()->create([
@@ -517,7 +518,7 @@ class CustomerDownloadableProductTest extends GraphQLTestCase
             'order_id' => $order->id,
         ]);
 
-        $purchase1 = DownloadableLinkPurchased::create([
+        $purchase1 = DownloadableLinkPurchased::query()->create([
             'product_name' => 'Downloadable Test Product',
             'name' => 'Download Link 1',
             'url' => null,
@@ -533,7 +534,7 @@ class CustomerDownloadableProductTest extends GraphQLTestCase
             'download_canceled' => 0,
         ]);
 
-        $purchase2 = DownloadableLinkPurchased::create([
+        $purchase2 = DownloadableLinkPurchased::query()->create([
             'product_name' => 'Downloadable Test Product',
             'name' => 'Download Link 2',
             'url' => 'https://example.com/download/file.zip',
@@ -549,7 +550,7 @@ class CustomerDownloadableProductTest extends GraphQLTestCase
             'download_canceled' => 0,
         ]);
 
-        $purchase3 = DownloadableLinkPurchased::create([
+        $purchase3 = DownloadableLinkPurchased::query()->create([
             'product_name' => 'Downloadable Test Product',
             'name' => 'Download Link 3',
             'url' => null,
@@ -573,11 +574,25 @@ class CustomerDownloadableProductTest extends GraphQLTestCase
      */
     private function invoiceOrder(Order $order): void
     {
-        Invoice::query()->forceCreate([
+        $invoice = Invoice::query()->forceCreate([
             'order_id' => $order->id,
             'state' => 'paid',
             'total_qty' => $order->total_qty_ordered,
         ]);
+
+        foreach ($order->items as $item) {
+            InvoiceItem::factory()->create([
+                'invoice_id' => $invoice->id,
+                'order_item_id' => $item->id,
+                'name' => $item->name,
+                'sku' => $item->sku,
+                'qty' => $item->qty_ordered,
+                'price' => $item->price,
+                'base_price' => $item->base_price,
+                'total' => $item->total,
+                'base_total' => $item->base_total,
+            ]);
+        }
     }
 
     /**

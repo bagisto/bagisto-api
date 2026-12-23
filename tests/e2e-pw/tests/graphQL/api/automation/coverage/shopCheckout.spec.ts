@@ -109,7 +109,7 @@ test.describe('shop checkout message graphql api', () => {
       bearer(intruder.token)
     );
 
-    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.ORDER_NOT_FOUND(order.orderId));
+    expect(graphQLErrorMessages(body)).toContain(SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
     expect(body.data?.checkoutMessage ?? null).toBeNull();
   });
 

@@ -95,7 +95,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
                 responses: [
                     '204' => new Model\Response(description: 'Session ended.'),
                     '401' => new Model\Response(description: 'The access token is missing, invalid or expired (`unauthenticated`, `access_token_expired`).'),
-                    '404' => new Model\Response(description: 'No live session of the signed-in customer has this id.'),
+                    '404' => new Model\Response(description: 'No live session has this id. Another customer\'s session answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -127,10 +127,25 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
         new Mutation(
             name: 'createSocial',
             args: [
-                'provider' => ['type' => 'String', 'description' => 'The social provider: google, facebook, twitter, github or linkedin.'],
-                'accessToken' => ['type' => 'String', 'description' => 'The provider access token.'],
-                'idToken' => ['type' => 'String', 'description' => 'The provider ID token, where the provider issues one.'],
-                'deviceToken' => ['type' => 'String', 'description' => 'Device token for push notifications.'],
+                'provider' => [
+                    'type' => 'String',
+                    'description' => 'The social provider: google, facebook, twitter, github or linkedin.',
+                ],
+
+                'accessToken' => [
+                    'type' => 'String',
+                    'description' => 'The provider access token.',
+                ],
+
+                'idToken' => [
+                    'type' => 'String',
+                    'description' => 'The provider ID token, where the provider issues one.',
+                ],
+
+                'deviceToken' => [
+                    'type' => 'String',
+                    'description' => 'Device token for push notifications.',
+                ],
             ],
             input: SocialLoginInput::class,
             output: SocialLogin::class,
@@ -144,7 +159,10 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
         new Mutation(
             name: 'refresh',
             args: [
-                'refreshToken' => ['type' => 'String', 'description' => 'The refresh token from the last login or refresh.'],
+                'refreshToken' => [
+                    'type' => 'String',
+                    'description' => 'The refresh token from the last login or refresh.',
+                ],
             ],
             input: CustomerTokenRefreshInput::class,
             output: CustomerTokenRefresh::class,
@@ -154,7 +172,10 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
         new Mutation(
             name: 'deleteCurrent',
             args: [
-                'deviceToken' => ['type' => 'String', 'description' => 'Device token to unregister.'],
+                'deviceToken' => [
+                    'type' => 'String',
+                    'description' => 'Device token to unregister.',
+                ],
             ],
             input: LogoutInput::class,
             output: CustomerLogout::class,
@@ -171,7 +192,10 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
         new Mutation(
             name: 'deleteAll',
             args: [
-                'deviceToken' => ['type' => 'String', 'description' => 'Device token to unregister.'],
+                'deviceToken' => [
+                    'type' => 'String',
+                    'description' => 'Device token to unregister.',
+                ],
             ],
             input: LogoutInput::class,
             output: CustomerLogoutAll::class,

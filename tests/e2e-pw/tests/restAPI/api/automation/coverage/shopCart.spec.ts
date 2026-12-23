@@ -90,7 +90,7 @@ test.describe('shop cart cross-sells rest api', () => {
       headers: bearer(randomUuid()),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 });
 
@@ -158,14 +158,14 @@ test.describe('shop remove cart items rest api', () => {
     await expectProblem(response, 401, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
-  test('should report an unknown cart token as a missing cart', async ({ request }) => {
+  test('should refuse an unknown cart token', async ({ request }) => {
     const response = await sendRestRequest(request, SHOP_CART_ENDPOINTS.CART_ITEMS_MASS_DELETE, {
       method: 'POST',
       data: { itemIds: [1] },
       headers: bearer(randomUuid()),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.CART_NOT_FOUND);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
   test('should not remove an item that belongs to another cart', async ({ request }) => {

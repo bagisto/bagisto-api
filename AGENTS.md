@@ -65,7 +65,7 @@ If your harness has no skill loader and the skills are not present, this file is
 │   ├── Console/Commands/       # bagisto-api-platform:* and bagisto-api:* commands
 │   ├── Database/Migrations/    # cart_tokens, storefront_keys, admin_api_{sessions,refresh_tokens,tokens,two_factor_challenges,audits}, customer_api_{sessions,refresh_tokens}
 │   ├── Providers/              # BagistoApiServiceProvider + binding providers (+ Concerns/)
-│   ├── Resources/lang/{locale}/app.php   # the single lang file, 22 locales
+│   ├── Resources/lang/{locale}/app.php   # the single lang file, 23 locales
 │   ├── Attributes/, CacheProfiles/, Contracts/, Facades/, Helper/, Input/, Jobs/,
 │   │   Metadata/, OpenApi/, Repositories/, Routing/, Service/, Services/, Support/,
 │   │   Traits/, Validators/
@@ -410,7 +410,7 @@ of it.
   presentation; the route, the provider and the processor decide what is allowed.
 - **Scope every storefront query to its owner.** An id from the request never selects a row on its
   own — that is the easiest real vulnerability to introduce here.
-- **Every user-facing string goes through `trans()` / `__()`**, with the key added to all 22 locales.
+- **Every user-facing string goes through `trans()` / `__()`**, with the key added to all 23 locales.
 - **Translation keys are kebab-case, route names are snake_case** — never rename one by searching for
   the other's spelling. A URL path is governed by neither.
 - **Fix what you touch.** A pre-existing violation in a file you edit is yours — scan the whole
@@ -608,14 +608,14 @@ rather than names: currency codes and locale codes (`pt_BR`) keep their own casi
 this with **route names, which are snake_case** (`admin.sales.eu_withdrawals.index`) — never rename
 one by searching for the other's spelling.
 
-When adding a key, provide it for **all 22 locales**: ar, bn, ca, de, en, es, fa, fr, he, hi_IN, id,
-it, ja, nl, pl, pt_BR, ro, ru, sin, tr, uk, zh_CN.
+When adding a key, provide it for **all 23 locales**: ar, bn, ca, de, en, es, fa, fr, he, hi_IN, id,
+it, ja, nl, pl, pt_BR, ro, ru, sin, sw, tr, uk, zh_CN.
 
 ## CI Workflows (.github/workflows/)
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
-| `pest-tests.yml` | push, pull request | **Pest Tests**: installs Bagisto v2.5.0, wires the package in through a path repository and runs the Pest suites (shop and admin GraphQL and REST, admin audit and web, package, unit, schema export) in parallel on PHP 8.4 × MySQL 8.0, 8.4 and 9.7, MariaDB 10.11, 11.8 and 12.3, and PostgreSQL 10, 14 and 18 |
+| `pest-tests.yml` | push, pull request | **Pest Tests**: installs Bagisto v2.5.1 and v2.5.2, wires the package in through a path repository and runs the Pest suites (shop and admin GraphQL and REST, admin audit and web, package, unit, schema export) in parallel on PHP 8.4 × MySQL 8.0, 8.4 and 9.7, MariaDB 10.11, 11.8 and 12.3, and PostgreSQL 10, 14 and 18 |
 | `pint-tests.yml` | push, pull request | **Pint Tests**: runs `pint --test` with Pint 1.32.1, the version Bagisto 2.5 locks |
 | `playwright-tests.yml` | push, pull request | **Playwright Tests**: installs the package into `packages/Webkul/BagistoApi` and runs the Playwright suites in 4 shards on each database above |
 | `validate.yml` | push, pull request, manual | **Validate Collections**: checks the Postman collections and environment, then rebuilds the collections from the schema and fails if the committed copies differ |
@@ -663,7 +663,7 @@ Every list, search, sort and export must behave identically on all three engines
 - **Never weaken a defence to make a feature work** — a new unrestricted route, CSRF exclusion or
   `mimes:` entry needs a stated reason.
 - **Fix what you touch.** A pre-existing coding-standards violation in a file you edit is yours.
-- **Translations are 22 files per key.** Missing a locale fails review.
+- **Translations are 23 files per key.** Missing a locale fails review.
 - **Tests must pass.** Run the affected package tests after changes; do not delete tests without
   approval.
 - **Do not add or remove Composer dependencies without approval.**
@@ -675,7 +675,7 @@ Every list, search, sort and export must behave identically on all three engines
 2. The resource's **GraphQL test first**, then its REST test — both green
 3. `php artisan bagisto-api-platform:optimize` — caches restored (never leave them cleared)
 4. Regenerate `schema/generated/` + the Postman collections if an endpoint changed, and commit both
-5. Translation keys exist in all 22 locales
+5. Translation keys exist in all 23 locales
 6. No `env()` calls outside `config/` files
 7. The coding standards hold for every file touched — a docblock on every method, property and
    constant (and none above the class), members ordered by visibility, multi-clause conditions split

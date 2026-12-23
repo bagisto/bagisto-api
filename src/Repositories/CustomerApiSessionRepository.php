@@ -149,6 +149,14 @@ class CustomerApiSessionRepository extends Repository
     }
 
     /**
+     * Select the checkout on this session until the customer returns to their basket.
+     */
+    public function selectBuyNowCart(CustomerApiSession $session, ?int $cartId): void
+    {
+        $session->forceFill(['buy_now_cart_id' => $cartId])->save();
+    }
+
+    /**
      * Record where and how a session was last used.
      */
     public function touchUsage(CustomerApiSession $session, array $usage): CustomerApiSession

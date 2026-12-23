@@ -176,7 +176,7 @@ test.describe('shop account gdpr requests graphql api', () => {
     const raised = await raiseRequest(request, owner);
     const intruder = await registerCustomer(request);
 
-    expectError(await gql(request, Q.gdprRequest, { id: gdprIri(raised._id) }, intruder.token), 'gdprRequest', MSG.GDPR_NOT_FOUND);
+    expectError(await gql(request, Q.gdprRequest, { id: gdprIri(raised._id) }, intruder.token), 'gdprRequest', MSG.RESOURCE_FORBIDDEN);
 
     const revoke = await gql(request, Q.revokeGdprRequest, { id: gdprIri(raised._id) }, intruder.token);
     expect(revoke.data?.revokeGdprRequest ?? null).toBeNull();

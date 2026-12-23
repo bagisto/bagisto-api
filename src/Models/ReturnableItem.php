@@ -23,7 +23,7 @@ use Webkul\BagistoApi\State\ReturnableItemProvider;
             openapi: new Operation(
                 tags: ['Customer Returns'],
                 summary: 'List the Return-Eligible Items of One of the Customer\'s Orders',
-                description: 'Items from the order named by `?order_id=` that are still within their return window and not already fully returned/canceled. Each row carries the trusted quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`) the create endpoint enforces. Requires the order to belong to the authenticated customer.',
+                description: 'Items from the order named by `?order_id=` that are still within their return window and not already fully returned/canceled. Each row carries the trusted quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`) the create endpoint enforces. Requires the order to belong to the authenticated customer: `401` without a customer token, `403` for another customer\'s order, `404` for an unknown one.',
                 parameters: [
                     new Parameter('order_id', 'query', 'Order id to list returnable items for', true, schema: ['type' => 'integer']),
                 ],
@@ -60,7 +60,7 @@ use Webkul\BagistoApi\State\ReturnableItemProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: ReturnableItemProvider::class,
-            description: 'The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer.',
+            description: 'The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer; another customer\'s order is refused.',
             paginationType: 'cursor',
             args: [
                 'orderId' => [

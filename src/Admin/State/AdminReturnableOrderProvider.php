@@ -36,7 +36,9 @@ class AdminReturnableOrderProvider extends AbstractAdminCollectionProvider
      */
     protected function buildQuery(array $args)
     {
-        return datagrid(OrderRMADataGrid::class)->prepareQueryBuilder();
+        return datagrid(OrderRMADataGrid::class)->prepareQueryBuilder()
+            ->addSelect(['orders.grand_total', 'orders.order_currency_code'])
+            ->groupBy('orders.grand_total', 'orders.order_currency_code');
     }
 
     /**

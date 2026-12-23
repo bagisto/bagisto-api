@@ -271,6 +271,7 @@ return [
             'token-required' => 'مطلوب رمز المصادقة. يرجى توفير الرمز إما في حقل إدخال الطفرة أو في رأس Authorization كـ "Bearer <token>"',
             'unknown-resource' => 'مورد غير معروف',
             'cannot-update-other-profile' => 'غير مصرح: لا يمكن تحديث ملف شخصي آخر',
+            'resource-forbidden' => 'غير مصرح لك بالوصول إلى هذا المورد.',
             'refresh-token-invalid' => 'رمز التحديث غير صالح أو منتهي الصلاحية. يرجى تسجيل الدخول مجددًا.',
             'too-many-login-attempts' => 'محاولات تسجيل دخول كثيرة جدًا. يرجى المحاولة مرة أخرى بعد :seconds ثانية.',
             'too-many-refresh-requests' => 'عدد كبير جدًا من تحديثات الرمز. يرجى المحاولة مرة أخرى بعد :seconds ثانية.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'ليس لديك إذن لإدارة مصطلحات البحث.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'جلسات API',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'مصادقة المسؤول',

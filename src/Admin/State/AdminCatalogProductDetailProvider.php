@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductRestDto;
 use Webkul\BagistoApi\Admin\Models\AdminCatalogProduct;
+use Webkul\BagistoApi\Admin\Repositories\AdminResourceRepository;
 use Webkul\BagistoApi\Admin\Security\AdminReadPermissions;
 use Webkul\BagistoApi\Admin\State\Concerns\AbstractAdminItemProvider;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductRepository;
 
 class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
 {
@@ -46,7 +48,7 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
             throw new ResourceNotFoundException(__($this->getNotFoundLangKey()));
         }
 
-        $product = AdminCatalogProduct::with(self::GRAPHQL_RELATIONS)->find($id);
+        $product = app(AdminResourceRepository::class)->product($id, self::GRAPHQL_RELATIONS);
 
         if (! $product) {
             throw new ResourceNotFoundException(__($this->getNotFoundLangKey()));
@@ -78,7 +80,7 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
      */
     public function loadEloquentForGraphQL(int $id): ?AdminCatalogProduct
     {
-        return AdminCatalogProduct::with(self::GRAPHQL_RELATIONS)->find($id);
+        return app(AdminResourceRepository::class)->product($id, self::GRAPHQL_RELATIONS);
     }
 
     /**
@@ -109,7 +111,7 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
      */
     protected function findEntity(int $id): ?object
     {
-        return Product::with([
+        return app(ProductRepository::class)->with([
             'attribute_family.attribute_groups',
             'attribute_values',
             'categories.translations',
@@ -161,7 +163,7 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
         $dto->quantity = (int) $product->inventories->sum('qty');
 
         $firstImage = $product->images->first();
-        $dto->baseImageUrl = $firstImage ? Storage::url($firstImage->path) : null;
+        $dto->baseImageUrl = $firstImage ? ((function_exists('image_url') ? image_url($firstImage->path, 'medium') : null) ?? Storage::url($firstImage->path)) : null;
         $dto->imagesCount = $product->images->count();
 
         $firstCategory = $product->categories->first();
@@ -197,8 +199,9 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
         $dto->manageStock = (bool) $this->attributeValue($product, 'manage_stock');
 
         $specialPrice = $this->attributeValue($product, 'special_price');
-        $dto->specialPrice = $specialPrice !== null && $specialPrice !== '' ? (string) (float) $specialPrice : null;
-        $dto->formattedSpecialPrice = $specialPrice !== null && $specialPrice !== '' ? core()->formatPrice((float) $specialPrice) : null;
+        $hasSpecialPrice = ! in_array($specialPrice, [null, ''], true);
+        $dto->specialPrice = $hasSpecialPrice ? (string) (float) $specialPrice : null;
+        $dto->formattedSpecialPrice = $hasSpecialPrice ? core()->formatPrice((float) $specialPrice) : null;
         $dto->specialPriceFrom = $this->dateValue($this->attributeValue($product, 'special_price_from'));
         $dto->specialPriceTo = $this->dateValue($this->attributeValue($product, 'special_price_to'));
 
@@ -494,9 +497,12 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
             'formattedPrice' => $link->price !== null ? core()->formatPrice((float) $link->price) : null,
             'type' => $link->type,
             'file' => $link->file,
-            'fileUrl' => $link->file ? Storage::url($link->file) : null,
+            'fileUrl' => $link->file ? '' : null,
             'sampleFile' => $link->sample_file,
-            'sampleFileUrl' => $link->sample_file ? Storage::url($link->sample_file) : null,
+            'sampleFileUrl' => $link->sample_file ? route('bagistoapi.download_sample', [
+                'type' => 'link',
+                'id' => $link->id,
+            ]) : null,
             'sampleType' => $link->sample_type,
             'translations' => $link->translations->map(fn ($translation) => [
                 'locale' => $translation->locale,
@@ -509,7 +515,10 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
             'sortOrder' => (int) ($sample->sort_order ?? 0),
             'type' => $sample->type,
             'file' => $sample->file,
-            'fileUrl' => $sample->file ? Storage::url($sample->file) : null,
+            'fileUrl' => $sample->file ? route('bagistoapi.download_sample', [
+                'type' => 'sample',
+                'id' => $sample->id,
+            ]) : null,
             'translations' => $sample->translations->map(fn ($translation) => [
                 'locale' => $translation->locale,
                 'title' => $translation->title,
@@ -750,8 +759,7 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
     }
 
     /**
-     * Build the attribute-family field list with the product's resolved value
-     * per attribute — edit-page parity. Mirrors the core edit form exactly:
+     * Build the attribute family fields with the values shown on the product edit form.
      */
     private function buildAttributes(Product $product): array
     {
@@ -796,7 +804,7 @@ class AdminCatalogProductDetailProvider extends AbstractAdminItemProvider
             'valuePerChannel' => (bool) $attribute->value_per_channel,
             'valuePerLocale' => (bool) $attribute->value_per_locale,
             'groupCode' => $group->code,
-            'groupName' => $group->name,
+            'groupName' => $group->getRawOriginal('name'),
             'value' => $value,
             'options' => $this->attributeOptions($attribute),
         ];

@@ -284,7 +284,7 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                             ],
                         ]),
                     ),
-                    '404' => new Response(description: 'Review not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Review not found. A review the caller does not own answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -297,7 +297,7 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                 description: 'Deletes a customer-owned product review. Returns `204` No Content on success.',
                 responses: [
                     '204' => new Response(description: 'Review deleted. No content.'),
-                    '404' => new Response(description: 'Review not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Review not found. A review the caller does not own answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),

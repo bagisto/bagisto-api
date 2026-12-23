@@ -70,7 +70,7 @@ class EuWithdrawalTest extends RestApiTestCase
         $order = $this->customerOrder($other, $channel);
 
         $response = $this->authenticatedPost($me, '/api/shop/eu-withdrawals', ['order_id' => $order->id]);
-        expect($response->getStatusCode())->toBeIn([403, 404]);
+        $response->assertForbidden();
         $this->assertDatabaseMissing('eu_withdrawals', ['order_id' => $order->id]);
     }
 
@@ -81,7 +81,7 @@ class EuWithdrawalTest extends RestApiTestCase
     {
         $this->seedRequiredData();
         $response = $this->publicPost('/api/shop/eu-withdrawals', ['order_id' => 1]);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -96,30 +96,7 @@ class EuWithdrawalTest extends RestApiTestCase
         $order = $this->customerOrder($customer, $channel);
 
         $response = $this->authenticatedPost($customer, '/api/shop/eu-withdrawals', ['order_id' => $order->id]);
-        expect($response->getStatusCode())->toBeIn([403, 404]);
-    }
-
-    /**
-     * Test list and view own.
-     */
-    public function test_list_and_view_own(): void
-    {
-        Mail::fake();
-        $this->seedRequiredData();
-        $channel = Channel::first();
-        $this->enable($channel);
-        $customer = $this->createCustomer();
-        $order = $this->customerOrder($customer, $channel);
-        $this->authenticatedPost($customer, '/api/shop/eu-withdrawals', ['order_id' => $order->id]);
-
-        $list = $this->authenticatedGet($customer, '/api/shop/eu-withdrawals');
-        $list->assertOk();
-        $row = $list->json('0');
-        expect((int) $row['orderId'])->toBe($order->id);
-
-        $get = $this->authenticatedGet($customer, '/api/shop/eu-withdrawals/'.$row['id']);
-        $get->assertOk();
-        expect((int) $get->json('orderId'))->toBe($order->id);
+        $response->assertNotFound();
     }
 
     /**
@@ -179,7 +156,32 @@ class EuWithdrawalTest extends RestApiTestCase
             'order_increment_id' => $order->increment_id,
             'email' => 'wrong@example.com',
         ]);
-        expect($response->getStatusCode())->toBeIn([403, 404]);
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test guest submit is throttled per order number.
+     */
+    public function test_guest_submit_is_throttled_per_order_number(): void
+    {
+        Mail::fake();
+        $this->seedRequiredData();
+        $channel = Channel::first();
+        $this->enable($channel);
+
+        $incrementId = 'G-THROTTLE-'.uniqid();
+
+        $statuses = [];
+
+        foreach (range(1, 6) as $attempt) {
+            $statuses[] = $this->publicPost('/api/shop/eu-withdrawals/guest', [
+                'order_increment_id' => $incrementId,
+                'email' => 'nobody@example.com',
+            ])->getStatusCode();
+        }
+
+        expect($statuses[0])->toBe(404);
+        expect($statuses[5])->toBe(429);
     }
 
     /**
@@ -279,28 +281,26 @@ class EuWithdrawalTest extends RestApiTestCase
     }
 
     /**
-     * Test guest submit is throttled per order number.
+     * Test list and view own.
      */
-    public function test_guest_submit_is_throttled_per_order_number(): void
+    public function test_list_and_view_own(): void
     {
         Mail::fake();
         $this->seedRequiredData();
         $channel = Channel::first();
         $this->enable($channel);
+        $customer = $this->createCustomer();
+        $order = $this->customerOrder($customer, $channel);
+        $this->authenticatedPost($customer, '/api/shop/eu-withdrawals', ['order_id' => $order->id]);
 
-        $incrementId = 'G-THROTTLE-'.uniqid();
+        $list = $this->authenticatedGet($customer, '/api/shop/eu-withdrawals');
+        $list->assertOk();
+        $row = $list->json('0');
+        expect((int) $row['orderId'])->toBe($order->id);
 
-        $statuses = [];
-
-        foreach (range(1, 6) as $attempt) {
-            $statuses[] = $this->publicPost('/api/shop/eu-withdrawals/guest', [
-                'order_increment_id' => $incrementId,
-                'email' => 'nobody@example.com',
-            ])->getStatusCode();
-        }
-
-        expect($statuses[0])->toBeIn([403, 404]);
-        expect($statuses[5])->toBe(429);
+        $get = $this->authenticatedGet($customer, '/api/shop/eu-withdrawals/'.$row['id']);
+        $get->assertOk();
+        expect((int) $get->json('orderId'))->toBe($order->id);
     }
 
     /**

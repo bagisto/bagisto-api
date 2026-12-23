@@ -3,6 +3,7 @@
 namespace Webkul\BagistoApi\Tests\Feature\Admin\RestApi;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Webkul\BagistoApi\Tests\AdminApiTestCase;
@@ -12,6 +13,10 @@ use ZipArchive;
 
 class SettingsDataTransferImportTest extends AdminApiTestCase
 {
+    // ============================================================================
+    // Listing
+    // ============================================================================
+
     /**
      * Test listing requires admin token.
      */
@@ -155,6 +160,10 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         expect($ids[0])->toBe($b);
     }
 
+    // ============================================================================
+    // Detail
+    // ============================================================================
+
     /**
      * Test detail requires admin token.
      */
@@ -195,6 +204,10 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response->assertStatus(404);
     }
 
+    // ============================================================================
+    // Cancel
+    // ============================================================================
+
     /**
      * Test cancel pending happy path.
      */
@@ -209,7 +222,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         expect($response->json('success'))->toBeTrue();
         expect($response->json('state'))->toBe('cancelled');
 
-        expect(\DB::table('imports')->where('id', $id)->value('state'))->toBe('cancelled');
+        expect(DB::table('imports')->where('id', $id)->value('state'))->toBe('cancelled');
     }
 
     /**
@@ -223,7 +236,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response = $this->adminPost($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/cancel');
 
         $response->assertOk();
-        expect(\DB::table('imports')->where('id', $id)->value('state'))->toBe('cancelled');
+        expect(DB::table('imports')->where('id', $id)->value('state'))->toBe('cancelled');
     }
 
     /**
@@ -237,7 +250,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response = $this->adminPost($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/cancel');
 
         $response->assertStatus(422);
-        expect(\DB::table('imports')->where('id', $id)->value('state'))->toBe('completed');
+        expect(DB::table('imports')->where('id', $id)->value('state'))->toBe('completed');
     }
 
     /**
@@ -272,6 +285,10 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response->assertStatus(403);
     }
 
+    // ============================================================================
+    // Delete
+    // ============================================================================
+
     /**
      * Test delete happy path.
      */
@@ -283,7 +300,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response = $this->adminDelete($admin, '/api/admin/settings/data-transfer/imports/'.$id);
 
         $response->assertOk();
-        expect(\DB::table('imports')->where('id', $id)->exists())->toBeFalse();
+        expect(DB::table('imports')->where('id', $id)->exists())->toBeFalse();
     }
 
     /**
@@ -318,6 +335,10 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response->assertStatus(403);
     }
 
+    // ============================================================================
+    // Create
+    // ============================================================================
+
     /**
      * Test create happy path.
      */
@@ -337,7 +358,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         expect($response->json('state'))->toBe('pending');
 
         $id = (int) $response->json('id');
-        $row = \DB::table('imports')->where('id', $id)->first();
+        $row = DB::table('imports')->where('id', $id)->first();
         expect($row)->not->toBeNull();
         expect($row->type)->toBe('products');
         Storage::disk('private')->assertExists($row->file_path);
@@ -496,7 +517,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
             $entries['image-'.$index.'.jpg'] = 'x';
         }
 
-        $importsBefore = \DB::table('imports')->count();
+        $importsBefore = DB::table('imports')->count();
 
         $response = $this->adminMultipart($admin, 'POST', '/api/admin/settings/data-transfer/imports', array_merge(
             $this->createPayload(['image_source' => 'upload']),
@@ -512,7 +533,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
             'entries' => 5000,
             'size' => 1024,
         ]));
-        expect(\DB::table('imports')->count())->toBe($importsBefore);
+        expect(DB::table('imports')->count())->toBe($importsBefore);
         expect(Storage::disk('private')->allFiles())->toBe([]);
     }
 
@@ -635,8 +656,8 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         ));
 
         $response->assertOk();
-        expect(\DB::table('imports')->where('id', $id)->value('state'))->toBe('pending');
-        expect((int) \DB::table('imports')->where('id', $id)->value('processed_rows_count'))->toBe(0);
+        expect(DB::table('imports')->where('id', $id)->value('state'))->toBe('pending');
+        expect((int) DB::table('imports')->where('id', $id)->value('processed_rows_count'))->toBe(0);
     }
 
     /**
@@ -888,21 +909,46 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response->assertStatus(401);
     }
 
+    // ============================================================================
+    // Downloads
+    // ============================================================================
+
     /**
-     * Test download streams file.
+     * Test the uploaded file downloads with its stored bytes under its stored name.
      */
     public function test_download_streams_file(): void
     {
         Storage::fake('private');
         $admin = $this->createAdmin();
 
-        $path = 'imports/dl-'.uniqid().'.csv';
-        Storage::disk('private')->put($path, "sku,name\nps4,Sample\n");
-        $id = $this->insertImport(['file_path' => $path]);
+        $name = 'dl-'.uniqid().'.csv';
+        Storage::disk('private')->put('imports/'.$name, "sku,name\nps4,Sample\n");
+        $id = $this->insertImport(['file_path' => 'imports/'.$name]);
 
         $response = $this->adminBinaryGet($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/download');
-        $response->assertOk();
-        expect($response->headers->get('Content-Disposition'))->toContain('attachment');
+
+        $response->assertOk()->assertHeader('content-type', 'application/octet-stream');
+        expect($response->getContent())->toBe("sku,name\nps4,Sample\n");
+        expect($response->headers->get('Content-Disposition'))->toBe('attachment; filename="'.$name.'"');
+    }
+
+    /**
+     * Test the error report downloads with its stored bytes under its stored name.
+     */
+    public function test_download_error_report_streams_when_present(): void
+    {
+        Storage::fake('private');
+        $admin = $this->createAdmin();
+
+        $name = 'err-'.uniqid().'.csv';
+        Storage::disk('private')->put('imports/'.$name, "row,error\n1,bad\n");
+        $id = $this->insertImport(['error_file_path' => 'imports/'.$name]);
+
+        $response = $this->adminBinaryGet($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/download-error-report');
+
+        $response->assertOk()->assertHeader('content-type', 'application/octet-stream');
+        expect($response->getContent())->toBe("row,error\n1,bad\n");
+        expect($response->headers->get('Content-Disposition'))->toBe('attachment; filename="'.$name.'"');
     }
 
     /**
@@ -919,33 +965,76 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
     }
 
     /**
-     * Test download error report missing returns 404.
+     * Test an import with no error report, or whose report file is gone, returns 404.
      */
     public function test_download_error_report_missing_returns_404(): void
     {
         Storage::fake('private');
         $admin = $this->createAdmin();
-        $id = $this->insertImport(['error_file_path' => null]);
 
-        $response = $this->adminBinaryGet($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/download-error-report');
-        $response->assertStatus(404);
+        foreach ([null, 'imports/does-not-exist-'.uniqid().'.csv'] as $path) {
+            $id = $this->insertImport(['error_file_path' => $path]);
+
+            $this->adminBinaryGet($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/download-error-report')
+                ->assertStatus(404);
+        }
     }
 
     /**
-     * Test download error report streams when present.
+     * Test both downloads of an unknown import return 404.
      */
-    public function test_download_error_report_streams_when_present(): void
+    public function test_downloads_of_an_unknown_import_return_404(): void
     {
-        Storage::fake('private');
         $admin = $this->createAdmin();
 
-        $path = 'imports/err-'.uniqid().'.csv';
-        Storage::disk('private')->put($path, "row,error\n1,bad\n");
-        $id = $this->insertImport(['error_file_path' => $path]);
-
-        $response = $this->adminBinaryGet($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/download-error-report');
-        $response->assertOk();
+        foreach (['download', 'download-error-report'] as $action) {
+            $this->adminBinaryGet($admin, '/api/admin/settings/data-transfer/imports/999999/'.$action)
+                ->assertStatus(404);
+        }
     }
+
+    /**
+     * Test both downloads require an admin token.
+     */
+    public function test_downloads_require_admin_token(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertImport();
+
+        foreach (['download', 'download-error-report'] as $action) {
+            $this->get('/api/admin/settings/data-transfer/imports/'.$id.'/'.$action, ['Accept' => 'application/octet-stream'])
+                ->assertStatus(401);
+        }
+    }
+
+    /**
+     * Test both downloads need the import permission, not only the imports listing one.
+     */
+    public function test_downloads_require_the_import_permission(): void
+    {
+        Storage::fake('private');
+
+        $viewer = $this->createAdminWithRolePermissions(['settings', 'settings.data_transfer', 'settings.data_transfer.imports']);
+        $importer = $this->createAdminWithRolePermissions(['settings', 'settings.data_transfer', 'settings.data_transfer.imports.import']);
+
+        $path = 'imports/perm-'.uniqid().'.csv';
+        Storage::disk('private')->put($path, "sku\nps4\n");
+        $id = $this->insertImport([
+            'file_path' => $path,
+            'error_file_path' => $path,
+        ]);
+
+        foreach (['download', 'download-error-report'] as $action) {
+            $url = '/api/admin/settings/data-transfer/imports/'.$id.'/'.$action;
+
+            $this->adminBinaryGet($viewer, $url)->assertStatus(403);
+            $this->adminBinaryGet($importer, $url)->assertOk();
+        }
+    }
+
+    // ============================================================================
+    // Sample Downloads
+    // ============================================================================
 
     /**
      * Test download sample streams for valid type format.
@@ -983,6 +1072,10 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response->assertStatus(404);
     }
 
+    // ============================================================================
+    // Permission Keys
+    // ============================================================================
+
     /**
      * Test cancel allowed for custom role with core import key.
      */
@@ -1005,7 +1098,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
 
         $this->adminPost($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/cancel')->assertOk();
 
-        expect(\DB::table('imports')->where('id', $id)->value('state'))->toBe('cancelled');
+        expect(DB::table('imports')->where('id', $id)->value('state'))->toBe('cancelled');
     }
 
     /**
@@ -1061,7 +1154,7 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
      */
     protected function insertImport(array $overrides = []): int
     {
-        return (int) \DB::table('imports')->insertGetId(array_merge([
+        return (int) DB::table('imports')->insertGetId(array_merge([
             'state' => 'pending',
             'process_in_queue' => 1,
             'type' => 'product',
@@ -1100,10 +1193,6 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
 
         return $this->createAdmin(['role_id' => $role->id]);
     }
-
-    // ============================================================================
-    // Create
-    // ============================================================================
 
     /**
      * Sample csv.
@@ -1188,10 +1277,6 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
             )),
         );
     }
-
-    // ============================================================================
-    // Downloads (Binary, REST-only)
-    // ============================================================================
 
     /**
      * Admin binary get.

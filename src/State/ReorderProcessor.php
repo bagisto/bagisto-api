@@ -7,11 +7,12 @@ use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Dto\ReorderInput;
 use Webkul\BagistoApi\Dto\ReorderOutput;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Sales\Models\Order;
 
 class ReorderProcessor implements ProcessorInterface
 {
@@ -39,7 +40,7 @@ class ReorderProcessor implements ProcessorInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if (empty($input->orderId)) {
@@ -51,9 +52,7 @@ class ReorderProcessor implements ProcessorInterface
             ->find($input->orderId);
 
         if (! $order) {
-            throw new ResourceNotFoundException(
-                __('bagistoapi::app.graphql.reorder.not-found', ['id' => $input->orderId])
-            );
+            throw OwnedResourceRefusal::make(Order::query(), $input->orderId, __('bagistoapi::app.graphql.reorder.not-found', ['id' => $input->orderId]), $customer->id);
         }
 
         Cart::initCart($customer);

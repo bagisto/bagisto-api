@@ -495,6 +495,13 @@ class Product extends BaseProduct
     ];
 
     /**
+     * Keeps core's getFamilyAttribute() helper out of the schema, which would else list it as `family`.
+     */
+    protected $hidden = [
+        'family',
+    ];
+
+    /**
      * The system attributes.
      */
     protected static array $systemAttributes = [
@@ -594,6 +601,9 @@ class Product extends BaseProduct
         writable: false,
         readable: true
     )]
+    /**
+     * Whether the product type reports the product as saleable.
+     */
     #[Groups(['product:list'])]
     public function getIsSaleableAttribute(): bool
     {
@@ -624,6 +634,9 @@ class Product extends BaseProduct
         writable: false,
         readable: true
     )]
+    /**
+     * Whether the product can be bought right now.
+     */
     public function availableForSale(): bool
     {
         return $this->status
@@ -645,6 +658,9 @@ class Product extends BaseProduct
         writable: true,
         readable: true
     )]
+    /**
+     * Get the locale the product is being read in.
+     */
     #[Groups(['mutation'])]
     public function getLocale(): ?string
     {
@@ -674,6 +690,9 @@ class Product extends BaseProduct
         writable: true,
         readable: true
     )]
+    /**
+     * Get the channel the product is being read in.
+     */
     #[Groups(['mutation'])]
     public function getChannel(): ?string
     {
@@ -841,6 +860,9 @@ class Product extends BaseProduct
         writable: true,
         readable: true
     )]
+    /**
+     * Get the SKU.
+     */
     #[Groups(['product:list', 'mutation'])]
     public function getSku(): ?string
     {
@@ -863,6 +885,9 @@ class Product extends BaseProduct
         readable: true,
         required: true
     )]
+    /**
+     * Get the product type code.
+     */
     #[Groups(['product:list', 'mutation'])]
     public function getType(): ?string
     {

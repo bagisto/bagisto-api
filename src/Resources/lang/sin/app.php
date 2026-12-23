@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'නොදන්නා සම්පත',
             'cannot-update-other-profile' => 'අනවසර: වෙනත් පාරිභෝගික පැතිකඩක් යාවත්කාලීන කළ නොහැක',
+            'resource-forbidden' => 'මෙම සම්පතට ප්‍රවේශ වීමට ඔබට අවසර නැත.',
             'refresh-token-invalid' => 'නැවුම් කිරීමේ ටෝකනය අවලංගු හෝ කල් ඉකුත් වී ඇත. කරුණාකර නැවත පිවිසෙන්න.',
             'too-many-login-attempts' => 'පිවිසුම් උත්සාහයන් ඕනෑවට වඩා වැඩිය. කරුණාකර තත්පර :seconds කින් නැවත උත්සාහ කරන්න.',
             'too-many-refresh-requests' => 'ටෝකන නැවුම් කිරීම් වැඩිය. කරුණාකර තත්පර :seconds කින් නැවත උත්සාහ කරන්න.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'සෙවුම් පද කළමනාකරණය කිරීමට ඔබට අවසර නැත.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API සැසි',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'පරිපාලක සත්‍යාපනය',

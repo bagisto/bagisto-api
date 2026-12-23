@@ -124,15 +124,13 @@ trait RegistersStorefrontState
             );
         });
 
-        if ($this->isEuWithdrawalAvailable()) {
-            $this->app->singleton(EuWithdrawalProcessor::class, function ($app) {
-                return new EuWithdrawalProcessor(
-                    $app->make(PersistProcessor::class),
-                    $app->make(OrderRepository::class),
-                    $app->make(WithdrawalService::class),
-                );
-            });
-        }
+        $this->app->singleton(EuWithdrawalProcessor::class, function ($app) {
+            return new EuWithdrawalProcessor(
+                $app->make(PersistProcessor::class),
+                $app->make(OrderRepository::class),
+                $app->make(WithdrawalService::class),
+            );
+        });
 
         $this->app->singleton(CustomerReturnMessageProcessor::class, function ($app) {
             return new CustomerReturnMessageProcessor(

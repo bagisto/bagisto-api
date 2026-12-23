@@ -16,6 +16,7 @@ import { expectConnection, graphQLErrorMessages } from '../../graphql/helpers/te
 import { e2eFixtures } from '../../../fixtures/e2eFixtures';
 
 const UNAUTHENTICATED = 'Unauthenticated. Please login to perform this action';
+const RESOURCE_FORBIDDEN = 'You are not authorized to access this resource.';
 const PENDING = 'pending';
 
 async function gql(
@@ -190,7 +191,7 @@ test.describe('customer review graphql api', () => {
     const body = await gql(request, GET_CUSTOMER_REVIEW, { id }, otherHeaders);
 
     expect(body.data?.customerReview ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([`Customer review with ID "${id}" not found`]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
   });
 
   test('should refuse the review list without a customer token', async ({ request }) => {

@@ -47,8 +47,6 @@ class ProductImageTest extends RestApiTestCase
      */
     public function test_image_carries_its_alt_text(): void
     {
-        $this->skipUnlessCoreSupports($this->core()->hasProductImageAltText(), 'Product image alt text');
-
         $this->seedRequiredData();
         $image = $this->seedImage('Blue running shoe, side view');
 
@@ -57,6 +55,18 @@ class ProductImageTest extends RestApiTestCase
         $response->assertOk();
         expect($response->json('altText'))->toBe('Blue running shoe, side view');
         expect($response->json('fileName'))->toBe('test');
+    }
+
+    /**
+     * Test get nonexistent image returns 404.
+     */
+    public function test_get_nonexistent_image_returns_404(): void
+    {
+        $this->seedRequiredData();
+
+        $response = $this->publicGet($this->baseUrl.'/999999');
+
+        $response->assertNotFound();
     }
 
     /**
@@ -69,7 +79,7 @@ class ProductImageTest extends RestApiTestCase
         $product = $this->createBaseProduct('simple', ['sku' => 'IMG-ORDER-'.uniqid()]);
 
         foreach ([3, 1, 2] as $position) {
-            ProductImage::create([
+            ProductImage::query()->create([
                 'type' => 'image',
                 'path' => 'product/'.$product->id.'/'.$position.'.jpg',
                 'product_id' => $product->id,
@@ -84,25 +94,13 @@ class ProductImageTest extends RestApiTestCase
     }
 
     /**
-     * Test get nonexistent image returns 404.
-     */
-    public function test_get_nonexistent_image_returns_404(): void
-    {
-        $this->seedRequiredData();
-
-        $response = $this->publicGet($this->baseUrl.'/999999');
-
-        expect($response->getStatusCode())->toBeIn([404, 500]);
-    }
-
-    /**
      * Seed image.
      */
     private function seedImage(?string $altText = null): ProductImage
     {
         $product = $this->createBaseProduct('simple', ['sku' => 'IMG-'.uniqid()]);
 
-        $image = ProductImage::create([
+        $image = ProductImage::query()->create([
             'type' => 'image',
             'path' => 'product/'.$product->id.'/test.jpg',
             'product_id' => $product->id,

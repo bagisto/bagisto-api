@@ -9,70 +9,6 @@ use Webkul\Customer\Models\Customer;
 class CheckoutShippingPaymentTest extends RestApiTestCase
 {
     /**
-     * Test get shipping rates.
-     */
-    public function test_get_shipping_rates(): void
-    {
-        $customer = $this->createAuthenticatedCustomer();
-        $this->addProductToCart($customer);
-        $this->setAddress($customer);
-
-        $response = $this->authenticatedGet($customer, '/api/shop/cart/shipping-methods');
-
-        $response->assertOk();
-        expect($response->json())->toBeArray();
-    }
-
-    /**
-     * Test get shipping rates requires auth.
-     */
-    public function test_get_shipping_rates_requires_auth(): void
-    {
-        $this->seedRequiredData();
-
-        $response = $this->publicGet('/api/shop/cart/shipping-methods');
-
-        expect(in_array($response->getStatusCode(), [401, 403, 404, 500]))->toBeTrue();
-    }
-
-    /**
-     * Test set shipping method.
-     */
-    public function test_set_shipping_method(): void
-    {
-        $customer = $this->createAuthenticatedCustomer();
-        $this->addProductToCart($customer);
-        $this->setAddress($customer);
-
-        $response = $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
-            'shippingMethod' => 'flatrate_flatrate',
-        ]);
-
-        $response->assertCreated();
-
-        $json = $response->json();
-        expect($json)->toHaveKey('success');
-        expect($json['success'])->toBeTrue();
-        expect($json['shippingMethod'])->toBe('flatrate_flatrate');
-    }
-
-    /**
-     * Test set invalid shipping method returns error.
-     */
-    public function test_set_invalid_shipping_method_returns_error(): void
-    {
-        $customer = $this->createAuthenticatedCustomer();
-        $this->addProductToCart($customer);
-        $this->setAddress($customer);
-
-        $response = $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
-            'shippingMethod' => 'nope_nope',
-        ]);
-
-        expect($response->getStatusCode())->toBe(422);
-    }
-
-    /**
      * Test get payment methods.
      */
     public function test_get_payment_methods(): void
@@ -95,7 +31,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/cart/payment-methods');
 
-        expect(in_array($response->getStatusCode(), [401, 403, 404, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -197,6 +133,70 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => 'nope',
+        ]);
+
+        expect($response->getStatusCode())->toBe(422);
+    }
+
+    /**
+     * Test get shipping rates.
+     */
+    public function test_get_shipping_rates(): void
+    {
+        $customer = $this->createAuthenticatedCustomer();
+        $this->addProductToCart($customer);
+        $this->setAddress($customer);
+
+        $response = $this->authenticatedGet($customer, '/api/shop/cart/shipping-methods');
+
+        $response->assertOk();
+        expect($response->json())->toBeArray();
+    }
+
+    /**
+     * Test get shipping rates requires auth.
+     */
+    public function test_get_shipping_rates_requires_auth(): void
+    {
+        $this->seedRequiredData();
+
+        $response = $this->publicGet('/api/shop/cart/shipping-methods');
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * Test set shipping method.
+     */
+    public function test_set_shipping_method(): void
+    {
+        $customer = $this->createAuthenticatedCustomer();
+        $this->addProductToCart($customer);
+        $this->setAddress($customer);
+
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
+            'shippingMethod' => 'flatrate_flatrate',
+        ]);
+
+        $response->assertCreated();
+
+        $json = $response->json();
+        expect($json)->toHaveKey('success');
+        expect($json['success'])->toBeTrue();
+        expect($json['shippingMethod'])->toBe('flatrate_flatrate');
+    }
+
+    /**
+     * Test set invalid shipping method returns error.
+     */
+    public function test_set_invalid_shipping_method_returns_error(): void
+    {
+        $customer = $this->createAuthenticatedCustomer();
+        $this->addProductToCart($customer);
+        $this->setAddress($customer);
+
+        $response = $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
+            'shippingMethod' => 'nope_nope',
         ]);
 
         expect($response->getStatusCode())->toBe(422);

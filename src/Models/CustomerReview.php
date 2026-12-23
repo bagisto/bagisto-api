@@ -58,7 +58,7 @@ use Webkul\Product\Models\ProductReview;
             openapi: new Operation(
                 tags: ['Customer Reviews'],
                 summary: 'Get One of the Customer\'s Reviews',
-                description: 'Returns one review owned by the authenticated customer. Answers `404` if the review does not belong to the caller.',
+                description: 'Returns one review owned by the authenticated customer. Answers `401` without a customer token, `403` for another customer\'s review and `404` for an unknown ID.',
                 responses: [
                     '200' => new Response(
                         description: 'The requested review.',
@@ -79,7 +79,7 @@ use Webkul\Product\Models\ProductReview;
                             ],
                         ]),
                     ),
-                    '404' => new Response(description: 'Review not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Review not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -87,7 +87,7 @@ use Webkul\Product\Models\ProductReview;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One review written by the authenticated customer, whatever its status; another customer\'s review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One review written by the authenticated customer, whatever its status. Another customer\'s review is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerReviewProvider::class,

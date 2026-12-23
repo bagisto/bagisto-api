@@ -271,6 +271,7 @@ return [
             'token-required' => 'প্রমাণীকরণ টোকেন প্রয়োজন। অনুগ্রহ করে GraphQL মিউটেশন ইনপুট ফিল্ডে বা "Bearer <token>" হিসাবে Authorization হেডারে টোকেন প্রদান করুন',
             'unknown-resource' => 'অজানা সংস্থান',
             'cannot-update-other-profile' => 'অননুমোদিত: অন্য গ্রাহক প্রোফাইল আপডেট করতে পারে না',
+            'resource-forbidden' => 'এই রিসোর্স অ্যাক্সেস করার অনুমতি আপনার নেই।',
             'refresh-token-invalid' => 'রিফ্রেশ টোকেনটি অবৈধ বা মেয়াদোত্তীর্ণ। অনুগ্রহ করে আবার লগইন করুন।',
             'too-many-login-attempts' => 'অনেকবার লগইনের চেষ্টা করা হয়েছে। অনুগ্রহ করে :seconds সেকেন্ড পরে আবার চেষ্টা করুন।',
             'too-many-refresh-requests' => 'অনেক বেশি টোকেন রিফ্রেশ। অনুগ্রহ করে :seconds সেকেন্ড পরে আবার চেষ্টা করুন।',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'সার্চ টার্ম পরিচালনা করার অনুমতি আপনার নেই।',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API সেশন',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'অ্যাডমিন প্রমাণীকরণ',

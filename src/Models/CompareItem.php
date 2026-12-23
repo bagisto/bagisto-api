@@ -32,7 +32,10 @@ use Webkul\BagistoApi\State\DeleteAllCompareItemsProcessor;
     operations: [
         new Get(
             provider: CompareItemItemProvider::class,
-            normalizationContext: ['groups' => ['compare:read', 'product:list'], 'skip_null_values' => false],
+            normalizationContext: [
+                'groups' => ['compare:read', 'product:list'],
+                'skip_null_values' => false,
+            ],
             openapi: new Operation(
                 tags: ['Compare Items'],
                 summary: 'Get a Compare Item',
@@ -53,14 +56,17 @@ use Webkul\BagistoApi\State\DeleteAllCompareItemsProcessor;
                         ]),
                     ),
                     '404' => new Response(
-                        description: 'Compare item not found or not owned by the caller.',
+                        description: 'Compare item not found. Another customer\'s answers `403`; a request without a customer token, `401`.',
                     ),
                 ],
             ),
         ),
         new GetCollection(
             provider: CompareItemProvider::class,
-            normalizationContext: ['groups' => ['compare:read', 'product:list'], 'skip_null_values' => false],
+            normalizationContext: [
+                'groups' => ['compare:read', 'product:list'],
+                'skip_null_values' => false,
+            ],
             openapi: new Operation(
                 tags: ['Compare Items'],
                 summary: 'List Compare Items',
@@ -147,7 +153,7 @@ use Webkul\BagistoApi\State\DeleteAllCompareItemsProcessor;
                         description: 'Compare item removed. No content.',
                     ),
                     '404' => new Response(
-                        description: 'Compare item not found or not owned by the caller.',
+                        description: 'Compare item not found. Another customer\'s answers `403`; a request without a customer token, `401`.',
                     ),
                 ],
             ),
@@ -187,7 +193,7 @@ use Webkul\BagistoApi\State\DeleteAllCompareItemsProcessor;
     graphQlOperations: [
         new Query(
             resolver: CompareItemQueryResolver::class,
-            description: 'One compare-list item of the authenticated customer; another customer\'s item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One compare-list item of the authenticated customer. Another customer\'s item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CompareItemProvider::class,

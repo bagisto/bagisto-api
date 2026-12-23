@@ -16,10 +16,10 @@ use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductImageDeleteInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductImageReorderInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductImageUpdateInput;
 use Webkul\BagistoApi\Admin\Models\AdminCatalogProductImage;
+use Webkul\BagistoApi\Admin\Repositories\AdminResourceRepository;
 use Webkul\BagistoApi\Admin\State\Concerns\ChecksAdminPermission;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Support\CoreCapabilities;
 use Webkul\Core\Helpers\MediaFileName;
 use Webkul\Product\Models\ProductImage;
 use Webkul\Product\Repositories\ProductImageRepository;
@@ -108,8 +108,9 @@ class AdminCatalogProductImageProcessor implements ProcessorInterface
             return $this->handleUpdate(
                 $productId,
                 $imageId,
-                array_key_exists('altText', $rawArgs) || array_key_exists('alt_text', $rawArgs)
-                    ? (string) ($rawArgs['altText'] ?? $rawArgs['alt_text'])
+                array_key_exists('altText', $rawArgs)
+                    || array_key_exists('alt_text', $rawArgs)
+                    ? (string) ($rawArgs['altText'] ?? $rawArgs['alt_text'] ?? '')
                     : $data->alt_text,
                 $rawArgs['position'] ?? $data->position,
             );
@@ -477,15 +478,7 @@ class AdminCatalogProductImageProcessor implements ProcessorInterface
      */
     protected function saveAltText(ProductImage $image, string $altText): void
     {
-        if (! app(CoreCapabilities::class)->hasProductImageAltText()) {
-            return;
-        }
-
-        foreach (core()->getRequestedLocaleCodes() as $localeCode) {
-            $image->translateOrNew($localeCode)->alt_text = $altText;
-        }
-
-        $image->save();
+        app(AdminResourceRepository::class)->saveImageAltText($image, $altText);
     }
 
     /**
@@ -493,10 +486,6 @@ class AdminCatalogProductImageProcessor implements ProcessorInterface
      */
     protected function altTextFor(ProductImage $image): ?string
     {
-        if (! app(CoreCapabilities::class)->hasProductImageAltText()) {
-            return null;
-        }
-
         return $image->translate(app()->getLocale())?->alt_text;
     }
 

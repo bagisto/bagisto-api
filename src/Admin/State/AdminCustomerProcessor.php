@@ -16,11 +16,11 @@ use Webkul\BagistoApi\Admin\Dto\AdminCustomerCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCustomerUpdateInput;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminCustomer;
+use Webkul\BagistoApi\Admin\Repositories\AdminResourceRepository;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Repositories\CustomerRepository;
 
 class AdminCustomerProcessor implements ProcessorInterface
@@ -144,9 +144,7 @@ class AdminCustomerProcessor implements ProcessorInterface
 
         if ($sendPassword) {
             try {
-                if (class_exists(NewCustomerNotification::class)) {
-                    Mail::queue(new NewCustomerNotification($customer, $password));
-                }
+                Mail::queue(new NewCustomerNotification($customer, $password));
             } catch (\Throwable $exception) {
                 report($exception);
             }
@@ -163,7 +161,7 @@ class AdminCustomerProcessor implements ProcessorInterface
      */
     protected function handleUpdate(int $id, array $input, bool $isGraphQL = false): mixed
     {
-        $existing = Customer::find($id);
+        $existing = $this->customerRepository->find($id);
         if (! $existing) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.customer.not-found'));
         }
@@ -210,7 +208,7 @@ class AdminCustomerProcessor implements ProcessorInterface
      */
     protected function buildResponse(int $id, bool $isGraphQL): mixed
     {
-        $customer = AdminCustomer::with('group')->find($id);
+        $customer = app(AdminResourceRepository::class)->customer($id);
 
         return $this->itemProvider->mapForProcessor($customer, $isGraphQL);
     }
@@ -220,7 +218,7 @@ class AdminCustomerProcessor implements ProcessorInterface
      */
     protected function handleDelete(int $id, bool $asResource = false): array|AdminCustomer
     {
-        $existing = Customer::find($id);
+        $existing = $this->customerRepository->find($id);
         if (! $existing) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.customer.not-found'));
         }
@@ -229,7 +227,7 @@ class AdminCustomerProcessor implements ProcessorInterface
             throw new InvalidInputException(__('bagistoapi::app.admin.customer.has-active-orders'), 400);
         }
 
-        $snapshot = $asResource ? AdminCustomer::with('group')->find($id) : null;
+        $snapshot = $asResource ? app(AdminResourceRepository::class)->customer($id) : null;
 
         Event::dispatch('customer.delete.before', $existing);
 

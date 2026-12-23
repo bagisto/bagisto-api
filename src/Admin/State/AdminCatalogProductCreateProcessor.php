@@ -5,8 +5,10 @@ namespace Webkul\BagistoApi\Admin\State;
 use ApiPlatform\Metadata\GraphQl\Mutation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\ValidationException;
+use Webkul\Attribute\Repositories\AttributeFamilyRepository;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductRestDto;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminCatalogProduct;
@@ -71,11 +73,11 @@ class AdminCatalogProductCreateProcessor implements ProcessorInterface
             throw new InvalidInputException(__('bagistoapi::app.admin.product.create.sku-invalid'), 422);
         }
 
-        if (DB::table('products')->where('sku', $sku)->exists()) {
+        if ($this->productRepository->findOneByField('sku', $sku)) {
             throw new InvalidInputException(__('bagistoapi::app.admin.product.create.sku-unique'), 422);
         }
 
-        if (! DB::table('attribute_families')->where('id', (int) $attributeFamilyId)->exists()) {
+        if (! app(AttributeFamilyRepository::class)->find((int) $attributeFamilyId)) {
             throw new InvalidInputException(
                 __('bagistoapi::app.admin.product.create.attribute-family-not-found'),
                 422,
@@ -126,6 +128,8 @@ class AdminCatalogProductCreateProcessor implements ProcessorInterface
             Event::dispatch('catalog.product.create.after', $product);
         } catch (InvalidInputException $exception) {
             throw $exception;
+        } catch (ValidationException $exception) {
+            throw new InvalidInputException($exception->validator->errors()->first(), 422, $exception);
         } catch (\Throwable $exception) {
             report($exception);
 
@@ -163,8 +167,7 @@ class AdminCatalogProductCreateProcessor implements ProcessorInterface
     }
 
     /**
-     * Read create fields from the GraphQL input args (camelCase) or the REST
-     * request body (snake_case or camelCase — we accept both for parity with.
+     * Read product fields from the GraphQL input or REST request body.
      *
      * @return array{type?:string, sku?:string, attribute_family_id?:int}
      */
@@ -226,7 +229,7 @@ class AdminCatalogProductCreateProcessor implements ProcessorInterface
             $optionIds = array_values(array_filter(array_map(
                 static fn ($value) => is_numeric($value) ? (int) $value : null,
                 $options,
-            ), static fn ($value) => $value !== null && $value > 0));
+            ), static fn ($value) => $value > 0));
 
             if ($optionIds === []) {
                 continue;
@@ -240,7 +243,7 @@ class AdminCatalogProductCreateProcessor implements ProcessorInterface
                 $code = $key;
             } else {
                 $attrId = (int) $key;
-                $code = DB::table('attributes')->where('id', $attrId)->value('code');
+                $code = app(AttributeRepository::class)->find($attrId)?->code;
             }
 
             if (! $code) {

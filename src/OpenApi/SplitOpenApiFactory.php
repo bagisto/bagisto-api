@@ -31,6 +31,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
         'download_limit_exceeded' => 'Download limit exceeded.',
         'no_downloads_remaining' => 'No more downloads available.',
         'file_not_found' => 'File not found.',
+        'forbidden' => 'You are not authorized to access this resource.',
     ];
 
     /**
@@ -45,7 +46,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
 
             'error' => [
                 'type' => 'string',
-                'enum' => ['unauthenticated', 'not_found', 'download_pending', 'download_limit_exceeded', 'no_downloads_remaining', 'file_not_found'],
+                'enum' => ['unauthenticated', 'not_found', 'download_pending', 'download_limit_exceeded', 'no_downloads_remaining', 'file_not_found', 'forbidden'],
             ],
         ],
     ];
@@ -625,36 +626,41 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             schema: ['type' => 'integer'],
         );
 
-        $missingKey = $this->plainErrorResponse(
-            'The `X-STOREFRONT-KEY` header is missing (`missing_key`).',
-            ApiSchemas::STOREFRONT_KEY_ERROR_REF,
-            ['missing_key' => [
-                'message' => 'X-STOREFRONT-KEY header is required',
-                'error' => 'missing_key',
-                'header_name' => 'X-STOREFRONT-KEY',
-                'key_type' => 'shop',
-            ]],
-        );
+        $missingKeyExample = [
+            'message' => 'X-STOREFRONT-KEY header is required',
+            'error' => 'missing_key',
+            'header_name' => 'X-STOREFRONT-KEY',
+            'key_type' => 'shop',
+        ];
 
         $invalidKey = [
             'message' => 'Invalid or inactive shop API key',
             'error' => 'invalid_key',
         ];
 
-        $noCustomer = ApiSchemas::problem(403, 'Forbidden', 'Unauthenticated. Please login to perform this action');
+        $noCustomer = ApiSchemas::problem(401, 'Unauthorized', 'Unauthenticated. Please login to perform this action');
+
+        $notOwner = ApiSchemas::problem(403, 'Forbidden', 'You are not authorized to access this resource.');
 
         $pdfOp = new Operation(
             operationId: 'downloadCustomerInvoicePdf',
             tags: ['Customer Orders'],
             responses: [
                 '200' => $this->fileResponse('The invoice PDF, as an attachment named `invoice-<dd-mm-yyyy>.pdf`.', 'application/pdf'),
-                '401' => $missingKey,
+                '401' => $this->plainErrorResponse(
+                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).',
+                    [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
+                    [
+                        'missing_key' => $missingKeyExample,
+                        'no_customer_token' => $noCustomer,
+                    ],
+                ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).',
+                    'The storefront key is invalid (`invalid_key`), or the invoice belongs to another customer (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
                         'invalid_key' => $invalidKey,
-                        'no_customer_token' => $noCustomer,
+                        'not_owner' => $notOwner,
                     ],
                 ),
                 '404' => $this->plainErrorResponse(
@@ -664,7 +670,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                 ),
             ],
             summary: 'Download Invoice PDF',
-            description: 'Streams the PDF of one of the customer\'s invoices, rendered by core\'s storefront invoice view. Needs the customer token; an invoice of another customer answers `404`.',
+            description: 'Streams the PDF of one of the customer\'s invoices, rendered by core\'s storefront invoice view. Needs the customer token; an invoice of another customer answers `403`.',
             parameters: [$idParam],
         );
 
@@ -683,14 +689,16 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                             'header_name' => 'X-STOREFRONT-KEY',
                             'key_type' => 'shop',
                         ],
+
                         'unauthenticated' => $this->downloadRefusal('unauthenticated'),
                     ],
                 ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), the purchase is still pending (`download_pending`), or no downloads remain (`download_limit_exceeded`, `no_downloads_remaining`).',
+                    'The storefront key is invalid (`invalid_key`), the purchase is another customer\'s (`forbidden`) or still pending (`download_pending`), or no downloads remain (`download_limit_exceeded`, `no_downloads_remaining`).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, self::DOWNLOAD_REFUSAL_SCHEMA],
                     [
                         'invalid_key' => $invalidKey,
+                        'forbidden' => $this->downloadRefusal('forbidden'),
                         'download_pending' => $this->downloadRefusal('download_pending'),
                         'download_limit_exceeded' => $this->downloadRefusal('download_limit_exceeded'),
                         'no_downloads_remaining' => $this->downloadRefusal('no_downloads_remaining'),
@@ -715,7 +723,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             tags: ['GDPR'],
             responses: [
                 '200' => $this->fileResponse('The customer\'s data as a PDF attachment named `customerInfo.pdf`.', 'application/pdf'),
-                '401' => new Response(description: 'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent.'),
+                '401' => new Response(description: 'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).'),
                 '403' => new Response(description: 'The storefront key is invalid or inactive (`invalid_key`).'),
                 '404' => new Response(description: 'GDPR is disabled.'),
             ],
@@ -728,13 +736,20 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             tags: ['Customer Returns'],
             responses: [
                 '200' => $this->fileResponse('The file attached to the message, as an attachment under its original name and with its own content type.', 'application/octet-stream'),
-                '401' => $missingKey,
+                '401' => $this->plainErrorResponse(
+                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).',
+                    [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
+                    [
+                        'missing_key' => $missingKeyExample,
+                        'no_customer_token' => $noCustomer,
+                    ],
+                ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).',
+                    'The storefront key is invalid (`invalid_key`), or the message belongs to another customer (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
                         'invalid_key' => $invalidKey,
-                        'no_customer_token' => $noCustomer,
+                        'not_owner' => $notOwner,
                     ],
                 ),
                 '404' => $this->plainErrorResponse(
@@ -744,7 +759,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                 ),
             ],
             summary: 'Download a Return Message Attachment',
-            description: 'Streams the file attached to a message on one of the customer\'s returns, as core\'s storefront return page does. `{id}` is the message id from `GET /return-messages`. Needs the customer token; a message on another customer\'s return answers `404`.',
+            description: 'Streams the file attached to a message on one of the customer\'s returns, as core\'s storefront return page does. `{id}` is the message id from `GET /return-messages`. Needs the customer token; a message on another customer\'s return answers `403`.',
             parameters: [$idParam],
         );
 
@@ -753,13 +768,20 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             tags: ['Customer Returns'],
             responses: [
                 '200' => $this->fileResponse('The image, inline and with its own content type.', 'application/octet-stream'),
-                '401' => $missingKey,
+                '401' => $this->plainErrorResponse(
+                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).',
+                    [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
+                    [
+                        'missing_key' => $missingKeyExample,
+                        'no_customer_token' => $noCustomer,
+                    ],
+                ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).',
+                    'The storefront key is invalid (`invalid_key`), or the image belongs to another customer (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
                         'invalid_key' => $invalidKey,
-                        'no_customer_token' => $noCustomer,
+                        'not_owner' => $notOwner,
                     ],
                 ),
                 '404' => $this->plainErrorResponse(
@@ -769,7 +791,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                 ),
             ],
             summary: 'Show a Return Image',
-            description: 'Streams a photo attached to one of the customer\'s returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer\'s return answers `404`.',
+            description: 'Streams a photo attached to one of the customer\'s returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer\'s return answers `403`.',
             parameters: [$idParam],
         );
 

@@ -26,14 +26,14 @@ test.describe('estimate shipping rest api', () => {
     await expectProblem(response, 401, SHOP_CART_MESSAGES.AUTHENTICATION_REQUIRED);
   });
 
-  test('post with an unknown cart token returns 404', async ({ request }) => {
+  test('post with an unknown cart token returns 401', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CART_ESTIMATE_SHIPPING, {
       method: 'POST',
       data: { country: 'US', state: 'CA', postcode: '94103' },
       headers: bearer(randomUuid()),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.CART_NOT_FOUND);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
   test('post without a state on a guest cart returns 400', async ({ request }) => {

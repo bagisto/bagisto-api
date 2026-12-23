@@ -2,7 +2,7 @@
 
 namespace Webkul\BagistoApi\Admin\State;
 
-use Webkul\Attribute\Models\AttributeFamily;
+use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\BagistoApi\Admin\Models\AdminAttributeFamily;
 use Webkul\BagistoApi\Admin\State\Concerns\AbstractAdminItemProvider;
 
@@ -21,7 +21,7 @@ class AdminAttributeFamilyItemProvider extends AbstractAdminItemProvider
      */
     protected function findEntity(int $id): ?object
     {
-        return AttributeFamily::with([
+        return app(AttributeFamilyRepository::class)->with([
             'attribute_groups.custom_attributes',
         ])->find($id);
     }
@@ -50,7 +50,7 @@ class AdminAttributeFamilyItemProvider extends AbstractAdminItemProvider
             return [
                 'id' => (int) $group->id,
                 'code' => $group->code,
-                'name' => $group->name,
+                'name' => $group->getRawOriginal('name'),
                 'column' => (int) $group->column,
                 'position' => (int) $group->position,
                 'attributes' => $attributes,

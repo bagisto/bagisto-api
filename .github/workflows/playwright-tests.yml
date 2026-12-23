@@ -3,6 +3,8 @@ name: Playwright Tests
 on:
   push:
   pull_request:
+    types: [labeled, synchronize, reopened]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,7 +14,14 @@ env:
 
 jobs:
   playwright_tests:
+    if: >-
+      github.event_name != 'pull_request'
+      || contains(github.event.pull_request.labels.*.name, 'Need Playwright Testing')
+
     runs-on: ${{ matrix.operating-systems }}
+
+    env:
+      BAGISTO_VERSION: ${{ matrix.bagisto }}
 
     strategy:
       fail-fast: false
@@ -20,6 +29,7 @@ jobs:
         operating-systems: [ubuntu-latest]
         php-versions: ["8.4"]
         node-version: ["22"]
+        bagisto: ['2.5.0', '2.5.1', '2.5.2', '2.5.3']
         shard: [1/4, 2/4, 3/4, 4/4]
         db:
           - connection: mysql
@@ -103,7 +113,7 @@ jobs:
             health: pg_isready
             php-ext: pdo_pgsql
 
-    name: Bagisto API · ${{ matrix.db.label }} · Shard ${{ matrix.shard }}
+    name: Bagisto API · v${{ matrix.bagisto }} · ${{ matrix.db.label }} · Shard ${{ matrix.shard }}
 
     services:
       database:
@@ -137,7 +147,7 @@ jobs:
 
       - name: Setup Bagisto
         run: |
-          composer create-project bagisto/bagisto:2.5.0 bagisto
+          composer create-project bagisto/bagisto:${{ env.BAGISTO_VERSION }} bagisto
           cd bagisto
           cp .env.example .env
           sed -i "s|^APP_DEBUG=.*|APP_DEBUG=false|" .env
@@ -346,7 +356,7 @@ jobs:
           ADMIN_API_TOKEN_OTHER_DOMAIN: ${{ env.ADMIN_API_TOKEN_OTHER_DOMAIN }}
           ADMIN_API_TOKEN_REVOCABLE_REST: ${{ env.ADMIN_API_TOKEN_REVOCABLE_REST }}
           ADMIN_API_TOKEN_REVOCABLE_GRAPHQL: ${{ env.ADMIN_API_TOKEN_REVOCABLE_GRAPHQL }}
-        run: npx playwright test tests --shard=${{ matrix.shard }} --reporter=list,html
+        run: npx playwright test ${{ matrix.specs || 'tests' }} --shard=${{ matrix.shard }} --reporter=list,html
 
       - name: Upload Test Results
         uses: actions/upload-artifact@v4

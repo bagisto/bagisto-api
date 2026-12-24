@@ -11,7 +11,6 @@ The API has the same operations and fields on all four versions. These behaviour
 | Behaviour | v2.5.0 | v2.5.1 | v2.5.2 | v2.5.3 |
 |---|---|---|---|---|
 | Buy now | Replaces the basket | Separate cart | Separate cart | Separate cart |
-| 255-character street limit | Each line | All lines combined | All lines combined | All lines combined |
 | `storeConfig.addressAllowedCountries` | `[]` | `[]` | Channel's list | Channel's list |
 | Purchased download limit counts | The order's invoiced quantity | The order item's | The order item's | The order item's |
 | Image search uploads are stored in | `product-search/` | Dated folders in `search-images/` | Dated folders in `search-images/` | Dated folders in `search-images/` |
@@ -21,6 +20,10 @@ The API has the same operations and fields on all four versions. These behaviour
 On v2.5.3 the order note that Bagisto adds to orders is not part of the API. Bagisto v2.5.3 also places Razorpay orders from a webhook; API payment confirmation takes the same lock, so a payment places one order.
 
 On every version, a product attribute with the code `family` is left out of the product's serialized attributes.
+
+On every version, the storefront and admin APIs answer `422` when an address's street lines taken together, or its name, company, email, city, state, country, postcode or phone, are longer than 255 characters. Bagisto v2.5.0's own admin panel does not check these lengths, so on v2.5.0 the admin API is stricter than the panel.
+
+The admin configuration schema endpoints (`/api/admin/configuration`, `/api/admin/configuration/slugs` and `/api/admin/configuration/menu`) report the configuration tree of the installed Bagisto, so their slugs, fields and menu entries differ between versions. A slug that only a newer version has answers `404` on an older one: `about.system_health` does so on v2.5.0 and v2.5.1. Read the slugs from the store you are connected to instead of hard-coding them.
 
 ## Status codes for missing and foreign access
 
@@ -181,7 +184,7 @@ These `?type=` values were removed: dashboard `total-visitors`, customer report 
 
 ### Checkout
 
-- The 255-character street limit counts all lines of an address and the separators between them (each line on v2.5.0).
+- The 255-character street limit counts all lines of an address and the separators between them.
 - The payment method has to be one the cart is offered. `paypal_smart_button` is refused, because it captures the payment in its own client-side flow.
 
 ### Input validation
@@ -625,7 +628,7 @@ Customer and address fields longer than their column are refused with `422` nami
 `varchar(255)` column and produced a database error or a silently truncated value. A client that relied on truncation
 needs to shorten the value itself.
 
-A street address is limited to 255 characters across all its lines (each line on v2.5.0). Admin search terms must fit within 255 characters and be unique within a channel and locale, and admin product and configuration uploads that fail core validation answer `422` over REST.
+A street address is limited to 255 characters across all its lines. Admin search terms must fit within 255 characters and be unique within a channel and locale, and admin product and configuration uploads that fail core validation answer `422` over REST.
 
 ### The Bagisto 2.4 compatibility path is gone
 

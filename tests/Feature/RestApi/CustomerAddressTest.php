@@ -356,6 +356,58 @@ class CustomerAddressTest extends RestApiTestCase
         $this->assertDatabaseHas('addresses', ['id' => $address->id]);
     }
 
+    // ========================================================================
+    // Address Column Lengths
+    // ========================================================================
+
+    /**
+     * Test a new address may fill the street column exactly, and not exceed it once the lines are joined.
+     */
+    public function test_create_bounds_the_joined_street_lines(): void
+    {
+        $customer = $this->createCustomer();
+
+        $this->authenticatedPost($customer, $this->baseUrl, $this->dummyAddressInput([
+            'address1' => str_repeat('a', 128),
+            'address2' => str_repeat('b', 127),
+        ]))->assertStatus(422);
+
+        $this->assertDatabaseMissing('addresses', ['customer_id' => $customer->id]);
+
+        $this->authenticatedPost($customer, $this->baseUrl, $this->dummyAddressInput([
+            'address1' => str_repeat('a', 127),
+            'address2' => str_repeat('b', 127),
+        ]))->assertCreated();
+    }
+
+    /**
+     * Test an update is held to the same street and city lengths.
+     */
+    public function test_update_bounds_the_street_lines_and_city(): void
+    {
+        $customer = $this->createCustomer();
+        $address = $this->createAddressFor($customer);
+        $url = $this->baseUrl.'/'.$address->id;
+
+        $this->authenticatedPut($customer, $url, $this->dummyAddressInput([
+            'address1' => str_repeat('a', 128),
+            'address2' => str_repeat('b', 127),
+        ]))->assertStatus(422);
+
+        $this->authenticatedPut($customer, $url, $this->dummyAddressInput([
+            'city' => str_repeat('c', 256),
+        ]))->assertStatus(422);
+
+        $this->assertDatabaseHas('addresses', ['id' => $address->id, 'city' => 'Old City']);
+
+        $response = $this->authenticatedPut($customer, $url, $this->dummyAddressInput([
+            'address1' => str_repeat('a', 127),
+            'address2' => str_repeat('b', 127),
+        ]));
+
+        expect($response->getStatusCode())->toBeIn([200, 201]);
+    }
+
     /**
      * Dummy address input.
      */

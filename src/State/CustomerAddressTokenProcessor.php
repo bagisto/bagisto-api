@@ -15,6 +15,7 @@ use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\Repositories\CustomerAddressRepository;
+use Webkul\BagistoApi\Rules\JoinedAddressLines;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Core\Rules\AddressLines;
@@ -169,14 +170,10 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
         $values['address'] = array_filter([$data->address1, $data->address2]);
 
         $rules = array_fill_keys([
-            'companyName', 'firstName', 'lastName', 'email', 'city', 'state', 'postcode', 'phone', 'vatId',
+            'companyName', 'firstName', 'lastName', 'email', 'city', 'state', 'country', 'postcode', 'phone', 'vatId',
         ], ['nullable', 'max:255']);
 
-        if (class_exists(AddressLines::class)) {
-            $rules['address'] = [new AddressLines];
-        } else {
-            $rules['address.*'] = ['nullable', 'max:255'];
-        }
+        $rules['address'] = [class_exists(AddressLines::class) ? new AddressLines : new JoinedAddressLines];
 
         $validator = Validator::make($values, $rules);
 

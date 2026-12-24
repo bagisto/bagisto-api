@@ -18,6 +18,7 @@ use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
+use Webkul\BagistoApi\Rules\JoinedAddressLines;
 use Webkul\BagistoApi\State\Concerns\ResolvesCartToken;
 use Webkul\BagistoApi\State\Concerns\ValidatesCheckoutCart;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
@@ -205,10 +206,9 @@ class CheckoutProcessor implements ProcessorInterface
                 "{$type}.first_name" => ['required', 'max:255'],
                 "{$type}.last_name" => ['required', 'max:255'],
                 "{$type}.email" => ['required', 'max:255'],
-                "{$type}.address" => ['required', 'array', 'min:1', ...(class_exists(AddressLines::class) ? [new AddressLines] : [])],
-                ...(class_exists(AddressLines::class) ? [] : ["{$type}.address.*" => ['nullable', 'max:255']]),
+                "{$type}.address" => ['required', 'array', 'min:1', class_exists(AddressLines::class) ? new AddressLines : new JoinedAddressLines],
                 "{$type}.city" => ['required', 'max:255'],
-                "{$type}.country" => core()->isCountryRequired() ? ['required'] : ['nullable'],
+                "{$type}.country" => core()->isCountryRequired() ? ['required', 'max:255'] : ['nullable', 'max:255'],
                 "{$type}.state" => [core()->isStateRequired() ? 'required' : 'nullable', 'max:255'],
                 "{$type}.postcode" => core()->isPostCodeRequired() ? ['required', 'max:255', new PostCode] : ['max:255', new PostCode],
                 "{$type}.phone" => ['required', 'max:255', new PhoneNumber],

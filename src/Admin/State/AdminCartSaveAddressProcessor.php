@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Admin\Models\AdminCart;
 use Webkul\BagistoApi\Exception\InvalidInputException;
+use Webkul\BagistoApi\Rules\JoinedAddressLines;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Core\Rules\AddressLines;
 
 class AdminCartSaveAddressProcessor implements ProcessorInterface
 {
@@ -95,8 +97,8 @@ class AdminCartSaveAddressProcessor implements ProcessorInterface
     }
 
     /**
-     * Require the admin CartAddressRequest fields (name, email, address, city, country, state, postcode,
-     * phone) for billing, and for shipping unless use_for_shipping is set.
+     * Require the admin CartAddressRequest fields and bound them to their columns, for billing and for
+     * shipping unless use_for_shipping is set.
      */
     protected function validateAddresses(array $params): void
     {
@@ -111,32 +113,33 @@ class AdminCartSaveAddressProcessor implements ProcessorInterface
         if ($validator->fails()) {
             $field = (string) ($validator->errors()->keys()[0] ?? '');
 
-            throw new InvalidInputException(
-                __('bagistoapi::app.admin.cart.address-incomplete', [
-                    'field' => str_replace(['.', '_'], ' ', $field),
-                ]),
-                422,
-            );
+            $message = isset($validator->failed()[$field]['Required'])
+                ? __('bagistoapi::app.admin.cart.address-incomplete', ['field' => str_replace(['.', '_'], ' ', $field)])
+                : $validator->errors()->first();
+
+            throw new InvalidInputException($message, 422);
         }
     }
 
     /**
      * Validation rules for the billing or shipping address of the given type.
      *
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     protected function addressRules(string $type): array
     {
         return [
-            "{$type}.first_name" => ['required'],
-            "{$type}.last_name" => ['required'],
-            "{$type}.email" => ['required'],
-            "{$type}.address" => ['required', 'array', 'min:1'],
-            "{$type}.city" => ['required'],
-            "{$type}.country" => ['required'],
-            "{$type}.state" => ['required'],
-            "{$type}.postcode" => ['required'],
-            "{$type}.phone" => ['required'],
+            "{$type}.company_name" => ['nullable', 'max:255'],
+            "{$type}.vat_id" => ['nullable', 'max:255'],
+            "{$type}.first_name" => ['required', 'max:255'],
+            "{$type}.last_name" => ['required', 'max:255'],
+            "{$type}.email" => ['required', 'max:255'],
+            "{$type}.address" => ['required', 'array', 'min:1', class_exists(AddressLines::class) ? new AddressLines : new JoinedAddressLines],
+            "{$type}.city" => ['required', 'max:255'],
+            "{$type}.country" => ['required', 'max:255'],
+            "{$type}.state" => ['required', 'max:255'],
+            "{$type}.postcode" => ['required', 'max:255'],
+            "{$type}.phone" => ['required', 'max:255'],
         ];
     }
 

@@ -18,6 +18,8 @@ use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
+use Webkul\BagistoApi\Rules\JoinedAddressLines;
+use Webkul\Core\Rules\AddressLines;
 use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\CustomerAddress;
 use Webkul\Customer\Repositories\CustomerAddressRepository;
@@ -134,6 +136,8 @@ class AdminCustomerAddressProcessor implements ProcessorInterface
             throw new InvalidInputException($value->errors()->first(), 422);
         }
 
+        $this->validateLengths($input);
+
         Event::dispatch('customer.addresses.create.before');
 
         if (! empty($input['default_address'])) {
@@ -177,6 +181,8 @@ class AdminCustomerAddressProcessor implements ProcessorInterface
         }
         $this->assertOwnedAddress($customerId, $address);
 
+        $this->validateLengths($input);
+
         Event::dispatch('customer.addresses.update.before', $id);
 
         if (! empty($input['default_address'])) {
@@ -212,6 +218,28 @@ class AdminCustomerAddressProcessor implements ProcessorInterface
         Event::dispatch('customer.addresses.update.after', $address->fresh());
 
         return $this->itemProvider->toDto($address->fresh());
+    }
+
+    /**
+     * Bound the values written to the address columns, including the joined street lines.
+     */
+    protected function validateLengths(array $input): void
+    {
+        if (isset($input['address'])) {
+            $input['address'] = is_array($input['address']) ? array_filter($input['address']) : [$input['address']];
+        }
+
+        $rules = array_fill_keys([
+            'company_name', 'first_name', 'last_name', 'email', 'city', 'state', 'country', 'postcode', 'phone', 'vat_id',
+        ], ['nullable', 'max:255']);
+
+        $rules['address'] = [class_exists(AddressLines::class) ? new AddressLines : new JoinedAddressLines];
+
+        $validator = Validator::make($input, $rules);
+
+        if ($validator->fails()) {
+            throw new InvalidInputException($validator->errors()->first(), 422);
+        }
     }
 
     /**

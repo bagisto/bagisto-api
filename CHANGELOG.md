@@ -178,8 +178,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - On v2.5.0, which has no separate buy-now cart, buy now deactivates the basket and starts a new cart, and a guest receives a new `cartToken` for it.
 
-- On v2.5.0 the 255-character limit applies to each street line, not to the lines combined.
-
 - Razorpay payment confirmation now takes the same lock as the webhook Bagisto v2.5.3 added, so the two cannot both place an order for one cart.
 
 - The order note Bagisto v2.5.3 added to orders is not part of the API.
@@ -524,7 +522,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - A cart option file upload is limited to the lower of PHP's `upload_max_filesize` and `post_max_size`.
 
-- Saved addresses and checkout count the street lines together against the 255-character limit on v2.5.1 and later, and each line on v2.5.0.
+- Saved addresses and checkout count the street lines together against the 255-character limit.
 
 - Purchased download limits use the quantity invoiced for the specific order item on v2.5.1 and later, and for the whole order on v2.5.0. Requesting a link leaves the allowance intact.
 

@@ -736,6 +736,36 @@ class CartTest extends AdminApiTestCase
         expect($this->json('DELETE', "/api/admin/carts/{$id}/coupon", [], $this->adminHeaders($admin))->getStatusCode())->toBe(403);
     }
 
+    // ========================================================================
+    // Address Column Lengths
+    // ========================================================================
+
+    /**
+     * Test a cart address is bounded to its columns and accepted when it fills the street exactly.
+     */
+    public function test_save_address_bounds_the_street_lines_and_phone(): void
+    {
+        $admin = $this->createAdmin();
+        $url = '/api/admin/carts/'.$this->bootstrapDraftCart($admin).'/addresses';
+
+        $billing = [
+            'firstName' => 'Alex', 'lastName' => 'Tester', 'email' => 'cart@example.com',
+            'address' => [str_repeat('a', 127), str_repeat('b', 127)], 'city' => 'New York',
+            'state' => 'NY', 'country' => 'US', 'postcode' => '10001', 'phone' => '2125550101',
+            'useForShipping' => true,
+        ];
+
+        $this->adminPost($admin, $url, [
+            'billing' => ['address' => [str_repeat('a', 128), str_repeat('b', 127)]] + $billing,
+        ])->assertStatus(422);
+
+        $this->adminPost($admin, $url, [
+            'billing' => ['phone' => str_repeat('1', 256)] + $billing,
+        ])->assertStatus(422);
+
+        $this->adminPost($admin, $url, ['billing' => $billing])->assertCreated();
+    }
+
     /**
      * Bootstrap draft cart.
      */

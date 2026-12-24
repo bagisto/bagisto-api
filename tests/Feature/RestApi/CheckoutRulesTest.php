@@ -337,6 +337,40 @@ class CheckoutRulesTest extends RestApiTestCase
     }
 
     /**
+     * Accept a street that fills the address column exactly.
+     */
+    public function test_address_of_255_characters_is_accepted(): void
+    {
+        $customer = $this->createActiveCustomer();
+        $product = $this->createTestProduct()['product'];
+
+        $this->bearerPost($customer, '/api/shop/cart/items', [
+            'productId' => $product->id,
+            'quantity' => 1,
+        ])->assertSuccessful();
+
+        $this->bearerPost($customer, '/api/shop/cart/addresses', [
+            ...$this->address,
+            'billingAddress' => str_repeat('a', 255),
+        ])->assertCreated();
+    }
+
+    /**
+     * Test an order from a normal checkout carries no buy now flag on its items.
+     */
+    public function test_a_normal_checkout_leaves_no_buy_now_flag_on_the_order_item(): void
+    {
+        $customer = $this->createActiveCustomer();
+        $this->prepareCheckoutCart($customer);
+
+        $this->bearerPost($customer, '/api/shop/cart/place-order')->assertSuccessful();
+
+        $order = Order::query()->where('customer_id', $customer->id)->latest('id')->firstOrFail();
+
+        expect($order->items->first()->additional)->not->toHaveKey('is_buy_now');
+    }
+
+    /**
      * Test saving the address again resets the chosen shipping method.
      */
     public function test_saving_the_address_again_resets_the_chosen_shipping_method(): void

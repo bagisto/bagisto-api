@@ -164,7 +164,6 @@ trait HandlesCartItems
             $cartData = [
                 'quantity' => $data->quantity,
                 'product_id' => $product->id,
-                ...($this->supportsBuyNowCart() ? [] : ['is_buy_now' => $data->isBuyNow ?? 0]),
                 ...(is_array($data->options) ? $data->options : []),
                 ...(is_array($bundleOptions) ? ['bundle_options' => $bundleOptions] : []),
                 ...(is_array($bundleOptionQty) ? ['bundle_option_qty' => $bundleOptionQty] : []),

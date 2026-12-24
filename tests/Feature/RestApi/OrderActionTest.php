@@ -31,6 +31,7 @@ function createRestTestOrder($test, $customer, $status = 'pending')
     OrderItem::factory()->create([
         'order_id' => $order->id,
         'product_id' => $product->id,
+        'type' => 'simple',
         'qty_ordered' => 1,
     ]);
 

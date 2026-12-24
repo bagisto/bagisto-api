@@ -193,13 +193,13 @@ class CheckoutOrderTest extends RestApiTestCase
     public function test_checkout_message_answers_a_guest_token_not_found_for_a_customers_order(): void
     {
         $customer = $this->createAuthenticatedCustomer();
+        $guestToken = $this->publicPost('/api/shop/cart', ['createNew' => true])->json('cartToken');
         $this->addProductToCart($customer);
         $this->setCheckoutAddress($customer);
         $this->setShippingMethod($customer);
         $this->setPaymentMethod($customer);
 
         $orderId = $this->authenticatedPost($customer, $this->url)->assertCreated()->json('orderId');
-        $guestToken = $this->publicPost('/api/shop/cart', ['createNew' => true])->json('cartToken');
 
         MagicAI::shouldReceive('checkoutMessage')->never();
 

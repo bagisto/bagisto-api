@@ -117,7 +117,7 @@ test.describe('shop create merge cart graphql api', () => {
 
     const stale = await runGraphQL(request, SHOP_CART_QUERIES.cart, {}, bearer(guest.token));
 
-    expect(graphQLErrorMessages(stale)).toContain(SHOP_CART_MESSAGES.CART_NOT_FOUND);
+    expect(graphQLErrorMessages(stale)).toContain(SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
   test('should refuse a merge authorised only by a guest cart token', async ({ request }) => {

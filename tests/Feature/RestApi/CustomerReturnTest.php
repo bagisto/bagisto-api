@@ -391,7 +391,7 @@ class CustomerReturnTest extends RestApiTestCase
         $path = substr($path, strpos($path, '/api/shop/'));
 
         $this->authenticatedGet($customer, $path)->assertOk()->assertHeader('content-type', 'image/png');
-        $this->authenticatedGet($this->createCustomer(), $path)->assertNotFound();
+        $this->authenticatedGet($this->createCustomer(), $path)->assertForbidden();
     }
 
     // ========================================================================

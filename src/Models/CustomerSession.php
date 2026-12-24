@@ -80,7 +80,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
         new Delete(
             uriTemplate: '/customer/sessions/{id}',
             processor: CustomerSessionProcessor::class,
-            requirements: ['id' => '\d+'],
+            requirements: ['id' => '-?\d+'],
             read: false,
             openapi: new Model\Operation(
                 tags: ['Customer Authentication'],

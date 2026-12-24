@@ -31,7 +31,6 @@ export const SHOP_CART_ENDPOINTS = {
 export const SHOP_CART_MESSAGES = {
   AUTHENTICATION_REQUIRED: 'Authentication token is required',
   INVALID_CART_TOKEN: 'Invalid or expired authentication token',
-  CART_NOT_FOUND: 'Cart not found',
   GUEST_CART_NOT_FOUND: 'Guest cart not found',
   MERGE_REQUIRES_AUTH: 'Guest merge requires authentication',
   GUEST_CART_MERGED: 'Guest cart merged successfully',

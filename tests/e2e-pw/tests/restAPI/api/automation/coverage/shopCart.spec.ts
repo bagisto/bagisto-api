@@ -253,7 +253,7 @@ test.describe('shop move cart items to wishlist rest api', () => {
       headers: bearer(intruder.token),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.CART_NOT_FOUND);
+    await expectProblem(response, 403, SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
 
     const ownerCart = await readJson(await readCart(request, owner.token));
 

@@ -2,9 +2,9 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
-## 3.0.0
+## **v3.0.0 (28th of December 2026)** - *Release*
 
-- **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{itemId}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.
+- **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{item_id}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.
 
 - **Breaking.** A request without a usable token now answers `401`, over REST and GraphQL, on every storefront and admin operation that needs one. Orders, invoices, shipments, returns, reviews, wishlist, compare, purchased downloads, GDPR requests and withdrawals answered `403` before; the cart's shipping methods, its payment methods and an unknown cart token answered `404`.
 

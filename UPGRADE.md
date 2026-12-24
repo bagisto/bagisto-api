@@ -612,7 +612,7 @@ mutation against `schema/generated/shop.graphql`.
 ### Removing a draft-cart item takes the item in the path
 
 See **Draft cart item removal** in section 4. `DELETE /api/admin/carts/{id}/items` became
-`DELETE /api/admin/carts/{id}/items/{itemId}`, and the body is no longer read.
+`DELETE /api/admin/carts/{id}/items/{item_id}`, and the body is no longer read.
 
 ### Private downloadable files no longer advertise a storage URL
 

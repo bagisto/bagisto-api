@@ -37823,9 +37823,9 @@
                 ]
             }
         },
-        "/carts/{id}/items/{itemId}": {
+        "/carts/{id}/items/{item_id}": {
             "delete": {
-                "operationId": "api_apiadmincarts_iditems_itemId_delete",
+                "operationId": "api_apiadmincarts_iditems_item_id_delete",
                 "tags": [
                     "Admin Sales: Order Creation"
                 ],
@@ -37930,7 +37930,7 @@
                         "explode": false
                     },
                     {
-                        "name": "itemId",
+                        "name": "item_id",
                         "in": "path",
                         "description": "Cart item ID",
                         "required": true,

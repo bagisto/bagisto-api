@@ -47,8 +47,8 @@ class AdminCartRemoveItemProcessor implements ProcessorInterface
      */
     protected function resolveCartItemId(mixed $data, array $context, array $uriVariables = []): ?int
     {
-        if (! empty($uriVariables['itemId'])) {
-            return (int) $uriVariables['itemId'];
+        if (! empty($uriVariables['item_id'])) {
+            return (int) $uriVariables['item_id'];
         }
 
         if (

@@ -148,7 +148,7 @@ class CustomerAddressTest extends AdminApiTestCase
         $this->json('PUT', $url, ['address' => str_repeat('a', 256)], $this->adminHeaders($admin))->assertStatus(422);
         $this->json('PUT', $url, ['postcode' => str_repeat('1', 256)], $this->adminHeaders($admin))->assertStatus(422);
 
-        expect(CustomerAddress::find($address->id)->postcode)->toBe($address->postcode);
+        expect((string) CustomerAddress::find($address->id)->postcode)->toBe((string) $address->postcode);
 
         $this->json('PUT', $url, ['address' => str_repeat('a', 255)], $this->adminHeaders($admin))->assertOk();
     }

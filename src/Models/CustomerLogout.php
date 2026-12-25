@@ -12,7 +12,7 @@ use Webkul\BagistoApi\State\LogoutProcessor;
 
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'Logout',
+    shortName: 'CustomerLogout',
     operations: [
         new Post(
             uriTemplate: '/customer/logout',

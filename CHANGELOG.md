@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** Three resource short names follow their neighbours: `Logout` is `CustomerLogout`, `ProductImages` is `ProductImage` and `ProductVideos` is `ProductVideo`. The GraphQL types `ProductImages`, `ProductVideos` and their `CursorConnection`, `Edge` and `PageInfo` types are renamed with them, as are the three OpenAPI schemas. The REST paths and the `productImages` and `productVideos` queries keep their names.
+
 - **Breaking.** An action `POST` answers `201` only when it creates a record and `200` otherwise. 52 actions that answered `201` now answer `200`: the storefront sign-in family, the cart's address, method, coupon, estimate, merge, mass-delete, move and payment calls, order cancel and reorder, the return and wishlist actions, contact us and newsletter unsubscribe, and in the admin API the draft cart's address, method and coupon calls, order cancel, refund preview, the EU withdrawal, RMA and appearance actions. `POST /api/admin/catalog/products/{id}/copy` and `/marketing/cart-rules/{id}/copy`, which return a new record, answer `201` instead of `200`. Bodies are unchanged. `UPGRADE.md` section 10 lists every operation.
 
 - **Breaking.** An unknown, inactive, deleted or expired storefront key answers `401 invalid_key` over REST, as it already did over GraphQL. It answered `403`. A key used from an address outside its allowed list still answers `403` over REST.

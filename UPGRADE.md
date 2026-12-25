@@ -336,6 +336,18 @@ v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client writt
 | `POST /api/shop/eu-withdrawals/guest` | `POST /api/shop/guest-eu-withdrawals` |
 | `GET /api/shop/eu-withdrawals/guest/{uuid}` | `GET /api/shop/guest-eu-withdrawals/{uuid}` |
 
+**Type and schema names.** Three resources had a short name that broke the pattern of their neighbours. The short name is the GraphQL type name and the OpenAPI schema name, so generated clients and GraphQL fragments have to follow. Paths, query names and fields are unchanged.
+
+| Kind | beta1 | beta2 |
+|---|---|---|
+| OpenAPI schema of `POST /api/shop/customer/logout` | `Logout` | `CustomerLogout` |
+| GraphQL type and OpenAPI schema of a product image | `ProductImages` | `ProductImage` |
+| GraphQL connection types of `productImages` and `Product.images` | `ProductImagesCursorConnection`, `ProductImagesEdge`, `ProductImagesPageInfo` | `ProductImageCursorConnection`, `ProductImageEdge`, `ProductImagePageInfo` |
+| GraphQL type and OpenAPI schema of a product video | `ProductVideos` | `ProductVideo` |
+| GraphQL connection types of `productVideos` and `Product.videos` | `ProductVideosCursorConnection`, `ProductVideosEdge`, `ProductVideosPageInfo` | `ProductVideoCursorConnection`, `ProductVideoEdge`, `ProductVideoPageInfo` |
+
+The collection queries keep their names, `productImages` and `productVideos`. The singular names free the item queries `productImage(id:)` and `productVideo(id:)`, which the plural short name had hidden behind the collection query of the same name.
+
 ### Generated paths
 
 API Platform builds the path of any operation that declares no `uriTemplate` from the resource name. Those paths change from snake_case to kebab-case.

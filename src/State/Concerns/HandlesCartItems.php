@@ -8,7 +8,6 @@ use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\CartInput;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Support\OwnedResourceRefusal;
@@ -232,7 +231,7 @@ trait HandlesCartItems
         }
 
         if (! $updatedCart) {
-            throw new OperationFailedException(__('bagistoapi::app.graphql.cart.add-product-failed'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.add-product-failed'), 422);
         }
 
         foreach ($usedTokens as $usedToken => $stagedPath) {
@@ -547,15 +546,19 @@ trait HandlesCartItems
         try {
             $removed = CartFacade::removeItem($data->cartItemId);
 
-            if (! $removed) {
-                throw new OperationFailedException(__('bagistoapi::app.graphql.cart.remove-item-failed'));
+            if ($removed) {
+                CartFacade::collectTotals();
+
+                Event::dispatch('cart.item.after.remove', ['cartItem' => $data->cartItemId]);
             }
-
-            CartFacade::collectTotals();
-
-            Event::dispatch('cart.item.after.remove', ['cartItem' => $data->cartItemId]);
         } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
+            report($exception);
+
+            $removed = false;
+        }
+
+        if (! $removed) {
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.remove-item-failed'), 422);
         }
 
         $cartId = $cart->id;
@@ -616,7 +619,7 @@ trait HandlesCartItems
             try {
                 CartFacade::removeItem($itemId);
             } catch (\Exception $exception) {
-                throw new OperationFailedException($exception->getMessage(), 0, $exception);
+                throw new InvalidInputException($exception->getMessage(), 422, $exception);
             }
         }
 

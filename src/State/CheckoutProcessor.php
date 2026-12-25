@@ -15,7 +15,6 @@ use Webkul\BagistoApi\Dto\CheckoutPaymentMethodOutput;
 use Webkul\BagistoApi\Dto\CheckoutShippingMethodOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\Rules\JoinedAddressLines;
@@ -163,7 +162,7 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
+            throw new InvalidInputException($exception->getMessage(), 422, $exception);
         }
     }
 
@@ -276,7 +275,7 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
+            throw new InvalidInputException($exception->getMessage(), 422, $exception);
         }
     }
 
@@ -324,7 +323,7 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
+            throw new InvalidInputException($exception->getMessage(), 422, $exception);
         }
     }
 
@@ -454,7 +453,7 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
+            throw new InvalidInputException($exception->getMessage(), 422, $exception);
         }
     }
 

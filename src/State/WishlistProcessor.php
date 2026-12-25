@@ -16,7 +16,6 @@ use Webkul\BagistoApi\Dto\DeleteWishlistInput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\Product;
 use Webkul\BagistoApi\Models\Wishlist;
@@ -165,7 +164,7 @@ class WishlistProcessor implements ProcessorInterface
             $this->safeDispatch('customer.wishlist.delete.after', $existingItem);
 
             if ($operation instanceof Mutation) {
-                throw new OperationFailedException(__('bagistoapi::app.graphql.wishlist.removed'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.removed'), 422);
             }
 
             $existingItem->setMessage(__('bagistoapi::app.graphql.wishlist.removed'));

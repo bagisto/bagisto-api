@@ -4,6 +4,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** A cart, checkout or wishlist write that core refuses answers `422` instead of `500`: adding, removing and moving cart items, applying and removing a coupon, the shipping estimate and the checkout steps. The 14 places that threw `OperationFailedException` throw `InvalidInputException` with `422`; the class remains for packages and still answers `500`.
+
+- Removing a cart item that fails no longer sends the text of the exception to the client. The failure is reported to the log and the answer carries the translated "Failed to remove cart item".
+
 - **Breaking.** Every list returns 10 records when `per_page`, `first` and `last` are left out. The product and product review lists over REST and GraphQL, the admin product picker (`GET /api/admin/products`), the EU withdrawal list and the GraphQL lists `compareItems`, `wishlists`, `gdprRequests`, `customerOrderShipmentItems`, `attributes`, `categoryAttributeFilters` and a product's related products returned 30. Send `per_page=30` or `first: 30` to keep the old page; the cap of 50 is unchanged.
 
 - **Breaking for generated clients and saved Postman folders.** The storefront OpenAPI tag `Wishlist` is `Wishlists`. The rule for tags now reads "plural where the noun names records", which the other tags already satisfy, so `Cart`, `Checkout`, `Search` and the rest keep their names.

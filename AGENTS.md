@@ -166,7 +166,7 @@ and you get a 404 or wrong data; an untagged Processor cannot be resolved for DI
 | `AuthorizationException` | 403 | `errors[]` | Authenticated but not permitted / cross-user |
 | `InvalidInputException` | the status it is given: 422, 400 or 409 | `errors[]` | `422` for a missing or invalid field (`new InvalidInputException($validator->errors()->first(), 422)`); `400`, the default, for a rule of the store that refuses the request or a wrong-step sequence; `409` for a conflict with the current state |
 | `ResourceNotFoundException` | 404 | `errors[]` | Entity not found |
-| `OperationFailedException` | 500 | `errors[]` + `null` data | A cart, checkout or wishlist write that core reported as failed without saying why |
+| `OperationFailedException` | 500 | `errors[]` + `null` data | A failure that is the server's own. The API no longer throws it: a cart, checkout or wishlist write that core refuses answers `422` through `InvalidInputException` |
 
 Every failed field validation answers `422` through `InvalidInputException`, a missing required field included; always pass the status, because the default is `400`. `Exception\ValidationException` was removed in v3.0.0-beta2. Do not change the status of an existing operation without an entry in `UPGRADE.md`.
 

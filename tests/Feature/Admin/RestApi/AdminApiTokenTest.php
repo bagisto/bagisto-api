@@ -327,7 +327,10 @@ class AdminApiTokenTest extends AdminApiTestCase
         $apiToken = $this->adminApiToken($admin);
         $before = AdminApiToken::query()->count();
 
-        $payload = ['name' => 'Minted', 'domain' => 'erp.example.com'];
+        $payload = [
+            'name' => 'Minted',
+            'domain' => 'erp.example.com',
+        ];
 
         $this->withBearer('POST', self::TOKENS, $apiToken, $payload)->assertStatus(405);
         $this->adminPost($admin, self::TOKENS, $payload)->assertStatus(405);
@@ -380,7 +383,7 @@ class AdminApiTokenTest extends AdminApiTestCase
     }
 
     /**
-     * Test another admin's token is not found without manage_others.
+     * Test another admin's token is forbidden without manage_others.
      */
     public function test_reading_another_admins_token_needs_manage_others(): void
     {
@@ -389,8 +392,8 @@ class AdminApiTokenTest extends AdminApiTestCase
 
         $foreign = $this->issueAdminApiToken($this->createAdmin());
 
-        $this->adminGet($viewer, self::TOKENS.'/'.$foreign->token->id)->assertNotFound();
-        $this->adminDeleteToken($viewer, $foreign->token->id)->assertNotFound();
+        $this->adminGet($viewer, self::TOKENS.'/'.$foreign->token->id)->assertForbidden();
+        $this->adminDeleteToken($viewer, $foreign->token->id)->assertForbidden();
         $this->withBearer('GET', self::PROFILE, $foreign->plainText)->assertOk();
 
         $this->adminGet($manager, self::TOKENS.'/'.$foreign->token->id)

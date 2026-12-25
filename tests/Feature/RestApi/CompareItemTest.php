@@ -61,7 +61,7 @@ class CompareItemTest extends RestApiTestCase
 
         $response = $this->publicGet($this->baseUrl);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -86,107 +86,6 @@ class CompareItemTest extends RestApiTestCase
         foreach ($items as $item) {
             expect($item['customer']['id'] ?? $testData['customer']->id)->toBe($testData['customer']->id);
         }
-    }
-
-    // ============================================================================
-    // GET Single
-    // ============================================================================
-
-    /**
-     * Test get single compare item.
-     */
-    public function test_get_single_compare_item(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            $this->baseUrl.'/'.$testData['compareItem1']->id
-        );
-
-        $response->assertOk();
-        $data = $response->json();
-
-        expect($data)->toHaveKey('id');
-        expect($data)->toHaveKey('product');
-        expect($data)->toHaveKey('customer');
-        expect($data)->toHaveKey('createdAt');
-        expect($data)->toHaveKey('updatedAt');
-        expect($data['id'])->toBe($testData['compareItem1']->id);
-    }
-
-    /**
-     * Test get non existent compare item returns 404.
-     */
-    public function test_get_non_existent_compare_item_returns_404(): void
-    {
-        $this->seedRequiredData();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedGet($customer, $this->baseUrl.'/999999');
-
-        $response->assertNotFound();
-    }
-
-    /**
-     * Test get single compare item requires auth.
-     */
-    public function test_get_single_compare_item_requires_auth(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->publicGet($this->baseUrl.'/'.$testData['compareItem1']->id);
-
-        expect($response->getStatusCode())->toBeIn([401, 403]);
-    }
-
-    /**
-     * Test get single compare item rejects other customer.
-     */
-    public function test_get_single_compare_item_rejects_other_customer(): void
-    {
-        $testData = $this->createTestData();
-        $otherCustomer = $this->createCustomer();
-
-        $response = $this->authenticatedGet(
-            $otherCustomer,
-            $this->baseUrl.'/'.$testData['compareItem1']->id
-        );
-
-        expect($response->getStatusCode())->toBeIn([403, 404]);
-    }
-
-    /**
-     * Test compare item id is integer.
-     */
-    public function test_compare_item_id_is_integer(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            $this->baseUrl.'/'.$testData['compareItem1']->id
-        );
-
-        $response->assertOk();
-        expect($response->json('id'))->toBeInt();
-    }
-
-    /**
-     * Test compare item timestamps are iso8601.
-     */
-    public function test_compare_item_timestamps_are_iso8601(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            $this->baseUrl.'/'.$testData['compareItem1']->id
-        );
-
-        $response->assertOk();
-        expect($response->json('createdAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
-        expect($response->json('updatedAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
     }
 
     // ============================================================================
@@ -245,7 +144,7 @@ class CompareItemTest extends RestApiTestCase
 
         $response = $this->publicPost($this->baseUrl, ['productId' => $product->id]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -258,7 +157,7 @@ class CompareItemTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, $this->baseUrl, []);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -273,7 +172,7 @@ class CompareItemTest extends RestApiTestCase
             'productId' => 999999,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404, 422, 500]);
+        $response->assertNotFound();
     }
 
     /**
@@ -288,68 +187,6 @@ class CompareItemTest extends RestApiTestCase
         ]);
 
         expect($response->getStatusCode())->toBeIn([400, 409, 422]);
-    }
-
-    // ============================================================================
-    // DELETE Single
-    // ============================================================================
-
-    /**
-     * Test delete compare item.
-     */
-    public function test_delete_compare_item(): void
-    {
-        $testData = $this->createTestData();
-        $itemId = $testData['compareItem1']->id;
-
-        $response = $this->authenticatedDelete(
-            $testData['customer'],
-            $this->baseUrl.'/'.$itemId
-        );
-
-        $response->assertNoContent();
-        expect(CompareItem::find($itemId))->toBeNull();
-    }
-
-    /**
-     * Test delete compare item requires auth.
-     */
-    public function test_delete_compare_item_requires_auth(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->publicDelete($this->baseUrl.'/'.$testData['compareItem1']->id);
-
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
-    }
-
-    /**
-     * Test delete non existent compare item returns 404.
-     */
-    public function test_delete_non_existent_compare_item_returns_404(): void
-    {
-        $this->seedRequiredData();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedDelete($customer, $this->baseUrl.'/999999');
-
-        $response->assertNotFound();
-    }
-
-    /**
-     * Test cannot delete other customers compare item.
-     */
-    public function test_cannot_delete_other_customers_compare_item(): void
-    {
-        $testData = $this->createTestData();
-        $otherCustomer = $this->createCustomer();
-
-        $response = $this->authenticatedDelete(
-            $otherCustomer,
-            $this->baseUrl.'/'.$testData['compareItem1']->id
-        );
-
-        expect($response->getStatusCode())->toBeIn([403, 404, 500]);
     }
 
     // ============================================================================
@@ -386,7 +223,7 @@ class CompareItemTest extends RestApiTestCase
     {
         $response = $this->publicDelete('/api/shop/compare-items');
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -436,6 +273,169 @@ class CompareItemTest extends RestApiTestCase
 
         $response->assertOk();
         expect($response->json('message'))->toBeString();
+    }
+
+    // ============================================================================
+    // GET Single
+    // ============================================================================
+
+    /**
+     * Test get single compare item.
+     */
+    public function test_get_single_compare_item(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            $this->baseUrl.'/'.$testData['compareItem1']->id
+        );
+
+        $response->assertOk();
+        $data = $response->json();
+
+        expect($data)->toHaveKey('id');
+        expect($data)->toHaveKey('product');
+        expect($data)->toHaveKey('customer');
+        expect($data)->toHaveKey('createdAt');
+        expect($data)->toHaveKey('updatedAt');
+        expect($data['id'])->toBe($testData['compareItem1']->id);
+    }
+
+    /**
+     * Test get non existent compare item returns 404.
+     */
+    public function test_get_non_existent_compare_item_returns_404(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+
+        $response = $this->authenticatedGet($customer, $this->baseUrl.'/999999');
+
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test get single compare item requires auth.
+     */
+    public function test_get_single_compare_item_requires_auth(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->publicGet($this->baseUrl.'/'.$testData['compareItem1']->id);
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * Test get single compare item rejects other customer.
+     */
+    public function test_get_single_compare_item_rejects_other_customer(): void
+    {
+        $testData = $this->createTestData();
+        $otherCustomer = $this->createCustomer();
+
+        $response = $this->authenticatedGet(
+            $otherCustomer,
+            $this->baseUrl.'/'.$testData['compareItem1']->id
+        );
+
+        $response->assertForbidden();
+    }
+
+    /**
+     * Test compare item id is integer.
+     */
+    public function test_compare_item_id_is_integer(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            $this->baseUrl.'/'.$testData['compareItem1']->id
+        );
+
+        $response->assertOk();
+        expect($response->json('id'))->toBeInt();
+    }
+
+    /**
+     * Test compare item timestamps are iso8601.
+     */
+    public function test_compare_item_timestamps_are_iso8601(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            $this->baseUrl.'/'.$testData['compareItem1']->id
+        );
+
+        $response->assertOk();
+        expect($response->json('createdAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
+        expect($response->json('updatedAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
+    }
+
+    // ============================================================================
+    // DELETE Single
+    // ============================================================================
+
+    /**
+     * Test delete compare item.
+     */
+    public function test_delete_compare_item(): void
+    {
+        $testData = $this->createTestData();
+        $itemId = $testData['compareItem1']->id;
+
+        $response = $this->authenticatedDelete(
+            $testData['customer'],
+            $this->baseUrl.'/'.$itemId
+        );
+
+        $response->assertNoContent();
+        expect(CompareItem::find($itemId))->toBeNull();
+    }
+
+    /**
+     * Test delete compare item requires auth.
+     */
+    public function test_delete_compare_item_requires_auth(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->publicDelete($this->baseUrl.'/'.$testData['compareItem1']->id);
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * Test delete non existent compare item returns 404.
+     */
+    public function test_delete_non_existent_compare_item_returns_404(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+
+        $response = $this->authenticatedDelete($customer, $this->baseUrl.'/999999');
+
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test cannot delete other customers compare item.
+     */
+    public function test_cannot_delete_other_customers_compare_item(): void
+    {
+        $testData = $this->createTestData();
+        $otherCustomer = $this->createCustomer();
+
+        $response = $this->authenticatedDelete(
+            $otherCustomer,
+            $this->baseUrl.'/'.$testData['compareItem1']->id
+        );
+
+        $response->assertForbidden();
     }
 
     /**

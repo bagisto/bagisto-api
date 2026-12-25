@@ -90,8 +90,8 @@ class AuthParityTest extends RestApiTestCase
         foreach (self::GUARDED_COLLECTIONS as $url) {
             $status = $this->publicGet($url)->getStatusCode();
 
-            expect(in_array($status, [401, 403], true))
-                ->toBeTrue("{$url} answered {$status} to an anonymous caller; expected 401 or 403");
+            expect($status)
+                ->toBe(401, "{$url} answered {$status} to an anonymous caller; expected 401");
         }
     }
 
@@ -127,8 +127,8 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicPost('/api/shop/customer-orders/1/cancel');
 
-        expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('customer-orders/{id}/cancel answered '.$response->getStatusCode().' to an anonymous caller');
+        expect($response->getStatusCode())
+            ->toBe(401, 'customer-orders/{id}/cancel answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -138,8 +138,8 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicPost('/api/shop/customer-orders/1/reorder');
 
-        expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('customer-orders/{id}/reorder answered '.$response->getStatusCode().' to an anonymous caller');
+        expect($response->getStatusCode())
+            ->toBe(401, 'customer-orders/{id}/reorder answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -154,8 +154,8 @@ class AuthParityTest extends RestApiTestCase
             'email' => 'api@example.com',
         ]);
 
-        expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('gdpr-requests answered '.$response->getStatusCode().' to an anonymous caller');
+        expect($response->getStatusCode())
+            ->toBe(401, 'gdpr-requests answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -165,8 +165,8 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicPost('/api/shop/returns', ['order_id' => 1]);
 
-        expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('returns answered '.$response->getStatusCode().' to an anonymous caller');
+        expect($response->getStatusCode())
+            ->toBe(401, 'returns answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -176,8 +176,8 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicPost('/api/shop/eu-withdrawals', ['order_id' => 1]);
 
-        expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('eu-withdrawals answered '.$response->getStatusCode().' to an anonymous caller');
+        expect($response->getStatusCode())
+            ->toBe(401, 'eu-withdrawals answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -187,8 +187,8 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicPost('/api/shop/wishlists/toggle', ['product_id' => 1]);
 
-        expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('wishlists/toggle answered '.$response->getStatusCode().' to an anonymous caller');
+        expect($response->getStatusCode())
+            ->toBe(401, 'wishlists/toggle answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -198,8 +198,8 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicDelete('/api/shop/wishlists');
 
-        expect(in_array($response->getStatusCode(), [401, 403], true))
-            ->toBeTrue('DELETE wishlists answered '.$response->getStatusCode().' to an anonymous caller');
+        expect($response->getStatusCode())
+            ->toBe(401, 'DELETE wishlists answered '.$response->getStatusCode().' to an anonymous caller');
     }
 
     /**
@@ -209,8 +209,8 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicGet('/api/shop/cart/payment-methods');
 
-        expect(in_array($response->getStatusCode(), [401, 403, 404], true))
-            ->toBeTrue('payment-methods answered '.$response->getStatusCode().' to a caller with no cart token');
+        expect($response->getStatusCode())
+            ->toBe(401, 'payment-methods answered '.$response->getStatusCode().' to a caller with no cart token');
     }
 
     // ============================================================================

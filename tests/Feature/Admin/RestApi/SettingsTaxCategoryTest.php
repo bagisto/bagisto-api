@@ -118,55 +118,6 @@ class SettingsTaxCategoryTest extends AdminApiTestCase
     }
 
     /**
-     * Test detail returns payload with tax rates.
-     */
-    public function test_detail_returns_payload_with_tax_rates(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertTaxCategory([
-            'code' => 'det-tc',
-            'name' => 'Detail TC',
-        ]);
-        $r1 = $this->insertTaxRate();
-        $r2 = $this->insertTaxRate();
-        $this->attachRate($id, $r1);
-        $this->attachRate($id, $r2);
-
-        $response = $this->adminGet($admin, '/api/admin/settings/tax-categories/'.$id);
-
-        $response->assertOk();
-        expect($response->json('id'))->toBe($id);
-        expect($response->json('code'))->toBe('det-tc');
-        $rates = $response->json('taxRates');
-        expect($rates)->toBeArray();
-        expect(count($rates))->toBe(2);
-        $rateIds = collect($rates)->pluck('id')->all();
-        expect($rateIds)->toContain($r1);
-        expect($rateIds)->toContain($r2);
-    }
-
-    /**
-     * Test detail unknown id returns 404.
-     */
-    public function test_detail_unknown_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/settings/tax-categories/999999');
-        $response->assertStatus(404);
-    }
-
-    /**
-     * Test detail requires admin token.
-     */
-    public function test_detail_requires_admin_token(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertTaxCategory();
-        $response = $this->publicGet('/api/admin/settings/tax-categories/'.$id);
-        $response->assertStatus(401);
-    }
-
-    /**
      * Test create happy path with tax rates.
      */
     public function test_create_happy_path_with_tax_rates(): void
@@ -291,7 +242,7 @@ class SettingsTaxCategoryTest extends AdminApiTestCase
             'code' => 'a',
             'name' => 'b',
         ]);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -308,6 +259,55 @@ class SettingsTaxCategoryTest extends AdminApiTestCase
             'taxrates' => [$r1],
         ]);
         $response->assertStatus(403);
+    }
+
+    /**
+     * Test detail returns payload with tax rates.
+     */
+    public function test_detail_returns_payload_with_tax_rates(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertTaxCategory([
+            'code' => 'det-tc',
+            'name' => 'Detail TC',
+        ]);
+        $r1 = $this->insertTaxRate();
+        $r2 = $this->insertTaxRate();
+        $this->attachRate($id, $r1);
+        $this->attachRate($id, $r2);
+
+        $response = $this->adminGet($admin, '/api/admin/settings/tax-categories/'.$id);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($id);
+        expect($response->json('code'))->toBe('det-tc');
+        $rates = $response->json('taxRates');
+        expect($rates)->toBeArray();
+        expect(count($rates))->toBe(2);
+        $rateIds = collect($rates)->pluck('id')->all();
+        expect($rateIds)->toContain($r1);
+        expect($rateIds)->toContain($r2);
+    }
+
+    /**
+     * Test detail unknown id returns 404.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/settings/tax-categories/999999');
+        $response->assertStatus(404);
+    }
+
+    /**
+     * Test detail requires admin token.
+     */
+    public function test_detail_requires_admin_token(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertTaxCategory();
+        $response = $this->publicGet('/api/admin/settings/tax-categories/'.$id);
+        $response->assertStatus(401);
     }
 
     /**
@@ -411,7 +411,7 @@ class SettingsTaxCategoryTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertTaxCategory();
         $response = $this->putJson('/api/admin/settings/tax-categories/'.$id, ['name' => 'X']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -476,7 +476,7 @@ class SettingsTaxCategoryTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertTaxCategory();
         $response = $this->deleteJson('/api/admin/settings/tax-categories/'.$id);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**

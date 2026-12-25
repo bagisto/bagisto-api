@@ -9,6 +9,11 @@ const MISSING_KEY_MESSAGE = 'X-STOREFRONT-KEY header is required';
 
 const INVALID_IMAGE_MESSAGE = 'One or more of the uploaded files has an unsupported file type.';
 
+const SEARCH_IMAGE_URL =
+  env.bagistoVersion === '2.5.0'
+    ? /product-search\/[A-Za-z0-9]+\.png$/
+    : /search-images\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9]+\.png$/;
+
 async function safeJson(response: APIResponse): Promise<any> {
   try {
     return await response.json();
@@ -43,7 +48,7 @@ test.describe('shop catalog image search rest api', () => {
     expect(response.status()).toBe(200);
 
     const body = await safeJson(response);
-    expect(body.imageUrl).toMatch(/product-search\/[A-Za-z0-9]+\.png$/);
+    expect(body.imageUrl).toMatch(SEARCH_IMAGE_URL);
     expect(['tensorflow', 'ai']).toContain(body.engine);
     expect(typeof body.keywords).toBe('string');
 

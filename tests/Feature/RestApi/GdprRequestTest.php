@@ -9,6 +9,56 @@ use Webkul\Customer\Models\Customer;
 class GdprRequestTest extends RestApiTestCase
 {
     /**
+     * Test list returns only own requests.
+     */
+    public function test_list_returns_only_own_requests(): void
+    {
+        $this->enableGdpr();
+        $customer = $this->createCustomer();
+        $other = $this->createCustomer();
+
+        $this->seedRequest($customer, ['type' => 'delete']);
+        $this->seedRequest($customer, ['type' => 'update']);
+        $otherId = $this->seedRequest($other);
+
+        $response = $this->authenticatedGet($customer, '/api/shop/gdpr-requests');
+
+        $response->assertOk();
+        $data = $response->json('data') ?? $response->json();
+        expect($data)->toBeArray();
+        expect(count($data))->toBe(2);
+
+        $ids = array_column($data, 'id');
+        expect(in_array($otherId, $ids, true))->toBeFalse();
+    }
+
+    /**
+     * Test list requires authentication.
+     */
+    public function test_list_requires_authentication(): void
+    {
+        $this->enableGdpr();
+
+        $response = $this->publicGet('/api/shop/gdpr-requests');
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * Test list when disabled returns disabled error.
+     */
+    public function test_list_when_disabled_returns_disabled_error(): void
+    {
+        $this->disableGdpr();
+        $customer = $this->createCustomer();
+
+        $response = $this->authenticatedGet($customer, '/api/shop/gdpr-requests');
+
+        expect($response->getStatusCode())->toBe(400);
+        expect(strtolower($response->getContent()))->toContain('disabled');
+    }
+
+    /**
      * Test raise request happy path.
      */
     public function test_raise_request_happy_path(): void
@@ -81,27 +131,36 @@ class GdprRequestTest extends RestApiTestCase
     }
 
     /**
-     * Test list returns only own requests.
+     * Test raise requires authentication.
      */
-    public function test_list_returns_only_own_requests(): void
+    public function test_raise_requires_authentication(): void
     {
         $this->enableGdpr();
+
+        $response = $this->publicPost('/api/shop/gdpr-requests', [
+            'type' => 'delete',
+            'message' => 'msg',
+        ]);
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * Test raise when disabled returns disabled error.
+     */
+    public function test_raise_when_disabled_returns_disabled_error(): void
+    {
+        $this->disableGdpr();
         $customer = $this->createCustomer();
-        $other = $this->createCustomer();
 
-        $this->seedRequest($customer, ['type' => 'delete']);
-        $this->seedRequest($customer, ['type' => 'update']);
-        $otherId = $this->seedRequest($other);
+        $response = $this->authenticatedPost($customer, '/api/shop/gdpr-requests', [
+            'type' => 'delete',
+            'message' => 'msg',
+        ]);
 
-        $response = $this->authenticatedGet($customer, '/api/shop/gdpr-requests');
-
-        $response->assertOk();
-        $data = $response->json('data') ?? $response->json();
-        expect($data)->toBeArray();
-        expect(count($data))->toBe(2);
-
-        $ids = array_column($data, 'id');
-        expect(in_array($otherId, $ids, true))->toBeFalse();
+        expect($response->getStatusCode())->toBe(400);
+        expect(strtolower($response->getContent()))->toContain('disabled');
+        expect(strtolower($response->getContent()))->toContain('admin');
     }
 
     /**
@@ -122,9 +181,9 @@ class GdprRequestTest extends RestApiTestCase
     }
 
     /**
-     * Test view cross customer returns 404.
+     * Test view cross customer returns 403.
      */
-    public function test_view_cross_customer_returns_404(): void
+    public function test_view_cross_customer_returns_403(): void
     {
         $this->enableGdpr();
         $customer = $this->createCustomer();
@@ -133,7 +192,67 @@ class GdprRequestTest extends RestApiTestCase
 
         $response = $this->authenticatedGet($customer, '/api/shop/gdpr-requests/'.$id);
 
-        expect(in_array($response->getStatusCode(), [403, 404]))->toBeTrue();
+        $response->assertForbidden();
+    }
+
+    /**
+     * Test view requires authentication.
+     */
+    public function test_view_requires_authentication(): void
+    {
+        $this->enableGdpr();
+        $customer = $this->createCustomer();
+        $id = $this->seedRequest($customer);
+
+        $response = $this->publicGet('/api/shop/gdpr-requests/'.$id);
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * Test delete own request happy path.
+     */
+    public function test_delete_own_request_happy_path(): void
+    {
+        $this->enableGdpr();
+        $customer = $this->createCustomer();
+        $id = $this->seedRequest($customer);
+
+        $response = $this->authenticatedDelete($customer, '/api/shop/gdpr-requests/'.$id);
+
+        expect(in_array($response->getStatusCode(), [200, 204]))->toBeTrue();
+
+        $this->assertDatabaseMissing('gdpr_data_request', ['id' => $id]);
+    }
+
+    /**
+     * Test delete cross customer returns 403.
+     */
+    public function test_delete_cross_customer_returns_403(): void
+    {
+        $this->enableGdpr();
+        $customer = $this->createCustomer();
+        $other = $this->createCustomer();
+        $id = $this->seedRequest($other);
+
+        $response = $this->authenticatedDelete($customer, '/api/shop/gdpr-requests/'.$id);
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('gdpr_data_request', ['id' => $id]);
+    }
+
+    /**
+     * Test delete requires authentication.
+     */
+    public function test_delete_requires_authentication(): void
+    {
+        $this->enableGdpr();
+        $customer = $this->createCustomer();
+        $id = $this->seedRequest($customer);
+
+        $response = $this->publicDelete('/api/shop/gdpr-requests/'.$id);
+
+        $response->assertUnauthorized();
     }
 
     /**
@@ -172,9 +291,9 @@ class GdprRequestTest extends RestApiTestCase
     }
 
     /**
-     * Test revoke cross customer returns 404.
+     * Test revoke cross customer returns 403.
      */
-    public function test_revoke_cross_customer_returns_404(): void
+    public function test_revoke_cross_customer_returns_403(): void
     {
         $this->enableGdpr();
         $customer = $this->createCustomer();
@@ -183,80 +302,7 @@ class GdprRequestTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/gdpr-requests/'.$id.'/revoke');
 
-        expect(in_array($response->getStatusCode(), [403, 404]))->toBeTrue();
-    }
-
-    /**
-     * Test delete own request happy path.
-     */
-    public function test_delete_own_request_happy_path(): void
-    {
-        $this->enableGdpr();
-        $customer = $this->createCustomer();
-        $id = $this->seedRequest($customer);
-
-        $response = $this->authenticatedDelete($customer, '/api/shop/gdpr-requests/'.$id);
-
-        expect(in_array($response->getStatusCode(), [200, 204]))->toBeTrue();
-
-        $this->assertDatabaseMissing('gdpr_data_request', ['id' => $id]);
-    }
-
-    /**
-     * Test delete cross customer returns 404.
-     */
-    public function test_delete_cross_customer_returns_404(): void
-    {
-        $this->enableGdpr();
-        $customer = $this->createCustomer();
-        $other = $this->createCustomer();
-        $id = $this->seedRequest($other);
-
-        $response = $this->authenticatedDelete($customer, '/api/shop/gdpr-requests/'.$id);
-
-        expect(in_array($response->getStatusCode(), [403, 404]))->toBeTrue();
-        $this->assertDatabaseHas('gdpr_data_request', ['id' => $id]);
-    }
-
-    /**
-     * Test raise requires authentication.
-     */
-    public function test_raise_requires_authentication(): void
-    {
-        $this->enableGdpr();
-
-        $response = $this->publicPost('/api/shop/gdpr-requests', [
-            'type' => 'delete',
-            'message' => 'msg',
-        ]);
-
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
-    }
-
-    /**
-     * Test list requires authentication.
-     */
-    public function test_list_requires_authentication(): void
-    {
-        $this->enableGdpr();
-
-        $response = $this->publicGet('/api/shop/gdpr-requests');
-
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
-    }
-
-    /**
-     * Test view requires authentication.
-     */
-    public function test_view_requires_authentication(): void
-    {
-        $this->enableGdpr();
-        $customer = $this->createCustomer();
-        $id = $this->seedRequest($customer);
-
-        $response = $this->publicGet('/api/shop/gdpr-requests/'.$id);
-
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertForbidden();
     }
 
     /**
@@ -270,53 +316,7 @@ class GdprRequestTest extends RestApiTestCase
 
         $response = $this->publicPost('/api/shop/gdpr-requests/'.$id.'/revoke');
 
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
-    }
-
-    /**
-     * Test delete requires authentication.
-     */
-    public function test_delete_requires_authentication(): void
-    {
-        $this->enableGdpr();
-        $customer = $this->createCustomer();
-        $id = $this->seedRequest($customer);
-
-        $response = $this->publicDelete('/api/shop/gdpr-requests/'.$id);
-
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
-    }
-
-    /**
-     * Test raise when disabled returns disabled error.
-     */
-    public function test_raise_when_disabled_returns_disabled_error(): void
-    {
-        $this->disableGdpr();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedPost($customer, '/api/shop/gdpr-requests', [
-            'type' => 'delete',
-            'message' => 'msg',
-        ]);
-
-        expect($response->getStatusCode())->toBe(400);
-        expect(strtolower($response->getContent()))->toContain('disabled');
-        expect(strtolower($response->getContent()))->toContain('admin');
-    }
-
-    /**
-     * Test list when disabled returns disabled error.
-     */
-    public function test_list_when_disabled_returns_disabled_error(): void
-    {
-        $this->disableGdpr();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedGet($customer, '/api/shop/gdpr-requests');
-
-        expect($response->getStatusCode())->toBe(400);
-        expect(strtolower($response->getContent()))->toContain('disabled');
+        $response->assertUnauthorized();
     }
 
     /**

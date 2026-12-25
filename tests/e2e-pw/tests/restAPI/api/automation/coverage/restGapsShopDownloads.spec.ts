@@ -89,7 +89,7 @@ test.describe('shop customer downloadable product download rest api', () => {
     const otherToken = await shopLogin(request, fx.otherCustomer!.email, fx.otherCustomer!.password);
     const before = await readPurchase(request, ownerToken, linkId);
 
-    await expectRefusal(await download(request, linkId, otherToken), 404, MSG.DOWNLOAD_NOT_FOUND, 'not_found');
+    await expectRefusal(await download(request, linkId, otherToken), 403, MSG.RESOURCE_FORBIDDEN, 'forbidden');
 
     const after = await readPurchase(request, ownerToken, linkId);
     expect(Number(after.downloadUsed)).toBe(Number(before.downloadUsed));

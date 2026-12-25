@@ -52,7 +52,7 @@ class GdprDataExportTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/gdpr-data');
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertUnauthorized();
     }
 
     /**

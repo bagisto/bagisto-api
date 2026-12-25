@@ -8,12 +8,13 @@ use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\ProviderInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\CustomerDownloadableProduct;
 use Webkul\BagistoApi\State\Concerns\ClampsPageSize;
 use Webkul\BagistoApi\State\Concerns\ResolvesCursorWindow;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class CustomerDownloadableProductProvider implements ProviderInterface
 {
@@ -35,7 +36,7 @@ class CustomerDownloadableProductProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if (
@@ -64,9 +65,7 @@ class CustomerDownloadableProductProvider implements ProviderInterface
             ->find($id);
 
         if (! $item) {
-            throw new ResourceNotFoundException(
-                __('bagistoapi::app.graphql.customer-downloadable-product.not-found', ['id' => $id])
-            );
+            throw OwnedResourceRefusal::make(CustomerDownloadableProduct::query(), $id, __('bagistoapi::app.graphql.customer-downloadable-product.not-found', ['id' => $id]), $customer->id);
         }
 
         return $item;

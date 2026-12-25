@@ -133,47 +133,6 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
     }
 
     /**
-     * Test detail returns payload.
-     */
-    public function test_detail_returns_payload(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertRewrite([
-            'entity_type' => 'cms_page',
-            'request_path' => 'detail-request',
-            'target_path' => 'detail-target',
-        ]);
-
-        $response = $this->adminGet($admin, '/api/admin/marketing/url-rewrites/'.$id);
-
-        $response->assertOk();
-        expect($response->json('id'))->toBe($id);
-        expect($response->json('entityType'))->toBe('cms_page');
-        expect($response->json('requestPath'))->toBe('detail-request');
-    }
-
-    /**
-     * Test detail unknown id returns 404.
-     */
-    public function test_detail_unknown_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/marketing/url-rewrites/999999');
-        $response->assertStatus(404);
-    }
-
-    /**
-     * Test detail requires admin token.
-     */
-    public function test_detail_requires_admin_token(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertRewrite();
-        $response = $this->publicGet('/api/admin/marketing/url-rewrites/'.$id);
-        $response->assertStatus(401);
-    }
-
-    /**
      * Test create happy path.
      */
     public function test_create_happy_path(): void
@@ -291,7 +250,7 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
     {
         $this->seedRequiredData();
         $response = $this->publicPost('/api/admin/marketing/url-rewrites', ['entity_type' => 'product']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -302,6 +261,103 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
         $admin = $this->createAdminWithoutPermissions();
         $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites', $this->basePayload());
         $response->assertStatus(403);
+    }
+
+    /**
+     * Test mass delete happy path.
+     */
+    public function test_mass_delete_happy_path(): void
+    {
+        $admin = $this->createAdmin();
+        $a = $this->insertRewrite();
+        $b = $this->insertRewrite();
+
+        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', [
+            'indices' => [$a, $b],
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseMissing('url_rewrites', ['id' => $a]);
+        $this->assertDatabaseMissing('url_rewrites', ['id' => $b]);
+    }
+
+    /**
+     * Test mass delete empty indices returns 422.
+     */
+    public function test_mass_delete_empty_indices_returns_422(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', ['indices' => []]);
+        $response->assertStatus(422);
+    }
+
+    /**
+     * Test mass delete skips unknown ids.
+     */
+    public function test_mass_delete_skips_unknown_ids(): void
+    {
+        $admin = $this->createAdmin();
+        $real = $this->insertRewrite();
+
+        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', [
+            'indices' => [$real, 999999],
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseMissing('url_rewrites', ['id' => $real]);
+        expect($response->json('deleted'))->toBe([$real]);
+    }
+
+    /**
+     * Test mass delete no permission returns 403.
+     */
+    public function test_mass_delete_no_permission_returns_403(): void
+    {
+        $admin = $this->createAdminWithoutPermissions();
+        $id = $this->insertRewrite();
+        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', ['indices' => [$id]]);
+        $response->assertStatus(403);
+    }
+
+    /**
+     * Test detail returns payload.
+     */
+    public function test_detail_returns_payload(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertRewrite([
+            'entity_type' => 'cms_page',
+            'request_path' => 'detail-request',
+            'target_path' => 'detail-target',
+        ]);
+
+        $response = $this->adminGet($admin, '/api/admin/marketing/url-rewrites/'.$id);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($id);
+        expect($response->json('entityType'))->toBe('cms_page');
+        expect($response->json('requestPath'))->toBe('detail-request');
+    }
+
+    /**
+     * Test detail unknown id returns 404.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/marketing/url-rewrites/999999');
+        $response->assertStatus(404);
+    }
+
+    /**
+     * Test detail requires admin token.
+     */
+    public function test_detail_requires_admin_token(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertRewrite();
+        $response = $this->publicGet('/api/admin/marketing/url-rewrites/'.$id);
+        $response->assertStatus(401);
     }
 
     /**
@@ -359,7 +415,7 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertRewrite();
         $response = $this->putJson('/api/admin/marketing/url-rewrites/'.$id, ['entity_type' => 'product']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -405,7 +461,7 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertRewrite();
         $response = $this->deleteJson('/api/admin/marketing/url-rewrites/'.$id);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -416,62 +472,6 @@ class MarketingUrlRewriteTest extends AdminApiTestCase
         $admin = $this->createAdminWithoutPermissions();
         $id = $this->insertRewrite();
         $response = $this->adminDelete($admin, '/api/admin/marketing/url-rewrites/'.$id);
-        $response->assertStatus(403);
-    }
-
-    /**
-     * Test mass delete happy path.
-     */
-    public function test_mass_delete_happy_path(): void
-    {
-        $admin = $this->createAdmin();
-        $a = $this->insertRewrite();
-        $b = $this->insertRewrite();
-
-        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', [
-            'indices' => [$a, $b],
-        ]);
-
-        $response->assertStatus(200);
-        $this->assertDatabaseMissing('url_rewrites', ['id' => $a]);
-        $this->assertDatabaseMissing('url_rewrites', ['id' => $b]);
-    }
-
-    /**
-     * Test mass delete empty indices returns 422.
-     */
-    public function test_mass_delete_empty_indices_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', ['indices' => []]);
-        $response->assertStatus(422);
-    }
-
-    /**
-     * Test mass delete skips unknown ids.
-     */
-    public function test_mass_delete_skips_unknown_ids(): void
-    {
-        $admin = $this->createAdmin();
-        $real = $this->insertRewrite();
-
-        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', [
-            'indices' => [$real, 999999],
-        ]);
-
-        $response->assertStatus(200);
-        $this->assertDatabaseMissing('url_rewrites', ['id' => $real]);
-        expect($response->json('deleted'))->toBe([$real]);
-    }
-
-    /**
-     * Test mass delete no permission returns 403.
-     */
-    public function test_mass_delete_no_permission_returns_403(): void
-    {
-        $admin = $this->createAdminWithoutPermissions();
-        $id = $this->insertRewrite();
-        $response = $this->adminPost($admin, '/api/admin/marketing/url-rewrites/mass-delete', ['indices' => [$id]]);
         $response->assertStatus(403);
     }
 

@@ -400,7 +400,7 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One saved address of the authenticated customer; another customer\'s address is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One saved address of the authenticated customer. Another customer\'s address is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerAddressProvider::class,
@@ -421,13 +421,26 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
                 'vatId' => ['type' => 'String'],
                 'email' => ['type' => 'String'],
                 'phone' => ['type' => 'String'],
-                'address1' => ['type' => 'String', 'description' => 'First address line.'],
-                'address2' => ['type' => 'String', 'description' => 'Second address line.'],
+
+                'address1' => [
+                    'type' => 'String',
+                    'description' => 'First address line.',
+                ],
+
+                'address2' => [
+                    'type' => 'String',
+                    'description' => 'Second address line.',
+                ],
+
                 'country' => ['type' => 'String'],
                 'state' => ['type' => 'String'],
                 'city' => ['type' => 'String'],
                 'postcode' => ['type' => 'String'],
-                'defaultAddress' => ['type' => 'Boolean', 'description' => 'True to make it the default address.'],
+
+                'defaultAddress' => [
+                    'type' => 'Boolean',
+                    'description' => 'True to make it the default address.',
+                ],
             ],
             input: CustomerAddressInput::class,
             output: CustomerAddressInput::class,
@@ -437,20 +450,37 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
         new Mutation(
             name: 'update',
             args: [
-                'addressId' => ['type' => 'Int!', 'description' => 'The ID of the address to update.'],
+                'addressId' => [
+                    'type' => 'Int!',
+                    'description' => 'The ID of the address to update.',
+                ],
+
                 'firstName' => ['type' => 'String'],
                 'lastName' => ['type' => 'String'],
                 'companyName' => ['type' => 'String'],
                 'vatId' => ['type' => 'String'],
                 'email' => ['type' => 'String'],
                 'phone' => ['type' => 'String'],
-                'address1' => ['type' => 'String', 'description' => 'First address line.'],
-                'address2' => ['type' => 'String', 'description' => 'Second address line.'],
+
+                'address1' => [
+                    'type' => 'String',
+                    'description' => 'First address line.',
+                ],
+
+                'address2' => [
+                    'type' => 'String',
+                    'description' => 'Second address line.',
+                ],
+
                 'country' => ['type' => 'String'],
                 'state' => ['type' => 'String'],
                 'city' => ['type' => 'String'],
                 'postcode' => ['type' => 'String'],
-                'defaultAddress' => ['type' => 'Boolean', 'description' => 'True to make it the default address.'],
+
+                'defaultAddress' => [
+                    'type' => 'Boolean',
+                    'description' => 'True to make it the default address.',
+                ],
             ],
             input: CustomerAddressInput::class,
             output: CustomerAddressInput::class,
@@ -460,7 +490,10 @@ use Webkul\Customer\Models\CustomerAddress as CustomerAddressModel;
         new Mutation(
             name: 'delete',
             args: [
-                'addressId' => ['type' => 'Int!', 'description' => 'The ID of the address to delete.'],
+                'addressId' => [
+                    'type' => 'Int!',
+                    'description' => 'The ID of the address to delete.',
+                ],
             ],
             input: CustomerAddressInput::class,
             output: CustomerAddressInput::class,

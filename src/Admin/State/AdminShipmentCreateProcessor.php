@@ -204,13 +204,13 @@ class AdminShipmentCreateProcessor implements ProcessorInterface
 
             $finalQty = ($child->qty_ordered / $item->qty_ordered) * $qty;
 
-            $availableQty = $child->product
-                ? (float) $child->product->inventories()->where('inventory_source_id', $sourceId)->sum('qty')
-                : 0.0;
-
             if (
                 $child->qty_to_ship < $finalQty
-                || $availableQty < $finalQty
+                || ! $child->product
+                || (
+                    $child->product->manage_stock
+                    && $child->product->inventory_source_qty($sourceId) < $finalQty
+                )
             ) {
                 throw new InvalidInputException(__('bagistoapi::app.admin.order.actions.shipment.inventory-insufficient', [
                     'sku' => $child->sku ?? $item->sku,
@@ -224,7 +224,10 @@ class AdminShipmentCreateProcessor implements ProcessorInterface
      */
     protected function assertStockAvailable($item, int $sourceId, int $qty): void
     {
-        if (! $item->product) {
+        if (
+            ! $item->product
+            || ! $item->product->manage_stock
+        ) {
             return;
         }
 
@@ -233,11 +236,7 @@ class AdminShipmentCreateProcessor implements ProcessorInterface
                 return;
             }
 
-            $available = (float) $item->product->inventories()
-                ->where('inventory_source_id', $sourceId)
-                ->sum('qty');
-
-            if ($available < $qty) {
+            if ($item->product->inventory_source_qty($sourceId) < $qty) {
                 throw new InvalidInputException(__('bagistoapi::app.admin.order.actions.shipment.inventory-insufficient', [
                     'sku' => $item->sku,
                 ]), 422);

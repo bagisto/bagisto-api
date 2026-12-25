@@ -8,7 +8,6 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 use Webkul\Attribute\Enums\AttributeTypeEnum;
@@ -18,13 +17,14 @@ use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\BagistoApi\Admin\Dto\AdminAttributeCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminAttributeUpdateInput;
 use Webkul\BagistoApi\Admin\Models\AdminAttribute;
+use Webkul\BagistoApi\Admin\Repositories\AdminResourceRepository;
 use Webkul\BagistoApi\Admin\Security\AdminReadPermissions;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Support\CoreCapabilities;
 use Webkul\Core\Rules\Code;
 use Webkul\Core\Rules\Regex;
+use Webkul\Product\Repositories\ProductAttributeValueRepository;
 
 class AdminAttributeProcessor implements ProcessorInterface
 {
@@ -35,7 +35,6 @@ class AdminAttributeProcessor implements ProcessorInterface
         protected AttributeRepository $attributeRepository,
         protected AttributeOptionRepository $attributeOptionRepository,
         protected AdminAttributeItemProvider $itemProvider,
-        protected CoreCapabilities $capabilities,
     ) {}
 
     /**
@@ -43,9 +42,11 @@ class AdminAttributeProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
+        $mutation = $operation instanceof Mutation ? $operation->getName() : null;
+
         AdminReadPermissions::authorize(null, null, match (true) {
-            $operation instanceof Delete || ($operation instanceof Mutation && $operation->getName() === 'delete') => 'catalog.attributes.delete',
-            $operation instanceof Post || ($operation instanceof Mutation && $operation->getName() === 'create') => 'catalog.attributes.create',
+            $operation instanceof Delete, $mutation === 'delete' => 'catalog.attributes.delete',
+            $operation instanceof Post, $mutation === 'create' => 'catalog.attributes.create',
             default => 'catalog.attributes.edit',
         });
 
@@ -98,13 +99,7 @@ class AdminAttributeProcessor implements ProcessorInterface
      */
     protected function regexRules(): array
     {
-        $rules = ['nullable', 'required_if:validation,regex'];
-
-        if ($this->capabilities->hasAttributeRegexRule()) {
-            $rules[] = new Regex;
-        }
-
-        return $rules;
+        return ['nullable', 'required_if:validation,regex', new Regex];
     }
 
     /**
@@ -143,7 +138,7 @@ class AdminAttributeProcessor implements ProcessorInterface
 
         Event::dispatch('catalog.attribute.create.after', $attribute);
 
-        $fresh = Attribute::with(['translations', 'options.translations'])->find($attribute->id);
+        $fresh = $this->attributeRepository->with(['translations', 'options.translations'])->find($attribute->id);
 
         return $this->itemProvider->mapToDtoPublic($fresh);
     }
@@ -153,7 +148,7 @@ class AdminAttributeProcessor implements ProcessorInterface
      */
     protected function handleUpdate(int $id, array $input): AdminAttribute
     {
-        $attribute = Attribute::find($id);
+        $attribute = $this->attributeRepository->find($id);
         if (! $attribute) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.attribute.not-found'));
         }
@@ -190,7 +185,7 @@ class AdminAttributeProcessor implements ProcessorInterface
             isset($input['type'])
             && $input['type'] !== $attribute->type
         ) {
-            $valueCount = DB::table('product_attribute_values')
+            $valueCount = app(ProductAttributeValueRepository::class)
                 ->where('attribute_id', $id)
                 ->count();
             if ($valueCount > 0) {
@@ -205,7 +200,7 @@ class AdminAttributeProcessor implements ProcessorInterface
             isset($input['value_per_locale'])
             && (int) $input['value_per_locale'] !== (int) $attribute->value_per_locale
         ) {
-            $valueCount = DB::table('product_attribute_values')
+            $valueCount = app(ProductAttributeValueRepository::class)
                 ->where('attribute_id', $id)
                 ->count();
             if ($valueCount > 0) {
@@ -224,7 +219,7 @@ class AdminAttributeProcessor implements ProcessorInterface
 
         Event::dispatch('catalog.attribute.update.before', $id);
 
-        DB::transaction(function () use ($attribute, $id, $updateData, $optionsPayload, $input) {
+        $this->attributeRepository->getConnection()->transaction(function () use ($attribute, $id, $updateData, $optionsPayload, $input) {
             $this->attributeRepository->update($updateData, $id);
 
             $optionTypes = [
@@ -243,9 +238,9 @@ class AdminAttributeProcessor implements ProcessorInterface
             $this->saveAttributeTranslations($attribute, $input['translations'] ?? []);
         });
 
-        Event::dispatch('catalog.attribute.update.after', Attribute::find($id));
+        Event::dispatch('catalog.attribute.update.after', $this->attributeRepository->find($id));
 
-        $fresh = Attribute::with(['translations', 'options.translations'])->find($id);
+        $fresh = $this->attributeRepository->with(['translations', 'options.translations'])->find($id);
 
         return $this->itemProvider->mapToDtoPublic($fresh);
     }
@@ -255,7 +250,7 @@ class AdminAttributeProcessor implements ProcessorInterface
      */
     protected function handleDelete(int $id, bool $asResource = false): array|AdminAttribute
     {
-        $attribute = Attribute::with(['translations', 'options.translations'])->find($id);
+        $attribute = $this->attributeRepository->with(['translations', 'options.translations'])->find($id);
         if (! $attribute) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.attribute.not-found'));
         }
@@ -264,12 +259,7 @@ class AdminAttributeProcessor implements ProcessorInterface
             throw new AuthorizationException(__('bagistoapi::app.admin.attribute.system-attribute'));
         }
 
-        $familyIds = DB::table('attribute_group_mappings')
-            ->where('attribute_id', $id)
-            ->pluck('attribute_group_id')
-            ->unique()
-            ->values()
-            ->all();
+        $familyIds = app(AdminResourceRepository::class)->attributeGroupIds($id);
 
         if (! empty($familyIds)) {
             throw new InvalidInputException(
@@ -374,9 +364,7 @@ class AdminAttributeProcessor implements ProcessorInterface
                 continue;
             }
 
-            $translation = $attribute->translateOrNew($locale);
-            $translation->name = $name;
-            $translation->save();
+            app(AdminResourceRepository::class)->saveAttributeLabel($attribute, $locale, $name);
         }
     }
 

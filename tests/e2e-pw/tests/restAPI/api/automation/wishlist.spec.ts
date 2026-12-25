@@ -21,11 +21,11 @@ const MISSING_PRODUCT_ID = 999999999;
 
 test.describe('wishlist rest api without a customer token', () => {
   test('should refuse the wishlist listing', async ({ request }) => {
-    await expectProblem(await sendRestRequest(request, WISHLISTS), 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(await sendRestRequest(request, WISHLISTS), 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 
   test('should refuse a single wishlist item', async ({ request }) => {
-    await expectProblem(await sendRestRequest(request, WISHLIST(1)), 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(await sendRestRequest(request, WISHLIST(1)), 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 
   test('should refuse a wishlist add before looking up the product', async ({ request }) => {
@@ -34,7 +34,7 @@ test.describe('wishlist rest api without a customer token', () => {
       data: { productId: MISSING_PRODUCT_ID },
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 
   test('should refuse a wishlist toggle before looking up the product', async ({ request }) => {
@@ -43,7 +43,7 @@ test.describe('wishlist rest api without a customer token', () => {
       data: { productId: MISSING_PRODUCT_ID },
     });
 
-    await expectProblem(response, 403, SHOP_CART_MESSAGES.UNAUTHENTICATED);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.UNAUTHENTICATED);
   });
 });
 
@@ -83,8 +83,8 @@ test.describe('wishlist rest api for a customer', () => {
 
     await expectProblem(
       await sendRestRequest(request, WISHLIST(wishlistId), { headers: bearer(other.token) }),
-      404,
-      SHOP_CART_MESSAGES.WISHLIST_NOT_FOUND
+      403,
+      SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN
     );
   });
 

@@ -123,9 +123,12 @@ class CheckoutPaymentTest extends GraphQLTestCase
         $this->enableRazorpay();
         $cartId = $this->activeCartId($this->readyCart('razorpay'));
 
-        DB::table('cart')->where('id', $cartId)->update(['global_currency_code' => 'INR', 'base_currency_code' => 'INR']);
+        DB::table('cart')->where('id', $cartId)->update([
+            'global_currency_code' => 'INR',
+            'base_currency_code' => 'INR',
+        ]);
 
-        $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]], $this->razorpayPayment($cartId, 'order_test_1'));
+        $this->fakeRazorpayApi($this->razorpayOrder($cartId), $this->razorpayPayment($cartId, 'order_test_1'));
 
         $response = $this->checkoutGraphQL($this->confirm, ['input' => [
             'razorpayOrderId' => 'order_test_1',

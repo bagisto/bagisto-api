@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Unbekannte Ressource',
             'cannot-update-other-profile' => 'Nicht autorisiert: Das Profil eines anderen Kunden kann nicht aktualisiert werden',
+            'resource-forbidden' => 'Sie sind nicht berechtigt, auf diese Ressource zuzugreifen.',
             'refresh-token-invalid' => 'Das Aktualisierungstoken ist ungültig oder abgelaufen. Bitte melden Sie sich erneut an.',
             'too-many-login-attempts' => 'Zu viele Anmeldeversuche. Bitte versuchen Sie es in :seconds Sekunden erneut.',
             'too-many-refresh-requests' => 'Zu viele Token-Aktualisierungen. Bitte versuchen Sie es in :seconds Sekunden erneut.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count veraltete Schlüssel ungültig gemacht',
             'notify-success-message' => '   ✅ :count Ablaufbenachrichtigungen gesendet',
             'notify-failed-message' => '   ⚠️ Benachrichtigung zu :key fehlgeschlagen: :error',
+            'process-exit-code' => 'Der Prozess wurde mit dem Exit-Code :code (:text) beendet.',
             'publish-assets-warning' => 'Warnung: Paket-Assets konnten nicht veröffentlicht werden. :error',
             'env-file-not-found' => 'Die .env-Datei wurde nicht gefunden. Legen Sie sie vor der Installation an.',
             'env-permission-denied' => 'Die .env-Datei ist nicht beschreibbar. Prüfen Sie ihre Berechtigungen.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'Sie haben keine Berechtigung, Suchbegriffe zu verwalten.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API-Sitzungen',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Admin-Authentifizierung',

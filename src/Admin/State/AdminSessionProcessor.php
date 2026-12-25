@@ -5,13 +5,14 @@ namespace Webkul\BagistoApi\Admin\State;
 use ApiPlatform\Metadata\GraphQl\Operation as GraphQlOperation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use Webkul\BagistoApi\Admin\Models\AdminApiSession;
 use Webkul\BagistoApi\Admin\Models\AdminSession;
 use Webkul\BagistoApi\Admin\Repositories\AdminApiSessionRepository;
 use Webkul\BagistoApi\Admin\Services\AdminApiAuthService;
 use Webkul\BagistoApi\Admin\State\Concerns\MapsAdminApiSession;
 use Webkul\BagistoApi\Admin\State\Concerns\ReadsAdminAuthInput;
 use Webkul\BagistoApi\Admin\State\Concerns\RequiresAdminSession;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class AdminSessionProcessor implements ProcessorInterface
 {
@@ -40,7 +41,7 @@ class AdminSessionProcessor implements ProcessorInterface
         );
 
         if (! $session) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.admin.auth.sessions.not-found'));
+            throw OwnedResourceRefusal::make(AdminApiSession::query(), $this->idFromRequest($uriVariables, $context), __('bagistoapi::app.admin.auth.sessions.not-found'), (int) $credential->admin->id, ownerColumn: 'admin_id');
         }
 
         $session = $this->authService->revokeSession($credential->admin, $session, request());

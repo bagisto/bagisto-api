@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Unknown resource',
             'cannot-update-other-profile' => 'Unauthorized: Cannot update another customer profile',
+            'resource-forbidden' => 'You are not authorized to access this resource.',
             'refresh-token-invalid' => 'The refresh token is invalid or has expired. Please log in again.',
             'too-many-login-attempts' => 'Too many login attempts. Please try again in :seconds seconds.',
             'too-many-refresh-requests' => 'Too many token refreshes. Please try again in :seconds seconds.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Invalidated :count deprecated keys',
             'notify-success-message' => '   ✅ Sent :count expiration notifications',
             'notify-failed-message' => '   ⚠️ Failed to notify about :key: :error',
+            'process-exit-code' => 'The process ended with exit code :code (:text).',
             'publish-assets-warning' => 'Warning: Could not publish package assets. :error',
             'env-file-not-found' => 'The .env file was not found. Create it before installing.',
             'env-permission-denied' => 'The .env file is not writable. Check its permissions.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'You do not have permission to manage search terms.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API Sessions',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Admin Authentication',

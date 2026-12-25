@@ -5,9 +5,8 @@ namespace Webkul\BagistoApi\Admin\Models;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Webkul\BagistoApi\Support\CoreCapabilities;
+use Webkul\Product\Repositories\ProductImageRepository;
 
 #[ApiResource(
     shortName: 'AdminProductDetailImage',
@@ -60,19 +59,11 @@ class AdminProductDetailImage extends Model
     }
 
     /**
-     * The alt text stored for the current locale, read from the translation table because the connection's
-     * bare Eloquent parent does not carry the translatable model.
+     * Read the product image alt text for the current locale.
      */
     #[ApiProperty(writable: false)]
     public function getAltTextAttribute(): ?string
     {
-        if (! app(CoreCapabilities::class)->hasProductImageAltText()) {
-            return null;
-        }
-
-        return DB::table('product_image_translations')
-            ->where('product_image_id', $this->id)
-            ->where('locale', app()->getLocale())
-            ->value('alt_text');
+        return app(ProductImageRepository::class)->find($this->id)?->translate(app()->getLocale())?->alt_text;
     }
 }

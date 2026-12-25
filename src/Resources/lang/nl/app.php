@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Onbekende bron',
             'cannot-update-other-profile' => 'Niet geautoriseerd: kan het profiel van een andere klant niet bijwerken',
+            'resource-forbidden' => 'U bent niet gemachtigd om deze bron te openen.',
             'refresh-token-invalid' => 'Het vernieuwingstoken is ongeldig of verlopen. Log opnieuw in.',
             'too-many-login-attempts' => 'Te veel inlogpogingen. Probeer het over :seconds seconden opnieuw.',
             'too-many-refresh-requests' => 'Te veel tokenvernieuwingen. Probeer het over :seconds seconden opnieuw.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count verouderde sleutels ongeldig gemaakt',
             'notify-success-message' => '   ✅ :count meldingen over verloop verzonden',
             'notify-failed-message' => '   ⚠️ Melding over :key mislukt: :error',
+            'process-exit-code' => 'Het proces is geëindigd met exitcode :code (:text).',
             'publish-assets-warning' => 'Waarschuwing: kan pakketassets niet publiceren. :error',
             'env-file-not-found' => 'Het .env-bestand is niet gevonden. Maak het aan vóór de installatie.',
             'env-permission-denied' => 'Het .env-bestand is niet beschrijfbaar. Controleer de rechten.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'U hebt geen toestemming om zoektermen te beheren.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API-sessies',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Beheerdersauthenticatie',

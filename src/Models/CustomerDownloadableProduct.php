@@ -34,14 +34,14 @@ use Webkul\Sales\Models\DownloadableLinkPurchased;
             openapi: new Operation(
                 tags: ['Customer Orders'],
                 summary: 'Get a Downloadable-Product Purchase',
-                description: 'One downloadable-product purchase of the authenticated customer; another customer\'s purchase or an unknown ID answers `404`.',
+                description: 'One downloadable-product purchase of the authenticated customer. Answers `401` without a customer token, `403` for another customer\'s purchase and `404` for an unknown ID.',
             ),
         ),
     ],
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One downloadable-product purchase of the authenticated customer; another customer\'s purchase is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One downloadable-product purchase of the authenticated customer. Another customer\'s purchase is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerDownloadableProductProvider::class,

@@ -58,14 +58,7 @@ class AdminCartAddItemProcessor implements ProcessorInterface
         Cart::setCart($cart);
 
         try {
-            $result = Cart::addProduct($product, $params);
-
-            if (
-                is_array($result)
-                && isset($result['warning'])
-            ) {
-                return AdminCartPresenter::present(Cart::getCart() ?: $cart, false, (string) $result['warning']);
-            }
+            Cart::addProduct($product, $params);
 
             Cart::collectTotals();
 
@@ -82,8 +75,7 @@ class AdminCartAddItemProcessor implements ProcessorInterface
     }
 
     /**
-     * Translate the GraphQL-friendly typed option fields into the snake_case map
-     * shape Cart::addProduct expects. REST callers that already send the native.
+     * Map typed GraphQL options to the keys expected by the cart.
      */
     protected function normalizeTypeOptions(array $params): array
     {

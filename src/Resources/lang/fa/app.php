@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'منبع ناشناخته',
             'cannot-update-other-profile' => 'غیرمجاز: نمی‌توان پروفایل مشتری دیگری را به‌روزرسانی کرد',
+            'resource-forbidden' => 'شما مجاز به دسترسی به این منبع نیستید.',
             'refresh-token-invalid' => 'توکن تازه‌سازی نامعتبر یا منقضی است. لطفاً دوباره وارد شوید.',
             'too-many-login-attempts' => 'تلاش‌های ورود بیش از حد. لطفاً پس از :seconds ثانیه دوباره تلاش کنید.',
             'too-many-refresh-requests' => 'تمدید توکن بیش از حد. لطفاً پس از :seconds ثانیه دوباره تلاش کنید.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count کلید منسوخ باطل شد',
             'notify-success-message' => '   ✅ :count اعلان انقضا ارسال شد',
             'notify-failed-message' => '   ⚠️ ارسال اعلان درباره :key ناموفق بود: :error',
+            'process-exit-code' => 'فرایند با کد خروج :code (:text) پایان یافت.',
             'publish-assets-warning' => 'هشدار: انتشار دارایی‌های بسته ممکن نبود. :error',
             'env-file-not-found' => 'فایل .env پیدا نشد. پیش از نصب آن را بسازید.',
             'env-permission-denied' => 'فایل .env قابل نوشتن نیست. مجوزهای آن را بررسی کنید.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'شما مجوز مدیریت عبارت‌های جستجو را ندارید.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'نشست‌های API',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'احراز هویت مدیر',

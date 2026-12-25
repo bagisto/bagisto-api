@@ -320,6 +320,7 @@ class CompareItemTest extends GraphQLTestCase
         $secondResponse = $this->authenticatedGraphQL($testData['customer'], $secondQuery);
 
         $secondResponse->assertOk();
+        expect($secondResponse->json('errors'))->toBeNull();
     }
 
     /**

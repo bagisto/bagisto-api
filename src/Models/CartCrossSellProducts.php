@@ -25,7 +25,7 @@ use Webkul\BagistoApi\State\CartCrossSellProvider;
                 responses: [
                     200 => new Response(description: 'The cart cross-sell product summaries.'),
                     401 => new Response(description: 'A bearer cart token is required.'),
-                    404 => new Response(description: 'The bearer cart token is invalid.'),
+                    404 => new Response(description: 'The signed-in customer has no cart. A missing or unknown token answers `401`.'),
                 ],
             ),
         ),

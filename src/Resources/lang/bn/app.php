@@ -271,6 +271,7 @@ return [
             'token-required' => 'প্রমাণীকরণ টোকেন প্রয়োজন। অনুগ্রহ করে GraphQL মিউটেশন ইনপুট ফিল্ডে বা "Bearer <token>" হিসাবে Authorization হেডারে টোকেন প্রদান করুন',
             'unknown-resource' => 'অজানা সংস্থান',
             'cannot-update-other-profile' => 'অননুমোদিত: অন্য গ্রাহক প্রোফাইল আপডেট করতে পারে না',
+            'resource-forbidden' => 'এই রিসোর্স অ্যাক্সেস করার অনুমতি আপনার নেই।',
             'refresh-token-invalid' => 'রিফ্রেশ টোকেনটি অবৈধ বা মেয়াদোত্তীর্ণ। অনুগ্রহ করে আবার লগইন করুন।',
             'too-many-login-attempts' => 'অনেকবার লগইনের চেষ্টা করা হয়েছে। অনুগ্রহ করে :seconds সেকেন্ড পরে আবার চেষ্টা করুন।',
             'too-many-refresh-requests' => 'অনেক বেশি টোকেন রিফ্রেশ। অনুগ্রহ করে :seconds সেকেন্ড পরে আবার চেষ্টা করুন।',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count টি অপ্রচলিত কী অবৈধ করা হয়েছে',
             'notify-success-message' => '   ✅ মেয়াদোত্তীর্ণের :count টি বিজ্ঞপ্তি পাঠানো হয়েছে',
             'notify-failed-message' => '   ⚠️ :key সম্পর্কে বিজ্ঞপ্তি পাঠাতে ব্যর্থ: :error',
+            'process-exit-code' => 'প্রক্রিয়াটি এক্সিট কোড :code (:text) দিয়ে শেষ হয়েছে।',
             'publish-assets-warning' => 'সতর্কতা: প্যাকেজ অ্যাসেট প্রকাশ করা যায়নি। :error',
             'env-file-not-found' => '.env ফাইল পাওয়া যায়নি। ইনস্টল করার আগে এটি তৈরি করুন।',
             'env-permission-denied' => '.env ফাইলে লেখা যাচ্ছে না। এর অনুমতি পরীক্ষা করুন।',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'সার্চ টার্ম পরিচালনা করার অনুমতি আপনার নেই।',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API সেশন',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'অ্যাডমিন প্রমাণীকরণ',

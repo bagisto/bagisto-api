@@ -10,7 +10,6 @@ use ApiPlatform\State\ProviderInterface;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Dto\ProductDetail\ProductSummaryDto;
 use Webkul\BagistoApi\Exception\AuthenticationException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\Product\Repositories\ProductRepository;
@@ -64,7 +63,7 @@ class CartCrossSellProvider implements ProviderInterface
         $cart = CartTokenFacade::getCartByToken($token);
 
         if (! $cart) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
+            throw CartTokenFacade::unresolvedCartException($token, __('bagistoapi::app.graphql.cart.invalid-token'));
         }
 
         $productIds = $cart->items->pluck('product_id')->all();

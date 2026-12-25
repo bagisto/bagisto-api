@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Ressource inconnue',
             'cannot-update-other-profile' => 'Non autorisé : impossible de mettre à jour le profil d\'un autre client',
+            'resource-forbidden' => 'Vous n’êtes pas autorisé à accéder à cette ressource.',
             'refresh-token-invalid' => 'Le jeton de rafraîchissement est invalide ou a expiré. Veuillez vous reconnecter.',
             'too-many-login-attempts' => 'Trop de tentatives de connexion. Veuillez réessayer dans :seconds secondes.',
             'too-many-refresh-requests' => 'Trop de renouvellements de jeton. Veuillez réessayer dans :seconds secondes.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count clés obsolètes invalidées',
             'notify-success-message' => '   ✅ :count notifications d\'expiration envoyées',
             'notify-failed-message' => '   ⚠️ Échec de la notification pour :key : :error',
+            'process-exit-code' => 'Le processus s\'est terminé avec le code de sortie :code (:text).',
             'publish-assets-warning' => 'Avertissement : impossible de publier les ressources du package. :error',
             'env-file-not-found' => 'Le fichier .env est introuvable. Créez-le avant l\'installation.',
             'env-permission-denied' => 'Le fichier .env n\'est pas accessible en écriture. Vérifiez ses permissions.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'Vous n\'avez pas la permission de gérer les termes de recherche.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'Sessions API',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Authentification administrateur',

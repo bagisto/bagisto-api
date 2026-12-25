@@ -189,7 +189,7 @@ class CurrencyTest extends RestApiTestCase
 
         $response = $this->publicGet($this->itemUrl(999999));
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertNotFound();
     }
 
     // ============================================================================

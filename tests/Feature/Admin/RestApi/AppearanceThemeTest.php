@@ -35,7 +35,7 @@ class AppearanceThemeTest extends AdminApiTestCase
 
         $response = $this->publicGet('/api/admin/appearance/themes');
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -75,46 +75,6 @@ class AppearanceThemeTest extends AdminApiTestCase
         $response = $this->adminGet($admin, '/api/admin/appearance/themes/no-such-theme');
 
         $response->assertNotFound();
-    }
-
-    /**
-     * Test impact reports nothing for the active theme.
-     */
-    public function test_impact_reports_nothing_for_the_active_theme(): void
-    {
-        $admin = $this->createAdmin();
-        $channelId = $this->channelId();
-
-        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/impact?channel_ids[]='.$channelId);
-
-        $response->assertOk();
-
-        expect($response->json('code'))->toBe('default');
-        expect($response->json('impact'))->toBe([]);
-    }
-
-    /**
-     * Test impact without channels returns 422.
-     */
-    public function test_impact_without_channels_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-
-        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/impact');
-
-        expect($response->getStatusCode())->toBe(422);
-    }
-
-    /**
-     * Test impact with unknown channel returns 422.
-     */
-    public function test_impact_with_unknown_channel_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-
-        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/impact?channel_ids[]=999999');
-
-        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -177,6 +137,46 @@ class AppearanceThemeTest extends AdminApiTestCase
         ], $token);
 
         $response->assertForbidden();
+    }
+
+    /**
+     * Test impact reports nothing for the active theme.
+     */
+    public function test_impact_reports_nothing_for_the_active_theme(): void
+    {
+        $admin = $this->createAdmin();
+        $channelId = $this->channelId();
+
+        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/impact?channel_ids[]='.$channelId);
+
+        $response->assertOk();
+
+        expect($response->json('code'))->toBe('default');
+        expect($response->json('impact'))->toBe([]);
+    }
+
+    /**
+     * Test impact without channels returns 422.
+     */
+    public function test_impact_without_channels_returns_422(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/impact');
+
+        expect($response->getStatusCode())->toBe(422);
+    }
+
+    /**
+     * Test impact with unknown channel returns 422.
+     */
+    public function test_impact_with_unknown_channel_returns_422(): void
+    {
+        $admin = $this->createAdmin();
+
+        $response = $this->adminGet($admin, '/api/admin/appearance/themes/default/impact?channel_ids[]=999999');
+
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**

@@ -98,23 +98,21 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
             ),
         ),
         new Delete(
-            uriTemplate: '/carts/{id}/items',
+            uriTemplate: '/carts/{id}/items/{item_id}',
             status: 200,
-            input: AdminCartRemoveItemInput::class,
             provider: AdminCartProvider::class,
             processor: AdminCartRemoveItemProcessor::class,
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Order Creation'],
                 summary: 'Remove a Single Cart Item',
-                description: 'Removes the cart item identified by `cartItemId` from the draft cart and recollects totals.',
-                requestBody: new Model\RequestBody(
-                    required: true,
-                    content: new \ArrayObject([
-                        'application/json' => [
-                            'example' => ['cartItemId' => 41],
-                        ],
+                description: 'Removes the cart item from the draft cart and recollects totals.',
+                parameters: [
+                    new Model\Parameter('id', 'path', 'Cart ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('item_id', 'path', 'Cart item ID', true, schema: [
+                        'type' => 'integer',
+                        'example' => 41,
                     ]),
-                ),
+                ],
             ),
         ),
         new Post(

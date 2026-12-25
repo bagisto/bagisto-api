@@ -43,7 +43,7 @@ test.describe('customer order cancel rest api', () => {
       method: 'POST',
     });
 
-    await expectProblem(response, 403, MSG.UNAUTHENTICATED);
+    await expectProblem(response, 401, MSG.UNAUTHENTICATED);
   });
 
   test('cancel with a non-numeric order id is not routed', async ({ request }) => {
@@ -64,7 +64,7 @@ test.describe('customer order cancel rest api', () => {
     await expectProblem(response, 404, MSG.CANCEL_NOT_FOUND(MISSING_ORDER_ID));
   });
 
-  test('cancel of another customer order is not found and leaves the order pending', async ({ request }) => {
+  test('cancel of another customer order is forbidden and leaves the order pending', async ({ request }) => {
     const [productId] = await findSaleableSimpleProducts(request, 1);
     const order = await placeCustomerOrder(request, customer, productId);
     const intruder = await registerShopCustomer(request);
@@ -74,7 +74,7 @@ test.describe('customer order cancel rest api', () => {
       headers: bearer(intruder.token),
     });
 
-    await expectProblem(response, 404, MSG.CANCEL_NOT_FOUND(order.orderId));
+    await expectProblem(response, 403, 'You are not authorized to access this resource.');
     expect(await orderStatus(request, customer, order.orderId)).toBe('pending');
   });
 
@@ -109,7 +109,7 @@ test.describe('customer reorder rest api', () => {
       method: 'POST',
     });
 
-    await expectProblem(response, 403, MSG.UNAUTHENTICATED);
+    await expectProblem(response, 401, MSG.UNAUTHENTICATED);
   });
 
   test('reorder of an order that does not exist is not found', async ({ request }) => {

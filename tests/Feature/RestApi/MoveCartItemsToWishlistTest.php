@@ -57,7 +57,7 @@ class MoveCartItemsToWishlistTest extends RestApiTestCase
             'quantities' => [1],
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404]);
+        $response->assertForbidden();
 
         $this->assertDatabaseHas('cart_items', ['id' => $cartItem->id]);
         $this->assertDatabaseMissing('wishlist_items', [

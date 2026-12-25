@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\RateLimiter;
 use Webkul\BagistoApi\Dto\CheckoutMessageOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\Repositories\GuestCartTokensRepository;
@@ -67,7 +66,12 @@ class CheckoutMessageProvider implements ProviderInterface
             ! $order
             || ! $this->placedWithToken($order, $token)
         ) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.customer-order.not-found', ['id' => $orderId]));
+            throw CartTokenFacade::unownedRecordException(
+                $token,
+                $this->orderRepository->getModel()->newQuery(),
+                $orderId,
+                __('bagistoapi::app.graphql.customer-order.not-found', ['id' => $orderId]),
+            );
         }
 
         $output = new CheckoutMessageOutput;

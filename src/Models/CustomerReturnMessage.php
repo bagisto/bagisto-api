@@ -29,7 +29,7 @@ use Webkul\BagistoApi\State\CustomerReturnMessageProvider;
             openapi: new Operation(
                 tags: ['Customer Returns'],
                 summary: 'List the Conversation Messages of a Return Request',
-                description: 'Messages on the RMA named by `?return_id=`, newest first. Requires the RMA to belong to the authenticated customer. `attachmentUrl` points at `GET /api/shop/return-messages/{id}/attachment`, which needs the customer token.',
+                description: 'Messages on the RMA named by `?return_id=`, newest first. Requires the RMA to belong to the authenticated customer: `401` without a customer token, `403` for another customer\'s RMA, `404` for an unknown one. `attachmentUrl` points at `GET /api/shop/return-messages/{id}/attachment`, which needs the customer token.',
                 parameters: [
                     new Parameter('return_id', 'query', 'Return (RMA) id', true, schema: ['type' => 'integer']),
                 ],
@@ -147,7 +147,7 @@ use Webkul\BagistoApi\State\CustomerReturnMessageProvider;
     graphQlOperations: [
         new QueryCollection(
             provider: CustomerReturnMessageProvider::class,
-            description: 'Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer\'s orders, otherwise it is not found.',
+            description: 'Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer\'s orders: another customer\'s is refused and an unknown one is not found.',
             paginationType: 'cursor',
             args: [
                 'returnId' => [

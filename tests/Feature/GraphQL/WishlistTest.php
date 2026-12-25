@@ -147,7 +147,7 @@ class WishlistTest extends GraphQLTestCase
         $response->assertOk();
         expect($response->json('data.wishlist'))->toBeNull();
         expect($response->json('errors'))->not->toBeNull();
-        expect($response->json('errors.0.message'))->toContain('Wishlist item not found');
+        expect($response->json('errors.0.message'))->toBe(__('bagistoapi::app.graphql.auth.resource-forbidden'));
     }
 
     /**
@@ -356,6 +356,7 @@ class WishlistTest extends GraphQLTestCase
         $secondResponse = $this->authenticatedGraphQL($testData['customer'], $secondQuery);
 
         $secondResponse->assertOk();
+        expect($secondResponse->json('errors'))->toBeNull();
     }
 
     /**
@@ -1411,7 +1412,7 @@ class WishlistTest extends GraphQLTestCase
         $errors = $response->json('errors');
 
         expect($errors)->not()->toBeEmpty();
-        expect(implode(' ', array_column($errors ?? [], 'message')))->toMatch('/not found|not exist|unauthorized/i');
+        expect(implode(' ', array_column($errors ?? [], 'message')))->toBe(__('bagistoapi::app.graphql.auth.resource-forbidden'));
     }
 
     /**

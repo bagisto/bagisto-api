@@ -71,7 +71,7 @@ use Webkul\BagistoApi\Admin\State\AdminProductProvider;
                                             'status' => 1,
                                             'price' => 99.99,
                                             'formattedPrice' => '$99.99',
-                                            'baseImageUrl' => 'http://localhost:8000/cache/medium/product/142/image.webp',
+                                            'baseImageUrl' => 'http://localhost:8000/cache/medium/products/142/image.webp',
                                             'isSaleable' => true,
                                         ],
                                     ],

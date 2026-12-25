@@ -7,12 +7,13 @@ use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
 use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\MoveWishlistToCartInput;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Models\Wishlist;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Checkout\Facades\Cart;
 
 class MoveWishlistToCartProcessor implements ProcessorInterface
@@ -95,7 +96,7 @@ class MoveWishlistToCartProcessor implements ProcessorInterface
         $user = CurrentCustomer::user();
 
         if (! $user) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if ($input->quantity < 1) {
@@ -108,7 +109,7 @@ class MoveWishlistToCartProcessor implements ProcessorInterface
             ->first();
 
         if (! $wishlistItem) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.wishlist.not-found'));
+            throw OwnedResourceRefusal::make(Wishlist::query(), $input->wishlistItemId, __('bagistoapi::app.graphql.wishlist.not-found'), $user->id);
         }
 
         try {

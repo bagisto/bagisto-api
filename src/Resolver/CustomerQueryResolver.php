@@ -3,7 +3,7 @@
 namespace Webkul\BagistoApi\Resolver;
 
 use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Helper\CustomerProfileHelper;
 use Webkul\BagistoApi\Models\CustomerProfile as CustomerProfileModel;
 use Webkul\BagistoApi\Support\CurrentCustomer;
@@ -18,11 +18,11 @@ class CustomerQueryResolver implements QueryItemResolverInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if (! CurrentCustomer::session()) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.token-not-found-or-expired'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.token-not-found-or-expired'));
         }
 
         return CustomerProfileHelper::mapCustomerToProfile($customer);

@@ -271,6 +271,7 @@ return [
             'token-required' => 'Tokenul de autentificare este obligatoriu. Vă rugăm să furnizați tokenul în antetul Authorization ca "Bearer <token>"',
             'unknown-resource' => 'Resursă necunoscută',
             'cannot-update-other-profile' => 'Neautorizat: nu puteți actualiza profilul altui client',
+            'resource-forbidden' => 'Nu aveți autorizația de a accesa această resursă.',
             'refresh-token-invalid' => 'Tokenul de reîmprospătare este invalid sau a expirat. Autentifică-te din nou.',
             'too-many-login-attempts' => 'Prea multe încercări de autentificare. Încercați din nou peste :seconds secunde.',
             'too-many-refresh-requests' => 'Prea multe reîmprospătări de token. Încercați din nou peste :seconds secunde.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Au fost invalidate :count chei depreciate',
             'notify-success-message' => '   ✅ Au fost trimise :count notificări de expirare',
             'notify-failed-message' => '   ⚠️ Notificarea despre :key a eșuat: :error',
+            'process-exit-code' => 'Procesul s-a încheiat cu codul de ieșire :code (:text).',
             'publish-assets-warning' => 'Avertisment: resursele pachetului nu au putut fi publicate. :error',
             'env-file-not-found' => 'Fișierul .env nu a fost găsit. Creați-l înainte de instalare.',
             'env-permission-denied' => 'Fișierul .env nu poate fi scris. Verificați-i permisiunile.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'Nu aveți permisiunea de a gestiona termenii de căutare.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'Sesiuni API',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Autentificare administrator',

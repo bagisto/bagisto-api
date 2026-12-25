@@ -5,13 +5,13 @@ namespace Webkul\BagistoApi\Http\Controllers;
 use ApiPlatform\OpenApi\Factory\OpenApiFactoryInterface;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
+use Webkul\BagistoApi\Providers\BagistoApiServiceProvider;
 use Webkul\BagistoApi\Services\OpenApiSerializer;
 
 class SwaggerUIController extends Controller
 {
     /**
-     * Display Shop API Swagger UI
-     * Shows all /api/shop routes and customer-facing endpoints.
+     * Display Swagger UI for the shop API.
      */
     public function shopApi(): View
     {
@@ -27,8 +27,7 @@ class SwaggerUIController extends Controller
     }
 
     /**
-     * Display Admin API Swagger UI
-     * Shows all /api/admin routes and administrative endpoints.
+     * Display Swagger UI for the admin API.
      */
     public function adminApi(): View
     {
@@ -44,8 +43,7 @@ class SwaggerUIController extends Controller
     }
 
     /**
-     * Get Shop API OpenAPI Specification (JSON)
-     * Returns filtered OpenAPI spec for shop endpoints only.
+     * Return the shop OpenAPI document as JSON.
      */
     public function shopApiDocs()
     {
@@ -55,8 +53,7 @@ class SwaggerUIController extends Controller
     }
 
     /**
-     * Get Admin API OpenAPI Specification (JSON)
-     * Returns filtered OpenAPI spec for admin endpoints only.
+     * Return the admin OpenAPI document as JSON.
      */
     public function adminApiDocs()
     {
@@ -66,8 +63,7 @@ class SwaggerUIController extends Controller
     }
 
     /**
-     * Display API Documentation Index
-     * Shows links to Shop and Admin API documentation.
+     * Display links to the shop and admin API documentation.
      */
     public function index(): View
     {
@@ -89,8 +85,7 @@ class SwaggerUIController extends Controller
     }
 
     /**
-     * Retrieve OpenAPI specification array
-     * Returns the spec as a PHP array (not JSON) for embedding in Swagger UI.
+     * Build the OpenAPI document for Swagger UI and the JSON endpoints.
      */
     private function getOpenApiSpec(string $endpoint): array
     {
@@ -125,7 +120,7 @@ class SwaggerUIController extends Controller
 
                 'info' => [
                     'title' => 'Error',
-                    'version' => '1.0.4',
+                    'version' => BagistoApiServiceProvider::BAGISTO_API_VERSION,
                     'description' => 'Failed to generate OpenAPI specification: '.$exception->getMessage(),
                 ],
 

@@ -29,8 +29,8 @@ interface UploadCase {
 }
 
 const UPLOADS: UploadCase[] = [
-  { label: 'downloadable link', kind: 'link', endpoint: REST_GAPS.ADMIN_DOWNLOADABLE_LINK_UPLOAD, directory: 'product_downloadable_links' },
-  { label: 'downloadable sample', kind: 'sample', endpoint: REST_GAPS.ADMIN_DOWNLOADABLE_SAMPLE_UPLOAD, directory: 'product_downloadable_samples' },
+  { label: 'downloadable link', kind: 'link', endpoint: REST_GAPS.ADMIN_DOWNLOADABLE_LINK_UPLOAD, directory: 'downloadable-links' },
+  { label: 'downloadable sample', kind: 'sample', endpoint: REST_GAPS.ADMIN_DOWNLOADABLE_SAMPLE_UPLOAD, directory: 'downloadable-samples' },
 ];
 
 function textFile(name: string) {
@@ -60,7 +60,7 @@ test.describe('admin catalog downloadable file upload rest api', () => {
     expect(response.status(), JSON.stringify(body)).toBe(201);
     expect(body.type).toBe('link');
     expect(body.name).toBe(name);
-    expect(body.path).toMatch(new RegExp(`^product_downloadable_links/${productId}/[^/]+\\.txt$`));
+    expect(body.path).toMatch(new RegExp(`^products/${productId}/downloadable-links/[^/]+\\.txt$`));
 
     const title = `E2E Link ${uniqueStamp()}`;
     const updated = await updateAdminProduct(request, productId, {
@@ -86,7 +86,7 @@ test.describe('admin catalog downloadable file upload rest api', () => {
     expect(response.status(), JSON.stringify(body)).toBe(201);
     expect(body.type).toBe('sample');
     expect(body.name).toBe(name);
-    expect(body.path).toMatch(new RegExp(`^product_downloadable_samples/${productId}/[^/]+\\.txt$`));
+    expect(body.path).toMatch(new RegExp(`^products/${productId}/downloadable-samples/[^/]+\\.txt$`));
 
     const title = `E2E Sample ${uniqueStamp()}`;
     const updated = await updateAdminProduct(request, productId, {

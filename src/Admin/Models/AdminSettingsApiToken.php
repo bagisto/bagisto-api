@@ -72,7 +72,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
                 responses: [
                     '200' => new Model\Response(description: 'Single API token.'),
                     '403' => new Model\Response(description: 'The role lacks `settings.api.tokens`.'),
-                    '404' => new Model\Response(description: 'No API token the caller may see has this id.'),
+                    '404' => new Model\Response(description: 'No API token has this id. A token of another admin answers `403` without `settings.api.tokens.manage_others`.'),
                 ],
             ),
         ),
@@ -94,7 +94,7 @@ use Webkul\BagistoApi\Admin\State\AdminSettingsApiTokenProcessor;
                 responses: [
                     '204' => new Model\Response(description: 'API token revoked.'),
                     '403' => new Model\Response(description: 'The role lacks `settings.api.tokens.delete`.'),
-                    '404' => new Model\Response(description: 'No API token the caller may manage has this id.'),
+                    '404' => new Model\Response(description: 'No API token has this id. A token of another admin answers `403` without `settings.api.tokens.manage_others`.'),
                     '409' => new Model\Response(description: 'The API token is already revoked.'),
                 ],
             ),

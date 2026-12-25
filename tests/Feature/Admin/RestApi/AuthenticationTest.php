@@ -75,7 +75,7 @@ class AuthenticationTest extends AdminApiTestCase
             'password' => 'whatever',
         ]);
 
-        $this->assertContains($response->getStatusCode(), [404, 405, 500]);
+        $this->assertContains($response->getStatusCode(), [404, 405]);
     }
 
     /**
@@ -90,7 +90,7 @@ class AuthenticationTest extends AdminApiTestCase
             'Authorization' => 'Bearer '.$token,
         ]);
 
-        $this->assertContains($response->getStatusCode(), [404, 405, 500]);
+        $this->assertContains($response->getStatusCode(), [404, 405]);
     }
 
     /**
@@ -102,7 +102,7 @@ class AuthenticationTest extends AdminApiTestCase
             'email' => 'admin@example.com',
         ]);
 
-        $this->assertContains($response->getStatusCode(), [404, 405, 500]);
+        $this->assertContains($response->getStatusCode(), [404, 405]);
     }
 
     /**
@@ -121,6 +121,6 @@ class AuthenticationTest extends AdminApiTestCase
             'Authorization' => 'Bearer '.$token,
         ]);
 
-        $this->assertContains($response->getStatusCode(), [404, 405, 500]);
+        $this->assertContains($response->getStatusCode(), [404, 405]);
     }
 }

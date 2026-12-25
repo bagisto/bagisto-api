@@ -4,10 +4,10 @@ namespace Webkul\BagistoApi\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\CustomerReturnMessage;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\RMA\Repositories\RMAMessageRepository;
 use Webkul\RMA\Repositories\RMARepository;
 
@@ -29,7 +29,7 @@ class CustomerReturnMessageProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $returnId = $context['args']['returnId'] ?? request()->query('return_id');
@@ -39,7 +39,7 @@ class CustomerReturnMessageProvider implements ProviderInterface
             ->find($returnId);
 
         if (! $owned) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.return.not-found'));
+            throw OwnedResourceRefusal::make($this->rmaRepository->getModel()->newQuery(), $returnId, __('bagistoapi::app.graphql.return.not-found'), $customer->id, 'order');
         }
 
         return $this->rmaMessageRepository

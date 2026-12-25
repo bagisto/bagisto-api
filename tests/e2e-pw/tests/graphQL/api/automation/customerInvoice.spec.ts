@@ -15,6 +15,7 @@ import { env } from '../../config/env';
 import { e2eFixtures, missingFixtureReason, E2eCustomerFixture } from '../../../fixtures/e2eFixtures';
 
 const UNAUTHENTICATED = 'Unauthenticated. Please login to perform this action';
+const RESOURCE_FORBIDDEN = 'You are not authorized to access this resource.';
 const ADMIN_INVOICE_STATE = 'paid';
 
 const LOGIN = `
@@ -164,7 +165,7 @@ test.describe('customer invoice graphql api', () => {
     const body = await gql(request, GET_CUSTOMER_INVOICE, { id }, headers);
 
     expect(body.data?.customerInvoice ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([`Customer invoice with ID "${id}" not found`]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
   });
 
   test('should filter the invoices by order with and without items', async ({ request }) => {

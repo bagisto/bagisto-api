@@ -4,10 +4,8 @@
         "tag": "Cart",
         "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
+            "productId": 1,
+            "quantity": 1
         }
     },
     "applyCouponCart": {
@@ -15,10 +13,7 @@
         "tag": "Cart",
         "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
+            "couponCode": "DISCOUNT20"
         }
     },
     "attribute": {
@@ -64,18 +59,7 @@
     "cancelCustomerReturn": {
         "kind": "mutation",
         "tag": "Customer Returns",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn",
-        "example": {
-            "order_id": 12,
-            "order_item_id": 45,
-            "rma_qty": 1,
-            "resolution_type": "return",
-            "rma_reason_id": 2,
-            "information": "Item arrived damaged.",
-            "package_condition": "open",
-            "custom_attributes": "{\"1\":\"INV-9921\"}",
-            "agreement": true
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn"
     },
     "cart": {
         "kind": "query",
@@ -125,18 +109,7 @@
     "closeCustomerReturn": {
         "kind": "mutation",
         "tag": "Customer Returns",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn",
-        "example": {
-            "order_id": 12,
-            "order_item_id": 45,
-            "rma_qty": 1,
-            "resolution_type": "return",
-            "rma_reason_id": 2,
-            "information": "Item arrived damaged.",
-            "package_condition": "open",
-            "custom_attributes": "{\"1\":\"INV-9921\"}",
-            "agreement": true
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn"
     },
     "compareAttributes": {
         "kind": "query",
@@ -189,13 +162,7 @@
     "createCart": {
         "kind": "mutation",
         "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\Cart",
-        "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\Cart"
     },
     "createCompareItem": {
         "kind": "mutation",
@@ -462,10 +429,7 @@
     "deleteAllCompareItem": {
         "kind": "mutation",
         "tag": "Compare Items",
-        "resource": "Webkul\\BagistoApi\\Models\\CompareItem",
-        "example": {
-            "product_id": 1
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\CompareItem"
     },
     "deleteAllCustomerSession": {
         "kind": "mutation",
@@ -475,18 +439,12 @@
     "deleteAllWishlist": {
         "kind": "mutation",
         "tag": "Wishlist",
-        "resource": "Webkul\\BagistoApi\\Models\\Wishlist",
-        "example": {
-            "productId": 1
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\Wishlist"
     },
     "deleteCompareItem": {
         "kind": "mutation",
         "tag": "Compare Items",
-        "resource": "Webkul\\BagistoApi\\Models\\CompareItem",
-        "example": {
-            "product_id": 1
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\CompareItem"
     },
     "deleteCurrentCustomerSession": {
         "kind": "mutation",
@@ -496,21 +454,7 @@
     "deleteCustomerAddress": {
         "kind": "mutation",
         "tag": "Customer Addresses",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddress",
-        "example": {
-            "company_name": "Acme Inc.",
-            "first_name": "Api",
-            "last_name": "Addr",
-            "vat_id": "GB123456789",
-            "address": "123 Main St",
-            "city": "New York",
-            "state": "NY",
-            "country": "US",
-            "postcode": "10001",
-            "phone": "1234567890",
-            "email": "api@example.com",
-            "default_address": true
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerAddress"
     },
     "deleteCustomerProfile": {
         "kind": "mutation",
@@ -528,31 +472,17 @@
     "deleteGdprRequest": {
         "kind": "mutation",
         "tag": "GDPR",
-        "resource": "Webkul\\BagistoApi\\Models\\GdprRequest",
-        "example": {
-            "type": "delete",
-            "message": "Please delete my personal data."
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\GdprRequest"
     },
     "deleteProductReview": {
         "kind": "mutation",
         "tag": "Products",
-        "resource": "Webkul\\BagistoApi\\Models\\ProductReview",
-        "example": {
-            "product_id": 1,
-            "title": "Great product",
-            "comment": "Really enjoyed using this. Highly recommended.",
-            "rating": 5,
-            "name": "John Doe"
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\ProductReview"
     },
     "deleteWishlist": {
         "kind": "mutation",
         "tag": "Wishlist",
-        "resource": "Webkul\\BagistoApi\\Models\\Wishlist",
-        "example": {
-            "productId": 1
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\Wishlist"
     },
     "estimateShippingCart": {
         "kind": "mutation",
@@ -633,10 +563,7 @@
         "tag": "Cart",
         "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
+            "guest_cart_token": "2f1c6f7e-5a0b-4c1e-9d0a-1b2c3d4e5f60"
         }
     },
     "moveItemsToWishlistCart": {
@@ -644,10 +571,14 @@
         "tag": "Cart",
         "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
+            "itemIds": [
+                1,
+                2
+            ],
+            "quantities": [
+                1,
+                2
+            ]
         }
     },
     "moveToCartWishlist": {
@@ -686,19 +617,7 @@
     "placeOrderCart": {
         "kind": "mutation",
         "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\Cart",
-        "example": {
-            "billingFirstName": "John",
-            "billingLastName": "Doe",
-            "billingEmail": "john@example.com",
-            "billingAddress": "123 Main St",
-            "billingCity": "New York",
-            "billingCountry": "US",
-            "billingState": "NY",
-            "billingPostcode": "10001",
-            "billingPhoneNumber": "1234567890",
-            "useForShipping": true
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\Cart"
     },
     "product": {
         "kind": "query",
@@ -798,51 +717,28 @@
     "removeCouponCart": {
         "kind": "mutation",
         "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\Cart",
-        "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\Cart"
     },
     "removeItemCart": {
         "kind": "mutation",
         "tag": "Cart",
-        "resource": "Webkul\\BagistoApi\\Models\\Cart",
-        "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\Cart"
     },
     "removeItemsCart": {
         "kind": "mutation",
         "tag": "Cart",
         "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
-            "country": "US",
-            "state": "CA",
-            "postcode": "90001",
-            "shippingMethod": "flatrate_flatrate"
+            "itemIds": [
+                1,
+                2
+            ]
         }
     },
     "reopenCustomerReturn": {
         "kind": "mutation",
         "tag": "Customer Returns",
-        "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn",
-        "example": {
-            "order_id": 12,
-            "order_item_id": 45,
-            "rma_qty": 1,
-            "resolution_type": "return",
-            "rma_reason_id": 2,
-            "information": "Item arrived damaged.",
-            "package_condition": "open",
-            "custom_attributes": "{\"1\":\"INV-9921\"}",
-            "agreement": true
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\CustomerReturn"
     },
     "reorderCustomerOrder": {
         "kind": "mutation",
@@ -887,11 +783,7 @@
     "revokeGdprRequest": {
         "kind": "mutation",
         "tag": "GDPR",
-        "resource": "Webkul\\BagistoApi\\Models\\GdprRequest",
-        "example": {
-            "type": "delete",
-            "message": "Please delete my personal data."
-        }
+        "resource": "Webkul\\BagistoApi\\Models\\GdprRequest"
     },
     "saveAddressCart": {
         "kind": "mutation",
@@ -941,16 +833,7 @@
         "tag": "Cart",
         "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
-            "billingFirstName": "John",
-            "billingLastName": "Doe",
-            "billingEmail": "john@example.com",
-            "billingAddress": "123 Main St",
-            "billingCity": "New York",
-            "billingCountry": "US",
-            "billingState": "NY",
-            "billingPostcode": "10001",
-            "billingPhoneNumber": "1234567890",
-            "useForShipping": true
+            "paymentMethod": "moneytransfer"
         }
     },
     "setShippingMethodCart": {
@@ -958,16 +841,10 @@
         "tag": "Cart",
         "resource": "Webkul\\BagistoApi\\Models\\Cart",
         "example": {
-            "billingFirstName": "John",
-            "billingLastName": "Doe",
-            "billingEmail": "john@example.com",
-            "billingAddress": "123 Main St",
-            "billingCity": "New York",
-            "billingCountry": "US",
-            "billingState": "NY",
-            "billingPostcode": "10001",
-            "billingPhoneNumber": "1234567890",
-            "useForShipping": true
+            "country": "US",
+            "state": "CA",
+            "postcode": "90001",
+            "shippingMethod": "flatrate_flatrate"
         }
     },
     "shippingRates": {

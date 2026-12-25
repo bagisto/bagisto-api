@@ -7,14 +7,13 @@ use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Storage;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\State\Concerns\ChecksAdminPermission;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductRepository;
 
 class AdminCatalogProductDownloadableFileProcessor implements ProcessorInterface
 {
@@ -41,7 +40,7 @@ class AdminCatalogProductDownloadableFileProcessor implements ProcessorInterface
 
         $productId = (int) ($uriVariables['product_id'] ?? request()->route('product_id') ?? 0);
 
-        if (! Product::find($productId)) {
+        if (! app(ProductRepository::class)->find($productId)) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.product.not-found'));
         }
 
@@ -68,18 +67,18 @@ class AdminCatalogProductDownloadableFileProcessor implements ProcessorInterface
             throw new InvalidInputException(__('bagistoapi::app.admin.product.downloadable.file-too-large'), 422);
         }
 
-        $direction = ($isSample ? 'product_downloadable_samples/' : 'product_downloadable_links/').$productId;
+        $directory = 'products/'.$productId.'/'.($isSample ? 'downloadable-samples' : 'downloadable-links');
 
         try {
             Event::dispatch('catalog.product.update.before', $productId);
 
-            $path = $file->store($direction, 'private');
+            $path = $file->store($directory, 'private');
 
             if (! $path) {
                 throw new InvalidInputException(__('bagistoapi::app.admin.product.downloadable.upload-failed'), 500);
             }
 
-            Event::dispatch('catalog.product.update.after', Product::find($productId));
+            Event::dispatch('catalog.product.update.after', app(ProductRepository::class)->find($productId));
         } catch (InvalidInputException $exception) {
             throw $exception;
         } catch (\Throwable $exception) {
@@ -91,19 +90,7 @@ class AdminCatalogProductDownloadableFileProcessor implements ProcessorInterface
             'type' => $isSample ? 'sample' : 'link',
             'path' => $path,
             'name' => $file->getClientOriginalName(),
-            'url' => $this->safeUrl($path),
+            'url' => '',
         ], 201);
-    }
-
-    /**
-     * Safe url.
-     */
-    protected function safeUrl(string $path): ?string
-    {
-        try {
-            return Storage::disk('private')->url($path);
-        } catch (\Throwable) {
-            return null;
-        }
     }
 }

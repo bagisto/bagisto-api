@@ -6,8 +6,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
+use Webkul\BagistoApi\Repositories\PurchasedDownloadRepository;
 use Webkul\BagistoApi\Support\CurrentCustomer;
-use Webkul\Sales\Repositories\DownloadableLinkPurchasedRepository;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Shop\Traits\ValidatesExternalUrl;
 
 class DownloadablePurchasedController extends Controller
@@ -18,7 +19,7 @@ class DownloadablePurchasedController extends Controller
      * Create a new instance.
      */
     public function __construct(
-        protected DownloadableLinkPurchasedRepository $downloadableLinkPurchasedRepository,
+        protected PurchasedDownloadRepository $downloadableLinkPurchasedRepository,
     ) {}
 
     /**
@@ -32,12 +33,19 @@ class DownloadablePurchasedController extends Controller
             return $this->refuse('unauthenticated', 'unauthenticated', 401);
         }
 
-        $downloadableLinkPurchased = $this->downloadableLinkPurchasedRepository->findOneByField([
+        $downloadableLinkPurchased = $this->downloadableLinkPurchasedRepository->findOneWhere([
             'id' => $id,
             'customer_id' => $customer->id,
         ]);
 
         if (! $downloadableLinkPurchased) {
+            if (OwnedResourceRefusal::ownedByAnother($this->downloadableLinkPurchasedRepository->getModel()->newQuery(), $id, $customer->id)) {
+                return response()->json([
+                    'message' => __('bagistoapi::app.graphql.auth.resource-forbidden'),
+                    'error' => 'forbidden',
+                ], 403);
+            }
+
             return $this->refuse('not-found', 'not_found', 404);
         }
 
@@ -45,26 +53,8 @@ class DownloadablePurchasedController extends Controller
             return $this->refuse('pending', 'download_pending', 403);
         }
 
-        $totalInvoiceQty = 0;
-
-        if (isset($downloadableLinkPurchased->order->invoices)) {
-            foreach ($downloadableLinkPurchased->order->invoices as $invoice) {
-                $totalInvoiceQty += $invoice->total_qty;
-            }
-        }
-
-        $orderedQty = $downloadableLinkPurchased->order->total_qty_ordered;
-        $totalInvoiceQty = $totalInvoiceQty * ($downloadableLinkPurchased->download_bought / $orderedQty);
-
-        if ($downloadableLinkPurchased->download_used >= $totalInvoiceQty) {
-            return $this->refuse('limit-exceeded', 'download_limit_exceeded', 403);
-        }
-
-        if (
-            $downloadableLinkPurchased->download_bought
-            && ($downloadableLinkPurchased->download_bought - ($downloadableLinkPurchased->download_used + $downloadableLinkPurchased->download_canceled)) <= 0
-        ) {
-            return $this->refuse('no-downloads-remaining', 'no_downloads_remaining', 403);
+        if ($reason = $this->downloadableLinkPurchasedRepository->refusal($downloadableLinkPurchased)) {
+            return $this->denyDownload($reason);
         }
 
         if ($downloadableLinkPurchased->type === 'file') {
@@ -72,7 +62,9 @@ class DownloadablePurchasedController extends Controller
                 return $this->refuse('file-not-found', 'file_not_found', 404);
             }
 
-            $this->countDownload($downloadableLinkPurchased);
+            if (! $this->downloadableLinkPurchasedRepository->spendDownload($id)) {
+                return $this->denyDownload();
+            }
 
             return Storage::disk('private')->download($downloadableLinkPurchased->file);
         }
@@ -82,30 +74,37 @@ class DownloadablePurchasedController extends Controller
         }
 
         $fileName = basename($downloadableLinkPurchased->url);
-        $tempImage = tempnam(sys_get_temp_dir(), $fileName);
-        copy($downloadableLinkPurchased->url, $tempImage);
+        $path = tempnam(sys_get_temp_dir(), 'purchase-');
 
-        $this->countDownload($downloadableLinkPurchased);
+        if (! $path) {
+            return $this->refuse('link-not-found', 'not_found', 404);
+        }
 
-        return response()->download($tempImage, $fileName);
+        try {
+            if (! copy($downloadableLinkPurchased->url, $path)) {
+                return $this->refuse('link-not-found', 'not_found', 404);
+            }
+
+            if (! $this->downloadableLinkPurchasedRepository->spendDownload($id)) {
+                return $this->denyDownload();
+            }
+
+            $download = response()->download($path, $fileName)->deleteFileAfterSend(true);
+
+            return $download;
+        } finally {
+            if (! isset($download)) {
+                unlink($path);
+            }
+        }
     }
 
     /**
-     * Record one download, expiring the link once none remain, as core's shop download does.
+     * Preserve both download refusal codes when the allowance is exhausted.
      */
-    protected function countDownload(object $downloadableLinkPurchased): void
+    protected function denyDownload(string $reason = 'download_limit_exceeded'): JsonResponse
     {
-        if (! $downloadableLinkPurchased->download_bought) {
-            return;
-        }
-
-        $remainingDownloads = $downloadableLinkPurchased->download_bought
-            - ($downloadableLinkPurchased->download_used + $downloadableLinkPurchased->download_canceled + 1);
-
-        $this->downloadableLinkPurchasedRepository->update([
-            'download_used' => $downloadableLinkPurchased->download_used + 1,
-            'status' => $remainingDownloads <= 0 ? 'expired' : $downloadableLinkPurchased->status,
-        ], $downloadableLinkPurchased->id);
+        return $this->refuse($reason === 'no_downloads_remaining' ? 'no-downloads-remaining' : 'limit-exceeded', $reason, 403);
     }
 
     /**

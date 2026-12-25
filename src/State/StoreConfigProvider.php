@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Webkul\BagistoApi\Models\EuWithdrawalStatus;
 use Webkul\BagistoApi\Models\GdprStatus;
 use Webkul\BagistoApi\Models\StoreConfig;
+use Webkul\Customer\AddressSettings;
 use Webkul\Product\Helpers\Toolbar;
 
 class StoreConfigProvider implements ProviderInterface
@@ -132,8 +133,7 @@ class StoreConfigProvider implements ProviderInterface
         $config->compare_enabled = self::flag('catalog.products.settings.compare_option');
         $config->image_search_enabled = self::flag('catalog.products.settings.image_search');
         $config->wishlist_enabled = self::flag('customer.settings.wishlist.wishlist_option');
-        $config->buy_now_enabled = self::flag('catalog.products.product_view_page.buy_now_button_display')
-            || self::flag('catalog.products.storefront.buy_now_button_display');
+        $config->buy_now_enabled = self::flag('catalog.products.product_view_page.buy_now_button_display');
         $config->buy_now_button_enabled = $config->buy_now_enabled;
         $config->social_share_enabled = self::flag('catalog.products.social_share.enabled');
         $config->social_share_providers = self::socialShareProviders();
@@ -162,6 +162,9 @@ class StoreConfigProvider implements ProviderInterface
         $config->address_state_required = self::flag('customer.address.requirements.state');
         $config->address_postcode_required = self::flag('customer.address.requirements.postcode');
         $config->address_street_lines = max(1, self::integer('customer.address.information.street_lines') ?? 1);
+        $config->address_allowed_countries = class_exists(AddressSettings::class)
+            ? app(AddressSettings::class)->allowedCountryCodes()
+            : [];
 
         $config->social_login_providers = array_values(array_filter(
             self::SOCIAL_LOGIN_PROVIDERS,
@@ -360,6 +363,7 @@ class StoreConfigProvider implements ProviderInterface
     {
         $value = core()->getConfigData($code);
 
-        return is_string($value) && $value !== '' ? $value : null;
+        return is_string($value)
+            && $value !== '' ? $value : null;
     }
 }

@@ -14,7 +14,7 @@ import { sendGraphQLRequest } from '../../graphql/helpers/graphqlClient';
 import { expectConnection, graphQLErrorMessages } from '../../graphql/helpers/testSupport';
 
 const INVALID_ID_FORMAT = /invalid[- ]id[- ]format/i;
-const ADDRESS_NOT_FOUND = 'Address not found or does not belong to this customer';
+const RESOURCE_FORBIDDEN = 'You are not authorized to access this resource.';
 const ADDRESS_AUTH_REQUIRED = 'Authentication token is required';
 
 const READ_CUSTOMER_ADDRESS = `
@@ -125,7 +125,7 @@ test.describe('customer addresses graphql api tests', () => {
     const body = await gql(request, READ_CUSTOMER_ADDRESS, { id: String(created.addressId) }, otherHeaders);
 
     expect(body.data?.customerAddress ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([ADDRESS_NOT_FOUND]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
   });
 
   test('should reject the address query when the required id is missing', async ({ request }) => {
@@ -243,7 +243,7 @@ test.describe('customer addresses graphql api tests', () => {
       otherHeaders
     );
     expect(body.data?.deleteCustomerAddress ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([ADDRESS_NOT_FOUND]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
 
     const ownerList = await gql(request, GET_CUSTOMER_ADDRESSES, { first: 10 }, ownerHeaders);
     expect(expectConnection(ownerList, 'data.customerAddresses').totalCount).toBe(1);

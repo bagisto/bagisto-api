@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'משאב לא ידוע',
             'cannot-update-other-profile' => 'לא מורשה: לא ניתן לעדכן פרופיל לקוח אחר',
+            'resource-forbidden' => 'אינך מורשה לגשת למשאב זה.',
             'refresh-token-invalid' => 'אסימון הרענון אינו תקף או שפג תוקפו. נא להתחבר מחדש.',
             'too-many-login-attempts' => 'יותר מדי ניסיונות התחברות. נסה שוב בעוד :seconds שניות.',
             'too-many-refresh-requests' => 'יותר מדי רענוני אסימון. נסו שוב בעוד :seconds שניות.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ בוטל התוקף של :count מפתחות שהוצאו משימוש',
             'notify-success-message' => '   ✅ נשלחו :count התראות על פקיעת תוקף',
             'notify-failed-message' => '   ⚠️ שליחת התראה עבור :key נכשלה: :error',
+            'process-exit-code' => 'התהליך הסתיים עם קוד יציאה :code (:text).',
             'publish-assets-warning' => 'אזהרה: לא ניתן היה לפרסם את נכסי החבילה. :error',
             'env-file-not-found' => 'קובץ ה-.env לא נמצא. צרו אותו לפני ההתקנה.',
             'env-permission-denied' => 'לא ניתן לכתוב לקובץ ה-.env. בדקו את ההרשאות שלו.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'אין לך הרשאה לנהל מונחי חיפוש.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'הפעלות API',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'אימות מנהל',

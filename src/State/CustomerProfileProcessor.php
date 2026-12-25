@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Dto\CustomerProfileOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
+use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Helper\CustomerProfileHelper;
 use Webkul\BagistoApi\Support\CurrentCustomer;
@@ -159,7 +160,7 @@ class CustomerProfileProcessor implements ProcessorInterface
             && $data->id
         ) {
             if ((int) $data->id !== (int) $authenticatedCustomer->id) {
-                throw new AuthenticationException(__('bagistoapi::app.graphql.auth.cannot-update-other-profile'));
+                throw new AuthorizationException(__('bagistoapi::app.graphql.auth.cannot-update-other-profile'));
             }
         }
 

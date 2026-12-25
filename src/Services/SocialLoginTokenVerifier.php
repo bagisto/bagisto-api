@@ -24,7 +24,7 @@ class SocialLoginTokenVerifier
 
         'linkedin' => [
             'driver' => 'linkedin-openid',
-            'enable' => 'enable_linkedin-openid',
+            'enable' => 'enable_linkedin',
         ],
     ];
 

@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => '未知资源',
             'cannot-update-other-profile' => '未授权：无法更新其他客户的个人资料',
+            'resource-forbidden' => '您无权访问此资源。',
             'refresh-token-invalid' => '刷新令牌无效或已过期。请重新登录。',
             'too-many-login-attempts' => '登录尝试次数过多。请在 :seconds 秒后重试。',
             'too-many-refresh-requests' => '令牌刷新过于频繁。请在 :seconds 秒后重试。',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ 已使 :count 个已弃用密钥失效',
             'notify-success-message' => '   ✅ 已发送 :count 条到期通知',
             'notify-failed-message' => '   ⚠️ 未能发送关于 :key 的通知：:error',
+            'process-exit-code' => '进程以退出代码 :code (:text) 结束。',
             'publish-assets-warning' => '警告：无法发布扩展包资源。:error',
             'env-file-not-found' => '未找到 .env 文件。请在安装前创建它。',
             'env-permission-denied' => '.env 文件不可写。请检查其权限。',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => '您没有管理搜索词的权限。',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API 会话',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => '管理员认证',

@@ -12,12 +12,12 @@ use Webkul\Sales\Contracts\Order as OrderContract;
 class RazorpayCheckoutController extends RazorpayController
 {
     /**
-     * Turn a verified Razorpay payment into the cart's order through core's settlement, once, and
-     * return it; null when the signature, the Razorpay order or the payment does not match the cart.
+     * Place the cart's order once, under the lock core's Razorpay webhook takes, and return it; null
+     * when the signature, the Razorpay order or the payment does not match the cart.
      */
     public function settle(Request $request, CartContract $cart): ?OrderContract
     {
-        return Cache::lock('bagistoapi.razorpay.order.'.$cart->id, 30)->block(10, function () use ($request, $cart) {
+        return Cache::lock('razorpay.order.'.$cart->id, 30)->block(10, function () use ($request, $cart) {
             if ($order = $this->orderRepository->findOneWhere(['cart_id' => $cart->id])) {
                 return $order;
             }
@@ -43,7 +43,7 @@ class RazorpayCheckoutController extends RazorpayController
     }
 
     /**
-     * Whether the Razorpay order was created for this cart; core trusts the browser session's cart instead.
+     * Whether the Razorpay order was created for this cart, which core before v2.5.3 does not check.
      */
     protected function razorpayOrderBelongsToCart(?string $razorpayOrderId, CartContract $cart): bool
     {

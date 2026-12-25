@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Невідомий ресурс',
             'cannot-update-other-profile' => 'Несанкціоновано: Неможливо оновити профіль іншого клієнта',
+            'resource-forbidden' => 'У вас немає прав доступу до цього ресурсу.',
             'refresh-token-invalid' => 'Токен оновлення недійсний або прострочений. Увійдіть знову.',
             'too-many-login-attempts' => 'Забагато спроб входу. Спробуйте ще раз через :seconds с.',
             'too-many-refresh-requests' => 'Забагато оновлень токена. Спробуйте ще раз через :seconds секунд.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Анульовано застарілих ключів: :count',
             'notify-success-message' => '   ✅ Надіслано сповіщень про закінчення терміну дії: :count',
             'notify-failed-message' => '   ⚠️ Не вдалося надіслати сповіщення щодо :key: :error',
+            'process-exit-code' => 'Процес завершився з кодом виходу :code (:text).',
             'publish-assets-warning' => 'Попередження: не вдалося опублікувати ресурси пакета. :error',
             'env-file-not-found' => 'Файл .env не знайдено. Створіть його перед встановленням.',
             'env-permission-denied' => 'Файл .env недоступний для запису. Перевірте його права доступу.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'У вас немає дозволу на керування пошуковими запитами.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API-сеанси',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Автентифікація адміністратора',

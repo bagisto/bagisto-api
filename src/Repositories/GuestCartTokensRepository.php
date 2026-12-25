@@ -44,10 +44,11 @@ class GuestCartTokensRepository extends Repository
     /**
      * Create a new guest cart token.
      */
-    public function createToken(int $cartId): GuestCartTokens
+    public function createToken(int $cartId, ?int $basketId = null): GuestCartTokens
     {
         return $this->create([
             'cart_id' => $cartId,
+            'basket_id' => $basketId,
             'token' => (string) Str::uuid(),
         ]);
     }

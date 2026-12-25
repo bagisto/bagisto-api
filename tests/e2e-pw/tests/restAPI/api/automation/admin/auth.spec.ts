@@ -244,6 +244,6 @@ test.describe('admin auth rest api', () => {
       data: { email: env.adminEmail, password: 'whatever' },
     });
 
-    expect([404, 405, 500]).toContain(response.status());
+    expect([404, 405]).toContain(response.status());
   });
 });

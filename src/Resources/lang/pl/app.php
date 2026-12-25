@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Nieznany zasób',
             'cannot-update-other-profile' => 'Brak autoryzacji: Nie można zaktualizować profilu innego klienta',
+            'resource-forbidden' => 'Nie masz uprawnień dostępu do tego zasobu.',
             'refresh-token-invalid' => 'Token odświeżania jest nieprawidłowy lub wygasł. Zaloguj się ponownie.',
             'too-many-login-attempts' => 'Zbyt wiele prób logowania. Spróbuj ponownie za :seconds s.',
             'too-many-refresh-requests' => 'Zbyt wiele odświeżeń tokenu. Spróbuj ponownie za :seconds sekund.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Unieważniono przestarzałe klucze: :count',
             'notify-success-message' => '   ✅ Wysłano powiadomienia o wygaśnięciu: :count',
             'notify-failed-message' => '   ⚠️ Nie udało się wysłać powiadomienia o :key: :error',
+            'process-exit-code' => 'Proces zakończył się kodem wyjścia :code (:text).',
             'publish-assets-warning' => 'Ostrzeżenie: nie udało się opublikować zasobów pakietu. :error',
             'env-file-not-found' => 'Nie znaleziono pliku .env. Utwórz go przed instalacją.',
             'env-permission-denied' => 'Nie można zapisać pliku .env. Sprawdź jego uprawnienia.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'Nie masz uprawnień do zarządzania wyszukiwanymi frazami.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'Sesje API',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Uwierzytelnianie administratora',

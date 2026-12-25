@@ -4,17 +4,15 @@ namespace Webkul\BagistoApi\Admin\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Schema;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsInventorySourceMassDeleteInput;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminSettingsInventorySourceMassDelete;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\Inventory\Models\InventorySource;
 use Webkul\Inventory\Repositories\InventorySourceRepository;
+use Webkul\Product\Repositories\ProductInventoryRepository;
 
 class AdminSettingsInventorySourceMassDeleteProcessor implements ProcessorInterface
 {
@@ -45,7 +43,7 @@ class AdminSettingsInventorySourceMassDeleteProcessor implements ProcessorInterf
 
         $indices = array_values(array_unique(array_map('intval', $indices)));
 
-        $existingIds = InventorySource::whereIn('id', $indices)->pluck('id')->map(fn ($index) => (int) $index)->all();
+        $existingIds = $this->inventorySourceRepository->whereIn('id', $indices)->pluck('id')->map(fn ($index) => (int) $index)->all();
 
         if (empty($existingIds)) {
             $result = new AdminSettingsInventorySourceMassDelete;
@@ -56,7 +54,7 @@ class AdminSettingsInventorySourceMassDeleteProcessor implements ProcessorInterf
             return $result;
         }
 
-        $totalSources = InventorySource::count();
+        $totalSources = $this->inventorySourceRepository->count();
         if ($totalSources - count($existingIds) < 1) {
             throw new InvalidInputException(
                 __('bagistoapi::app.admin.settings.inventory-source.last-delete-error'),
@@ -64,10 +62,7 @@ class AdminSettingsInventorySourceMassDeleteProcessor implements ProcessorInterf
             );
         }
 
-        if (
-            Schema::hasTable('product_inventories')
-            && DB::table('product_inventories')->whereIn('inventory_source_id', $existingIds)->exists()
-        ) {
+        if (app(ProductInventoryRepository::class)->whereIn('inventory_source_id', $existingIds)->exists()) {
             throw new InvalidInputException(
                 __('bagistoapi::app.admin.settings.inventory-source.in-use'),
                 400,

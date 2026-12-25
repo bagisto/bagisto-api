@@ -9,12 +9,16 @@ use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Dto\CustomerAddressInput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
-use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
+use Webkul\BagistoApi\Repositories\CustomerAddressRepository;
+use Webkul\BagistoApi\Rules\JoinedAddressLines;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
+use Webkul\Core\Rules\AddressLines;
 use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\CustomerAddress as AddressModel;
 
@@ -119,17 +123,18 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
         $address->address_type = 'customer';
 
         $this->assertRequiredFields($data);
+        $this->validateLengths($data);
 
         $this->mapInputToAddress($address, $data);
 
         if ($data->defaultAddress) {
-            AddressModel::where('customer_id', $customer->id)
+            app(CustomerAddressRepository::class)->where('customer_id', $customer->id)
                 ->where('address_type', 'customer')
                 ->update(['default_address' => false]);
             $address->default_address = true;
         }
 
-        $address->save();
+        app(CustomerAddressRepository::class)->saveAddress($address);
 
         Event::dispatch('customer.addresses.create.after', $address);
 
@@ -157,6 +162,27 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
     }
 
     /**
+     * Bound the values written to the address columns, including the joined street lines.
+     */
+    private function validateLengths(CustomerAddressInput $data): void
+    {
+        $values = get_object_vars($data);
+        $values['address'] = array_filter([$data->address1, $data->address2]);
+
+        $rules = array_fill_keys([
+            'companyName', 'firstName', 'lastName', 'email', 'city', 'state', 'country', 'postcode', 'phone', 'vatId',
+        ], ['nullable', 'max:255']);
+
+        $rules['address'] = [class_exists(AddressLines::class) ? new AddressLines : new JoinedAddressLines];
+
+        $validator = Validator::make($values, $rules);
+
+        if ($validator->fails()) {
+            throw new InvalidInputException($validator->errors()->first(), 422);
+        }
+    }
+
+    /**
      * Update one of the customer's own addresses.
      */
     private function handleUpdate(Customer $customer, CustomerAddressInput $data): array
@@ -165,27 +191,36 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
             throw new InvalidInputException(__('bagistoapi::app.graphql.address.address-id-required'));
         }
 
-        $address = AddressModel::find($data->addressId);
-        if (
-            ! $address
-            || $address->customer_id !== $customer->id
-        ) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.address.address-not-found'));
+        $address = app(CustomerAddressRepository::class)->findOneWhere([
+            'id' => $data->addressId,
+            'customer_id' => $customer->id,
+            'address_type' => 'customer',
+        ]);
+
+        if (! $address) {
+            throw OwnedResourceRefusal::make(
+                app(CustomerAddressRepository::class)->getModel()->newQuery()->where('address_type', 'customer'),
+                $data->addressId,
+                __('bagistoapi::app.graphql.address.address-not-found'),
+                $customer->id,
+            );
         }
+
+        $this->validateLengths($data);
 
         Event::dispatch('customer.addresses.update.before', $data->addressId);
 
         $this->mapInputToAddress($address, $data, true);
 
         if ($data->defaultAddress) {
-            AddressModel::where('customer_id', $customer->id)
+            app(CustomerAddressRepository::class)->where('customer_id', $customer->id)
                 ->where('address_type', 'customer')
                 ->where('id', '!=', $address->id)
                 ->update(['default_address' => false]);
             $address->default_address = true;
         }
 
-        $address->save();
+        app(CustomerAddressRepository::class)->saveAddress($address);
 
         Event::dispatch('customer.addresses.update.after', $address);
 
@@ -203,18 +238,25 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
             throw new InvalidInputException(__('bagistoapi::app.graphql.address.address-id-required'));
         }
 
-        $address = AddressModel::find($addressId);
-        if (
-            ! $address
-            || $address->customer_id !== $customer->id
-        ) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.address.address-not-found'));
+        $address = app(CustomerAddressRepository::class)->findOneWhere([
+            'id' => $addressId,
+            'customer_id' => $customer->id,
+            'address_type' => 'customer',
+        ]);
+
+        if (! $address) {
+            throw OwnedResourceRefusal::make(
+                app(CustomerAddressRepository::class)->getModel()->newQuery()->where('address_type', 'customer'),
+                $addressId,
+                __('bagistoapi::app.graphql.address.address-not-found'),
+                $customer->id,
+            );
         }
 
         $response = $this->mapAddressToInput($address);
 
         Event::dispatch('customer.addresses.delete.before', $addressId);
-        $address->delete();
+        app(CustomerAddressRepository::class)->deleteAddress($address);
         Event::dispatch('customer.addresses.delete.after', $addressId);
 
         return $response;

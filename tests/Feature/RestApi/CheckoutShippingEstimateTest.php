@@ -57,7 +57,7 @@ class CheckoutShippingEstimateTest extends RestApiTestCase
             'postcode' => '90001',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 404]);
+        $response->assertUnauthorized();
     }
 
     /**

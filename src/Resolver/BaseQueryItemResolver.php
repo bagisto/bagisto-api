@@ -6,6 +6,7 @@ use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Webkul\BagistoApi\Exception\AuthenticationException;
+use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\Category;
 use Webkul\BagistoApi\Models\CustomerAddress;
@@ -19,6 +20,7 @@ use Webkul\BagistoApi\Models\Product;
 use Webkul\BagistoApi\Models\ProductReview;
 use Webkul\BagistoApi\Service\GenericIdNormalizer;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Customer\Models\Customer;
 
 class BaseQueryItemResolver implements QueryItemResolverInterface
@@ -93,6 +95,7 @@ class BaseQueryItemResolver implements QueryItemResolverInterface
      * Resolve a customer-owned resource only when it belongs to the authenticated customer.
      *
      * @throws AuthenticationException
+     * @throws AuthorizationException
      * @throws ResourceNotFoundException
      */
     protected function findOwnedResource(string $modelClass, int $numericId, mixed $id): object
@@ -108,10 +111,32 @@ class BaseQueryItemResolver implements QueryItemResolverInterface
             ->first();
 
         if (! $resource) {
-            throw new ResourceNotFoundException($this->ownedNotFoundMessage($modelClass, $id));
+            $others = $modelClass === CustomerAddress::class
+                ? $modelClass::query()->where('address_type', 'customer')
+                : $modelClass::query();
+
+            throw OwnedResourceRefusal::make(
+                $others,
+                $numericId,
+                $this->ownedNotFoundMessage($modelClass, $id),
+                $customer->id,
+                $this->ownerRelation($modelClass),
+            );
         }
 
         return $resource;
+    }
+
+    /**
+     * The relation that carries the customer of an owned resource, or null when the row carries it itself.
+     */
+    protected function ownerRelation(string $modelClass): ?string
+    {
+        return match ($modelClass) {
+            CustomerInvoice::class, CustomerOrderShipment::class => 'order',
+            CustomerOrderShipmentItem::class => 'shipment.order',
+            default => null,
+        };
     }
 
     /**

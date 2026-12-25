@@ -6,7 +6,7 @@ Comprehensive REST and GraphQL APIs for seamless e-commerce integration and exte
 
 ## Requirements
 
-- [Bagisto](https://github.com/bagisto/bagisto) **v2.5.0**
+- [Bagisto](https://github.com/bagisto/bagisto) **v2.5.0**, **v2.5.1**, **v2.5.2** or **v2.5.3**. A few behaviours differ between them; see [Supported Bagisto versions](UPGRADE.md#supported-bagisto-versions).
 
 ## Installation
 
@@ -16,6 +16,8 @@ php artisan bagisto-api-platform:install
 ```
 
 The installer publishes the configuration and assets, runs the migrations, creates a storefront key and writes it to `.env`, clears the caches and caches the configuration and routes again, so the APIs work as soon as it finishes.
+
+The installer runs each step as its own PHP process with the memory limit it was started with. On a server whose CLI limit is low (128 MB, for example), start it with a higher one: `php -d memory_limit=-1 artisan bagisto-api-platform:install`. A step that fails prints what its process reported, or its exit code.
 
 It also edits application files: it registers the API Platform providers in `bootstrap/app.php`, writes the `STOREFRONT_*` settings to `.env`, makes core's `packages/Webkul/Core/src/Eloquent/TranslatableModel.php` abstract, and adds the service provider to `bootstrap/providers.php` when package discovery does not register it.
 
@@ -244,7 +246,7 @@ API tokens signed by an old key keep verifying while its public key is listed th
 - GraphQL Playground (Admin): [Interactive Playground](https://api-demo.bagisto.com/api/admin/graphiql)
 - Release history: see [`CHANGELOG.md`](CHANGELOG.md)
 - Upgrading from 2.4: see [`UPGRADE.md`](UPGRADE.md)
-- Renamed endpoints and operations, old name to new: see [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations-unreleased)
+- Renamed endpoints and operations, old name to new: see [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations)
  
 ## Support
 
@@ -255,4 +257,4 @@ For issues and questions, please visit:
 
 ## 📝 License
 
-The Bagisto API Platform is open-source software licensed under the [MIT license](LICENSE).
+The Bagisto API Platform is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).

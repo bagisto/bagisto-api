@@ -8,18 +8,22 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchTermCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchTermRestDto;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingSearchTermUpdateInput;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminMarketingSearchTerm;
+use Webkul\BagistoApi\Admin\Repositories\AdminResourceRepository;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\Marketing\Models\SearchTerm;
+use Webkul\Marketing\Repositories\SearchTermRepository;
 
 class AdminMarketingSearchTermProcessor implements ProcessorInterface
 {
@@ -28,6 +32,7 @@ class AdminMarketingSearchTermProcessor implements ProcessorInterface
      */
     public function __construct(
         protected AdminMarketingSearchTermItemProvider $itemProvider,
+        protected SearchTermRepository $searchTermRepository,
     ) {}
 
     /**
@@ -105,14 +110,16 @@ class AdminMarketingSearchTermProcessor implements ProcessorInterface
             throw new InvalidInputException($value->errors()->first(), 422);
         }
 
+        $this->validateTerm($payload['term'], (int) $payload['channel_id'], $payload['locale']);
+
         Event::dispatch('marketing.search_seo.search_terms.create.before');
 
-        $term = new SearchTerm;
-        $term->term = $payload['term'];
-        $term->redirect_url = $payload['redirect_url'] ?? null;
-        $term->channel_id = $payload['channel_id'];
-        $term->locale = $payload['locale'];
-        $term->save();
+        $term = $this->saveTerm([
+            'term' => $payload['term'],
+            'redirect_url' => $payload['redirect_url'] ?? null,
+            'channel_id' => $payload['channel_id'],
+            'locale' => $payload['locale'],
+        ]);
 
         Event::dispatch('marketing.search_seo.search_terms.create.after', $term);
 
@@ -168,7 +175,7 @@ class AdminMarketingSearchTermProcessor implements ProcessorInterface
      */
     protected function handleUpdate(int $id, array $payload, bool $isGraphQL = false): AdminMarketingSearchTerm|AdminMarketingSearchTermRestDto
     {
-        $existing = SearchTerm::find($id);
+        $existing = $this->searchTermRepository->find($id);
         if (! $existing) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.marketing.search-term.not-found'));
         }
@@ -188,17 +195,55 @@ class AdminMarketingSearchTermProcessor implements ProcessorInterface
             throw new InvalidInputException(__('bagistoapi::app.admin.marketing.search-term.redirect-url-invalid'), 422);
         }
 
+        $this->validateTerm($payload['term'], $existing->channel_id, $existing->locale, $id);
+
         Event::dispatch('marketing.search_seo.search_terms.update.before', $id);
 
         $updateData = ['term' => $payload['term']];
         if (array_key_exists('redirect_url', $payload)) {
             $updateData['redirect_url'] = $payload['redirect_url'] ?: null;
         }
-        $existing->update($updateData);
+        $existing = $this->saveTerm($updateData, $existing);
 
         Event::dispatch('marketing.search_seo.search_terms.update.after', $existing);
 
         return $this->buildResult($id, $isGraphQL);
+    }
+
+    /**
+     * Keep each term unique within its own channel and locale.
+     */
+    protected function validateTerm(mixed $term, ?int $channelId, ?string $locale, ?int $id = null): void
+    {
+        $unique = Rule::unique('search_terms', 'term')
+            ->where('channel_id', $channelId)
+            ->where('locale', $locale);
+
+        if ($id !== null) {
+            $unique->ignore($id);
+        }
+
+        $validator = Validator::make(['term' => $term], [
+            'term' => ['bail', 'required', 'string', 'max:255', $unique],
+        ]);
+
+        if ($validator->fails()) {
+            throw new InvalidInputException($validator->errors()->first(), 422);
+        }
+    }
+
+    /**
+     * Roll back a concurrent duplicate before translating the unique index violation.
+     */
+    protected function saveTerm(array $values, ?SearchTerm $existing = null): SearchTerm
+    {
+        try {
+            return $this->searchTermRepository->getConnection()->transaction(fn () => $existing
+                ? $this->searchTermRepository->update($values, $existing->id)
+                : $this->searchTermRepository->create($values));
+        } catch (UniqueConstraintViolationException $exception) {
+            throw new InvalidInputException(__('validation.unique', ['attribute' => 'term']), 422, $exception);
+        }
     }
 
     /**
@@ -207,10 +252,10 @@ class AdminMarketingSearchTermProcessor implements ProcessorInterface
     protected function buildResult(int $id, bool $isGraphQL): AdminMarketingSearchTerm|AdminMarketingSearchTermRestDto
     {
         if ($isGraphQL) {
-            return AdminMarketingSearchTerm::with(['channel'])->find($id);
+            return app(AdminResourceRepository::class)->searchTerm($id);
         }
 
-        return $this->itemProvider->buildRestDtoPublic(SearchTerm::find($id));
+        return $this->itemProvider->buildRestDtoPublic($this->searchTermRepository->find($id));
     }
 
     /**
@@ -218,7 +263,7 @@ class AdminMarketingSearchTermProcessor implements ProcessorInterface
      */
     protected function handleDelete(int $id, bool $asResource = false): array|AdminMarketingSearchTerm
     {
-        $existing = SearchTerm::find($id);
+        $existing = $this->searchTermRepository->find($id);
         if (! $existing) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.marketing.search-term.not-found'));
         }
@@ -226,7 +271,7 @@ class AdminMarketingSearchTermProcessor implements ProcessorInterface
         $snapshot = $asResource ? $this->buildResult($id, true) : null;
 
         Event::dispatch('marketing.search_seo.search_terms.delete.before', $id);
-        $existing->delete();
+        $this->searchTermRepository->delete($id);
         Event::dispatch('marketing.search_seo.search_terms.delete.after', $id);
 
         return $snapshot ?? ['message' => __('bagistoapi::app.admin.marketing.search-term.deleted')];

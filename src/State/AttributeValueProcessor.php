@@ -4,10 +4,11 @@ namespace Webkul\BagistoApi\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\BagistoApi\Models\Attribute;
 use Webkul\BagistoApi\Models\AttributeValue;
 use Webkul\BagistoApi\Models\Product;
+use Webkul\BagistoApi\Repositories\StorefrontProductRepository;
 
 class AttributeValueProcessor implements ProcessorInterface
 {
@@ -36,9 +37,7 @@ class AttributeValueProcessor implements ProcessorInterface
 
         $attributeType = 'text';
         if ($attributeId) {
-            $attributeType = DB::table('attributes')
-                ->where('id', $attributeId)
-                ->value('type') ?? 'text';
+            $attributeType = app(AttributeRepository::class)->find($attributeId)?->type ?? 'text';
         }
 
         if (is_array($value)) {
@@ -69,12 +68,12 @@ class AttributeValueProcessor implements ProcessorInterface
             $attributeValue->locale = config('app.locale', 'en');
         }
         if (! $attributeValue->channel) {
-            $attributeValue->channel = config('app.default_channel', 'default');
+            $attributeValue->channel = core()->getDefaultChannelCode();
         }
 
         unset($attributeValue->value);
 
-        $attributeValue->save();
+        app(StorefrontProductRepository::class)->saveAttributeValue($attributeValue);
 
         return $attributeValue;
     }

@@ -19,7 +19,7 @@ class PlaceOrderTest extends AdminApiTestCase
     public function test_requires_auth(): void
     {
         $resp = $this->postJson('/api/admin/carts/1/place-order');
-        expect($resp->getStatusCode())->toBeIn([401, 403]);
+        $resp->assertUnauthorized();
     }
 
     /**
@@ -199,12 +199,10 @@ class PlaceOrderTest extends AdminApiTestCase
 
         $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/place-order');
 
-        expect($resp->getStatusCode())->toBeIn([200, 201, 500]);
-        if (in_array($resp->getStatusCode(), [200, 201], true)) {
-            expect($resp->json('success'))->toBeTrue();
-            expect($resp->json('orderId'))->toBeInt();
-            expect($resp->json('orderId'))->toBeGreaterThan(0);
-        }
+        expect($resp->getStatusCode())->toBeIn([200, 201]);
+        expect($resp->json('success'))->toBeTrue();
+        expect($resp->json('orderId'))->toBeInt();
+        expect($resp->json('orderId'))->toBeGreaterThan(0);
     }
 
     /**

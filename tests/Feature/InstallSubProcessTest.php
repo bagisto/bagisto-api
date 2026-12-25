@@ -2,7 +2,10 @@
 
 namespace Webkul\BagistoApi\Tests\Feature;
 
+use Illuminate\Console\OutputStyle;
 use Illuminate\Filesystem\Filesystem;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Process\Process;
 use Webkul\BagistoApi\Console\Commands\InstallApiPlatformCommand;
 use Webkul\BagistoApi\Tests\BagistoApiTest;
@@ -10,13 +13,23 @@ use Webkul\BagistoApi\Tests\BagistoApiTest;
 class InstallSubProcessTest extends BagistoApiTest
 {
     /**
-     * Test the sub-processes of the installer keep the memory limit it runs with.
+     * Test a child process receives the memory limit the installer runs with.
      */
-    public function test_sub_processes_keep_the_memory_limit_of_the_installer(): void
+    public function test_a_sub_process_receives_the_memory_limit_of_the_installer(): void
     {
-        $process = $this->command()->artisanProcess(['about']);
+        $memoryLimit = ini_get('memory_limit');
 
-        $this->assertStringContainsString('memory_limit='.ini_get('memory_limit'), $process->getCommandLine());
+        ini_set('memory_limit', '777M');
+
+        try {
+            $process = new Process([...$this->command()->phpCommand(), '-r', 'echo ini_get("memory_limit");']);
+
+            $process->run();
+        } finally {
+            ini_set('memory_limit', $memoryLimit);
+        }
+
+        $this->assertSame('777M', trim($process->getOutput()));
     }
 
     /**
@@ -24,14 +37,16 @@ class InstallSubProcessTest extends BagistoApiTest
      */
     public function test_a_fatal_error_in_a_sub_process_is_logged_to_stderr(): void
     {
-        $memoryLimit = ini_get('memory_limit');
+        if (ini_get('error_log')) {
+            $this->markTestSkipped('This PHP sends its errors to an error log of its own.');
+        }
 
-        $process = $this->command()->artisanProcess(['about']);
-
-        $process = Process::fromShellCommandline(
-            str_replace('memory_limit='.$memoryLimit, 'memory_limit=8M', $process->getCommandLine()),
-            base_path()
+        $command = array_map(
+            fn (string $argument) => str_starts_with($argument, 'memory_limit=') ? 'memory_limit=2M' : $argument,
+            $this->command()->phpCommand()
         );
+
+        $process = new Process([...$command, '-r', 'str_repeat("a", 50 * 1024 * 1024);']);
 
         $process->run();
 
@@ -52,18 +67,69 @@ class InstallSubProcessTest extends BagistoApiTest
     }
 
     /**
-     * Build the installer with its sub-process helpers open to the test.
+     * Test a sub-process that fails without printing anything is reported by its exit code.
      */
-    private function command(): InstallApiPlatformCommand
+    public function test_a_silent_failure_is_reported_by_its_exit_code(): void
     {
-        return new class(new Filesystem) extends InstallApiPlatformCommand
+        $process = new Process([PHP_BINARY, '-r', 'exit(3);']);
+
+        $process->run();
+
+        $this->assertStringContainsString('3', $this->command()->processError($process));
+    }
+
+    /**
+     * Test a failing second asset publish is warned about and not reported as published.
+     */
+    public function test_a_failing_asset_publish_is_not_reported_as_published(): void
+    {
+        $command = $this->command([
+            'exit(0);',
+            'echo "The disk is full"; exit(1);',
+        ]);
+
+        $output = new BufferedOutput;
+
+        $command->setOutput(new OutputStyle(new ArrayInput([]), $output));
+
+        $command->publishPackageAssets();
+
+        $printed = $output->fetch();
+
+        $this->assertStringContainsString('The disk is full', $printed);
+        $this->assertStringNotContainsString(__('bagistoapi::app.graphql.install.assets-published'), $printed);
+    }
+
+    /**
+     * Build the installer with its sub-process helpers open to the test, running the given scripts in turn
+     * in place of Artisan when any are given.
+     */
+    private function command(array $scripts = []): InstallApiPlatformCommand
+    {
+        return new class(new Filesystem, $scripts) extends InstallApiPlatformCommand
         {
             /**
-             * Build an Artisan sub-process.
+             * Create the command with the scripts that stand in for its Artisan sub-processes.
              */
-            public function artisanProcess(array $arguments): Process
+            public function __construct(Filesystem $files, private array $scripts)
             {
-                return parent::artisanProcess($arguments);
+                parent::__construct($files);
+            }
+
+            /**
+             * Publish the package assets.
+             */
+            public function publishPackageAssets(): void
+            {
+                parent::publishPackageAssets();
+            }
+
+            /**
+             * The PHP binary and settings of the sub-processes.
+             */
+            public function phpCommand(): array
+            {
+                return parent::phpCommand();
             }
 
             /**
@@ -72,6 +138,18 @@ class InstallSubProcessTest extends BagistoApiTest
             public function processError(Process $process): string
             {
                 return parent::processError($process);
+            }
+
+            /**
+             * Build an Artisan sub-process, or the next stand-in script.
+             */
+            protected function artisanProcess(array $arguments): Process
+            {
+                if ($this->scripts === []) {
+                    return parent::artisanProcess($arguments);
+                }
+
+                return new Process([PHP_BINARY, '-r', array_shift($this->scripts)]);
             }
         };
     }

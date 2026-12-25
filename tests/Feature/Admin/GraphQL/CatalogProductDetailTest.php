@@ -309,10 +309,6 @@ class CatalogProductDetailTest extends AdminApiTestCase
      */
     protected function refreshFlatDerived(int $productId): void
     {
-        if (! $this->core()->hasProductFlatDerivedColumns()) {
-            return;
-        }
-
         app(Flat::class)->refreshDerivedColumns([$productId]);
     }
 

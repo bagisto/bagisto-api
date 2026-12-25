@@ -100,7 +100,6 @@ use Webkul\BagistoApi\State\SnakeCaseLinksHandler;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\Core\Helpers\Locales;
 use Webkul\Customer\Models\CustomerProxy;
-use Webkul\EUWithdrawal\Services\WithdrawalService;
 use Webkul\FPC\CacheProfiles\FullPageCacheProfile;
 use Webkul\User\Models\AdminProxy;
 
@@ -127,7 +126,7 @@ class BagistoApiServiceProvider extends ServiceProvider
     /**
      * Package version, surfaced as the OpenAPI `info.version`.
      */
-    const BAGISTO_API_VERSION = '2.5.0';
+    const BAGISTO_API_VERSION = '3.0.0';
 
     /**
      * Register the service provider bindings.
@@ -275,7 +274,7 @@ class BagistoApiServiceProvider extends ServiceProvider
 
         foreach ($models as $contract => $model) {
             try {
-                $this->app->make('concord')->registerModel($contract, $model);
+                $this->app->make('concord')->registerModel($contract, $model, config('concord.register_route_models', false));
             } catch (\Throwable $exception) {
                 report($exception);
             }
@@ -384,14 +383,6 @@ class BagistoApiServiceProvider extends ServiceProvider
     }
 
     /**
-     * Determine whether the EU withdrawal package is installed.
-     */
-    protected function isEuWithdrawalAvailable(): bool
-    {
-        return class_exists(WithdrawalService::class);
-    }
-
-    /**
      * Register middleware aliases.
      */
     protected function registerMiddlewareAliases(): void
@@ -429,10 +420,6 @@ class BagistoApiServiceProvider extends ServiceProvider
      */
     protected function registerApiAwareCacheProfile(): void
     {
-        if (! class_exists(FullPageCacheProfile::class)) {
-            return;
-        }
-
         if (config('responsecache.cache_profile') !== FullPageCacheProfile::class) {
             return;
         }

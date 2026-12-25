@@ -116,6 +116,61 @@ class CustomerAddressTest extends AdminApiTestCase
         expect((int) CustomerAddress::find($first->id)->default_address)->toBe(1);
     }
 
+    // ========================================================================
+    // Address Column Lengths
+    // ========================================================================
+
+    /**
+     * Test a new address may fill the street column exactly, and not exceed it.
+     */
+    public function test_create_bounds_the_street(): void
+    {
+        $customer = $this->createCustomer();
+        $admin = $this->createAdmin();
+        $url = '/api/admin/customers/'.$customer->id.'/addresses';
+
+        $this->adminPost($admin, $url, $this->addressPayload(['address' => str_repeat('a', 256)]))->assertStatus(422);
+
+        $this->assertDatabaseMissing('addresses', ['customer_id' => $customer->id]);
+
+        $this->adminPost($admin, $url, $this->addressPayload(['address' => str_repeat('a', 255)]))->assertCreated();
+    }
+
+    /**
+     * Test an update is held to the same street and postcode lengths.
+     */
+    public function test_update_bounds_the_street_and_postcode(): void
+    {
+        [$customer, $address] = $this->aCustomerWithTwoAddresses();
+        $admin = $this->createAdmin();
+        $url = '/api/admin/customers/'.$customer->id.'/addresses/'.$address->id;
+
+        $this->json('PUT', $url, ['address' => str_repeat('a', 256)], $this->adminHeaders($admin))->assertStatus(422);
+        $this->json('PUT', $url, ['postcode' => str_repeat('1', 256)], $this->adminHeaders($admin))->assertStatus(422);
+
+        expect((string) CustomerAddress::find($address->id)->postcode)->toBe((string) $address->postcode);
+
+        $this->json('PUT', $url, ['address' => str_repeat('a', 255)], $this->adminHeaders($admin))->assertOk();
+    }
+
+    /**
+     * A complete admin address payload.
+     */
+    protected function addressPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'first_name' => 'Alex',
+            'last_name' => 'Tester',
+            'email' => 'address_'.uniqid().'@example.com',
+            'phone' => '2125550101',
+            'address' => '12 Sample Street',
+            'city' => 'New York',
+            'state' => 'NY',
+            'country' => 'US',
+            'postcode' => '10001',
+        ], $overrides);
+    }
+
     /**
      * Pick a customer that has at least one address; create one if missing.
      */

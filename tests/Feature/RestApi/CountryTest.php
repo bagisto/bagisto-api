@@ -147,87 +147,6 @@ class CountryTest extends RestApiTestCase
     }
 
     // ============================================================================
-    // GET /countries/{id} (Single)
-    // ============================================================================
-
-    /**
-     * Test get single country returns ok.
-     */
-    public function test_get_single_country_returns_ok(): void
-    {
-        $this->seedRequiredData();
-
-        $response = $this->publicGet($this->countryUrl($this->countryWithStates));
-
-        $response->assertOk();
-    }
-
-    /**
-     * Test get single country returns correct id.
-     */
-    public function test_get_single_country_returns_correct_id(): void
-    {
-        $this->seedRequiredData();
-
-        $body = $this->publicGet($this->countryUrl($this->countryWithStates))->json();
-
-        expect($body['id'])->toBe($this->countryWithStates);
-    }
-
-    /**
-     * Test get single country returns expected fields.
-     */
-    public function test_get_single_country_returns_expected_fields(): void
-    {
-        $this->seedRequiredData();
-
-        $body = $this->publicGet($this->countryUrl($this->countryWithStates))->json();
-
-        expect($body)->toHaveKey('id');
-        expect($body)->toHaveKey('code');
-        expect($body)->toHaveKey('name');
-        expect($body)->toHaveKey('states');
-        expect($body)->toHaveKey('translations');
-    }
-
-    /**
-     * Test get country with states includes states.
-     */
-    public function test_get_country_with_states_includes_states(): void
-    {
-        $this->seedRequiredData();
-
-        $body = $this->publicGet($this->countryUrl($this->countryWithStates))->json();
-
-        expect($body['states'])->toBeArray();
-        expect(count($body['states']))->toBeGreaterThan(0);
-    }
-
-    /**
-     * Test get country without states returns empty states.
-     */
-    public function test_get_country_without_states_returns_empty_states(): void
-    {
-        $this->seedRequiredData();
-
-        $body = $this->publicGet($this->countryUrl($this->countryWithoutStates))->json();
-
-        expect($body['states'])->toBe([]);
-    }
-
-    /**
-     * Test get nonexistent country returns error.
-     */
-    public function test_get_nonexistent_country_returns_error(): void
-    {
-        $this->seedRequiredData();
-
-        $response = $this->publicGet($this->countryUrl(999999));
-
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
-    }
-
-    // ============================================================================
     // GET /countries/{country_id}/states (Nested Collection)
     // ============================================================================
 
@@ -350,6 +269,22 @@ class CountryTest extends RestApiTestCase
     // ============================================================================
 
     /**
+     * Test root and nested state return same data.
+     */
+    public function test_root_and_nested_state_return_same_data(): void
+    {
+        $this->seedRequiredData();
+        $stateId = $this->firstStateIdForCountry($this->countryWithStates);
+
+        $root = $this->publicGet($this->countryStateUrl($stateId))->json();
+        $nested = $this->publicGet($this->nestedStateUrl($this->countryWithStates, $stateId))->json();
+
+        expect($root['id'])->toBe($nested['id']);
+        expect($root['code'])->toBe($nested['code']);
+        expect($root['countryId'])->toBe($nested['countryId']);
+    }
+
+    /**
      * Test get root country state returns ok.
      */
     public function test_get_root_country_state_returns_ok(): void
@@ -381,22 +316,6 @@ class CountryTest extends RestApiTestCase
     }
 
     /**
-     * Test root and nested state return same data.
-     */
-    public function test_root_and_nested_state_return_same_data(): void
-    {
-        $this->seedRequiredData();
-        $stateId = $this->firstStateIdForCountry($this->countryWithStates);
-
-        $root = $this->publicGet($this->countryStateUrl($stateId))->json();
-        $nested = $this->publicGet($this->nestedStateUrl($this->countryWithStates, $stateId))->json();
-
-        expect($root['id'])->toBe($nested['id']);
-        expect($root['code'])->toBe($nested['code']);
-        expect($root['countryId'])->toBe($nested['countryId']);
-    }
-
-    /**
      * Test get nonexistent state returns error.
      */
     public function test_get_nonexistent_state_returns_error(): void
@@ -405,7 +324,88 @@ class CountryTest extends RestApiTestCase
 
         $response = $this->publicGet($this->countryStateUrl(999999));
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertNotFound();
+    }
+
+    // ============================================================================
+    // GET /countries/{id} (Single)
+    // ============================================================================
+
+    /**
+     * Test get single country returns ok.
+     */
+    public function test_get_single_country_returns_ok(): void
+    {
+        $this->seedRequiredData();
+
+        $response = $this->publicGet($this->countryUrl($this->countryWithStates));
+
+        $response->assertOk();
+    }
+
+    /**
+     * Test get single country returns correct id.
+     */
+    public function test_get_single_country_returns_correct_id(): void
+    {
+        $this->seedRequiredData();
+
+        $body = $this->publicGet($this->countryUrl($this->countryWithStates))->json();
+
+        expect($body['id'])->toBe($this->countryWithStates);
+    }
+
+    /**
+     * Test get single country returns expected fields.
+     */
+    public function test_get_single_country_returns_expected_fields(): void
+    {
+        $this->seedRequiredData();
+
+        $body = $this->publicGet($this->countryUrl($this->countryWithStates))->json();
+
+        expect($body)->toHaveKey('id');
+        expect($body)->toHaveKey('code');
+        expect($body)->toHaveKey('name');
+        expect($body)->toHaveKey('states');
+        expect($body)->toHaveKey('translations');
+    }
+
+    /**
+     * Test get country with states includes states.
+     */
+    public function test_get_country_with_states_includes_states(): void
+    {
+        $this->seedRequiredData();
+
+        $body = $this->publicGet($this->countryUrl($this->countryWithStates))->json();
+
+        expect($body['states'])->toBeArray();
+        expect(count($body['states']))->toBeGreaterThan(0);
+    }
+
+    /**
+     * Test get country without states returns empty states.
+     */
+    public function test_get_country_without_states_returns_empty_states(): void
+    {
+        $this->seedRequiredData();
+
+        $body = $this->publicGet($this->countryUrl($this->countryWithoutStates))->json();
+
+        expect($body['states'])->toBe([]);
+    }
+
+    /**
+     * Test get nonexistent country returns error.
+     */
+    public function test_get_nonexistent_country_returns_error(): void
+    {
+        $this->seedRequiredData();
+
+        $response = $this->publicGet($this->countryUrl(999999));
+
+        $response->assertNotFound();
     }
 
     /**

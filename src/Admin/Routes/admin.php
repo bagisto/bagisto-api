@@ -5,10 +5,11 @@ use Webkul\BagistoApi\Admin\Http\Controllers\ApiAuditController;
 use Webkul\BagistoApi\Admin\Http\Controllers\ApiSessionController;
 use Webkul\BagistoApi\Admin\Http\Controllers\ApiTokenController;
 use Webkul\BagistoApi\Admin\Http\Controllers\CustomerApiSessionController;
+use Webkul\BagistoApi\Support\CoreCapabilities;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
 
 Route::prefix(config('app.admin_url'))
-    ->middleware(['admin', NoCacheMiddleware::class])
+    ->middleware(['admin', NoCacheMiddleware::class, ...app(CoreCapabilities::class)->adminHealthMiddleware()])
     ->group(function () {
         Route::controller(ApiTokenController::class)
             ->prefix('settings/api-tokens')

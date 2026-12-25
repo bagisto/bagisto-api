@@ -5,6 +5,7 @@ import { expectConnection, graphQLErrorMessages } from '../../graphql/helpers/te
 import { e2eFixtures, missingFixtureReason, E2eCustomerFixture } from '../../../fixtures/e2eFixtures';
 
 const UNAUTHENTICATED = 'Unauthenticated. Please login to perform this action';
+const RESOURCE_FORBIDDEN = 'You are not authorized to access this resource.';
 const SHIPMENT_NOT_FOUND = (id: number | string) => `Shipment with ID "${id}" not found or does not belong to this customer`;
 
 const LOGIN = `
@@ -115,7 +116,7 @@ test.describe('customer shipment graphql api', () => {
     const body = await gql(request, ORDER_SHIPMENT, { id }, headers);
 
     expect(body.data?.customerOrderShipment ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([SHIPMENT_NOT_FOUND(id)]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
   });
 
   test('should refuse the shipment list without a customer token', async ({ request }) => {

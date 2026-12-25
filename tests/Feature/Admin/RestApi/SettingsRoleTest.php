@@ -103,46 +103,6 @@ class SettingsRoleTest extends AdminApiTestCase
     }
 
     /**
-     * The role detail returns the role with its permissions.
-     */
-    public function test_detail_returns_full_payload(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertRole([
-            'name' => 'DetailRole',
-            'permissions' => ['catalog.products', 'catalog.categories'],
-        ]);
-
-        $response = $this->adminGet($admin, '/api/admin/settings/roles/'.$id);
-
-        $response->assertOk();
-        expect($response->json('id'))->toBe($id);
-        expect($response->json('name'))->toBe('DetailRole');
-        expect($response->json('permissions'))->toBe(['catalog.products', 'catalog.categories']);
-    }
-
-    /**
-     * An unknown role id returns a 404 on detail.
-     */
-    public function test_detail_unknown_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/settings/roles/999999');
-        $response->assertStatus(404);
-    }
-
-    /**
-     * The role detail rejects a request without an admin token.
-     */
-    public function test_detail_requires_admin_token(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertRole();
-        $response = $this->publicGet('/api/admin/settings/roles/'.$id);
-        $response->assertStatus(401);
-    }
-
-    /**
      * A custom role is created with its permissions.
      */
     public function test_create_happy_path_custom(): void
@@ -258,7 +218,7 @@ class SettingsRoleTest extends AdminApiTestCase
             'description' => 'd',
             'permission_type' => 'all',
         ]);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -273,6 +233,46 @@ class SettingsRoleTest extends AdminApiTestCase
             'permission_type' => 'all',
         ]);
         $response->assertStatus(403);
+    }
+
+    /**
+     * The role detail returns the role with its permissions.
+     */
+    public function test_detail_returns_full_payload(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertRole([
+            'name' => 'DetailRole',
+            'permissions' => ['catalog.products', 'catalog.categories'],
+        ]);
+
+        $response = $this->adminGet($admin, '/api/admin/settings/roles/'.$id);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($id);
+        expect($response->json('name'))->toBe('DetailRole');
+        expect($response->json('permissions'))->toBe(['catalog.products', 'catalog.categories']);
+    }
+
+    /**
+     * An unknown role id returns a 404 on detail.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/settings/roles/999999');
+        $response->assertStatus(404);
+    }
+
+    /**
+     * The role detail rejects a request without an admin token.
+     */
+    public function test_detail_requires_admin_token(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertRole();
+        $response = $this->publicGet('/api/admin/settings/roles/'.$id);
+        $response->assertStatus(401);
     }
 
     /**
@@ -453,7 +453,7 @@ class SettingsRoleTest extends AdminApiTestCase
             'description' => 'd',
             'permission_type' => 'all',
         ]);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -469,6 +469,42 @@ class SettingsRoleTest extends AdminApiTestCase
             'permission_type' => 'all',
         ]);
         $response->assertStatus(403);
+    }
+
+    /**
+     * An admin with a custom role may not create an all-access role or grant a key they lack.
+     */
+    public function test_custom_admin_cannot_grant_permissions_they_lack(): void
+    {
+        $role = Role::create([
+            'name' => 'Role manager '.uniqid(),
+            'description' => 'd',
+            'permission_type' => 'custom',
+            'permissions' => ['settings', 'settings.roles', 'settings.roles.create', 'settings.roles.edit'],
+        ]);
+
+        $admin = $this->createAdmin(['role_id' => $role->id]);
+
+        $this->adminPost($admin, '/api/admin/settings/roles', [
+            'name' => 'Escalated',
+            'description' => 'd',
+            'permission_type' => 'all',
+        ])->assertStatus(403);
+
+        $this->adminPost($admin, '/api/admin/settings/roles', [
+            'name' => 'Escalated custom',
+            'description' => 'd',
+            'permission_type' => 'custom',
+            'permissions' => ['settings.users.edit'],
+        ])->assertStatus(403);
+
+        $this->adminPut($admin, '/api/admin/settings/roles/'.$role->id, [
+            'name' => 'Self upgrade',
+            'description' => 'd',
+            'permission_type' => 'all',
+        ])->assertStatus(403);
+
+        expect(Role::find($role->id)->permission_type)->toBe('custom');
     }
 
     /**
@@ -536,7 +572,7 @@ class SettingsRoleTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertRole();
         $response = $this->deleteJson('/api/admin/settings/roles/'.$id);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -550,42 +586,6 @@ class SettingsRoleTest extends AdminApiTestCase
 
         $response = $this->adminDelete($admin, '/api/admin/settings/roles/'.$id);
         $response->assertStatus(403);
-    }
-
-    /**
-     * An admin with a custom role may not create an all-access role or grant a key they lack.
-     */
-    public function test_custom_admin_cannot_grant_permissions_they_lack(): void
-    {
-        $role = Role::create([
-            'name' => 'Role manager '.uniqid(),
-            'description' => 'd',
-            'permission_type' => 'custom',
-            'permissions' => ['settings', 'settings.roles', 'settings.roles.create', 'settings.roles.edit'],
-        ]);
-
-        $admin = $this->createAdmin(['role_id' => $role->id]);
-
-        $this->adminPost($admin, '/api/admin/settings/roles', [
-            'name' => 'Escalated',
-            'description' => 'd',
-            'permission_type' => 'all',
-        ])->assertStatus(403);
-
-        $this->adminPost($admin, '/api/admin/settings/roles', [
-            'name' => 'Escalated custom',
-            'description' => 'd',
-            'permission_type' => 'custom',
-            'permissions' => ['settings.users.edit'],
-        ])->assertStatus(403);
-
-        $this->adminPut($admin, '/api/admin/settings/roles/'.$role->id, [
-            'name' => 'Self upgrade',
-            'description' => 'd',
-            'permission_type' => 'all',
-        ])->assertStatus(403);
-
-        expect(Role::find($role->id)->permission_type)->toBe('custom');
     }
 
     /**

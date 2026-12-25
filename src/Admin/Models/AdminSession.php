@@ -66,7 +66,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
                     '204' => new Model\Response(description: 'Session revoked; its access and refresh tokens stop working at once.'),
                     '403' => new Model\Response(description: 'Called with an API token (`access_token_required`).'),
                     '404' => new Model\Response(
-                        description: 'No live session of the calling admin has this id.',
+                        description: 'No live session has this id. Another admin\'s session answers `403`.',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'schema' => ['$ref' => ApiSchemas::PROBLEM_REF],

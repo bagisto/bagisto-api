@@ -4,7 +4,7 @@ namespace Webkul\BagistoApi\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\ReturnCustomField;
 use Webkul\BagistoApi\State\Concerns\ResolvesReturnCustomFields;
 use Webkul\BagistoApi\Support\CurrentCustomer;
@@ -27,7 +27,7 @@ class ReturnCustomFieldProvider implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): iterable
     {
         if (! CurrentCustomer::user()) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         return $this->activeReturnCustomFields($this->rmaCustomFieldRepository)

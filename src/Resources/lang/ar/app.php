@@ -271,6 +271,7 @@ return [
             'token-required' => 'مطلوب رمز المصادقة. يرجى توفير الرمز إما في حقل إدخال الطفرة أو في رأس Authorization كـ "Bearer <token>"',
             'unknown-resource' => 'مورد غير معروف',
             'cannot-update-other-profile' => 'غير مصرح: لا يمكن تحديث ملف شخصي آخر',
+            'resource-forbidden' => 'غير مصرح لك بالوصول إلى هذا المورد.',
             'refresh-token-invalid' => 'رمز التحديث غير صالح أو منتهي الصلاحية. يرجى تسجيل الدخول مجددًا.',
             'too-many-login-attempts' => 'محاولات تسجيل دخول كثيرة جدًا. يرجى المحاولة مرة أخرى بعد :seconds ثانية.',
             'too-many-refresh-requests' => 'عدد كبير جدًا من تحديثات الرمز. يرجى المحاولة مرة أخرى بعد :seconds ثانية.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ تم إبطال :count من المفاتيح المهملة',
             'notify-success-message' => '   ✅ تم إرسال :count من إشعارات انتهاء الصلاحية',
             'notify-failed-message' => '   ⚠️ فشل الإشعار بشأن :key: :error',
+            'process-exit-code' => 'انتهت العملية برمز الخروج :code (:text).',
             'publish-assets-warning' => 'تحذير: تعذر نشر أصول الحزمة. :error',
             'env-file-not-found' => 'لم يتم العثور على ملف .env. أنشئه قبل التثبيت.',
             'env-permission-denied' => 'ملف .env غير قابل للكتابة. تحقق من أذوناته.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'ليس لديك إذن لإدارة مصطلحات البحث.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'جلسات API',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'مصادقة المسؤول',

@@ -8,12 +8,13 @@ use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\ProviderInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\CustomerReview;
 use Webkul\BagistoApi\State\Concerns\ClampsPageSize;
 use Webkul\BagistoApi\State\Concerns\ResolvesCursorWindow;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class CustomerReviewProvider implements ProviderInterface
 {
@@ -35,7 +36,7 @@ class CustomerReviewProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if (
@@ -64,9 +65,7 @@ class CustomerReviewProvider implements ProviderInterface
             ->find($id);
 
         if (! $review) {
-            throw new ResourceNotFoundException(
-                __('bagistoapi::app.graphql.customer-review.not-found', ['id' => $id])
-            );
+            throw OwnedResourceRefusal::make(CustomerReview::query(), $id, __('bagistoapi::app.graphql.customer-review.not-found', ['id' => $id]), $customer->id);
         }
 
         return $review;

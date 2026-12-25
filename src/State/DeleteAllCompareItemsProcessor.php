@@ -5,7 +5,7 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Webkul\BagistoApi\Dto\DeleteAllOutput;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\CompareItem;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 
@@ -27,7 +27,7 @@ class DeleteAllCompareItemsProcessor implements ProcessorInterface
         $user = CurrentCustomer::user();
 
         if (! $user) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $deletedCount = CompareItem::where('customer_id', $user->id)->count();

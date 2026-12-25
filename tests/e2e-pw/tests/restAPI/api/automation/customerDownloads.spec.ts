@@ -36,18 +36,18 @@ async function registerCustomerToken(request: APIRequestContext): Promise<string
 }
 
 test.describe('customer downloadable products (public)', () => {
-  test('should return 403 when unauthenticated — requires bearer token', async ({ request }) => {
+  test('should return 401 when unauthenticated — requires bearer token', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_DOWNLOADABLE_PRODUCTS);
-    expect(response.status()).toBe(403);
+    expect(response.status()).toBe(401);
     const body = await response.json();
     expect(body).toHaveProperty('detail');
     expect(body.detail).toBe('Unauthenticated. Please login to perform this action');
     console.log('Downloadable products (no auth):', response.status());
   });
 
-  test('should return 403 when fetching single item without auth', async ({ request }) => {
+  test('should return 401 when fetching single item without auth', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_DOWNLOADABLE_PRODUCT(1));
-    expect(response.status()).toBe(403);
+    expect(response.status()).toBe(401);
     console.log('Single download (no auth):', response.status());
   });
 });

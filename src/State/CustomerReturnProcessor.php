@@ -10,15 +10,15 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Webkul\BagistoApi\Dto\CreateCustomerReturnInput;
 use Webkul\BagistoApi\Dto\CustomerReturnActionInput;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\CustomerReturn;
 use Webkul\BagistoApi\State\Concerns\BuildsCustomerReturn;
 use Webkul\BagistoApi\State\Concerns\ReadsReturnImages;
 use Webkul\BagistoApi\State\Concerns\ResolvesReturnableItems;
 use Webkul\BagistoApi\State\Concerns\ResolvesReturnCustomFields;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\RMA\Enums\DefaultRMAResolution;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
 use Webkul\RMA\Helpers\Helper as RMAHelper;
@@ -123,7 +123,7 @@ class CustomerReturnProcessor implements ProcessorInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if ($input->agreement !== true) {
@@ -162,6 +162,10 @@ class CustomerReturnProcessor implements ProcessorInterface
         ]);
 
         if (! $order) {
+            if (OwnedResourceRefusal::ownedByAnother($this->orderRepository->getModel()->newQuery(), $input->order_id, $customer->id)) {
+                throw OwnedResourceRefusal::forbidden();
+            }
+
             throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-order'));
         }
 
@@ -265,7 +269,7 @@ class CustomerReturnProcessor implements ProcessorInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $rma = $this->rmaRepository->with(self::RETURN_RELATIONS)
@@ -273,7 +277,7 @@ class CustomerReturnProcessor implements ProcessorInterface
             ->find($id);
 
         if (! $rma) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.return.not-found'));
+            throw OwnedResourceRefusal::make($this->rmaRepository->getModel()->newQuery(), $id, __('bagistoapi::app.graphql.return.not-found'), $customer->id, 'order');
         }
 
         Event::dispatch('customer.rma.request.update.before', $rma->id);

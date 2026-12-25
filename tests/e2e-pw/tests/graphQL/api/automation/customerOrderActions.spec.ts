@@ -9,6 +9,7 @@ import { graphQLErrorMessages } from '../../graphql/helpers/testSupport';
 import { e2eFixtures, missingFixtureReason } from '../../../fixtures/e2eFixtures';
 
 const UNAUTHENTICATED = 'Unauthenticated. Please login to perform this action';
+const RESOURCE_FORBIDDEN = 'You are not authorized to access this resource.';
 const ORDER_ID_REQUIRED = 'Field "orderId" of required type "Int!" was not provided.';
 const NOT_OWNED = (id: number) => `Order with ID "${id}" not found or does not belong to this customer`;
 const MISSING_ORDER_ID = 999999999;
@@ -80,7 +81,7 @@ test.describe('customer order actions graphql api tests', () => {
     const body = await gql(request, CREATE_CANCEL_ORDER, { input: { orderId: fx.order!.id } }, headers);
 
     expect(body.data?.cancelCustomerOrder ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([NOT_OWNED(fx.order!.id)]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
   });
 
   test('should refuse to reorder an order another customer placed', async ({ request }) => {
@@ -91,6 +92,6 @@ test.describe('customer order actions graphql api tests', () => {
     const body = await gql(request, CREATE_REORDER_ORDER, { input: { orderId: fx.order!.id } }, headers);
 
     expect(body.data?.reorderCustomerOrder ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([NOT_OWNED(fx.order!.id)]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
   });
 });

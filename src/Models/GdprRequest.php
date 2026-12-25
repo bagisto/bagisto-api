@@ -36,7 +36,7 @@ use Webkul\GDPR\Models\GDPRDataRequest;
             openapi: new Operation(
                 tags: ['GDPR'],
                 summary: 'Get One of the Customer\'s Own GDPR Data Requests',
-                description: 'Returns a GDPR data request owned by the authenticated customer. Answers `404` if it is not theirs. Requires GDPR to be enabled in admin config.',
+                description: 'Returns a GDPR data request owned by the authenticated customer. Answers `401` without a customer token, `403` for another customer\'s request and `404` for an unknown ID. Requires GDPR to be enabled in admin config.',
                 responses: [
                     '200' => new Response(
                         description: 'The GDPR data request.',
@@ -57,7 +57,7 @@ use Webkul\GDPR\Models\GDPRDataRequest;
                             ],
                         ]),
                     ),
-                    '404' => new Response(description: 'Request not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Request not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -227,7 +227,7 @@ use Webkul\GDPR\Models\GDPRDataRequest;
                 description: 'Deletes one of the customer\'s own GDPR data requests. Returns `204` No Content on success.',
                 responses: [
                     '204' => new Response(description: 'Request deleted. No content.'),
-                    '404' => new Response(description: 'Request not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Request not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -235,7 +235,7 @@ use Webkul\GDPR\Models\GDPRDataRequest;
     graphQlOperations: [
         new Query(
             resolver: GdprRequestQueryResolver::class,
-            description: 'One GDPR data request of the authenticated customer; another customer\'s request is not found. Fails while GDPR is switched off in the store settings. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One GDPR data request of the authenticated customer. Another customer\'s request is refused. Fails while GDPR is switched off in the store settings. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: GdprRequestProvider::class,

@@ -6,7 +6,7 @@ use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminMenu;
 use Webkul\BagistoApi\Admin\State\AdminMenuProvider;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 
 class AdminMenuQueryResolver implements QueryItemResolverInterface
 {
@@ -23,7 +23,7 @@ class AdminMenuQueryResolver implements QueryItemResolverInterface
         $admin = AdminAuthHelper::resolveAdmin();
 
         if (! $admin) {
-            throw new AuthorizationException(__('bagistoapi::app.admin.profile.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.admin.profile.unauthenticated'));
         }
 
         return AdminMenuProvider::toDto(AdminMenuProvider::buildPayload($admin, $this->provider));

@@ -19,12 +19,13 @@ use Webkul\BagistoApi\Dto\CustomerOrder\OrderPaymentDto;
 use Webkul\BagistoApi\Dto\CustomerOrder\OrderRefundDto;
 use Webkul\BagistoApi\Dto\CustomerOrder\OrderShipmentDto;
 use Webkul\BagistoApi\Dto\CustomerOrder\OrderShipmentItemDto;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\CustomerOrder;
 use Webkul\BagistoApi\State\Concerns\ClampsPageSize;
 use Webkul\BagistoApi\State\Concerns\ResolvesCursorWindow;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Customer\Models\Customer;
 use Webkul\Sales\Repositories\OrderRepository;
 
@@ -49,7 +50,7 @@ class CustomerOrderProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if (
@@ -118,9 +119,7 @@ class CustomerOrderProvider implements ProviderInterface
         $order = $orderQuery->find($id);
 
         if (! $order) {
-            throw new ResourceNotFoundException(
-                __('bagistoapi::app.graphql.customer-order.not-found', ['id' => $id])
-            );
+            throw OwnedResourceRefusal::make(CustomerOrder::query(), $id, __('bagistoapi::app.graphql.customer-order.not-found', ['id' => $id]), $customer->id);
         }
 
         $this->preloadNonCancelable(new Collection([$order]));

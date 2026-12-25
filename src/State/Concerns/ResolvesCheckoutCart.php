@@ -4,10 +4,10 @@ namespace Webkul\BagistoApi\State\Concerns;
 
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\Checkout\Facades\Cart;
+use Webkul\Checkout\Models\Cart as CartModel;
 
 trait ResolvesCheckoutCart
 {
@@ -19,7 +19,7 @@ trait ResolvesCheckoutCart
         $cart = CartTokenFacade::getCartByToken($this->bearerToken());
 
         if (! $cart) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
+            throw CartTokenFacade::unresolvedCartException($this->bearerToken(), __('bagistoapi::app.graphql.cart.invalid-token'));
         }
 
         Cart::setCart($cart);
@@ -45,7 +45,12 @@ trait ResolvesCheckoutCart
             : null;
 
         if (! $cart) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.checkout.payment-reference-not-found'));
+            throw CartTokenFacade::unownedRecordException(
+                $this->bearerToken(),
+                CartModel::query(),
+                $reference,
+                __('bagistoapi::app.graphql.checkout.payment-reference-not-found'),
+            );
         }
 
         return $cart;

@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => '不明なリソースです',
             'cannot-update-other-profile' => '権限がありません: 他の顧客のプロフィールは更新できません',
+            'resource-forbidden' => 'このリソースにアクセスする権限がありません。',
             'refresh-token-invalid' => 'リフレッシュトークンが無効か期限切れです。再度ログインしてください。',
             'too-many-login-attempts' => 'ログイン試行回数が多すぎます。:seconds 秒後にもう一度お試しください。',
             'too-many-refresh-requests' => 'トークンの更新が多すぎます。:seconds 秒後にもう一度お試しください。',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ 非推奨のキーを :count 件無効化しました',
             'notify-success-message' => '   ✅ 有効期限の通知を :count 件送信しました',
             'notify-failed-message' => '   ⚠️ :key に関する通知に失敗しました: :error',
+            'process-exit-code' => 'プロセスは終了コード :code (:text) で終了しました。',
             'publish-assets-warning' => '警告: パッケージのアセットを公開できませんでした。:error',
             'env-file-not-found' => '.env ファイルが見つかりません。インストールの前に作成してください。',
             'env-permission-denied' => '.env ファイルに書き込めません。権限を確認してください。',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => '検索語を管理する権限がありません。',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'APIセッション',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => '管理者認証',

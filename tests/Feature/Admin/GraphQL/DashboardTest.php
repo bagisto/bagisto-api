@@ -51,6 +51,7 @@ class DashboardTest extends AdminApiTestCase
         $response = $this->adminGraphQL($query, ['type' => 'today'], $admin);
 
         $response->assertOk();
+        expect($response->json('errors'))->toBeNull();
     }
 
     /**

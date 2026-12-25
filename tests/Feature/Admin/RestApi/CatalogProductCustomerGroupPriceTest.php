@@ -54,7 +54,7 @@ class CatalogProductCustomerGroupPriceTest extends AdminApiTestCase
 
         $response = $this->publicGet("/api/admin/catalog/products/{$product->id}/customer-group-prices");
 
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -213,7 +213,7 @@ class CatalogProductCustomerGroupPriceTest extends AdminApiTestCase
             'value' => 10.0,
         ]);
 
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**

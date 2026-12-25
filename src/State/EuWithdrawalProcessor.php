@@ -8,13 +8,14 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Dto\CreateEuWithdrawalInput;
 use Webkul\BagistoApi\Dto\CreateGuestEuWithdrawalInput;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\EuWithdrawal;
 use Webkul\BagistoApi\Models\GuestEuWithdrawal;
 use Webkul\BagistoApi\State\Concerns\BuildsEuWithdrawal;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\EUWithdrawal\Services\WithdrawalService;
 use Webkul\Sales\Repositories\OrderRepository;
 
@@ -75,7 +76,7 @@ class EuWithdrawalProcessor implements ProcessorInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $this->validateReason($reasonText);
@@ -87,7 +88,7 @@ class EuWithdrawalProcessor implements ProcessorInterface
             ->first();
 
         if (! $order) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.eu-withdrawal.order-not-found'));
+            throw OwnedResourceRefusal::make($this->orders->getModel()->newQuery(), $orderId, __('bagistoapi::app.graphql.eu-withdrawal.order-not-found'), $customer->id);
         }
 
         $this->assertChannelEnabled($order);

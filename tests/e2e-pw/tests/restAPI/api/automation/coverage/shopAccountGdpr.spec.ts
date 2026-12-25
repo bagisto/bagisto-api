@@ -172,16 +172,16 @@ test.describe('shop account gdpr requests rest api', () => {
     const intruder = await registerCustomer(request);
 
     const detail = await call(request, SHOP_ACCOUNT.GDPR_REQUEST(raised.id), { token: intruder.token });
-    expect(detail.status).toBe(404);
-    expect(detail.body.detail).toBe(MSG.GDPR_NOT_FOUND);
+    expect(detail.status).toBe(403);
+    expect(detail.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const revoke = await call(request, SHOP_ACCOUNT.GDPR_REQUEST_REVOKE(raised.id), { method: 'POST', token: intruder.token, data: {} });
-    expect(revoke.status).toBe(404);
-    expect(revoke.body.detail).toBe(MSG.GDPR_NOT_FOUND);
+    expect(revoke.status).toBe(403);
+    expect(revoke.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const removal = await call(request, SHOP_ACCOUNT.GDPR_REQUEST(raised.id), { method: 'DELETE', token: intruder.token });
-    expect(removal.status).toBe(404);
-    expect(removal.body.detail).toBe(MSG.GDPR_NOT_FOUND);
+    expect(removal.status).toBe(403);
+    expect(removal.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const list = await call(request, SHOP_ACCOUNT.GDPR_REQUESTS, { token: intruder.token });
     expect(list.body).toEqual([]);
@@ -230,15 +230,15 @@ test.describe('shop account gdpr requests rest api', () => {
     test.skip(!(await gdprEnabled(request)), 'GDPR is disabled in the admin configuration.');
 
     const list = await call(request, SHOP_ACCOUNT.GDPR_REQUESTS);
-    expect(list.status).toBe(403);
+    expect(list.status).toBe(401);
     expect(list.body.detail).toBe(MSG.GDPR_UNAUTHENTICATED);
 
     const create = await call(request, SHOP_ACCOUNT.GDPR_REQUESTS, { method: 'POST', data: { type: 'update', message: 'e2e gdpr' } });
-    expect(create.status).toBe(403);
+    expect(create.status).toBe(401);
     expect(create.body.detail).toBe(MSG.GDPR_UNAUTHENTICATED);
 
     const detail = await call(request, SHOP_ACCOUNT.GDPR_REQUEST(1));
-    expect(detail.status).toBe(403);
+    expect(detail.status).toBe(401);
     expect(detail.body.detail).toBe(MSG.GDPR_UNAUTHENTICATED);
   });
 

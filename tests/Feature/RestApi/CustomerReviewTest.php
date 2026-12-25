@@ -37,7 +37,7 @@ class CustomerReviewTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/customer-reviews');
 
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -79,6 +79,50 @@ class CustomerReviewTest extends RestApiTestCase
 
         expect($json)->toBeArray();
         expect(count($json))->toBe(0);
+    }
+
+    // ============================================================================
+    // Filtering (Via Query Params)
+    // ============================================================================
+
+    /**
+     * Test: Filter reviews by status via query parameter.
+     */
+    public function test_filter_reviews_by_status(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            '/api/shop/customer-reviews?status=approved'
+        );
+
+        $response->assertOk();
+        $json = $response->json();
+
+        foreach ($json as $review) {
+            expect($review['status'])->toBe('approved');
+        }
+    }
+
+    /**
+     * Test: Filter reviews by rating via query parameter.
+     */
+    public function test_filter_reviews_by_rating(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            '/api/shop/customer-reviews?rating=5'
+        );
+
+        $response->assertOk();
+        $json = $response->json();
+
+        foreach ($json as $review) {
+            expect($review['rating'])->toBe(5);
+        }
     }
 
     // ============================================================================
@@ -124,7 +168,7 @@ class CustomerReviewTest extends RestApiTestCase
 
         $response = $this->authenticatedGet($customer, '/api/shop/customer-reviews/999999');
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertNotFound();
     }
 
     /**
@@ -140,7 +184,7 @@ class CustomerReviewTest extends RestApiTestCase
             '/api/shop/customer-reviews/'.$testData['review1']->id
         );
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertForbidden();
     }
 
     /**
@@ -154,51 +198,7 @@ class CustomerReviewTest extends RestApiTestCase
             '/api/shop/customer-reviews/'.$testData['review1']->id
         );
 
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
-    }
-
-    // ============================================================================
-    // Filtering (Via Query Params)
-    // ============================================================================
-
-    /**
-     * Test: Filter reviews by status via query parameter.
-     */
-    public function test_filter_reviews_by_status(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            '/api/shop/customer-reviews?status=approved'
-        );
-
-        $response->assertOk();
-        $json = $response->json();
-
-        foreach ($json as $review) {
-            expect($review['status'])->toBe('approved');
-        }
-    }
-
-    /**
-     * Test: Filter reviews by rating via query parameter.
-     */
-    public function test_filter_reviews_by_rating(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            '/api/shop/customer-reviews?rating=5'
-        );
-
-        $response->assertOk();
-        $json = $response->json();
-
-        foreach ($json as $review) {
-            expect($review['rating'])->toBe(5);
-        }
+        $response->assertUnauthorized();
     }
 
     // ============================================================================

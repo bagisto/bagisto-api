@@ -41,7 +41,7 @@ class CustomerOrderTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/customer-orders');
 
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -109,90 +109,26 @@ class CustomerOrderTest extends RestApiTestCase
     }
 
     // ============================================================================
-    // Single Item
+    // Response Shape
     // ============================================================================
 
     /**
-     * Test: GET /api/shop/customer-orders/{id} returns single order.
+     * Test: Collection returns orders with correct statuses.
      */
-    public function test_get_single_customer_order(): void
+    public function test_collection_returns_orders_with_correct_statuses(): void
     {
         $testData = $this->createTestData();
 
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            '/api/shop/customer-orders/'.$testData['order1']->id
-        );
+        $response = $this->authenticatedGet($testData['customer'], '/api/shop/customer-orders');
 
         $response->assertOk();
         $json = $response->json();
 
-        expect($json)->toHaveKey('id');
-        expect($json)->toHaveKey('incrementId');
-        expect($json)->toHaveKey('status');
-        expect($json)->toHaveKey('customerEmail');
-        expect($json)->toHaveKey('customerFirstName');
-        expect($json)->toHaveKey('customerLastName');
-        expect($json)->toHaveKey('grandTotal');
-        expect($json)->toHaveKey('subTotal');
-        expect($json)->toHaveKey('shippingMethod');
-        expect($json)->toHaveKey('shippingTitle');
-        expect($json)->toHaveKey('baseCurrencyCode');
-        expect($json)->toHaveKey('orderCurrencyCode');
-        expect($json)->toHaveKey('totalItemCount');
-        expect($json)->toHaveKey('totalQtyOrdered');
-        expect($json)->toHaveKey('createdAt');
-        expect($json['id'])->toBe($testData['order1']->id);
-        expect($json['status'])->toBe('pending');
-        expect($json['customerEmail'])->toBe($testData['customer']->email);
+        $statuses = array_column($json, 'status');
+
+        expect($statuses)->toContain('pending');
+        expect($statuses)->toContain('completed');
     }
-
-    /**
-     * Test: GET /api/shop/customer-orders/{id} with invalid id returns 404.
-     */
-    public function test_get_customer_order_not_found(): void
-    {
-        $this->seedRequiredData();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedGet($customer, '/api/shop/customer-orders/999999');
-
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
-    }
-
-    /**
-     * Test: Cannot access another customer's order by ID.
-     */
-    public function test_cannot_access_other_customers_order(): void
-    {
-        $testData = $this->createTestData();
-        $otherCustomer = $this->createCustomer();
-
-        $response = $this->authenticatedGet(
-            $otherCustomer,
-            '/api/shop/customer-orders/'.$testData['order1']->id
-        );
-
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
-    }
-
-    /**
-     * Test: Single order without auth returns error.
-     */
-    public function test_get_single_order_requires_auth(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->publicGet(
-            '/api/shop/customer-orders/'.$testData['order1']->id
-        );
-
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
-    }
-
-    // ============================================================================
-    // Response Shape
-    // ============================================================================
 
     /**
      * Test: Order response includes financial fields.
@@ -216,24 +152,6 @@ class CustomerOrderTest extends RestApiTestCase
         expect($json)->toHaveKey('taxAmount');
         expect($json)->toHaveKey('shippingAmount');
         expect($json)->toHaveKey('discountAmount');
-    }
-
-    /**
-     * Test: Collection returns orders with correct statuses.
-     */
-    public function test_collection_returns_orders_with_correct_statuses(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet($testData['customer'], '/api/shop/customer-orders');
-
-        $response->assertOk();
-        $json = $response->json();
-
-        $statuses = array_column($json, 'status');
-
-        expect($statuses)->toContain('pending');
-        expect($statuses)->toContain('completed');
     }
 
     // ============================================================================
@@ -307,6 +225,24 @@ class CustomerOrderTest extends RestApiTestCase
     // ============================================================================
     // Detail Embed — `CustomerOrderDetailDto`
     // ============================================================================
+
+    /**
+     * Test the list flags only the order that holds a non-cancelable booking.
+     */
+    public function test_list_flags_non_cancelable_booking(): void
+    {
+        $testData = $this->createTestData();
+        $this->addNonCancelableBooking($testData['order1'], $testData['product']);
+
+        $response = $this->authenticatedGet($testData['customer'], '/api/shop/customer-orders');
+
+        $response->assertOk();
+
+        $flags = array_column($response->json(), 'hasNonCancelableBooking', 'id');
+
+        expect($flags[$testData['order1']->id])->toBeTrue()
+            ->and($flags[$testData['order2']->id])->toBeFalse();
+    }
 
     /**
      * Test: detail response embeds items as objects (not IRI strings).
@@ -433,24 +369,6 @@ class CustomerOrderTest extends RestApiTestCase
     }
 
     /**
-     * Test the list flags only the order that holds a non-cancelable booking.
-     */
-    public function test_list_flags_non_cancelable_booking(): void
-    {
-        $testData = $this->createTestData();
-        $this->addNonCancelableBooking($testData['order1'], $testData['product']);
-
-        $response = $this->authenticatedGet($testData['customer'], '/api/shop/customer-orders');
-
-        $response->assertOk();
-
-        $flags = array_column($response->json(), 'hasNonCancelableBooking', 'id');
-
-        expect($flags[$testData['order1']->id])->toBeTrue()
-            ->and($flags[$testData['order2']->id])->toBeFalse();
-    }
-
-    /**
      * Test the detail carries the non-cancelable booking flag.
      */
     public function test_detail_flags_non_cancelable_booking(): void
@@ -463,6 +381,88 @@ class CustomerOrderTest extends RestApiTestCase
 
         expect($flagged->json('hasNonCancelableBooking'))->toBeTrue()
             ->and($plain->json('hasNonCancelableBooking'))->toBeFalse();
+    }
+
+    // ============================================================================
+    // Single Item
+    // ============================================================================
+
+    /**
+     * Test: GET /api/shop/customer-orders/{id} returns single order.
+     */
+    public function test_get_single_customer_order(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            '/api/shop/customer-orders/'.$testData['order1']->id
+        );
+
+        $response->assertOk();
+        $json = $response->json();
+
+        expect($json)->toHaveKey('id');
+        expect($json)->toHaveKey('incrementId');
+        expect($json)->toHaveKey('status');
+        expect($json)->toHaveKey('customerEmail');
+        expect($json)->toHaveKey('customerFirstName');
+        expect($json)->toHaveKey('customerLastName');
+        expect($json)->toHaveKey('grandTotal');
+        expect($json)->toHaveKey('subTotal');
+        expect($json)->toHaveKey('shippingMethod');
+        expect($json)->toHaveKey('shippingTitle');
+        expect($json)->toHaveKey('baseCurrencyCode');
+        expect($json)->toHaveKey('orderCurrencyCode');
+        expect($json)->toHaveKey('totalItemCount');
+        expect($json)->toHaveKey('totalQtyOrdered');
+        expect($json)->toHaveKey('createdAt');
+        expect($json['id'])->toBe($testData['order1']->id);
+        expect($json['status'])->toBe('pending');
+        expect($json['customerEmail'])->toBe($testData['customer']->email);
+    }
+
+    /**
+     * Test: GET /api/shop/customer-orders/{id} with invalid id returns 404.
+     */
+    public function test_get_customer_order_not_found(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+
+        $response = $this->authenticatedGet($customer, '/api/shop/customer-orders/999999');
+
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test: Cannot access another customer's order by ID.
+     */
+    public function test_cannot_access_other_customers_order(): void
+    {
+        $testData = $this->createTestData();
+        $otherCustomer = $this->createCustomer();
+
+        $response = $this->authenticatedGet(
+            $otherCustomer,
+            '/api/shop/customer-orders/'.$testData['order1']->id
+        );
+
+        $response->assertForbidden();
+    }
+
+    /**
+     * Test: Single order without auth returns error.
+     */
+    public function test_get_single_order_requires_auth(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->publicGet(
+            '/api/shop/customer-orders/'.$testData['order1']->id
+        );
+
+        $response->assertUnauthorized();
     }
 
     /**

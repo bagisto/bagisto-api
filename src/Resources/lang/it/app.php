@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Risorsa sconosciuta',
             'cannot-update-other-profile' => 'Non autorizzato: impossibile aggiornare il profilo di un altro cliente',
+            'resource-forbidden' => 'Non sei autorizzato ad accedere a questa risorsa.',
             'refresh-token-invalid' => 'Il token di aggiornamento non è valido o è scaduto. Accedi di nuovo.',
             'too-many-login-attempts' => 'Troppi tentativi di accesso. Riprova tra :seconds secondi.',
             'too-many-refresh-requests' => 'Troppi rinnovi del token. Riprova tra :seconds secondi.',
@@ -670,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Invalidate :count chiavi deprecate',
             'notify-success-message' => '   ✅ Inviate :count notifiche di scadenza',
             'notify-failed-message' => '   ⚠️ Impossibile inviare la notifica per :key: :error',
+            'process-exit-code' => 'Il processo è terminato con il codice di uscita :code (:text).',
             'publish-assets-warning' => 'Attenzione: impossibile pubblicare gli asset del pacchetto. :error',
             'env-file-not-found' => 'Il file .env non è stato trovato. Crealo prima dell\'installazione.',
             'env-permission-denied' => 'Il file .env non è scrivibile. Controlla i suoi permessi.',
@@ -1652,6 +1654,7 @@ return [
                 'no-permission' => 'Non hai l\'autorizzazione per gestire i termini di ricerca.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'Sessioni API',
@@ -1737,6 +1740,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Autenticazione amministratore',

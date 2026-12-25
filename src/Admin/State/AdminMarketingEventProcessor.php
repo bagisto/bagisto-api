@@ -18,8 +18,6 @@ use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Support\CoreCapabilities;
-use Webkul\Marketing\Models\Event as EventModel;
 use Webkul\Marketing\Repositories\EventRepository;
 
 class AdminMarketingEventProcessor implements ProcessorInterface
@@ -30,7 +28,6 @@ class AdminMarketingEventProcessor implements ProcessorInterface
     public function __construct(
         protected EventRepository $eventRepository,
         protected AdminMarketingEventItemProvider $itemProvider,
-        protected CoreCapabilities $capabilities,
     ) {}
 
     /**
@@ -106,7 +103,7 @@ class AdminMarketingEventProcessor implements ProcessorInterface
             'date' => $input['date'],
         ]);
 
-        $event = EventModel::find($event->id);
+        $event = $this->eventRepository->find($event->id);
 
         Event::dispatch('marketing.events.create.after', $event);
 
@@ -118,7 +115,7 @@ class AdminMarketingEventProcessor implements ProcessorInterface
      */
     protected function handleUpdate(int $id, array $input): AdminMarketingEvent
     {
-        $event = EventModel::find($id);
+        $event = $this->eventRepository->find($id);
         if (! $event) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.marketing.event.not-found'));
         }
@@ -133,7 +130,7 @@ class AdminMarketingEventProcessor implements ProcessorInterface
             'date' => $input['date'],
         ], $id);
 
-        $event = EventModel::find($id);
+        $event = $this->eventRepository->find($id);
 
         Event::dispatch('marketing.events.update.after', $event);
 
@@ -145,15 +142,12 @@ class AdminMarketingEventProcessor implements ProcessorInterface
      */
     protected function handleDelete(int $id, bool $asResource = false): array|AdminMarketingEvent
     {
-        $event = EventModel::find($id);
+        $event = $this->eventRepository->find($id);
         if (! $event) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.marketing.event.not-found'));
         }
 
-        if (
-            $this->capabilities->hasCampaignRelations()
-            && $event->campaigns()->count()
-        ) {
+        if ($event->campaigns()->count()) {
             throw new InvalidInputException(
                 __('bagistoapi::app.admin.marketing.event.campaign-associated'),
                 400,

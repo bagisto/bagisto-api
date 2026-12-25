@@ -89,7 +89,7 @@ test.describe('shop account eu withdrawals rest api', () => {
   test('should refuse the withdrawal list without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.EU_WITHDRAWALS);
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -170,8 +170,8 @@ test.describe('shop account eu withdrawals rest api', () => {
       data: { order_id: fx.order!.id, reason_text: 'e2e withdrawal' },
     });
 
-    expect(status).toBe(404);
-    expect(body.detail).toBe(MSG.EU_ORDER_NOT_FOUND);
+    expect(status).toBe(403);
+    expect(body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const after = await call(request, SHOP_ACCOUNT.EU_WITHDRAWALS, { token, params: { per_page: '50' } });
     expect(after.body.map((row: any) => row.id)).toEqual(before.body.map((row: any) => row.id));
@@ -191,8 +191,8 @@ test.describe('shop account eu withdrawals rest api', () => {
     const otherToken = await loginToken(request, fx.otherCustomer!);
 
     const detail = await call(request, SHOP_ACCOUNT.EU_WITHDRAWAL(withdrawalId), { token: otherToken });
-    expect(detail.status).toBe(404);
-    expect(detail.body.detail).toBe(MSG.EU_NOT_FOUND);
+    expect(detail.status).toBe(403);
+    expect(detail.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const list = await call(request, SHOP_ACCOUNT.EU_WITHDRAWALS, { token: otherToken, params: { per_page: '50' } });
     expect(list.body.map((row: any) => row.id)).not.toContain(withdrawalId);
@@ -210,7 +210,7 @@ test.describe('shop account eu withdrawals rest api', () => {
   test('should refuse a single withdrawal without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.EU_WITHDRAWAL(1));
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -230,7 +230,7 @@ test.describe('shop account eu withdrawals rest api', () => {
   test('should refuse to file a withdrawal without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.EU_WITHDRAWALS, { method: 'POST', data: { order_id: 1 } });
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 });

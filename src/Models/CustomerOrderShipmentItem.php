@@ -25,7 +25,7 @@ use Webkul\Sales\Models\OrderItem;
             openapi: new Operation(
                 tags: ['Customer Orders'],
                 summary: 'Get a Shipped Item of the Customer',
-                description: 'One shipped item of the authenticated customer\'s shipments; any other item or an unknown ID answers `404`.',
+                description: 'One shipped item of the authenticated customer\'s shipments. Answers `401` without a customer token, `403` for another customer\'s shipped item and `404` for an unknown ID.',
             ),
         ),
         new GetCollection(
@@ -41,7 +41,7 @@ use Webkul\Sales\Models\OrderItem;
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One shipped item of the authenticated customer\'s shipments; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One shipped item of the authenticated customer\'s shipments. Another customer\'s shipped item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerOrderShipmentItemProvider::class,

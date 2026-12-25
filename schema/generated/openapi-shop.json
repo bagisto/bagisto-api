@@ -2,7 +2,7 @@
     "openapi": "3.2.0",
     "info": {
         "title": "Bagisto Shop API",
-        "description": "The storefront REST API of Bagisto covers the catalog, cart, checkout and customer account under `/api/shop`. Every operation is also available over GraphQL at `POST /api/graphql`.\n\n## Authentication\n\nEach operation lists what it needs under **security**.\n\n| Scheme | Header | Needed by |\n|---|---|---|\n| `storefrontKey` | `X-STOREFRONT-KEY: <key>` | Every operation. |\n| `customerToken` | `Authorization: Bearer <accessToken>` | The customer account: profile, addresses, orders, invoices, downloads, returns, reviews, wishlist, compare list, GDPR requests and EU withdrawals. |\n| `guestCartToken` | `Authorization: Bearer <cartToken>` | The cart and checkout of a guest, instead of `customerToken`. |\n\n### Storefront Key\n\nEvery request carries the storefront key in `X-STOREFRONT-KEY`. Create one with `php artisan bagisto-api:generate-key` and manage it with `php artisan bagisto-api:key:manage`. A missing key answers `401` with `missing_key`; an invalid or inactive key, or one used from an IP address it does not allow, answers `403` with `invalid_key`; and a key over its rate limit answers `429` with `rate_limit_exceeded` and `Retry-After`.\n\n### Customers\n\n1. Call `POST /customer/login` with `email` and `password`, and optionally `device_name` and `client_type`. The answer carries `accessToken`, which lasts 15 minutes by default, and `refreshToken`. Registration (`POST /customers`) and social login (`POST /customer/social-login`) return the same pair.\n2. Send `Authorization: Bearer <accessToken>` on every customer request.\n3. When a request answers `401` with `access_token_expired`, call `POST /customer/refresh` with the refresh token, store the new pair and retry. A refresh token works once; presenting a used one ends the whole session.\n4. `POST /customer/logout` ends the session, and `POST /customer/logout-all` ends every session. `GET /customer/sessions` lists the sessions, and `DELETE /customer/sessions/{id}` ends one.\n\nA failed login answers `401` with `invalid_credentials`, an inactive or unverified account answers `403` with `account_inactive` or `account_unverified`, and too many failed logins answer `429` with `too_many_login_attempts`. An expired, revoked or forged access token answers `401` before the operation runs, except on the login, registration, refresh and password operations, which ignore it. The `token` field of the login answer repeats `accessToken` for older clients and will be removed.\n\n### Guest Carts\n\n`POST /cart` without an `Authorization` header creates a guest cart and returns its `cartToken`. Send it as `Authorization: Bearer <cartToken>` on the operations under `/cart`; with a customer token instead, they act on the customer's cart. When the guest logs in, send the cart token as `guest_cart_token` on `POST /customer/login` to merge the two carts, or call `POST /cart/merge` afterwards.\n\n## Errors\n\nStorefront key errors carry a code in `error` and a `message`. Other errors are problem documents with `type`, `title`, `status` and `detail`.\n\n| Status | Meaning |\n|---|---|\n| 400, 422 | The input is invalid; `detail` holds the first message. |\n| 401 | The storefront key or the bearer token is missing, invalid or expired. |\n| 403 | The storefront key is not allowed, or the caller may not act on the resource. |\n| 404 | The record does not exist, or it belongs to another customer. |\n| 429 | Too many requests or failed logins; wait for the `Retry-After` seconds. |",
+        "description": "The storefront REST API of Bagisto covers the catalog, cart, checkout and customer account under `/api/shop`. Every operation is also available over GraphQL at `POST /api/graphql`.\n\n## Authentication\n\nEach operation lists what it needs under **security**.\n\n| Scheme | Header | Needed by |\n|---|---|---|\n| `storefrontKey` | `X-STOREFRONT-KEY: <key>` | Every operation. |\n| `customerToken` | `Authorization: Bearer <accessToken>` | The customer account: profile, addresses, orders, invoices, downloads, returns, reviews, wishlist, compare list, GDPR requests and EU withdrawals. |\n| `guestCartToken` | `Authorization: Bearer <cartToken>` | The cart and checkout of a guest, instead of `customerToken`. |\n\n### Storefront Key\n\nEvery request carries the storefront key in `X-STOREFRONT-KEY`. Create one with `php artisan bagisto-api:generate-key` and manage it with `php artisan bagisto-api:key:manage`. A missing key answers `401` with `missing_key`; an invalid or inactive key, or one used from an IP address it does not allow, answers `403` with `invalid_key`; and a key over its rate limit answers `429` with `rate_limit_exceeded` and `Retry-After`.\n\n### Customers\n\n1. Call `POST /customer/login` with `email` and `password`, and optionally `device_name` and `client_type`. The answer carries `accessToken`, which lasts 15 minutes by default, and `refreshToken`. Registration (`POST /customers`) and social login (`POST /customer/social-login`) return the same pair.\n2. Send `Authorization: Bearer <accessToken>` on every customer request.\n3. When a request answers `401` with `access_token_expired`, call `POST /customer/refresh` with the refresh token, store the new pair and retry. A refresh token works once; presenting a used one ends the whole session.\n4. `POST /customer/logout` ends the session, and `POST /customer/logout-all` ends every session. `GET /customer/sessions` lists the sessions, and `DELETE /customer/sessions/{id}` ends one.\n\nA failed login answers `401` with `invalid_credentials`, an inactive or unverified account answers `403` with `account_inactive` or `account_unverified`, and too many failed logins answer `429` with `too_many_login_attempts`. An expired, revoked or forged access token answers `401` before the operation runs, except on the login, registration, refresh and password operations, which ignore it. The `token` field of the login answer repeats `accessToken` for older clients and will be removed.\n\n### Guest Carts\n\n`POST /cart` without an `Authorization` header creates a guest cart and returns its `cartToken`. Send it as `Authorization: Bearer <cartToken>` on the operations under `/cart`; with a customer token instead, they act on the customer's cart. When the guest logs in, send the cart token as `guest_cart_token` on `POST /customer/login` to merge the two carts, or call `POST /cart/merge` afterwards.\n\n## Errors\n\nStorefront key errors carry a code in `error` and a `message`. Other errors are problem documents with `type`, `title`, `status` and `detail`.\n\n| Status | Meaning |\n|---|---|\n| 400, 422 | The input is invalid; `detail` holds the first message. |\n| 401 | The storefront key or the bearer token is missing, invalid or expired. |\n| 403 | The storefront key is not allowed, the record belongs to another customer, or the caller may not act on it. |\n| 404 | The record does not exist, or a guest cart token asks for a record it does not hold. |\n| 429 | Too many requests or failed logins; wait for the `Retry-After` seconds. |",
         "contact": {
             "name": "",
             "url": "",
@@ -12,7 +12,7 @@
             "name": "",
             "url": ""
         },
-        "version": "2.5.0"
+        "version": "3.0.0"
     },
     "servers": [
         {
@@ -1763,7 +1763,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1796,7 +1796,7 @@
                         }
                     },
                     "404": {
-                        "description": "The bearer token names no cart."
+                        "description": "The signed-in customer has no cart. A missing or unknown token answers `401`."
                     }
                 },
                 "summary": "Get the Cart",
@@ -2095,7 +2095,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2269,7 +2269,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2442,7 +2442,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2475,7 +2475,7 @@
                         }
                     },
                     "404": {
-                        "description": "The bearer cart token is invalid."
+                        "description": "The signed-in customer has no cart. A missing or unknown token answers `401`."
                     }
                 },
                 "summary": "List Cross-Sell Products for the Current Cart",
@@ -2641,7 +2641,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2868,7 +2868,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3255,7 +3255,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3454,7 +3454,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3479,7 +3479,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -3662,7 +3662,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3862,7 +3862,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4053,7 +4053,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4078,7 +4078,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -5842,7 +5842,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5875,7 +5875,7 @@
                         }
                     },
                     "404": {
-                        "description": "The bearer token names no cart."
+                        "description": "The signed-in customer has no cart. A missing or unknown token answers `401`."
                     }
                 },
                 "summary": "Get the Billing and Shipping Addresses",
@@ -6028,7 +6028,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6346,7 +6346,7 @@
                     }
                 },
                 "summary": "Get the Available Payment Methods",
-                "description": "Returns the payment methods available for the cart of the bearer token, a guest cart token or a customer token. A missing or unknown token answers `404`, not `401`.",
+                "description": "Returns the payment methods available for the cart of the bearer token, a guest cart token or a customer token. A missing or unknown token answers `401`.",
                 "parameters": [
                     {
                         "name": "page",
@@ -6506,7 +6506,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6731,7 +6731,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6764,7 +6764,7 @@
                         }
                     },
                     "404": {
-                        "description": "The reference is not a cart of the bearer token, or the bearer has no active cart."
+                        "description": "The reference is not a cart of the bearer token, or the bearer has no active cart. A signed-in customer naming another customer's cart gets `403`."
                     },
                     "422": {
                         "description": "The payment method needs no confirmation, a required value is missing, or the payment could not be verified.",
@@ -7046,7 +7046,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7256,7 +7256,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7445,7 +7445,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7610,7 +7610,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7800,7 +7800,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7833,7 +7833,7 @@
                         }
                     },
                     "404": {
-                        "description": "No order with this ID was placed with the bearer token.",
+                        "description": "No order with this ID was placed with the bearer token. A signed-in customer asking for another customer's order gets `403`, a missing or unknown token `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8125,7 +8125,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8150,7 +8150,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -8314,7 +8314,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8339,7 +8339,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -8496,7 +8496,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8521,7 +8521,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -8658,7 +8658,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8683,7 +8683,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -8691,7 +8691,7 @@
                         }
                     },
                     "404": {
-                        "description": "Compare item not found or not owned by the caller.",
+                        "description": "Compare item not found. Another customer's answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8825,7 +8825,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8850,7 +8850,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -8858,7 +8858,7 @@
                         }
                     },
                     "404": {
-                        "description": "Compare item not found or not owned by the caller.",
+                        "description": "Compare item not found. Another customer's answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10488,7 +10488,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10513,7 +10513,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -10723,7 +10723,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10748,7 +10748,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -10990,7 +10990,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -11015,7 +11015,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -11184,7 +11184,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -11209,7 +11209,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -11427,7 +11427,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -11452,7 +11452,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -11987,7 +11987,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12012,7 +12012,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -12140,7 +12140,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12165,7 +12165,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -12658,7 +12658,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12683,7 +12683,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -12805,7 +12805,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12830,7 +12830,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -12838,7 +12838,7 @@
                         }
                     },
                     "404": {
-                        "description": "No live session of the signed-in customer has this id.",
+                        "description": "No live session has this id. Another customer's session answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -13487,7 +13487,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -13512,7 +13512,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -13896,7 +13896,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -13921,7 +13921,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -14083,7 +14083,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -14108,7 +14108,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -14128,7 +14128,7 @@
                     }
                 },
                 "summary": "Get a Downloadable-Product Purchase",
-                "description": "One downloadable-product purchase of the authenticated customer; another customer's purchase or an unknown ID answers `404`.",
+                "description": "One downloadable-product purchase of the authenticated customer. Answers `401` without a customer token, `403` for another customer's purchase and `404` for an unknown ID.",
                 "parameters": [
                     {
                         "name": "id",
@@ -14260,7 +14260,8 @@
                                                         "download_pending",
                                                         "download_limit_exceeded",
                                                         "no_downloads_remaining",
-                                                        "file_not_found"
+                                                        "file_not_found",
+                                                        "forbidden"
                                                     ]
                                                 }
                                             }
@@ -14287,7 +14288,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid (`invalid_key`), the purchase is still pending (`download_pending`), or no downloads remain (`download_limit_exceeded`, `no_downloads_remaining`).",
+                        "description": "The storefront key is invalid (`invalid_key`), the purchase is another customer's (`forbidden`) or still pending (`download_pending`), or no downloads remain (`download_limit_exceeded`, `no_downloads_remaining`).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -14313,7 +14314,8 @@
                                                         "download_pending",
                                                         "download_limit_exceeded",
                                                         "no_downloads_remaining",
-                                                        "file_not_found"
+                                                        "file_not_found",
+                                                        "forbidden"
                                                     ]
                                                 }
                                             }
@@ -14325,6 +14327,12 @@
                                         "value": {
                                             "message": "Invalid or inactive shop API key",
                                             "error": "invalid_key"
+                                        }
+                                    },
+                                    "forbidden": {
+                                        "value": {
+                                            "message": "You are not authorized to access this resource.",
+                                            "error": "forbidden"
                                         }
                                     },
                                     "download_pending": {
@@ -14374,7 +14382,8 @@
                                                     "download_pending",
                                                     "download_limit_exceeded",
                                                     "no_downloads_remaining",
-                                                    "file_not_found"
+                                                    "file_not_found",
+                                                    "forbidden"
                                                 ]
                                             }
                                         }
@@ -14543,7 +14552,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -14568,7 +14577,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -14755,7 +14764,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -14780,7 +14789,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -14800,7 +14809,7 @@
                     }
                 },
                 "summary": "Get an Invoice of the Customer",
-                "description": "One invoice of an order placed by the authenticated customer; any other invoice or an unknown ID answers `404`.",
+                "description": "One invoice of an order placed by the authenticated customer. Answers `401` without a customer token, `403` for another customer's invoice and `404` for an unknown ID.",
                 "parameters": [
                     {
                         "name": "id",
@@ -14906,11 +14915,18 @@
                         }
                     },
                     "401": {
-                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`).",
+                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/StorefrontKeyError"
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/StorefrontKeyError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ApiProblem"
+                                        }
+                                    ]
                                 },
                                 "examples": {
                                     "missing_key": {
@@ -14920,13 +14936,21 @@
                                             "header_name": "X-STOREFRONT-KEY",
                                             "key_type": "shop"
                                         }
+                                    },
+                                    "no_customer_token": {
+                                        "value": {
+                                            "type": "/errors/401",
+                                            "title": "Unauthorized",
+                                            "status": 401,
+                                            "detail": "Unauthenticated. Please login to perform this action"
+                                        }
                                     }
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).",
+                        "description": "The storefront key is invalid (`invalid_key`), or the invoice belongs to another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -14946,12 +14970,12 @@
                                             "error": "invalid_key"
                                         }
                                     },
-                                    "no_customer_token": {
+                                    "not_owner": {
                                         "value": {
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -14980,7 +15004,7 @@
                     }
                 },
                 "summary": "Download Invoice PDF",
-                "description": "Streams the PDF of one of the customer's invoices, rendered by core's storefront invoice view. Needs the customer token; an invoice of another customer answers `404`.",
+                "description": "Streams the PDF of one of the customer's invoices, rendered by core's storefront invoice view. Needs the customer token; an invoice of another customer answers `403`.",
                 "parameters": [
                     {
                         "name": "id",
@@ -15124,7 +15148,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -15149,7 +15173,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -15311,7 +15335,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -15336,7 +15360,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -15356,7 +15380,7 @@
                     }
                 },
                 "summary": "Get a Shipped Item of the Customer",
-                "description": "One shipped item of the authenticated customer's shipments; any other item or an unknown ID answers `404`.",
+                "description": "One shipped item of the authenticated customer's shipments. Answers `401` without a customer token, `403` for another customer's shipped item and `404` for an unknown ID.",
                 "parameters": [
                     {
                         "name": "id",
@@ -15499,7 +15523,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -15524,7 +15548,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -15711,7 +15735,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -15736,7 +15760,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -15756,7 +15780,7 @@
                     }
                 },
                 "summary": "Get a Shipment of the Customer",
-                "description": "One shipment of an order placed by the authenticated customer; any other shipment or an unknown ID answers `404`.",
+                "description": "One shipment of an order placed by the authenticated customer. Answers `401` without a customer token, `403` for another customer's shipment and `404` for an unknown ID.",
                 "parameters": [
                     {
                         "name": "id",
@@ -15899,7 +15923,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -15924,7 +15948,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -16086,7 +16110,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -16111,7 +16135,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -16131,7 +16155,7 @@
                     }
                 },
                 "summary": "Get an Order of the Customer",
-                "description": "One order placed by the authenticated customer, with its items, addresses, payment and shipments; another customer's order or an unknown ID answers `404`.",
+                "description": "One order placed by the authenticated customer, with its items, addresses, payment and shipments. Answers `401` without a customer token, `403` for another customer's order and `404` for an unknown ID.",
                 "parameters": [
                     {
                         "name": "id",
@@ -16272,7 +16296,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -16297,7 +16321,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -16305,7 +16329,7 @@
                         }
                     },
                     "404": {
-                        "description": "The order is not one of the customer's."
+                        "description": "Order not found. Another customer's answers `403`; a request without a customer token, `401`."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -16454,7 +16478,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -16479,7 +16503,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -16487,7 +16511,7 @@
                         }
                     },
                     "404": {
-                        "description": "The order is not one of the customer's."
+                        "description": "Order not found. Another customer's answers `403`; a request without a customer token, `401`."
                     },
                     "422": {
                         "description": "Validation Error",
@@ -16643,7 +16667,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -16668,7 +16692,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -16815,7 +16839,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -16840,7 +16864,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -17081,7 +17105,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -17106,7 +17130,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -17294,7 +17318,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -17319,7 +17343,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -17422,11 +17446,18 @@
                         }
                     },
                     "401": {
-                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`).",
+                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/StorefrontKeyError"
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/StorefrontKeyError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ApiProblem"
+                                        }
+                                    ]
                                 },
                                 "examples": {
                                     "missing_key": {
@@ -17436,13 +17467,21 @@
                                             "header_name": "X-STOREFRONT-KEY",
                                             "key_type": "shop"
                                         }
+                                    },
+                                    "no_customer_token": {
+                                        "value": {
+                                            "type": "/errors/401",
+                                            "title": "Unauthorized",
+                                            "status": 401,
+                                            "detail": "Unauthenticated. Please login to perform this action"
+                                        }
                                     }
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).",
+                        "description": "The storefront key is invalid (`invalid_key`), or the image belongs to another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -17462,12 +17501,12 @@
                                             "error": "invalid_key"
                                         }
                                     },
-                                    "no_customer_token": {
+                                    "not_owner": {
                                         "value": {
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -17496,7 +17535,7 @@
                     }
                 },
                 "summary": "Show a Return Image",
-                "description": "Streams a photo attached to one of the customer's returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer's return answers `404`.",
+                "description": "Streams a photo attached to one of the customer's returns. `{id}` is an `images[].id` from `GET /returns/{id}`. Needs the customer token; an image on another customer's return answers `403`.",
                 "parameters": [
                     {
                         "name": "id",
@@ -17645,7 +17684,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -17670,7 +17709,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -17679,7 +17718,7 @@
                     }
                 },
                 "summary": "List the Conversation Messages of a Return Request",
-                "description": "Messages on the RMA named by `?return_id=`, newest first. Requires the RMA to belong to the authenticated customer. `attachmentUrl` points at `GET /api/shop/return-messages/{id}/attachment`, which needs the customer token.",
+                "description": "Messages on the RMA named by `?return_id=`, newest first. Requires the RMA to belong to the authenticated customer: `401` without a customer token, `403` for another customer's RMA, `404` for an unknown one. `attachmentUrl` points at `GET /api/shop/return-messages/{id}/attachment`, which needs the customer token.",
                 "parameters": [
                     {
                         "name": "return_id",
@@ -17820,7 +17859,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -17845,7 +17884,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -18001,11 +18040,18 @@
                         }
                     },
                     "401": {
-                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`).",
+                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/StorefrontKeyError"
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/components/schemas/StorefrontKeyError"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ApiProblem"
+                                        }
+                                    ]
                                 },
                                 "examples": {
                                     "missing_key": {
@@ -18015,13 +18061,21 @@
                                             "header_name": "X-STOREFRONT-KEY",
                                             "key_type": "shop"
                                         }
+                                    },
+                                    "no_customer_token": {
+                                        "value": {
+                                            "type": "/errors/401",
+                                            "title": "Unauthorized",
+                                            "status": 401,
+                                            "detail": "Unauthenticated. Please login to perform this action"
+                                        }
                                     }
                                 }
                             }
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid (`invalid_key`), or no customer token was sent (a problem document).",
+                        "description": "The storefront key is invalid (`invalid_key`), or the message belongs to another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -18041,12 +18095,12 @@
                                             "error": "invalid_key"
                                         }
                                     },
-                                    "no_customer_token": {
+                                    "not_owner": {
                                         "value": {
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -18075,7 +18129,7 @@
                     }
                 },
                 "summary": "Download a Return Message Attachment",
-                "description": "Streams the file attached to a message on one of the customer's returns, as core's storefront return page does. `{id}` is the message id from `GET /return-messages`. Needs the customer token; a message on another customer's return answers `404`.",
+                "description": "Streams the file attached to a message on one of the customer's returns, as core's storefront return page does. `{id}` is the message id from `GET /return-messages`. Needs the customer token; a message on another customer's return answers `403`.",
                 "parameters": [
                     {
                         "name": "id",
@@ -18222,7 +18276,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -18247,7 +18301,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -18407,7 +18461,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -18432,7 +18486,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -18441,7 +18495,7 @@
                     }
                 },
                 "summary": "List the Return-Eligible Items of One of the Customer's Orders",
-                "description": "Items from the order named by `?order_id=` that are still within their return window and not already fully returned/canceled. Each row carries the trusted quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`) the create endpoint enforces. Requires the order to belong to the authenticated customer.",
+                "description": "Items from the order named by `?order_id=` that are still within their return window and not already fully returned/canceled. Each row carries the trusted quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`) the create endpoint enforces. Requires the order to belong to the authenticated customer: `401` without a customer token, `403` for another customer's order, `404` for an unknown one.",
                 "parameters": [
                     {
                         "name": "order_id",
@@ -18586,7 +18640,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -18611,7 +18665,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -18815,7 +18869,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -18840,7 +18894,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -19025,7 +19079,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -19050,7 +19104,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -19316,7 +19370,7 @@
                                     "images": [
                                         {
                                             "id": 5,
-                                            "path": "rma/12/damage-front.png",
+                                            "path": "rmas/12/images/damage-front.png",
                                             "url": "https://example.com/api/shop/return-images/5"
                                         }
                                     ],
@@ -19363,7 +19417,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -19388,7 +19442,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -19408,7 +19462,7 @@
                     }
                 },
                 "summary": "Get One of the Customer's Return Requests",
-                "description": "Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). `404` if it is not the customer's. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.",
+                "description": "Full detail of a single RMA owned by the authenticated customer — the returned item, images, status, and action flags (canClose / canReopen / isExpired). Answers `401` without a customer token, `403` for another customer's return and `404` for an unknown ID. Each image `url` points at `GET /api/shop/return-images/{id}`, which needs the customer token.",
                 "parameters": [
                     {
                         "name": "id",
@@ -19555,7 +19609,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -19580,7 +19634,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -19752,7 +19806,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -19777,7 +19831,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -19949,7 +20003,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -19974,7 +20028,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -20142,7 +20196,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -20167,7 +20221,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -20333,7 +20387,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -20358,7 +20412,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -20366,7 +20420,7 @@
                         }
                     },
                     "404": {
-                        "description": "Review not found or not owned by the caller.",
+                        "description": "Review not found. Another customer's answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -20377,7 +20431,7 @@
                     }
                 },
                 "summary": "Get One of the Customer's Reviews",
-                "description": "Returns one review owned by the authenticated customer. Answers `404` if the review does not belong to the caller.",
+                "description": "Returns one review owned by the authenticated customer. Answers `401` without a customer token, `403` for another customer's review and `404` for an unknown ID.",
                 "parameters": [
                     {
                         "name": "id",
@@ -21063,7 +21117,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -21088,7 +21142,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -21096,7 +21150,7 @@
                         }
                     },
                     "404": {
-                        "description": "Review not found or not owned by the caller.",
+                        "description": "Review not found. A review the caller does not own answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -21249,7 +21303,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -21274,7 +21328,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -21282,7 +21336,7 @@
                         }
                     },
                     "404": {
-                        "description": "Review not found or not owned by the caller.",
+                        "description": "Review not found. A review the caller does not own answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -21609,7 +21663,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -21634,7 +21688,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -21809,7 +21863,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -21834,7 +21888,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -21847,7 +21901,7 @@
                     }
                 },
                 "summary": "File a Withdrawal Declaration as a Customer",
-                "description": "Records a withdrawal for one of the customer's own orders and triggers the durable-medium confirmation email. Idempotent — a second call for the same order returns the existing declaration. `404` if the order is not the customer's or the channel does not have EU withdrawal enabled.",
+                "description": "Records a withdrawal for one of the customer's own orders and triggers the durable-medium confirmation email. Idempotent — a second call for the same order returns the existing declaration. `401` without a customer token, `403` for another customer's order, `404` if there is no such order or the channel does not have EU withdrawal enabled.",
                 "parameters": [
                     {
                         "name": "X-STOREFRONT-KEY",
@@ -22341,7 +22395,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -22366,7 +22420,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -22386,7 +22440,7 @@
                     }
                 },
                 "summary": "Get One of the Customer's Withdrawal Declarations",
-                "description": "Full detail of a single withdrawal owned by the authenticated customer (ownership via the underlying order). `404` if it is not the customer's.",
+                "description": "Full detail of a single withdrawal owned by the authenticated customer (ownership via the underlying order). Answers `401` without a customer token, `403` for another customer's withdrawal and `404` for an unknown ID.",
                 "parameters": [
                     {
                         "name": "id",
@@ -22523,7 +22577,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -22548,7 +22602,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -22654,7 +22708,7 @@
                         }
                     },
                     "401": {
-                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent.",
+                        "description": "The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -22714,7 +22768,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -22857,7 +22911,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -22882,7 +22936,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -23087,7 +23141,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -23112,7 +23166,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -23287,7 +23341,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -23312,7 +23366,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -23320,7 +23374,7 @@
                         }
                     },
                     "404": {
-                        "description": "Request not found or not owned by the caller.",
+                        "description": "Request not found. Another customer's answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -23331,7 +23385,7 @@
                     }
                 },
                 "summary": "Get One of the Customer's Own GDPR Data Requests",
-                "description": "Returns a GDPR data request owned by the authenticated customer. Answers `404` if it is not theirs. Requires GDPR to be enabled in admin config.",
+                "description": "Returns a GDPR data request owned by the authenticated customer. Answers `401` without a customer token, `403` for another customer's request and `404` for an unknown ID. Requires GDPR to be enabled in admin config.",
                 "parameters": [
                     {
                         "name": "id",
@@ -23454,7 +23508,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -23479,7 +23533,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -23487,7 +23541,7 @@
                         }
                     },
                     "404": {
-                        "description": "Request not found or not owned by the caller.",
+                        "description": "Request not found. Another customer's answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -23644,7 +23698,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -23669,7 +23723,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -33193,7 +33247,7 @@
                         "content": {
                             "application/json": {
                                 "example": {
-                                    "imageUrl": "http://localhost/storage/product-search/9tQpX3cVfLr2.jpg",
+                                    "imageUrl": "http://localhost/storage/search-images/2026-12-01/9tQpX3cVfLr2.jpg",
                                     "keywords": "red sneaker, running shoe, sportswear",
                                     "engine": "ai"
                                 }
@@ -33465,6 +33519,10 @@
                                         "addressStateRequired": true,
                                         "addressPostcodeRequired": true,
                                         "addressStreetLines": 1,
+                                        "addressAllowedCountries": [
+                                            "US",
+                                            "IN"
+                                        ],
                                         "taxCalculationBasedOn": "shipping_address",
                                         "taxProductPrices": "excluding_tax",
                                         "taxShippingPrices": "excluding_tax",
@@ -34323,7 +34381,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -34348,7 +34406,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -34549,7 +34607,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -34574,7 +34632,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -34731,7 +34789,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -34756,7 +34814,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -34900,7 +34958,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -34925,7 +34983,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -35087,7 +35145,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -35112,7 +35170,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -35120,7 +35178,7 @@
                         }
                     },
                     "404": {
-                        "description": "Wishlist item not found or not owned by the caller.",
+                        "description": "Wishlist item not found. Another customer's answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -35254,7 +35312,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -35279,7 +35337,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -35287,7 +35345,7 @@
                         }
                     },
                     "404": {
-                        "description": "Wishlist item not found or not owned by the caller.",
+                        "description": "Wishlist item not found. Another customer's answers `403`; a request without a customer token, `401`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -35440,7 +35498,7 @@
                         }
                     },
                     "403": {
-                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record (a problem document). Several customer operations answer a missing customer token with 403 rather than 401.",
+                        "description": "The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -35465,7 +35523,7 @@
                                             "type": "/errors/403",
                                             "title": "Forbidden",
                                             "status": 403,
-                                            "detail": "Unauthenticated. Please login to perform this action"
+                                            "detail": "You are not authorized to access this resource."
                                         }
                                     }
                                 }
@@ -35473,7 +35531,7 @@
                         }
                     },
                     "404": {
-                        "description": "Wishlist item not found or not owned by the caller."
+                        "description": "Wishlist item not found. Another customer's answers `403`; a request without a customer token, `401`."
                     },
                     "422": {
                         "description": "Validation Error",

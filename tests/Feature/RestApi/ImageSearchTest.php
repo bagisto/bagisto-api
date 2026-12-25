@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Webkul\BagistoApi\Tests\RestApiTestCase;
 use Webkul\MagicAI\Facades\MagicAI;
+use Webkul\Product\Repositories\SearchRepository;
 
 class ImageSearchTest extends RestApiTestCase
 {
@@ -31,7 +32,7 @@ class ImageSearchTest extends RestApiTestCase
             ->assertJsonPath('keywords', '')
             ->assertJsonPath('engine', 'tensorflow');
 
-        expect($response->json('imageUrl'))->toContain('product-search/');
+        expect($response->json('imageUrl'))->toContain($this->searchImagesPath());
         Storage::disk('public')->assertExists(str_replace('/storage/', '', parse_url($response->json('imageUrl'), PHP_URL_PATH)));
     }
 
@@ -100,5 +101,15 @@ class ImageSearchTest extends RestApiTestCase
 
         $this->app['url']->forceRootUrl('http://localhost');
         Storage::fake('public');
+    }
+
+    /**
+     * The url path the running core's search images are stored under.
+     */
+    private function searchImagesPath(): string
+    {
+        return defined(SearchRepository::class.'::SEARCH_IMAGES_DIRECTORY')
+            ? '/'.SearchRepository::SEARCH_IMAGES_DIRECTORY.'/'.now()->toDateString().'/'
+            : '/product-search/';
     }
 }

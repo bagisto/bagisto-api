@@ -28,13 +28,13 @@ test.describe('customer order detail rest api without a token', () => {
   test('order detail without a bearer token is refused', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_ORDER(1));
 
-    await expectProblem(response, 403, MSG.UNAUTHENTICATED);
+    await expectProblem(response, 401, MSG.UNAUTHENTICATED);
   });
 
   test('order detail of a missing order without a bearer token is refused before the lookup', async ({ request }) => {
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_ORDER(MISSING_ORDER_ID));
 
-    await expectProblem(response, 403, MSG.UNAUTHENTICATED);
+    await expectProblem(response, 401, MSG.UNAUTHENTICATED);
   });
 });
 
@@ -75,7 +75,7 @@ test.describe('customer order detail rest api', () => {
     expect(item.qtyOrdered).toBeGreaterThanOrEqual(1);
   });
 
-  test('order detail of another customer order is not found', async ({ request }) => {
+  test('order detail of another customer order is forbidden', async ({ request }) => {
     const fx = e2eFixtures();
     test.skip(!fx.order, missingFixtureReason('order'));
     test.skip(!fx.otherCustomer, missingFixtureReason('otherCustomer'));
@@ -83,7 +83,7 @@ test.describe('customer order detail rest api', () => {
     const token = await loginToken(request, fx.otherCustomer!);
     const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_ORDER(fx.order!.id), { headers: bearer(token) });
 
-    await expectProblem(response, 404, MSG.ORDER_NOT_FOUND(fx.order!.id));
+    await expectProblem(response, 403, 'You are not authorized to access this resource.');
   });
 
   test('order detail of a missing order is not found', async ({ request }) => {

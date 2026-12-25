@@ -6,7 +6,7 @@ use ApiPlatform\Laravel\Eloquent\Paginator;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\ProviderInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\Product;
 use Webkul\BagistoApi\Models\Wishlist;
 use Webkul\BagistoApi\State\Concerns\ClampsPageSize;
@@ -35,7 +35,7 @@ class WishlistProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $args = $context['args'] ?? [];
@@ -46,7 +46,11 @@ class WishlistProvider implements ProviderInterface
 
         $query = Wishlist::where('customer_id', $customer->id)
             ->where('channel_id', core()->getCurrentChannel()->id)
-            ->with(['product' => fn ($query) => Product::withReviewSummary($query), 'customer', 'channel'])
+            ->with([
+                'product' => fn ($query) => Product::withReviewSummary($query),
+                'customer',
+                'channel',
+            ])
             ->orderBy($sortColumn, $sortDirection);
 
         if ($sortColumn !== 'id') {

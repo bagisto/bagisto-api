@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\Tests\Feature\GraphQL;
 use Illuminate\Support\Facades\Storage;
 use Webkul\BagistoApi\Tests\GraphQLTestCase;
 use Webkul\MagicAI\Facades\MagicAI;
+use Webkul\Product\Repositories\SearchRepository;
 
 class ImageSearchTest extends GraphQLTestCase
 {
@@ -34,7 +35,7 @@ class ImageSearchTest extends GraphQLTestCase
 
         expect($data['keywords'])->toBe('')
             ->and($data['engine'])->toBe('tensorflow')
-            ->and($data['imageUrl'])->toContain('product-search/');
+            ->and($data['imageUrl'])->toContain($this->searchImagesPath());
 
         Storage::disk('public')->assertExists(str_replace('/storage/', '', parse_url($data['imageUrl'], PHP_URL_PATH)));
     }
@@ -122,5 +123,15 @@ class ImageSearchTest extends GraphQLTestCase
     private function base64Image(): string
     {
         return 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    }
+
+    /**
+     * The url path the running core's search images are stored under.
+     */
+    private function searchImagesPath(): string
+    {
+        return defined(SearchRepository::class.'::SEARCH_IMAGES_DIRECTORY')
+            ? '/'.SearchRepository::SEARCH_IMAGES_DIRECTORY.'/'.now()->toDateString().'/'
+            : '/product-search/';
     }
 }

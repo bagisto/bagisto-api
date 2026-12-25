@@ -77,7 +77,7 @@ test.describe('shop checkout message rest api', () => {
       headers: bearer(intruder.token),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.ORDER_NOT_FOUND(order.orderId));
+    await expectProblem(response, 403, SHOP_CART_MESSAGES.RESOURCE_FORBIDDEN);
   });
 
   test('should refuse the checkout message without a bearer token', async ({ request }) => {
@@ -161,7 +161,7 @@ test.describe('shop checkout payment initiate rest api', () => {
       headers: bearer(randomUuid()),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 });
 
@@ -194,7 +194,7 @@ test.describe('shop checkout payment confirm rest api', () => {
       headers: bearer(randomUuid()),
     });
 
-    await expectProblem(response, 404, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
+    await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
   test('should reject a session that stripe does not report as paid', async ({ request }) => {

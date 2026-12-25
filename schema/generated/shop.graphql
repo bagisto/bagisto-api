@@ -145,7 +145,7 @@ type Query {
   "List the attributes the storefront compare page renders as comparison rows."
   compareAttributes: [CompareAttribute]
 
-  "One compare-list item of the authenticated customer; another customer's item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One compare-list item of the authenticated customer. Another customer's item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   compareItem(id: ID!): CompareItem
 
   "The authenticated customer's compare list, oldest first. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
@@ -220,7 +220,7 @@ type Query {
   "One currency. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   currency(id: ID!): Currency
 
-  "One saved address of the authenticated customer; another customer's address is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One saved address of the authenticated customer. Another customer's address is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerAddress(id: ID!): CustomerAddress
 
   "The authenticated customer's saved addresses. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
@@ -241,7 +241,7 @@ type Query {
     order: String
   ): CustomerAddressCursorConnection
 
-  "One downloadable-product purchase of the authenticated customer; another customer's purchase is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One downloadable-product purchase of the authenticated customer. Another customer's purchase is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerDownloadableProduct(id: ID!): CustomerDownloadableProduct
 
   "The authenticated customer's downloadable-product purchases, newest first; `status` filters by exact purchase status. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
@@ -262,7 +262,7 @@ type Query {
     before: String
   ): CustomerDownloadableProductCursorConnection
 
-  "One invoice of an order placed by the authenticated customer; any other invoice is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One invoice of an order placed by the authenticated customer. Another customer's invoice is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerInvoice(id: ID!): CustomerInvoice
 
   "Invoices of the authenticated customer's orders, newest first. Filters: `orderId`, and `state` (paid, pending, pending_payment, overdue or refunded). Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
@@ -286,13 +286,13 @@ type Query {
     before: String
   ): CustomerInvoiceCursorConnection
 
-  "One order placed by the authenticated customer, with its items, addresses, payment and shipments; any other order is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One order placed by the authenticated customer, with its items, addresses, payment and shipments. Another customer's order is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerOrder(id: ID!): CustomerOrder
 
-  "One shipment of an order placed by the authenticated customer; any other shipment is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One shipment of an order placed by the authenticated customer. Another customer's shipment is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerOrderShipment(id: ID!): CustomerOrderShipment
 
-  "One shipped item of the authenticated customer's shipments; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One shipped item of the authenticated customer's shipments. Another customer's shipped item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerOrderShipmentItem(id: ID!): CustomerOrderShipmentItem
 
   "Shipped items across the authenticated customer's shipments, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`; `last` and `before` are ignored."
@@ -352,10 +352,10 @@ type Query {
   "The profile of the customer the bearer token belongs to. Takes no arguments."
   customerProfile: CustomerProfile
 
-  "One return request on an order of the authenticated customer; any other return is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One return request on an order of the authenticated customer. Another customer's return is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerReturn(id: ID!): CustomerReturn
 
-  "Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer's orders, otherwise it is not found."
+  "Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer's orders: another customer's is refused and an unknown one is not found."
   customerReturnMessages(
     "Return (RMA) id."
     returnId: Int!
@@ -370,7 +370,7 @@ type Query {
     after: String
   ): CustomerReturnCursorConnection
 
-  "One review written by the authenticated customer, whatever its status; another customer's review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One review written by the authenticated customer, whatever its status. Another customer's review is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerReview(id: ID!): CustomerReview
 
   "Reviews written by the authenticated customer, newest first. Filters: `status` (pending, approved or disapproved) and `rating`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
@@ -400,7 +400,7 @@ type Query {
   "The store's default channel with its locales, currencies, inventory sources and root category. Takes no arguments."
   defaultChannel: DefaultChannel
 
-  "One EU withdrawal declaration on an order of the authenticated customer; any other declaration is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One EU withdrawal declaration on an order of the authenticated customer. Another customer's declaration is refused and any other is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   euWithdrawal(id: ID!): EuWithdrawal
 
   "Whether customers can file an EU withdrawal on the current channel. Takes no arguments and needs no customer login."
@@ -415,7 +415,7 @@ type Query {
   "Return the authenticated customer's GDPR export as a base64-encoded PDF when GDPR is enabled."
   gdprDataPdf: GdprDataPdfItem
 
-  "One GDPR data request of the authenticated customer; another customer's request is not found. Fails while GDPR is switched off in the store settings. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One GDPR data request of the authenticated customer. Another customer's request is refused. Fails while GDPR is switched off in the store settings. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   gdprRequest(id: ID!): GdprRequest
 
   "The authenticated customer's GDPR data requests. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default). Fails while GDPR is switched off. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
@@ -697,7 +697,7 @@ type Query {
     resolutionType: String!
   ): [ReturnReason]
 
-  "The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer."
+  "The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer; another customer's order is refused."
   returnableItems(
     "Order id to list returnable items for."
     orderId: Int!
@@ -765,7 +765,7 @@ type Query {
   "Resolve a storefront path to a category, a product or a redirect."
   urlResolver(path: String!): UrlResolverItem
 
-  "One wishlist item of the authenticated customer on the current channel; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  "One wishlist item of the authenticated customer on the current channel. Another customer's item is refused and any other is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   wishlist(id: ID!): Wishlist
 
   "The authenticated customer's wishlist on the current channel. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
@@ -1616,7 +1616,7 @@ type CompareAttribute implements Node {
   type: String
 }
 
-"One compare-list item of the authenticated customer; another customer's item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One compare-list item of the authenticated customer. Another customer's item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CompareItem implements Node {
   _id: Int!
   createdAt: String
@@ -2930,7 +2930,7 @@ type CountryPageInfo {
   startCursor: String
 }
 
-"One saved address of the authenticated customer; another customer's address is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One saved address of the authenticated customer. Another customer's address is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerAddress implements Node {
   _id: Int!
   additional: String
@@ -2979,7 +2979,7 @@ type CustomerAddressPageInfo {
   startCursor: String
 }
 
-"One downloadable-product purchase of the authenticated customer; another customer's purchase is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One downloadable-product purchase of the authenticated customer. Another customer's purchase is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerDownloadableProduct implements Node {
   _id: Int!
   createdAt: String
@@ -3008,7 +3008,7 @@ type CustomerDownloadableProduct implements Node {
   url: String
 }
 
-"One order placed by the authenticated customer, with its items, addresses, payment and shipments; any other order is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One order placed by the authenticated customer, with its items, addresses, payment and shipments. Another customer's order is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerOrder implements Node {
   _id: Int!
   addresses(
@@ -3280,7 +3280,7 @@ type CustomerOrderShipmentEdge {
   node: CustomerOrderShipment
 }
 
-"One shipment of an order placed by the authenticated customer; any other shipment is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One shipment of an order placed by the authenticated customer. Another customer's shipment is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerOrderShipment implements Node {
   _id: Int!
   billingAddress: CustomerOrderAddress
@@ -3328,7 +3328,7 @@ type CustomerOrderShipmentItemEdge {
   node: CustomerOrderShipmentItem
 }
 
-"One shipped item of the authenticated customer's shipments; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One shipped item of the authenticated customer's shipments. Another customer's shipped item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerOrderShipmentItem implements Node {
   _id: Int!
   additional: Iterable
@@ -3380,7 +3380,7 @@ type CustomerInvoiceEdge {
   node: CustomerInvoice
 }
 
-"One invoice of an order placed by the authenticated customer; any other invoice is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One invoice of an order placed by the authenticated customer. Another customer's invoice is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerInvoice implements Node {
   _id: Int!
   addresses(
@@ -3613,7 +3613,7 @@ type CustomerProfile implements Node {
   success: Boolean
 }
 
-"One return request on an order of the authenticated customer; any other return is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One return request on an order of the authenticated customer. Another customer's return is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerReturn implements Node {
   _id: Int
   canClose: Boolean
@@ -3656,7 +3656,7 @@ type CustomerReturnPageInfo {
   startCursor: String
 }
 
-"Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer's orders, otherwise it is not found."
+"Every message in the conversation of return `returnId`, newest first, as a plain list (not paginated). The return must be on one of the authenticated customer's orders: another customer's is refused and an unknown one is not found."
 type CustomerReturnMessage implements Node {
   _id: Int
   attachment: String
@@ -3668,7 +3668,7 @@ type CustomerReturnMessage implements Node {
   rmaId: Int
 }
 
-"One review written by the authenticated customer, whatever its status; another customer's review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One review written by the authenticated customer, whatever its status. Another customer's review is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type CustomerReview implements Node {
   _id: Int!
   comment: String
@@ -3755,7 +3755,7 @@ type DefaultChannel implements Node {
   updatedAt: String
 }
 
-"One EU withdrawal declaration on an order of the authenticated customer; any other declaration is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One EU withdrawal declaration on an order of the authenticated customer. Another customer's declaration is refused and any other is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type EuWithdrawal implements Node {
   _id: Int
   confirmationSentAt: String
@@ -3932,7 +3932,7 @@ type GdprDataPdfItem implements Node {
   size: Int
 }
 
-"One GDPR data request of the authenticated customer; another customer's request is not found. Fails while GDPR is switched off in the store settings. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One GDPR data request of the authenticated customer. Another customer's request is refused. Fails while GDPR is switched off in the store settings. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type GdprRequest implements Node {
   _id: Int!
   createdAt: String
@@ -4117,7 +4117,7 @@ type ReturnReason implements Node {
   title: String
 }
 
-"The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer."
+"The items of order `orderId` that can be put on a return, each with its quantity caps (`forReturnQuantity`, `forCancelQuantity`, `currentQuantity`), as a plain list (not paginated). The order must belong to the authenticated customer; another customer's order is refused."
 type ReturnableItem implements Node {
   baseImageUrl: String
   currentQuantity: Int
@@ -4270,6 +4270,7 @@ type ShippingRate implements Node {
 "The non-secret store settings a storefront or app needs before the customer logs in, for the current channel and locale (send `X-Channel` and `X-Locale` to read others). Takes no arguments."
 type StoreConfig implements Node {
   _id: String
+  addressAllowedCountries: Iterable
   addressCountryRequired: Boolean
   addressPostcodeRequired: Boolean
   addressStateRequired: Boolean
@@ -4402,7 +4403,7 @@ type UrlResolverItem implements Node {
   type: String
 }
 
-"One wishlist item of the authenticated customer on the current channel; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+"One wishlist item of the authenticated customer on the current channel. Another customer's item is refused and any other is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
 type Wishlist implements Node {
   _id: Int!
   additional: Iterable

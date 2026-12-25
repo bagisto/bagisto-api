@@ -10,9 +10,9 @@ use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 use Webkul\BagistoApi\Admin\Dto\OrderDetailRestDto;
 use Webkul\BagistoApi\Admin\State\OrderDetailProvider;
+use Webkul\Sales\Models\Order;
 
 #[ApiResource(
     routePrefix: '/api/admin',
@@ -61,6 +61,15 @@ class OrderDetail extends EloquentModel
     protected $table = 'orders';
 
     /**
+     * The order note stays out of the API so the schema matches on every supported core.
+     *
+     * @var array
+     */
+    protected $hidden = [
+        'order_note',
+    ];
+
+    /**
      * The computed attributes appended when the order is serialized.
      *
      * @var array
@@ -96,6 +105,11 @@ class OrderDetail extends EloquentModel
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    /**
+     * The core order used for payment and balance accessors.
+     */
+    private ?Order $salesOrder = null;
 
     /**
      * Get id.
@@ -210,7 +224,7 @@ class OrderDetail extends EloquentModel
     #[ApiProperty(writable: false)]
     public function getTotalDueAttribute(): float
     {
-        return round((float) $this->grand_total - (float) $this->grand_total_invoiced, 2) + 0.0;
+        return round((float) $this->salesOrder()->total_due, 2) + 0.0;
     }
 
     /**
@@ -219,7 +233,7 @@ class OrderDetail extends EloquentModel
     #[ApiProperty(writable: false)]
     public function getBaseTotalDueAttribute(): float
     {
-        return round((float) $this->base_grand_total - (float) $this->base_grand_total_invoiced, 2) + 0.0;
+        return round((float) $this->salesOrder()->base_total_due, 2) + 0.0;
     }
 
     /**
@@ -325,6 +339,19 @@ class OrderDetail extends EloquentModel
      */
     private function paymentMethodValue(): ?string
     {
-        return DB::table('order_payment')->where('order_id', $this->id)->value('method');
+        return $this->salesOrder()->payment?->method;
+    }
+
+    /**
+     * Apply core's cancellation rules to the attributes and items already loaded for GraphQL.
+     */
+    private function salesOrder(): Order
+    {
+        if (! $this->salesOrder) {
+            $this->salesOrder = (new Order)->newFromBuilder($this->getAttributes());
+            $this->salesOrder->setRelation('items', $this->items);
+        }
+
+        return $this->salesOrder;
     }
 }

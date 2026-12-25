@@ -6,10 +6,10 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Exception\AuthenticationException;
-use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\Models\CustomerAddress;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Customer\Models\Customer;
 
 class CustomerAddressItemProvider implements ProviderInterface
@@ -45,7 +45,12 @@ class CustomerAddressItemProvider implements ProviderInterface
             ! $address
             || (int) $address->customer_id !== $customerId
         ) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.address.address-not-found'));
+            throw OwnedResourceRefusal::make(
+                CustomerAddress::where('address_type', 'customer'),
+                $id,
+                __('bagistoapi::app.graphql.address.address-not-found'),
+                $customerId,
+            );
         }
 
         return $address;

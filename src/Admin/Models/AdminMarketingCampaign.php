@@ -503,8 +503,7 @@ class AdminMarketingCampaign extends EloquentModel
     }
 
     /**
-     * Campaign type. Core 2.5.0 dropped the column; the field stays in the API with the
-     * only value campaigns ever had.
+     * Preserve the email campaign type in the API response.
      */
     #[ApiProperty(writable: false)]
     public function getTypeAttribute(?string $value = null): string
@@ -513,7 +512,7 @@ class AdminMarketingCampaign extends EloquentModel
     }
 
     /**
-     * Campaign recipient. Core 2.5.0 dropped the column; the field stays in the API.
+     * Preserve the recipient field when the campaign has no stored recipient.
      */
     #[ApiProperty(writable: false)]
     public function getMailToAttribute(?string $value = null): string

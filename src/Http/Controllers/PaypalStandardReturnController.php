@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
+use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Services\PaypalStandardReturnUrl;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
@@ -65,13 +66,17 @@ class PaypalStandardReturnController extends Controller
 
         if (
             ! $cart
-            || ! $cart->is_active
+            || (
+                ! $cart->is_active
+                && ! $cart->is_buy_now
+            )
             || $cart->payment?->method !== 'paypal_standard'
         ) {
             return;
         }
 
         try {
+            CartTokenFacade::restoreGuestBasket($cart);
             Cart::setCart($cart);
 
             $this->orderRepository->create((new OrderResource($cart))->jsonSerialize());

@@ -6,11 +6,11 @@ use ApiPlatform\Metadata\GraphQl\Operation as GraphQlOperation;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Webkul\BagistoApi\Admin\State\Concerns\ReadsAdminAuthInput;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\CustomerSession;
 use Webkul\BagistoApi\Repositories\CustomerApiSessionRepository;
 use Webkul\BagistoApi\Services\CustomerAuth\CustomerApiAuthService;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class CustomerSessionProcessor implements ProcessorInterface
 {
@@ -37,7 +37,7 @@ class CustomerSessionProcessor implements ProcessorInterface
         );
 
         if (! $session) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.auth.session-not-found'));
+            throw OwnedResourceRefusal::make($this->sessionRepository->getModel()->newQuery(), $this->idFromRequest($uriVariables, $context), __('bagistoapi::app.graphql.auth.session-not-found'), (int) $current->customer_id);
         }
 
         $session = $this->authService->revokeSession($session);

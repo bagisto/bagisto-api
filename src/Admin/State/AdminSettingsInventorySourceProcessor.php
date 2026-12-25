@@ -8,9 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsInventorySourceCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminSettingsInventorySourceUpdateInput;
@@ -20,8 +18,8 @@ use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\Inventory\Models\InventorySource;
 use Webkul\Inventory\Repositories\InventorySourceRepository;
+use Webkul\Product\Repositories\ProductInventoryRepository;
 
 class AdminSettingsInventorySourceProcessor implements ProcessorInterface
 {
@@ -113,7 +111,7 @@ class AdminSettingsInventorySourceProcessor implements ProcessorInterface
      */
     protected function handleUpdate(int $id, array $input): AdminSettingsInventorySource
     {
-        $existing = InventorySource::find($id);
+        $existing = $this->inventorySourceRepository->find($id);
         if (! $existing) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.settings.inventory-source.not-found'));
         }
@@ -136,22 +134,19 @@ class AdminSettingsInventorySourceProcessor implements ProcessorInterface
      */
     protected function handleDelete(int $id, bool $asResource = false): array|AdminSettingsInventorySource
     {
-        $existing = InventorySource::find($id);
+        $existing = $this->inventorySourceRepository->find($id);
         if (! $existing) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.settings.inventory-source.not-found'));
         }
 
-        if (InventorySource::count() <= 1) {
+        if ($this->inventorySourceRepository->count() <= 1) {
             throw new InvalidInputException(
                 __('bagistoapi::app.admin.settings.inventory-source.last-delete-error'),
                 400,
             );
         }
 
-        if (
-            Schema::hasTable('product_inventories')
-            && DB::table('product_inventories')->where('inventory_source_id', $id)->exists()
-        ) {
+        if (app(ProductInventoryRepository::class)->where('inventory_source_id', $id)->exists()) {
             throw new InvalidInputException(
                 __('bagistoapi::app.admin.settings.inventory-source.in-use'),
                 400,
@@ -212,7 +207,7 @@ class AdminSettingsInventorySourceProcessor implements ProcessorInterface
             throw new InvalidInputException($value->errors()->first(), 422);
         }
 
-        $query = DB::table('inventory_sources')->where('code', $input['code']);
+        $query = $this->inventorySourceRepository->where('code', $input['code']);
         if ($excludeId !== null) {
             $query->where('id', '<>', $excludeId);
         }
@@ -392,7 +387,7 @@ class AdminSettingsInventorySourceProcessor implements ProcessorInterface
      */
     protected function fetchAndMap(int $id): AdminSettingsInventorySource
     {
-        return $this->mapModel(InventorySource::find($id));
+        return $this->mapModel($this->inventorySourceRepository->find($id));
     }
 
     /**

@@ -118,7 +118,7 @@ class ProductReviewTest extends RestApiTestCase
             'name' => 'John',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404, 422, 500]);
+        $response->assertNotFound();
     }
 
     /**
@@ -272,7 +272,7 @@ class ProductReviewTest extends RestApiTestCase
 
         $response = $this->authenticatedDelete($customer, '/api/shop/reviews/'.$review->id);
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertForbidden();
         expect(ProductReview::where('id', $review->id)->exists())->toBeTrue();
     }
 
@@ -290,7 +290,7 @@ class ProductReviewTest extends RestApiTestCase
 
         $response = $this->authenticatedDelete($customer, '/api/shop/reviews/'.$review->id);
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertForbidden();
         expect(ProductReview::where('id', $review->id)->exists())->toBeTrue();
     }
 
@@ -326,7 +326,7 @@ class ProductReviewTest extends RestApiTestCase
             json_encode(['title' => 'Hijacked title'])
         );
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertForbidden();
         expect(ProductReview::find($review->id)->title)->toBe('Original title');
     }
 

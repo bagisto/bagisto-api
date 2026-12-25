@@ -18,7 +18,7 @@ class AdminApiAudit extends Model implements AdminApiAuditContract
     public const TOKEN_KIND_API_TOKEN = 'api_token';
 
     /**
-     * The token kind of rows written with the Integration tokens removed in 2.5.
+     * The token kind of rows written with the Integration tokens removed in Bagisto API 3.0.0.
      */
     public const TOKEN_KIND_INTEGRATION = 'integration';
 

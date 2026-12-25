@@ -128,46 +128,6 @@ class MarketingTemplateTest extends AdminApiTestCase
     }
 
     /**
-     * Test detail returns payload.
-     */
-    public function test_detail_returns_payload(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertTemplate([
-            'name' => 'Detail Tpl',
-            'content' => '<h1>Hi</h1>',
-        ]);
-
-        $response = $this->adminGet($admin, '/api/admin/marketing/templates/'.$id);
-
-        $response->assertOk();
-        expect($response->json('id'))->toBe($id);
-        expect($response->json('name'))->toBe('Detail Tpl');
-        expect($response->json('content'))->toBe('<h1>Hi</h1>');
-    }
-
-    /**
-     * Test detail unknown id returns 404.
-     */
-    public function test_detail_unknown_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/marketing/templates/999999');
-        $response->assertStatus(404);
-    }
-
-    /**
-     * Test detail requires admin token.
-     */
-    public function test_detail_requires_admin_token(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertTemplate();
-        $response = $this->publicGet('/api/admin/marketing/templates/'.$id);
-        $response->assertStatus(401);
-    }
-
-    /**
      * Test create happy path.
      */
     public function test_create_happy_path(): void
@@ -278,7 +238,7 @@ class MarketingTemplateTest extends AdminApiTestCase
     {
         $this->seedRequiredData();
         $response = $this->publicPost('/api/admin/marketing/templates', ['name' => 'X']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -289,6 +249,46 @@ class MarketingTemplateTest extends AdminApiTestCase
         $admin = $this->createAdminWithoutPermissions();
         $response = $this->adminPost($admin, '/api/admin/marketing/templates', $this->basePayload());
         $response->assertStatus(403);
+    }
+
+    /**
+     * Test detail returns payload.
+     */
+    public function test_detail_returns_payload(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertTemplate([
+            'name' => 'Detail Tpl',
+            'content' => '<h1>Hi</h1>',
+        ]);
+
+        $response = $this->adminGet($admin, '/api/admin/marketing/templates/'.$id);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($id);
+        expect($response->json('name'))->toBe('Detail Tpl');
+        expect($response->json('content'))->toBe('<h1>Hi</h1>');
+    }
+
+    /**
+     * Test detail unknown id returns 404.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/marketing/templates/999999');
+        $response->assertStatus(404);
+    }
+
+    /**
+     * Test detail requires admin token.
+     */
+    public function test_detail_requires_admin_token(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertTemplate();
+        $response = $this->publicGet('/api/admin/marketing/templates/'.$id);
+        $response->assertStatus(401);
     }
 
     /**
@@ -365,7 +365,7 @@ class MarketingTemplateTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertTemplate();
         $response = $this->putJson('/api/admin/marketing/templates/'.$id, ['name' => 'X']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -411,7 +411,7 @@ class MarketingTemplateTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertTemplate();
         $response = $this->deleteJson('/api/admin/marketing/templates/'.$id);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**

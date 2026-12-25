@@ -206,13 +206,21 @@ class InstallApiPlatformCommand extends Command
                 return;
             }
 
-            $this->artisanProcess([
+            $process = $this->artisanProcess([
                 'vendor:publish',
                 '--tag=bagistoapi-assets',
                 '--tag=bagistoapi-graphiql-assets',
                 '--force',
                 '--no-interaction',
-            ])->run();
+            ]);
+
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                $this->warn(__('bagistoapi::app.graphql.install.publish-assets-warning', ['error' => $this->processError($process)]));
+
+                return;
+            }
 
             $this->line(__('bagistoapi::app.graphql.install.assets-published'));
         } catch (\Exception $exception) {
@@ -398,27 +406,41 @@ class InstallApiPlatformCommand extends Command
     }
 
     /**
-     * Build an Artisan sub-process on the PHP binary and memory limit running this command, from the application
-     * root, logging errors to stderr because Laravel turns their display off.
+     * Build an Artisan sub-process from the application root, on the PHP binary and settings of this command.
      */
     protected function artisanProcess(array $arguments): Process
     {
-        return new Process([
-            PHP_BINARY,
-            '-d', 'memory_limit='.ini_get('memory_limit'),
-            '-d', 'log_errors=1',
-            '-d', 'error_log=',
-            base_path('artisan'),
-            ...$arguments,
-        ], base_path());
+        return new Process([...$this->phpCommand(), base_path('artisan'), ...$arguments], base_path());
     }
 
     /**
-     * Everything a failed sub-process printed, as the real error can be on either stream.
+     * The PHP binary with the memory limit this command runs with, logging errors because Laravel hides them.
+     * Errors reach stderr unless the server sets its own error log, which is left in place.
+     */
+    protected function phpCommand(): array
+    {
+        return [
+            PHP_BINARY,
+            '-d', 'memory_limit='.ini_get('memory_limit'),
+            '-d', 'log_errors=1',
+        ];
+    }
+
+    /**
+     * Everything a failed sub-process printed on either stream, or its exit code when it printed nothing.
      */
     protected function processError(Process $process): string
     {
-        return trim($process->getErrorOutput().' '.$process->getOutput());
+        $output = trim($process->getErrorOutput().' '.$process->getOutput());
+
+        if ($output !== '') {
+            return $output;
+        }
+
+        return __('bagistoapi::app.graphql.install.process-exit-code', [
+            'code' => $process->getExitCode(),
+            'text' => $process->getExitCodeText(),
+        ]);
     }
 
     /**

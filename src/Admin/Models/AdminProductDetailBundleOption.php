@@ -6,7 +6,7 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
+use Webkul\BagistoApi\Admin\Repositories\AdminResourceRepository;
 
 #[ApiResource(
     shortName: 'AdminProductDetailBundleOption',
@@ -55,14 +55,7 @@ class AdminProductDetailBundleOption extends Model
     #[ApiProperty(writable: false)]
     public function getLabelAttribute(): ?string
     {
-        if (! DB::getSchemaBuilder()->hasTable('product_bundle_option_translations')) {
-            return null;
-        }
-
-        return DB::table('product_bundle_option_translations')
-            ->where('product_bundle_option_id', $this->id)
-            ->orderByRaw('locale = ? desc', [app()->getLocale()])
-            ->value('label');
+        return app(AdminResourceRepository::class)->bundleOptionLabel($this->id);
     }
 
     /**

@@ -162,7 +162,9 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new InvalidInputException($exception->getMessage(), 422, $exception);
+            report($exception);
+
+            throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.address-save-failed'), 422, $exception);
         }
     }
 
@@ -275,7 +277,9 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new InvalidInputException($exception->getMessage(), 422, $exception);
+            report($exception);
+
+            throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.shipping-method-save-failed'), 422, $exception);
         }
     }
 
@@ -323,7 +327,9 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new InvalidInputException($exception->getMessage(), 422, $exception);
+            report($exception);
+
+            throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.payment-method-save-failed'), 422, $exception);
         }
     }
 
@@ -453,7 +459,9 @@ class CheckoutProcessor implements ProcessorInterface
         } catch (HttpExceptionInterface $exception) {
             throw $exception;
         } catch (\Exception $exception) {
-            throw new InvalidInputException($exception->getMessage(), 422, $exception);
+            report($exception);
+
+            throw new InvalidInputException(__('bagistoapi::app.graphql.checkout.order-creation-error'), 422, $exception);
         }
     }
 

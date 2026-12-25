@@ -4,6 +4,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The remaining cart and checkout catch blocks no longer send the text of an unexpected exception to the client. Applying or removing a coupon, moving items to the wishlist, the shipping estimate, saving the checkout address, shipping method and payment method, placing the order and removing several cart items report the exception and answer `422` with a translated message. A refusal the API or core raises as an HTTP error keeps its own status and message.
+
+- A request body that cannot be read answers `422` with the title `Unprocessable Content`, the title every other `422` carries. It read `Unprocessable Entity`.
+
 - **Breaking for generated clients and Postman requests.** Two admin paths name their variables as every other nested record does: `DELETE /api/admin/carts/{cart_id}/items/{id}` (was `{id}` and `{item_id}`) and `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{id}` (was `{option_id}`). The URLs are unchanged.
 
 - The admin GraphQL queries accept their filter arguments in camelCase: `adminOrders(dateFrom:, grandTotalFrom:)`, `channelCode`, `adminId` and every other argument that was snake_case only. camelCase is the documented spelling. The snake_case spelling keeps working in v3.0, is marked `@deprecated` in the schema and is removed in v3.1, so nothing breaks in this release. `adminSettingsUserSessions(admin_id:)` is no longer required by the schema, since either spelling may carry it; a query without it answers not found.

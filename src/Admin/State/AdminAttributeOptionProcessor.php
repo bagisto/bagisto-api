@@ -284,10 +284,10 @@ class AdminAttributeOptionProcessor implements ProcessorInterface
      */
     protected function resolveOptionId(array $uriVariables, array $context, mixed $data): int
     {
-        $raw = $uriVariables['option_id']
+        $raw = $uriVariables['id']
             ?? $context['args']['input']['optionId']
             ?? $context['args']['optionId']
-            ?? request()->route('option_id')
+            ?? request()->route('id')
             ?? request()->input('optionId')
             ?? null;
 

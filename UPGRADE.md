@@ -307,7 +307,7 @@ The conventions above describe most operations, not all of them. The exceptions 
 
 - **A qualifier after a collection.** Most kinds of record have a path of their own (`/customer-orders`, `/returnable-orders`). That holds for the whole storefront. A few admin records are served below another collection instead, because the admin paths follow the admin menu: `GET /api/admin/catalog/categories/tree`, `/configuration/menu`, `/configuration/slugs`, `/dashboard/stats` and the `/reporting/{sales,customers,products}/view` and `/export` pairs.
 - **An action named by a noun.** The sign-in family keeps noun paths on both surfaces: `POST /customer/login`, `/logout`, `/logout-all`, `/refresh`, `/social-login`, `/forgot-password`, `/reset-password` and `/verification-email`, and `POST /api/admin/auth/login`, `/logout`, `/logout-all`, `/refresh`, `/two-factor`, `/forgot-password` and `/reset-password`. In the cart, `POST /cart/coupon` applies a coupon and `DELETE /cart/coupon` removes it, and `POST /cart/addresses`, `/cart/shipping-methods` and `/cart/payment-methods` save the shopper's choice; the admin cart (`/api/admin/carts/{id}/...`) has the same four. These names are settled for v3.0.0 and will not be renamed: a coupon, an address and a chosen method are sub-resources of the cart, and the sign-in names are the ones every client expects.
-- **A path variable that is not `{id}` for the record itself.** `DELETE /api/admin/carts/{id}/items/{item_id}` and `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{option_id}` name the record `{item_id}` and `{option_id}`; a theme is addressed by `{code}` and a guest withdrawal by `{uuid}`. `GET` and `DELETE /api/admin/settings/users/{id}/sessions` use `{id}` for the admin user, the parent of the sessions, and `GET /api/admin/rma/messages/{id}/attachment` and `GET /api/shop/return-messages/{id}/attachment` use it for the message the file belongs to.
+- **A path variable that is not `{id}` for the record itself.** A record below a parent is `{parent_id}` and `{id}`. A theme is addressed by `{code}` and a guest withdrawal by `{uuid}`. `GET` and `DELETE /api/admin/settings/users/{id}/sessions` use `{id}` for the admin user, the parent of the sessions, and `GET /api/admin/rma/messages/{id}/attachment` and `GET /api/shop/return-messages/{id}/attachment` use it for the message the file belongs to; in both, `{id}` is the record the action belongs to.
 - **GraphQL query arguments.** Fields and arguments are camelCase on both surfaces. Two exceptions remain for one release: the storefront argument `product_id` on the product image, review and video queries, and the snake_case spelling of the admin filter arguments (`admin_id`, `channel_code`, `base_grand_total_from`), which the admin API still accepts beside the camelCase one and removes in v3.1.
 - **Page size.** A list returns 10 records when `per_page`, `first` and `last` are left out, and never more than 50. There is no exception.
 - **Validation status.** A missing or invalid field answers `422`. `400` remains for a request a rule of the store refuses (an item that is not in the cart, a product that is not saleable, a record that cannot be deleted, a feature that is switched off), and for a missing or malformed query parameter on `GET /api/shop/booking-slots`, the attribute option and country state lists and the id of a GraphQL item query, which are refused before the operation's own validation runs.
@@ -362,6 +362,13 @@ The collection queries keep their names, `productImages` and `productVideos`. Th
 | `channel_code`, `admin_id`, `customer_group_id`, `base_grand_total_from` and the other 73 snake_case arguments | `channelCode`, `adminId`, `customerGroupId`, `baseGrandTotalFrom`, each the camelCase form of its name | the snake_case name |
 
 The arguments that were camelCase already (`cartId`, `customerId`, `orderId`, `productId` on the queries that declared them so) are unchanged. The REST query parameters stay snake_case, as section 9 "Conventions" says for paths and parameters.
+
+**Path variables.** Two admin paths named the record itself `{item_id}` and `{option_id}` where every other nested record is `{id}` below `{parent_id}`. The URLs do not change; a client that fills a path from the parameter names, such as a generated SDK or a Postman request, has to use the new names.
+
+| beta1 | beta2 |
+|---|---|
+| `DELETE /api/admin/carts/{id}/items/{item_id}` | `DELETE /api/admin/carts/{cart_id}/items/{id}` |
+| `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{option_id}` | `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{id}` |
 
 ### Generated paths
 
@@ -694,7 +701,7 @@ mutation against `schema/generated/shop.graphql`.
 ### Removing a draft-cart item takes the item in the path
 
 See **Draft cart item removal** in section 4. `DELETE /api/admin/carts/{id}/items` became
-`DELETE /api/admin/carts/{id}/items/{item_id}`, and the body is no longer read.
+`DELETE /api/admin/carts/{cart_id}/items/{id}` (`{id}/items/{item_id}` in v3.0.0-beta1; the URL is the same), and the body is no longer read.
 
 ### Private downloadable files no longer advertise a storage URL
 

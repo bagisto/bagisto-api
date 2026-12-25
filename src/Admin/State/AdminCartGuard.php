@@ -43,18 +43,18 @@ class AdminCartGuard
     }
 
     /**
-     * Extract the cart id from REST uriVariables, GraphQL args, or request fallback.
+     * Extract the cart id from REST uriVariables, GraphQL args, or request fallback; `cart_id` wins where a path also names an `{id}`.
      */
     public static function resolveId(array $uriVariables, array $context): int|string|null
     {
-        return $uriVariables['id']
-            ?? $uriVariables['cart_id']
+        return $uriVariables['cart_id']
+            ?? $uriVariables['id']
             ?? $context['args']['cartId']
             ?? $context['args']['input']['cartId']
             ?? $context['args']['id']
             ?? $context['args']['input']['id']
-            ?? request()->route('id')
             ?? request()->route('cart_id')
+            ?? request()->route('id')
             ?? request()->input('cartId')
             ?? request()->input('id')
             ?? null;

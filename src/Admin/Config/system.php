@@ -83,17 +83,17 @@ return [
                 'name' => 'revoke_sessions_on_password_change',
                 'title' => 'bagistoapi::app.admin.auth.configuration.security.revoke-sessions-on-password-change',
                 'type' => 'boolean',
-                'default' => true,
+                'default' => 1,
             ], [
                 'name' => 'revoke_api_tokens_on_password_change',
                 'title' => 'bagistoapi::app.admin.auth.configuration.security.revoke-api-tokens-on-password-change',
                 'type' => 'boolean',
-                'default' => false,
+                'default' => 0,
             ], [
                 'name' => 'allow_non_expiring_api_tokens',
                 'title' => 'bagistoapi::app.admin.auth.configuration.security.allow-non-expiring-api-tokens',
                 'type' => 'boolean',
-                'default' => true,
+                'default' => 1,
             ], [
                 'name' => 'domain_binding_mode',
                 'title' => 'bagistoapi::app.admin.auth.configuration.security.domain-binding-mode',
@@ -277,7 +277,7 @@ return [
                 'name' => 'revoke_sessions_on_password_change',
                 'title' => 'bagistoapi::app.admin.customer-auth.configuration.security.revoke-sessions-on-password-change',
                 'type' => 'boolean',
-                'default' => true,
+                'default' => 1,
             ],
         ],
     ], [

@@ -4,7 +4,7 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Parameter;
@@ -18,15 +18,15 @@ use Webkul\BagistoApi\State\UrlResolverProvider;
     shortName: 'UrlResolver',
     paginationEnabled: false,
     operations: [
-        new GetCollection(
+        new Get(
             uriTemplate: '/url-resolver',
+            uriVariables: [],
             provider: UrlResolverProvider::class,
-            paginationEnabled: false,
             normalizationContext: ['skip_null_values' => false],
             openapi: new Operation(
                 tags: ['URL Resolver'],
                 summary: 'Resolve a Storefront URL',
-                description: 'Tells a headless storefront what a path is, in the order the storefront checks it: a category slug, a product URL key (only a visible, enabled product), the last segment of a nested category path (a 301), then a URL rewrite. `type` is `category`, `product`, `redirect` or `home`. A path nothing matches answers `404`. Returned as a list of one entry.',
+                description: 'Tells a headless storefront what a path is, in the order the storefront checks it: a category slug, a product URL key (only a visible, enabled product), the last segment of a nested category path (a 301), then a URL rewrite. `type` is `category`, `product`, `redirect` or `home`. A path nothing matches answers `404`.',
                 parameters: [
                     new Parameter('path', 'query', 'The path, without the domain, for example `men/shirts` or `/nike-shoes`.', true, schema: ['type' => 'string', 'example' => 'nike-shoes']),
                 ],
@@ -35,13 +35,13 @@ use Webkul\BagistoApi\State\UrlResolverProvider;
                         description: 'What the path is.',
                         content: new \ArrayObject([
                             'application/json' => [
-                                'example' => [[
+                                'example' => [
                                     'path' => 'old-shoes',
                                     'type' => 'redirect',
                                     'entityId' => null,
                                     'targetPath' => 'nike-shoes',
                                     'redirectType' => 301,
-                                ]],
+                                ],
                             ],
                         ]),
                     ),

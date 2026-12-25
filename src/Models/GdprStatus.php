@@ -4,7 +4,7 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
@@ -17,10 +17,10 @@ use Webkul\BagistoApi\State\FeatureStatusProvider;
     paginationEnabled: false,
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new GetCollection(
+        new Get(
             uriTemplate: '/gdpr-status',
+            uriVariables: [],
             provider: FeatureStatusProvider::class,
-            paginationEnabled: false,
             openapi: new Operation(
                 tags: ['GDPR'],
                 summary: 'Check Whether GDPR Requests Are Enabled',
@@ -31,11 +31,9 @@ use Webkul\BagistoApi\State\FeatureStatusProvider;
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
-                                    [
-                                        'id' => 'default',
-                                        'channel' => 'default',
-                                        'enabled' => true,
-                                    ],
+                                    'id' => 'default',
+                                    'channel' => 'default',
+                                    'enabled' => true,
                                 ],
                             ],
                         ]),

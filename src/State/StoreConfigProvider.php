@@ -54,7 +54,7 @@ class StoreConfigProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
-        return [self::build()];
+        return self::build();
     }
 
     /**

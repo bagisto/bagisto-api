@@ -29,11 +29,11 @@ class UrlResolverProvider implements ProviderInterface
     ) {}
 
     /**
-     * Provide the resolved path as a list of one entry.
+     * Provide the resolved path.
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
-        return [$this->resolve(request()->query('path'))];
+        return $this->resolve(request()->query('path'));
     }
 
     /**

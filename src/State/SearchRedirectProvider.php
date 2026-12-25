@@ -21,11 +21,11 @@ class SearchRedirectProvider implements ProviderInterface
     ) {}
 
     /**
-     * Provide the redirect for the term as a list of one entry.
+     * Provide the redirect for the term.
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
-        return [$this->find(request()->query('query'), request()->query('suggest'))];
+        return $this->find(request()->query('query'), request()->query('suggest'));
     }
 
     /**

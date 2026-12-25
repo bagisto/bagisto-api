@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver` and `/search-redirect` now answer the record as a JSON object. They answered a list that held one record, so a client had to read `[0]` on these six reads and on no other single record. The GraphQL queries are unchanged.
+
 - `UPGRADE.md` now names the admin panel permission keys as the code has them, `settings.api.tokens`, `settings.api.sessions` and `settings.api.audit` with their children. It gave them as `settings.api_tokens`, `settings.api_sessions` and `settings.api_audit`, which no role can be granted. A new table lists the 2.4 `integration.*` menu and permission keys beside the keys that replace them.
 
 - `UPGRADE.md` section 9 lists the operations that do not follow the naming conventions: single records answered as a list, qualifier paths, actions named by a noun, actions that answer `200`, path variables, GraphQL argument casing, the lists that return 30 records by default and the operations that answer `400` for a refused field.

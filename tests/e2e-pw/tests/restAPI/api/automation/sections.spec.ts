@@ -17,17 +17,13 @@ const DEFAULT_CHANNEL_ID = 1;
 
 const SECTIONS_PAGE_SIZE = 50;
 
-function themeOf(body: any): any {
-  return Array.isArray(body) ? body[0] : (body?.data?.[0] ?? body);
-}
-
 async function channelThemeCode(request: APIRequestContext): Promise<string> {
   const response = await sendRestRequest(request, ENDPOINTS.THEME);
   const body = await safeJson(response);
 
   expect(response.status(), JSON.stringify(body)).toBe(200);
 
-  const code = themeOf(body)?.code;
+  const code = body?.code;
 
   expect(typeof code, JSON.stringify(body)).toBe('string');
 
@@ -149,9 +145,8 @@ test.describe('sections rest api without owned data', () => {
 
     expect(response.status(), JSON.stringify(body)).toBe(200);
 
-    const theme = themeOf(body);
-
-    expect(typeof theme.code).toBe('string');
-    expect(Array.isArray(theme.sectionTypes)).toBe(true);
+    expect(Array.isArray(body)).toBe(false);
+    expect(typeof body.code).toBe('string');
+    expect(Array.isArray(body.sectionTypes)).toBe(true);
   });
 });

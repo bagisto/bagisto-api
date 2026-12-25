@@ -24,8 +24,8 @@ class UrlResolverTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.type'))->toBe('category')
-            ->and($response->json('0.entityId'))->toBe((int) $category->category_id);
+        expect($response->json('type'))->toBe('category')
+            ->and($response->json('entityId'))->toBe((int) $category->category_id);
     }
 
     /**
@@ -43,9 +43,9 @@ class UrlResolverTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.type'))->toBe('redirect')
-            ->and($response->json('0.targetPath'))->toBe('new-path')
-            ->and($response->json('0.redirectType'))->toBe(301);
+        expect($response->json('type'))->toBe('redirect')
+            ->and($response->json('targetPath'))->toBe('new-path')
+            ->and($response->json('redirectType'))->toBe(301);
     }
 
     /**
@@ -67,7 +67,7 @@ class UrlResolverTest extends RestApiTestCase
 
         $this->publicGet('/api/shop/url-resolver?path=%24%24')
             ->assertOk()
-            ->assertJsonPath('0.type', 'home');
+            ->assertJsonPath('type', 'home');
     }
 
     /**

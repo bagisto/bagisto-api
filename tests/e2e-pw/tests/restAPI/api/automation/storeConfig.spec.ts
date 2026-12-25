@@ -8,12 +8,9 @@ test.describe('Store Config REST API', () => {
 
     expect(response.status()).toBe(200);
 
-    const body = await response.json();
+    const config = await response.json();
 
-    expect(Array.isArray(body)).toBe(true);
-    expect(body.length).toBe(1);
-
-    const config = body[0];
+    expect(Array.isArray(config)).toBe(false);
 
     expect(typeof config.channel).toBe('string');
     expect(typeof config.guestCheckoutEnabled).toBe('boolean');

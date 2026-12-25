@@ -303,9 +303,8 @@ This release renames REST paths and GraphQL operations so that both surfaces fol
 
 ### Exceptions to the conventions
 
-The conventions above describe most operations, not all of them. v3.0.0-beta1 ships the exceptions below. They are written down so that a client or a package does not have to find them by trial; any of them that changes before v3.0.0 will be listed in this guide.
+The conventions above describe most operations, not all of them. The exceptions below remain. They are written down so that a client or a package does not have to find them by trial. v3.0.0-beta2 removed several that v3.0.0-beta1 shipped; [From v3.0.0-beta1 to v3.0.0-beta2](#from-v300-beta1-to-v300-beta2) lists what changed.
 
-- **A single record answered as a list.** Six storefront reads are collections on a singular path, and answer a JSON list that holds one record: `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver` and `/search-redirect`. Their GraphQL queries (`gdprStatus`, `euWithdrawalStatus`, `storeConfig`, `theme`, `urlResolver`, `searchRedirect`) return the record itself. The bearer's own records (`GET /api/shop/cart`, `/customer/profile`, `GET /api/admin/account`) answer one object over both transports.
 - **A qualifier after a collection.** Most kinds of record have a path of their own (`/customer-orders`, `/returnable-orders`). A few are served below another collection instead: `GET /api/shop/categories/tree`, `GET /api/shop/categories/attributes`, `POST /api/shop/eu-withdrawals/guest` and `GET /api/shop/eu-withdrawals/guest/{uuid}`, and in the admin API `GET /api/admin/catalog/categories/tree`, `/configuration/menu`, `/configuration/slugs`, `/dashboard/stats` and the `/reporting/{sales,customers,products}/view` and `/export` pairs.
 - **An action named by a noun.** The sign-in family keeps noun paths on both surfaces: `POST /customer/login`, `/logout`, `/logout-all`, `/refresh`, `/social-login`, `/forgot-password`, `/reset-password` and `/verification-email`, and `POST /api/admin/auth/login`, `/logout`, `/logout-all`, `/refresh`, `/two-factor`, `/forgot-password` and `/reset-password`. In the cart, `POST /cart/coupon` applies a coupon and `DELETE /cart/coupon` removes it, and `POST /cart/addresses`, `/cart/shipping-methods` and `/cart/payment-methods` save the shopper's choice; the admin cart (`/api/admin/carts/{id}/...`) has the same four.
 - **An action that answers `200`.** A `POST` that creates a record answers `201`, and so do the storefront actions, with four exceptions that answer `200`: `POST /api/shop/customer/logout-all`, `/customer/refresh`, `/gdpr-requests/{id}/revoke` and `/image-searches`. In the admin API the split runs the other way: the `/auth/*` calls (`/auth/login` answers `200`, or `202` with a two-factor challenge), every `mass-delete` and `mass-update-status` outside `/rma`, `copy`, `send`, `send-duplicate`, `generate` on a sitemap, `set-default`, `process`, `gdpr-download-data`, `update-rates`, `POST /configuration` and the data transfer actions answer `200`, while the order, EU withdrawal, appearance and RMA actions, `/rma/*/mass-delete` among them, answer `201`. Read the success status of an action from the OpenAPI document instead of assuming one.
@@ -313,6 +312,21 @@ The conventions above describe most operations, not all of them. v3.0.0-beta1 sh
 - **GraphQL query arguments.** Fields are camelCase on both surfaces. Filter arguments are camelCase on the storefront, except `product_id` on the product image, review and video queries, and mostly snake_case in the admin API (`admin_id`, `channel_code`, `base_grand_total_from`), which names them after the REST query parameters; a few admin arguments are camelCase (`cartId`, `customerId`, `orderId`, `productId`).
 - **Page size.** A list returns 10 records when `per_page` or `first` is left out, and never more than 50. The exceptions return 30: the product and product review lists over REST and GraphQL, and the GraphQL lists `compareItems`, `wishlists`, `gdprRequests`, `euWithdrawals` and `customerOrderShipmentItems`, as their descriptions say.
 - **Validation status.** A failed field validation answers `422` on most operations. Some older storefront operations answer `400` for a missing or invalid field instead, among them `POST /api/shop/contact-us` and a wrong current password on `PUT /api/shop/customer/profile` (`DELETE /api/shop/customer/profile` answers `422` for the same mistake). `GET /api/shop/return-messages` without `return_id` answers `404`. Treat `400` and `422` alike as a refused input.
+
+### From v3.0.0-beta1 to v3.0.0-beta2
+
+v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client written against beta1 has to follow the tables below. There is no alias for a renamed path, operation or type. The status and body changes of the same release are in [section 10](#from-beta1-to-beta2-statuses-and-bodies).
+
+**Single records answer an object.** Six storefront reads answered a JSON list that held one record, and now answer the record itself, as `GET /api/shop/cart` and `/customer/profile` do. Remove the `[0]`. Their GraphQL queries always returned the record and are unchanged.
+
+| Operation | beta1 answer | beta2 answer |
+|---|---|---|
+| `GET /api/shop/gdpr-status` | `[{ id, channel, enabled }]` | `{ id, channel, enabled }` |
+| `GET /api/shop/eu-withdrawal-status` | `[{ id, channel, enabled }]` | `{ id, channel, enabled }` |
+| `GET /api/shop/store-config` | `[{ ... }]` | `{ ... }` |
+| `GET /api/shop/theme` | `[{ code, name, sectionTypes }]` | `{ code, name, sectionTypes }` |
+| `GET /api/shop/url-resolver?path=` | `[{ path, type, entityId, targetPath, redirectType }]` | `{ path, type, entityId, targetPath, redirectType }` |
+| `GET /api/shop/search-redirect?query=` | `[{ query, redirectUrl, suggestion }]` | `{ query, redirectUrl, suggestion }` |
 
 ### Generated paths
 
@@ -668,3 +682,12 @@ A street address is limited to 255 characters across all its lines. Admin search
 The package requires **Bagisto 2.5**. The 2.4-only admin theme resources were removed; the 2.5 theme endpoints described
 in section 6 are unchanged. If a store is still on 2.4, keep the package at its 2.4-compatible release.
 
+### From beta1 to beta2: statuses and bodies
+
+v3.0.0-beta2 changes the statuses and error bodies below. The renames of the same release are in [section 9](#from-v300-beta1-to-v300-beta2).
+
+**Answer shapes**
+
+| Operation | beta1 | beta2 |
+|---|---|---|
+| `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver`, `/search-redirect` | `200` with a list of one record | `200` with the record |

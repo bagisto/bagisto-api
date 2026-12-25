@@ -41,7 +41,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                 'skip_null_values' => false,
             ],
             openapi: new Operation(
-                tags: ['Wishlist'],
+                tags: ['Wishlists'],
                 summary: 'Get a Wishlist Item by ID',
                 description: 'Returns one wishlist item owned by the authenticated customer, with the `product`, `customer` and `channel` embedded as IRIs.',
                 responses: [
@@ -71,7 +71,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                 'skip_null_values' => false,
             ],
             openapi: new Operation(
-                tags: ['Wishlist'],
+                tags: ['Wishlists'],
                 summary: 'List the Customer\'s Wishlist Items',
                 description: 'Returns every wishlist item for the authenticated customer in the current channel. Each row embeds `product`, `customer` and `channel` as IRIs.',
                 responses: [
@@ -120,7 +120,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
         new Post(
             processor: WishlistProcessor::class,
             openapi: new Operation(
-                tags: ['Wishlist'],
+                tags: ['Wishlists'],
                 summary: 'Create a Wishlist Item',
                 description: 'Add a product to the customer\'s wishlist.',
                 requestBody: new RequestBody(
@@ -170,7 +170,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
         new Delete(
             processor: WishlistProcessor::class,
             openapi: new Operation(
-                tags: ['Wishlist'],
+                tags: ['Wishlists'],
                 summary: 'Remove a Wishlist Item',
                 description: 'Removes the wishlist item by ID. Returns `204` No Content on success.',
                 responses: [
@@ -185,7 +185,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
             status: 200,
             processor: WishlistProcessor::class,
             openapi: new Operation(
-                tags: ['Wishlist'],
+                tags: ['Wishlists'],
                 summary: 'Toggle a Product in Wishlist',
                 description: 'Add product to wishlist if not present, or remove if already present.',
                 requestBody: new RequestBody(
@@ -248,7 +248,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                 'groups' => ['mutation'],
             ],
             openapi: new Operation(
-                tags: ['Wishlist'],
+                tags: ['Wishlists'],
                 summary: 'Move a Wishlist Item to the Cart',
                 description: 'Moves the wishlist item into the authenticated customer\'s active cart and removes it from the wishlist. Returns the updated cart.',
                 parameters: [
@@ -294,7 +294,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                 'groups' => ['mutation'],
             ],
             openapi: new Operation(
-                tags: ['Wishlist'],
+                tags: ['Wishlists'],
                 summary: 'Delete All Wishlist Items',
                 description: 'Removes every wishlist item of the authenticated customer and returns how many were removed.',
                 responses: [

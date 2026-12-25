@@ -216,8 +216,7 @@ lists the renames that introduced it.
   identifier, so give the output that property.
 - **OpenAPI text** reads like the rest of the documents: a `summary` is a Title Case verb phrase
   (`Get a Channel`, `Export the Sales Report`, `Mass Delete Attributes`) with no final period; a
-  `description` is full sentences that do not repeat the **security** section; a tag is a plural, Title
-  Case name (`Customer Orders`, `Admin Sales: Invoices`). Write a permission as "Requires the `x`
+  `description` is full sentences that do not repeat the **security** section; a tag is a Title Case name, plural where the noun names records (`Customer Orders`, `Wishlists`, `Admin Sales: Invoices`) and singular where it names one thing or an activity (`Cart`, `Checkout`, `Search`, `Customer Profile`). Write a permission as "Requires the `x`
   permission.", an envelope as "Returns a `{ data, meta }` envelope." and a missing record as "answers
   `404`".
 

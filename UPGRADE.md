@@ -348,6 +348,12 @@ v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client writt
 
 The collection queries keep their names, `productImages` and `productVideos`. The singular names free the item queries `productImage(id:)` and `productVideo(id:)`, which the plural short name had hidden behind the collection query of the same name.
 
+**OpenAPI tags.** A tag is plural where its noun names records. `Wishlist` was the one tag that named records in the singular; the tag is also the Postman folder and the group of a generated SDK. `Cart`, `Checkout`, `Theme`, `Search`, `Newsletter`, `GDPR`, `Contact Us`, `Customer Profile`, `Store Configuration`, `URL Resolver` and `Customer Authentication` name one thing or an activity and stay singular.
+
+| beta1 | beta2 |
+|---|---|
+| `Wishlist` | `Wishlists` |
+
 ### Generated paths
 
 API Platform builds the path of any operation that declares no `uriTemplate` from the resource name. Those paths change from snake_case to kebab-case.
@@ -633,7 +639,7 @@ Every operation in this table is implemented:
 ### Documentation
 
 - Every operation title is in Title Case and starts with what it does, such as *Get a Channel* or *Export the Sales Report*. Descriptions no longer repeat what the **security** section shows.
-- The OpenAPI tags, which are also the Postman folders, are plural and consistent. On the storefront, `Attribute` and `AttributeTranslation` become `Attributes`, `CategoryTree` joins `Categories`, `CountryState` joins `Countries`, `Customer` becomes `Customer Profile`, `GDPR Requests` joins `GDPR`, `Catalog` becomes `URL Resolver`, and the other singular tags become plural. In the admin API, `Admin: Customer Order creation` and `Admin Products` become `Admin Sales: Order Creation`, and the customer tags move under `Admin Customers:` (`Groups`, `Reviews`, `GDPR Requests`).
+- The OpenAPI tags, which are also the Postman folders, are consistent: plural where the noun names records. On the storefront, `Attribute` and `AttributeTranslation` become `Attributes`, `CategoryTree` joins `Categories`, `CountryState` joins `Countries`, `Customer` becomes `Customer Profile`, `GDPR Requests` joins `GDPR`, `Catalog` becomes `URL Resolver`, and the other singular tags become plural. In the admin API, `Admin: Customer Order creation` and `Admin Products` become `Admin Sales: Order Creation`, and the customer tags move under `Admin Customers:` (`Groups`, `Reviews`, `GDPR Requests`).
 - Opening `/api/graphql` in a browser shows the storefront playground, which ships with the package, instead of API Platform's GraphiQL, which loaded its scripts from a CDN that the Content-Security-Policy blocked and stayed on *Loading*.
 
 ## 10. Everything breaking in v3.0.0, in one place

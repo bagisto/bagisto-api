@@ -14,7 +14,7 @@ class FeatureStatusProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
-        return [self::build($operation->getClass())];
+        return self::build($operation->getClass());
     }
 
     /**

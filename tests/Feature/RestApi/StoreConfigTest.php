@@ -26,9 +26,8 @@ class StoreConfigTest extends RestApiTestCase
         $body = $response->json();
 
         expect($body)->toBeArray();
-        expect(count($body))->toBe(1);
-        expect($body[0]['channel'])->toBe(core()->getCurrentChannel()->code);
-        expect($body[0])->toHaveKeys([
+        expect($body['channel'])->toBe(core()->getCurrentChannel()->code);
+        expect($body)->toHaveKeys([
             'guestCheckoutEnabled', 'minimumOrderEnabled', 'minimumOrderAmount', 'customerReviewEnabled',
             'guestReviewEnabled', 'compareEnabled', 'wishlistEnabled', 'buyNowEnabled', 'socialLoginProviders',
             'taxCartDisplayPrices', 'emailVerificationRequired', 'gdprEnabled', 'euWithdrawalEnabled',
@@ -55,10 +54,10 @@ class StoreConfigTest extends RestApiTestCase
         $this->seedRequiredData();
 
         $this->storeSetting('sales.checkout.shopping_cart.allow_guest_checkout', '0');
-        expect($this->publicGet($this->url)->json('0.guestCheckoutEnabled'))->toBeFalse();
+        expect($this->publicGet($this->url)->json('guestCheckoutEnabled'))->toBeFalse();
 
         $this->storeSetting('sales.checkout.shopping_cart.allow_guest_checkout', '1');
-        expect($this->publicGet($this->url)->json('0.guestCheckoutEnabled'))->toBeTrue();
+        expect($this->publicGet($this->url)->json('guestCheckoutEnabled'))->toBeTrue();
     }
 
     /**
@@ -69,10 +68,10 @@ class StoreConfigTest extends RestApiTestCase
         $this->seedRequiredData();
 
         $this->storeSetting('catalog.products.product_view_page.buy_now_button_display', '0');
-        expect($this->publicGet($this->url)->json('0.buyNowEnabled'))->toBeFalse();
+        expect($this->publicGet($this->url)->json('buyNowEnabled'))->toBeFalse();
 
         $this->storeSetting('catalog.products.product_view_page.buy_now_button_display', '1');
-        expect($this->publicGet($this->url)->json('0.buyNowEnabled'))->toBeTrue();
+        expect($this->publicGet($this->url)->json('buyNowEnabled'))->toBeTrue();
     }
 
     /**
@@ -86,7 +85,7 @@ class StoreConfigTest extends RestApiTestCase
         $this->storeSetting('sales.order_settings.minimum_order.minimum_order_amount', '25.5');
         $this->storeSetting('sales.order_settings.minimum_order.description', 'Minimum is 25.5');
 
-        $body = $this->publicGet($this->url)->json('0');
+        $body = $this->publicGet($this->url)->json();
 
         expect($body['minimumOrderEnabled'])->toBeTrue();
         expect($body['minimumOrderAmount'])->toBe(25.5);
@@ -103,7 +102,7 @@ class StoreConfigTest extends RestApiTestCase
         $this->storeSetting('catalog.products.review.guest_review', '1');
         $this->storeSetting('catalog.products.review.customer_review', '0');
 
-        $body = $this->publicGet($this->url)->json('0');
+        $body = $this->publicGet($this->url)->json();
 
         expect($body['guestReviewEnabled'])->toBeTrue();
         expect($body['customerReviewEnabled'])->toBeFalse();
@@ -126,7 +125,7 @@ class StoreConfigTest extends RestApiTestCase
             $this->storeSetting('customer.settings.social_login.'.$provider.'_client_id', 'id-'.$provider);
         }
 
-        $providers = $this->publicGet($this->url)->json('0.socialLoginProviders');
+        $providers = $this->publicGet($this->url)->json('socialLoginProviders');
 
         expect($providers)->toBe(['google', 'linkedin']);
     }
@@ -140,7 +139,7 @@ class StoreConfigTest extends RestApiTestCase
 
         $this->storeSetting('sales.taxes.shopping_cart.display_prices', 'both');
 
-        expect($this->publicGet($this->url)->json('0.taxCartDisplayPrices'))->toBe('both');
+        expect($this->publicGet($this->url)->json('taxCartDisplayPrices'))->toBe('both');
     }
 
     /**
@@ -171,7 +170,7 @@ class StoreConfigTest extends RestApiTestCase
         $this->storeSetting('customer.settings.social_login.enable_google', '1');
         $this->storeSetting('customer.settings.social_login.google_client_id', null);
 
-        expect($this->publicGet($this->url)->json('0.socialLoginProviders'))->not->toContain('google');
+        expect($this->publicGet($this->url)->json('socialLoginProviders'))->not->toContain('google');
     }
 
     /**

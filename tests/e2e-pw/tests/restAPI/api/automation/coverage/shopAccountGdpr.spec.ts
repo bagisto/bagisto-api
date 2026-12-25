@@ -71,7 +71,7 @@ async function gdprEnabled(request: APIRequestContext): Promise<boolean> {
   const { status, body } = await call(request, SHOP_ACCOUNT.GDPR_STATUS);
   expect(status).toBe(200);
 
-  return body[0].enabled === true;
+  return body.enabled === true;
 }
 
 async function raiseRequest(request: APIRequestContext, customer: RegisteredCustomer): Promise<any> {
@@ -100,11 +100,10 @@ test.describe('shop account gdpr status rest api', () => {
     const { status, body } = await call(request, SHOP_ACCOUNT.GDPR_STATUS);
 
     expect(status).toBe(200);
-    expect(Array.isArray(body)).toBe(true);
-    expect(body).toHaveLength(1);
-    expect(typeof body[0].channel).toBe('string');
-    expect(body[0].id).toBe(body[0].channel);
-    expect(typeof body[0].enabled).toBe('boolean');
+    expect(Array.isArray(body)).toBe(false);
+    expect(typeof body.channel).toBe('string');
+    expect(body.id).toBe(body.channel);
+    expect(typeof body.enabled).toBe('boolean');
   });
 });
 

@@ -4,7 +4,7 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Response;
@@ -17,10 +17,10 @@ use Webkul\BagistoApi\State\ThemeProvider;
     paginationEnabled: false,
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new GetCollection(
+        new Get(
             uriTemplate: '/theme',
+            uriVariables: [],
             provider: ThemeProvider::class,
-            paginationEnabled: false,
             openapi: new Operation(
                 tags: ['Theme'],
                 summary: 'Get the Active Theme of the Current Channel',
@@ -31,18 +31,16 @@ use Webkul\BagistoApi\State\ThemeProvider;
                         content: new \ArrayObject([
                             'application/json' => [
                                 'example' => [
-                                    [
-                                        'code' => 'default',
-                                        'name' => 'Default',
+                                    'code' => 'default',
+                                    'name' => 'Default',
 
-                                        'sectionTypes' => [
-                                            'image_carousel',
-                                            'product_carousel',
-                                            'category_carousel',
-                                            'footer_links',
-                                            'static_content',
-                                            'services_content',
-                                        ],
+                                    'sectionTypes' => [
+                                        'image_carousel',
+                                        'product_carousel',
+                                        'category_carousel',
+                                        'footer_links',
+                                        'static_content',
+                                        'services_content',
                                     ],
                                 ],
                             ],

@@ -20,8 +20,8 @@ class SearchRedirectTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.query'))->toBe('summersale')
-            ->and($response->json('0.redirectUrl'))->toBe('https://shop.example.com/sale');
+        expect($response->json('query'))->toBe('summersale')
+            ->and($response->json('redirectUrl'))->toBe('https://shop.example.com/sale');
     }
 
     /**
@@ -35,8 +35,8 @@ class SearchRedirectTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.redirectUrl'))->toBeNull()
-            ->and($response->json('0'))->toHaveKey('suggestion');
+        expect($response->json('redirectUrl'))->toBeNull()
+            ->and($response->json())->toHaveKey('suggestion');
     }
 
     /**
@@ -60,7 +60,7 @@ class SearchRedirectTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.suggestion'))->toBeNull();
+        expect($response->json('suggestion'))->toBeNull();
     }
 
     /**

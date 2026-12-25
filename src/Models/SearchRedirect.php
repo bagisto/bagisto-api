@@ -4,7 +4,7 @@ namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\OpenApi\Model\Operation;
 use ApiPlatform\OpenApi\Model\Parameter;
@@ -18,14 +18,14 @@ use Webkul\BagistoApi\State\SearchRedirectProvider;
     paginationEnabled: false,
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new GetCollection(
+        new Get(
             uriTemplate: '/search-redirect',
+            uriVariables: [],
             provider: SearchRedirectProvider::class,
-            paginationEnabled: false,
             openapi: new Operation(
                 tags: ['Products'],
                 summary: 'Get the Redirect of a Search Term',
-                description: 'Call before searching. When the term has a redirect URL in Marketing > Search Terms for the current channel and locale, the storefront sends the shopper there instead of showing results; `redirectUrl` is that URL, or null. `suggestion` is the "did you mean" term of the storefront search engine, or null. Returned as a list of one entry.',
+                description: 'Call before searching. When the term has a redirect URL in Marketing > Search Terms for the current channel and locale, the storefront sends the shopper there instead of showing results; `redirectUrl` is that URL, or null. `suggestion` is the "did you mean" term of the storefront search engine, or null.',
                 parameters: [
                     new Parameter(
                         name: 'query',
@@ -47,9 +47,7 @@ use Webkul\BagistoApi\State\SearchRedirectProvider;
                         description: 'The redirect for the term.',
                         content: new \ArrayObject([
                             'application/json' => [
-                                'example' => [
-                                    ['query' => 'summer sale', 'redirectUrl' => 'https://shop.example.com/summer-sale', 'suggestion' => null],
-                                ],
+                                'example' => ['query' => 'summer sale', 'redirectUrl' => 'https://shop.example.com/summer-sale', 'suggestion' => null],
                             ],
                         ]),
                     ),

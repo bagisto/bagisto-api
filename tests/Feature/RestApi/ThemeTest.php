@@ -26,8 +26,8 @@ class ThemeTest extends RestApiTestCase
         $body = $response->json();
 
         expect($body)->toBeArray();
-        expect(count($body))->toBe(1);
-        expect($body[0])->toHaveKeys(['code', 'name', 'sectionTypes']);
+        expect(array_is_list($body))->toBeFalse();
+        expect($body)->toHaveKeys(['code', 'name', 'sectionTypes']);
     }
 
     /**
@@ -43,7 +43,7 @@ class ThemeTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.code'))->toBe($expected);
+        expect($response->json('code'))->toBe($expected);
     }
 
     /**
@@ -59,7 +59,7 @@ class ThemeTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.code'))->toBe(config('themes.shop-default'));
+        expect($response->json('code'))->toBe(config('themes.shop-default'));
     }
 
     /**
@@ -73,7 +73,7 @@ class ThemeTest extends RestApiTestCase
 
         $response->assertOk();
 
-        expect($response->json('0.sectionTypes'))->toBe(Section::TYPES);
+        expect($response->json('sectionTypes'))->toBe(Section::TYPES);
     }
 
     /**
@@ -87,9 +87,9 @@ class ThemeTest extends RestApiTestCase
 
         $response->assertOk();
 
-        $code = $response->json('0.code');
+        $code = $response->json('code');
 
-        expect($response->json('0.name'))->toBe(config('themes.shop.'.$code.'.name') ?? $code);
+        expect($response->json('name'))->toBe(config('themes.shop.'.$code.'.name') ?? $code);
     }
 
     /**
@@ -99,7 +99,7 @@ class ThemeTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $code = $this->publicGet($this->url)->json('0.code');
+        $code = $this->publicGet($this->url)->json('code');
 
         $this->publicGet('/api/shop/themes/'.$code)->assertNotFound();
     }

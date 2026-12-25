@@ -20,9 +20,9 @@ class FeatureStatusTest extends RestApiTestCase
 
         $body = $response->json();
 
-        expect(count($body))->toBe(1);
-        expect($body[0])->toHaveKeys(['id', 'channel', 'enabled']);
-        expect($body[0]['channel'])->toBe(core()->getCurrentChannel()->code);
+        expect(array_is_list($body))->toBeFalse();
+        expect($body)->toHaveKeys(['id', 'channel', 'enabled']);
+        expect($body['channel'])->toBe(core()->getCurrentChannel()->code);
     }
 
     /**
@@ -36,7 +36,7 @@ class FeatureStatusTest extends RestApiTestCase
         $response = $this->publicGet('/api/shop/gdpr-status');
 
         $response->assertOk();
-        expect($response->json('0.enabled'))->toBeTrue();
+        expect($response->json('enabled'))->toBeTrue();
     }
 
     /**
@@ -50,7 +50,7 @@ class FeatureStatusTest extends RestApiTestCase
         $response = $this->publicGet('/api/shop/gdpr-status');
 
         $response->assertOk();
-        expect($response->json('0.enabled'))->toBeFalse();
+        expect($response->json('enabled'))->toBeFalse();
     }
 
     /**
@@ -66,9 +66,9 @@ class FeatureStatusTest extends RestApiTestCase
 
         $body = $response->json();
 
-        expect(count($body))->toBe(1);
-        expect($body[0])->toHaveKeys(['id', 'channel', 'enabled']);
-        expect($body[0]['channel'])->toBe(core()->getCurrentChannel()->code);
+        expect(array_is_list($body))->toBeFalse();
+        expect($body)->toHaveKeys(['id', 'channel', 'enabled']);
+        expect($body['channel'])->toBe(core()->getCurrentChannel()->code);
     }
 
     /**
@@ -82,7 +82,7 @@ class FeatureStatusTest extends RestApiTestCase
         $response = $this->publicGet('/api/shop/eu-withdrawal-status');
 
         $response->assertOk();
-        expect($response->json('0.enabled'))->toBeTrue();
+        expect($response->json('enabled'))->toBeTrue();
     }
 
     /**
@@ -96,7 +96,7 @@ class FeatureStatusTest extends RestApiTestCase
         $response = $this->publicGet('/api/shop/eu-withdrawal-status');
 
         $response->assertOk();
-        expect($response->json('0.enabled'))->toBeFalse();
+        expect($response->json('enabled'))->toBeFalse();
     }
 
     /**

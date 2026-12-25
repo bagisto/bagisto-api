@@ -197,7 +197,7 @@ test.describe('shop theme graphql', () => {
 
     const rest = await sendRestRequest(request, SHOP_CATALOG.THEME);
     expect(rest.status()).toBe(200);
-    const [restTheme] = await rest.json();
+    const restTheme = await rest.json();
     expect(restTheme.code).toBe(theme.code);
     expect(restTheme.name).toBe(theme.name);
   });

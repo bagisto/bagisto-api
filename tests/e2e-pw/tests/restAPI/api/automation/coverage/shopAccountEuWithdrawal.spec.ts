@@ -69,7 +69,7 @@ async function withdrawalEnabled(request: APIRequestContext): Promise<boolean> {
   const { status, body } = await call(request, SHOP_ACCOUNT.EU_WITHDRAWAL_STATUS);
   expect(status).toBe(200);
 
-  return body[0].enabled === true;
+  return body.enabled === true;
 }
 
 test.describe('shop account eu withdrawal status rest api', () => {
@@ -77,11 +77,10 @@ test.describe('shop account eu withdrawal status rest api', () => {
     const { status, body } = await call(request, SHOP_ACCOUNT.EU_WITHDRAWAL_STATUS);
 
     expect(status).toBe(200);
-    expect(Array.isArray(body)).toBe(true);
-    expect(body).toHaveLength(1);
-    expect(typeof body[0].channel).toBe('string');
-    expect(body[0].id).toBe(body[0].channel);
-    expect(typeof body[0].enabled).toBe('boolean');
+    expect(Array.isArray(body)).toBe(false);
+    expect(typeof body.channel).toBe('string');
+    expect(body.id).toBe(body.channel);
+    expect(typeof body.enabled).toBe('boolean');
   });
 });
 

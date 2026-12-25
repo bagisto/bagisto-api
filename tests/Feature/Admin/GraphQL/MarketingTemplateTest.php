@@ -226,7 +226,7 @@ class MarketingTemplateTest extends AdminApiTestCase
         $this->seedRequiredData();
         $query = '{ adminMarketingTemplates(first: 1) { edges { node { _id } } } }';
         $response = $this->adminGraphQL($query);
-        $response->assertOk();
+        $response->assertStatus(401);
         $errors = $response->json('errors');
         expect($errors)->toBeArray();
     }

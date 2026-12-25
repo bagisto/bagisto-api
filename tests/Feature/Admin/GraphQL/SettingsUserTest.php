@@ -217,7 +217,7 @@ class SettingsUserTest extends AdminApiTestCase
 
         $query = 'query { adminSettingsUsers(first: 5) { edges { node { _id } } } }';
         $response = $this->adminGraphQL($query);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->toBeArray();
     }
 

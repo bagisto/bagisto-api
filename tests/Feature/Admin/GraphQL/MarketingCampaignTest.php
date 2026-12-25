@@ -277,7 +277,7 @@ class MarketingCampaignTest extends AdminApiTestCase
         $this->seedRequiredData();
         $query = '{ adminMarketingCampaigns(first: 1) { edges { node { _id } } } }';
         $response = $this->adminGraphQL($query);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->toBeArray();
     }
 

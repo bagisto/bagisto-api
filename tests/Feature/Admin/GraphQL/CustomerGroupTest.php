@@ -60,7 +60,7 @@ class CustomerGroupTest extends AdminApiTestCase
     {
         $query = 'query { adminCustomerGroups(first: 5) { edges { node { _id } } } }';
         $resp = $this->adminGraphQL($query);
-        $resp->assertOk();
+        $resp->assertStatus(401);
         expect($resp->json('errors'))->not()->toBeNull();
     }
 
@@ -137,7 +137,7 @@ class CustomerGroupTest extends AdminApiTestCase
                 'name' => 'NoAuth',
             ],
         ]);
-        $resp->assertOk();
+        $resp->assertStatus(401);
         expect($resp->json('errors'))->not()->toBeNull();
     }
 

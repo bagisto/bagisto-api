@@ -74,7 +74,7 @@ class SettingsExchangeRateTest extends AdminApiTestCase
         GQL;
 
         $response = $this->adminGraphQL($query);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 
@@ -233,7 +233,7 @@ class SettingsExchangeRateTest extends AdminApiTestCase
                 'rate' => 1.0,
             ],
         ]);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 
@@ -367,7 +367,7 @@ class SettingsExchangeRateTest extends AdminApiTestCase
         GQL;
 
         $response = $this->adminGraphQL($mutation, ['input' => ['confirm' => true]]);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 

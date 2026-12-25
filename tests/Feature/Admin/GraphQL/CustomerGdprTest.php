@@ -16,7 +16,7 @@ class CustomerGdprTest extends AdminApiTestCase
     {
         $query = 'query { adminCustomerGdprRequests(first: 5) { edges { node { _id } } } }';
         $resp = $this->adminGraphQL($query);
-        $resp->assertOk();
+        $resp->assertStatus(401);
         expect($resp->json('errors'))->not()->toBeNull();
     }
 

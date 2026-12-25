@@ -164,7 +164,7 @@ class AttributeTest extends AdminApiTestCase
 
         $response = $this->adminGraphQL($query);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
         expect(count($response->json('errors')))->toBeGreaterThan(0);
     }
@@ -331,7 +331,7 @@ class AttributeTest extends AdminApiTestCase
 
         $response = $this->adminGraphQL($query, ['id' => $iri]);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
         expect(count($response->json('errors')))->toBeGreaterThan(0);
     }
@@ -414,7 +414,7 @@ class AttributeTest extends AdminApiTestCase
             ],
         ]);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 

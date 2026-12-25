@@ -39,6 +39,11 @@ class ApiKeyService
     public const REASON_UNVERIFIABLE = 'unverifiable';
 
     /**
+     * The seconds a client is asked to wait before retrying a key that could not be checked.
+     */
+    public const UNVERIFIABLE_RETRY_AFTER = 30;
+
+    /**
      * The header names constant.
      */
     protected const HEADER_NAMES = [

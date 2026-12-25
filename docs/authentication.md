@@ -520,7 +520,7 @@ X-STOREFRONT-KEY: pk_storefront_...
 
 - `php artisan bagisto-api-platform:install` creates a key and writes it to `.env` as `STOREFRONT_PLAYGROUND_KEY`. Create more with `php artisan bagisto-api:generate-key --name=<name> [--rate-limit=<per minute>]` and manage them with `php artisan bagisto-api:key:manage` (`rotate`, `deactivate`, `status`, ...).
 - The key identifies the client app; it is not a user credential and is shipped inside storefront apps.
-- A missing key answers `401` with `error: missing_key`; an invalid or inactive key, or one used from an address it does not allow, `403` with `error: invalid_key`; a key over its rate limit, `429` with `error: rate_limit_exceeded` and `Retry-After`. The limit is counted per key and per client address (100 a minute by default).
+- A missing key answers `401` with `error: missing_key`; an invalid, inactive or expired key, `401` with `error: invalid_key`; a key used from an address it does not allow, `403` with `error: invalid_key` over REST; a key over its rate limit, `429` with `error: rate_limit_exceeded` and `Retry-After`; and a key the store could not check, because the lookup itself failed, `503` with `error: key_unverifiable` and `Retry-After`. The limit is counted per key and per client address (100 a minute by default).
 - In Swagger the scheme is `storefrontKey`.
 
 ### Customer login

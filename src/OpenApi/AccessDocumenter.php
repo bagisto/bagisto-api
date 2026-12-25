@@ -280,11 +280,20 @@ class AccessDocumenter
         ];
 
         $invalidKey = [
+            'type' => '/errors/401',
+            'title' => 'Unauthorized',
+            'status' => 401,
+            'detail' => 'Invalid or inactive shop API key',
+            'message' => 'Invalid or inactive shop API key',
+            'error' => 'invalid_key',
+        ];
+
+        $keyNotAllowed = [
             'type' => '/errors/403',
             'title' => 'Forbidden',
             'status' => 403,
-            'detail' => 'Invalid or inactive shop API key',
-            'message' => 'Invalid or inactive shop API key',
+            'detail' => 'IP address not allowed for this key',
+            'message' => 'IP address not allowed for this key',
             'error' => 'invalid_key',
         ];
 
@@ -293,19 +302,24 @@ class AccessDocumenter
         $both = [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF];
 
         if ($keyOnly) {
-            $unauthorized = ApiSchemas::content(ApiSchemas::STOREFRONT_KEY_ERROR_REF, ['missing_key' => $missingKey]);
+            $keyRefusals = [
+                'missing_key' => $missingKey,
+                'invalid_key' => $invalidKey,
+            ];
 
-            $forbidden = ApiSchemas::content(ApiSchemas::STOREFRONT_KEY_ERROR_REF, ['invalid_key' => $invalidKey]);
+            $unauthorized = ApiSchemas::content(ApiSchemas::STOREFRONT_KEY_ERROR_REF, $keyRefusals);
+
+            $forbidden = ApiSchemas::content(ApiSchemas::STOREFRONT_KEY_ERROR_REF, ['key_not_allowed' => $keyNotAllowed]);
 
             return [
                 401 => [
-                    'new' => new Response('The `X-STOREFRONT-KEY` header is missing (`missing_key`).', $unauthorized),
-                    'fill' => ApiSchemas::content($both, ['missing_key' => $missingKey]),
+                    'new' => new Response('The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`).', $unauthorized),
+                    'fill' => ApiSchemas::content($both, $keyRefusals),
                 ],
 
                 403 => [
-                    'new' => new Response('The storefront key is invalid or inactive, or not allowed from this IP address (`invalid_key`).', $forbidden),
-                    'fill' => ApiSchemas::content($both, ['invalid_key' => $invalidKey]),
+                    'new' => new Response('The storefront key is not allowed from this IP address (`invalid_key`).', $forbidden),
+                    'fill' => ApiSchemas::content($both, ['key_not_allowed' => $keyNotAllowed]),
                 ],
             ];
         }
@@ -320,11 +334,12 @@ class AccessDocumenter
 
         $unauthorized = ApiSchemas::content($both, [
             'missing_key' => $missingKey,
+            'invalid_key' => $invalidKey,
             'token_missing' => $tokenMissing,
         ]);
 
         $forbidden = ApiSchemas::content($both, [
-            'invalid_key' => $invalidKey,
+            'key_not_allowed' => $keyNotAllowed,
             'not_allowed' => $notAllowed,
         ]);
 
@@ -336,12 +351,12 @@ class AccessDocumenter
 
         return [
             401 => [
-                'new' => new Response('The `X-STOREFRONT-KEY` header is missing (`missing_key`), or '.$bearer.' (a problem document).', $unauthorized),
+                'new' => new Response('The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`), or '.$bearer.' (a problem document).', $unauthorized),
                 'fill' => $unauthorized,
             ],
 
             403 => [
-                'new' => new Response('The storefront key is invalid or inactive (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).', $forbidden),
+                'new' => new Response('The storefront key is not allowed from this IP address (`invalid_key`), or the bearer may not act on this record, such as one of another customer (a problem document).', $forbidden),
                 'fill' => $forbidden,
             ],
         ];

@@ -90,6 +90,10 @@ class VerifyGraphQLStorefrontKey
         $ipAddress = $request->ip();
         $validation = $this->apiKeyService->validate($key, $keyType, $ipAddress);
 
+        if (($validation['reason'] ?? null) === ApiKeyService::REASON_UNVERIFIABLE) {
+            return $this->sendUnverifiableError();
+        }
+
         if (! $validation['valid']) {
             return $this->sendAuthenticationError(trans('bagistoapi::app.graphql.headers.api-key-invalid'), 'invalid_key', $headerName, $keyType);
         }
@@ -394,6 +398,32 @@ class VerifyGraphQLStorefrontKey
                 ],
             ],
         ], 401);
+    }
+
+    /**
+     * Send the response for a key that could not be checked because the lookup failed.
+     */
+    protected function sendUnverifiableError(): JsonResponse
+    {
+        $retryAfter = ApiKeyService::UNVERIFIABLE_RETRY_AFTER;
+
+        $message = trans('bagistoapi::app.graphql.headers.api-key-unverifiable');
+
+        return response()->json([
+            ...ProblemBody::make(503, $message, 'key_unverifiable', [
+                'retryAfter' => $retryAfter,
+            ]),
+
+            'errors' => [
+                [
+                    'message' => $message,
+
+                    'extensions' => [
+                        'code' => 'key_unverifiable',
+                    ],
+                ],
+            ],
+        ], 503, ['Retry-After' => (string) $retryAfter]);
     }
 
     /**

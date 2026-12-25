@@ -44,7 +44,7 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                         ]),
                     ),
                     '401' => new Response(
-                        description: 'The `X-STOREFRONT-KEY` header is missing (`missing_key`).',
+                        description: 'The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`).',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'schema' => ['$ref' => ApiSchemas::STOREFRONT_KEY_ERROR_REF],
@@ -63,7 +63,7 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                         ]),
                     ),
                     '403' => new Response(
-                        description: 'The storefront key is invalid or inactive, or not allowed from this IP address (`invalid_key`).',
+                        description: 'The storefront key is not allowed from this IP address (`invalid_key`).',
                         content: new \ArrayObject([
                             'application/json' => [
                                 'schema' => ['$ref' => ApiSchemas::STOREFRONT_KEY_ERROR_REF],
@@ -72,8 +72,8 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                                     'type' => '/errors/403',
                                     'title' => 'Forbidden',
                                     'status' => 403,
-                                    'detail' => 'Invalid or inactive shop API key',
-                                    'message' => 'Invalid or inactive shop API key',
+                                    'detail' => 'IP address not allowed for this key',
+                                    'message' => 'IP address not allowed for this key',
                                     'error' => 'invalid_key',
                                 ],
                             ],

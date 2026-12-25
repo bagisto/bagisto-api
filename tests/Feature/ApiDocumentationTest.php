@@ -225,7 +225,7 @@ class ApiDocumentationTest extends BagistoApiTest
                 ->toContain('`POST /cart`');
 
             $missing = array_values(array_filter(
-                ['missing_key', 'invalid_key', 'rate_limit_exceeded'],
+                ['missing_key', 'invalid_key', 'rate_limit_exceeded', 'key_unverifiable'],
                 fn (string $code) => ! str_contains($guide, $code),
             ));
 

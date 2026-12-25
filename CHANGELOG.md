@@ -4,6 +4,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** An unknown, inactive, deleted or expired storefront key answers `401 invalid_key` over REST, as it already did over GraphQL. It answered `403`. A key used from an address outside its allowed list still answers `403` over REST.
+
+- **Breaking.** A storefront key that could not be checked because the lookup failed answers `503` with the code `key_unverifiable`, a `Retry-After` header and `retryAfter` in the body, over REST and GraphQL. It was refused as an invalid key (`403` over REST, `401` over GraphQL), which told a client to discard a key that may be valid.
+
 - **Breaking.** The storefront key check on `POST /api/graphql` sends the lowercase codes `missing_key`, `invalid_key` and `rate_limit_exceeded` in `errors[].extensions.code`, the values the top-level `error` already carried. It sent `UNAUTHENTICATED` and `RATE_LIMITED` there, the only upper-case codes in the API.
 
 - **Breaking.** The refusals answered before an operation runs, by the storefront key check, the admin and customer token checks, the request throttles and the `X-Channel` check, now carry the problem fields `type`, `title`, `status` and `detail` beside `message` and `error`, so a client needs one error parser. Their extra keys `header_name`, `key_type` and `retry_after` are renamed `headerName`, `keyType` and `retryAfter`. `Support\ProblemBody::make()` and `ApiAuthException::toProblemBody()` build the body for a package's own middleware.

@@ -65,7 +65,7 @@ class VerifyStorefrontKey
         $validation = $this->apiKeyService->validate($key, $keyType, $ipAddress);
 
         if (! $validation['valid']) {
-            return $this->unauthorizedResponse($this->apiKeyRefusalMessage($validation, $keyType));
+            return $this->refusedKeyResponse($validation, $keyType);
         }
 
         $client = $validation['client'];
@@ -177,11 +177,25 @@ class VerifyStorefrontKey
     }
 
     /**
-     * Return an unauthorized JSON response.
+     * Answer a refused key: 503 when it could not be checked, 403 from an address it does not allow, 401 otherwise.
      */
-    protected function unauthorizedResponse(string $message): Response
+    protected function refusedKeyResponse(array $validation, string $keyType): Response
     {
-        return response()->json(ProblemBody::make(403, $message, 'invalid_key'), 403);
+        $message = $this->apiKeyRefusalMessage($validation, $keyType);
+
+        $reason = $validation['reason'] ?? null;
+
+        if ($reason === ApiKeyService::REASON_UNVERIFIABLE) {
+            $retryAfter = ApiKeyService::UNVERIFIABLE_RETRY_AFTER;
+
+            return response()->json(ProblemBody::make(503, $message, 'key_unverifiable', [
+                'retryAfter' => $retryAfter,
+            ]), 503, ['Retry-After' => (string) $retryAfter]);
+        }
+
+        $status = $reason === ApiKeyService::REASON_IP_NOT_ALLOWED ? 403 : 401;
+
+        return response()->json(ProblemBody::make($status, $message, 'invalid_key'), $status);
     }
 
     /**

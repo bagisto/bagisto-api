@@ -278,6 +278,26 @@ A package that adds operations to either surface relies on these rules, so treat
   `/api/shop/*` or `/api/graphql` reaches the package's state classes, which must authenticate it
   themselves; it must not claim the customer `typ`.
 
+- **A package declares who may call its storefront operations.** The storefront OpenAPI document takes
+  each operation's security from `OpenApi/OperationAccess`, which knows the API's own paths; any other
+  path is documented as needing the storefront key only. A package registers its paths in the `boot()`
+  of its service provider, with one of the API's levels (`PUBLIC`, `CUSTOMER`, `CART`,
+  `OPTIONAL_CUSTOMER`) or with a level and a security scheme of its own:
+
+  ```php
+  OperationAccess::registerShopPaths(OperationAccess::CUSTOMER, ['/seller']);
+  OperationAccess::registerShopOperations(OperationAccess::PUBLIC, ['GET /seller/profiles']);
+
+  OperationAccess::defineShopAccess('pos_agent', [['storefrontKey' => [], 'posAgentToken' => []]], [
+      'posAgentToken' => new SecurityScheme(type: 'http', description: 'A till agent token.', scheme: 'bearer'),
+  ]);
+  OperationAccess::registerShopPaths('pos_agent', ['/pos']);
+  ```
+
+  A path covers every path below it, the nearest registered path decides, and a registered operation
+  wins over a path. This documents the operation; it enforces nothing. The package's state classes
+  still authenticate the caller, as the API's own do.
+
 ## Commands
 
 ### Install and configure

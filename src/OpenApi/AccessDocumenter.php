@@ -300,9 +300,11 @@ class AccessDocumenter
             'not_allowed' => $notAllowed,
         ]);
 
-        $bearer = $access === OperationAccess::CART
-            ? 'no bearer token (a guest cart token or a customer token) was sent'
-            : 'the customer token is missing or invalid';
+        $bearer = match ($access) {
+            OperationAccess::CART => 'no bearer token (a guest cart token or a customer token) was sent',
+            OperationAccess::CUSTOMER => 'the customer token is missing or invalid',
+            default => 'the bearer token this operation needs is missing or invalid',
+        };
 
         return [
             401 => [

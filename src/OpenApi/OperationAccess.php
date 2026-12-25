@@ -112,6 +112,102 @@ class OperationAccess
     ];
 
     /**
+     * The storefront access levels of the package itself.
+     */
+    protected const SHOP_ACCESS_LEVELS = [
+        self::PUBLIC,
+        self::CUSTOMER,
+        self::CART,
+        self::OPTIONAL_CUSTOMER,
+    ];
+
+    /**
+     * Storefront paths other packages registered, as path => access; every path below one is covered.
+     *
+     * @var array<string, string>
+     */
+    protected static array $registeredShopPaths = [];
+
+    /**
+     * Storefront operations other packages registered, as "METHOD path" => access.
+     *
+     * @var array<string, string>
+     */
+    protected static array $registeredShopOperations = [];
+
+    /**
+     * The security requirements of the storefront access levels other packages defined, by level.
+     *
+     * @var array<string, array<int, array<string, array<int, string>>>>
+     */
+    protected static array $registeredShopSecurity = [];
+
+    /**
+     * The security schemes other packages added to the storefront document, by name.
+     *
+     * @var array<string, SecurityScheme>
+     */
+    protected static array $registeredShopSchemes = [];
+
+    /**
+     * Define a storefront access level of another package: its requirements and the schemes they name.
+     *
+     * @param  array<int, array<string, array<int, string>>>  $security
+     * @param  array<string, SecurityScheme>  $schemes
+     */
+    public static function defineShopAccess(string $access, array $security, array $schemes = []): void
+    {
+        if (in_array($access, self::SHOP_ACCESS_LEVELS, true)) {
+            throw new \InvalidArgumentException(sprintf('The storefront access level "%s" belongs to the API and cannot be redefined.', $access));
+        }
+
+        static::$registeredShopSecurity[$access] = $security;
+
+        static::$registeredShopSchemes = array_merge(static::$registeredShopSchemes, $schemes);
+    }
+
+    /**
+     * Document the storefront paths of another package, and every path below them, with an access level.
+     *
+     * @param  array<int, string>  $paths
+     */
+    public static function registerShopPaths(string $access, array $paths): void
+    {
+        static::assertShopAccess($access);
+
+        foreach ($paths as $path) {
+            static::$registeredShopPaths['/'.trim($path, '/')] = $access;
+        }
+    }
+
+    /**
+     * Document single storefront operations of another package, as "METHOD path", with an access level.
+     *
+     * @param  array<int, string>  $operations
+     */
+    public static function registerShopOperations(string $access, array $operations): void
+    {
+        static::assertShopAccess($access);
+
+        foreach ($operations as $operation) {
+            [$method, $path] = array_pad(explode(' ', trim($operation), 2), 2, '');
+
+            static::$registeredShopOperations[strtoupper($method).' /'.trim($path, '/')] = $access;
+        }
+    }
+
+    /**
+     * Forget every path, operation, access level and scheme other packages registered.
+     */
+    public static function flushRegistered(): void
+    {
+        static::$registeredShopPaths = [];
+        static::$registeredShopOperations = [];
+        static::$registeredShopSecurity = [];
+        static::$registeredShopSchemes = [];
+    }
+
+    /**
      * The access an admin operation needs: public for the sign-in allowlist, a session or any token otherwise.
      */
     public static function admin(string $path, string $method): string
@@ -129,11 +225,17 @@ class OperationAccess
     }
 
     /**
-     * The access a storefront operation needs, by its method and path.
+     * The access a storefront operation needs, by its method and path; a registration of another package wins.
      */
     public static function shop(string $path, string $method): string
     {
         $operation = strtoupper($method).' '.$path;
+
+        $registered = static::$registeredShopOperations[$operation] ?? static::registeredShopPathAccess($path);
+
+        if ($registered !== null) {
+            return $registered;
+        }
 
         if (in_array($operation, self::SHOP_OPTIONAL_CUSTOMER_OPERATIONS, true)) {
             return self::OPTIONAL_CUSTOMER;
@@ -167,6 +269,10 @@ class OperationAccess
                 self::ADMIN_SESSION => [['adminAccessToken' => []]],
                 default => [['adminAccessToken' => []], ['adminApiToken' => []]],
             };
+        }
+
+        if (isset(static::$registeredShopSecurity[$access])) {
+            return static::$registeredShopSecurity[$access];
         }
 
         return match ($access) {
@@ -217,6 +323,8 @@ class OperationAccess
         }
 
         return [
+            ...static::$registeredShopSchemes,
+
             'storefrontKey' => new SecurityScheme(
                 type: 'apiKey',
                 description: 'The storefront API key, required on every storefront request. Create one with `php artisan bagisto-api:generate-key` and manage keys with `php artisan bagisto-api:key:manage`. A missing key is answered with `401 missing_key`, an invalid or inactive key, or one used from an IP address it does not allow, with `403 invalid_key`, and a key over its rate limit with `429 rate_limit_exceeded`.',
@@ -237,6 +345,38 @@ class OperationAccess
                 scheme: 'bearer',
             ),
         ];
+    }
+
+    /**
+     * The access another package registered for the path or the nearest path above it, or null.
+     */
+    protected static function registeredShopPathAccess(string $path): ?string
+    {
+        $nearest = null;
+
+        foreach (array_keys(static::$registeredShopPaths) as $prefix) {
+            if (
+                static::under($path, [$prefix])
+                && strlen($prefix) > strlen((string) $nearest)
+            ) {
+                $nearest = $prefix;
+            }
+        }
+
+        return $nearest === null ? null : static::$registeredShopPaths[$nearest];
+    }
+
+    /**
+     * Refuse an access level that is neither one of the API's storefront levels nor defined by a package.
+     */
+    protected static function assertShopAccess(string $access): void
+    {
+        if (
+            ! in_array($access, self::SHOP_ACCESS_LEVELS, true)
+            && ! isset(static::$registeredShopSecurity[$access])
+        ) {
+            throw new \InvalidArgumentException(sprintf('The storefront access level "%s" is not defined; call defineShopAccess() first.', $access));
+        }
     }
 
     /**

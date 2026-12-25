@@ -103,7 +103,7 @@ class SettingsLocaleTest extends AdminApiTestCase
         GQL;
 
         $response = $this->adminGraphQL($query);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 
@@ -259,7 +259,7 @@ class SettingsLocaleTest extends AdminApiTestCase
                 'direction' => 'ltr',
             ],
         ]);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 

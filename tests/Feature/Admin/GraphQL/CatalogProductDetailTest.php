@@ -226,7 +226,7 @@ class CatalogProductDetailTest extends AdminApiTestCase
 
         $response = $this->adminGraphQL($query, ['id' => $iri]);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull(
             'Expected errors[] when no token is supplied.'
         );

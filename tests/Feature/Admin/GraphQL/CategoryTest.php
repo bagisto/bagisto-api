@@ -121,7 +121,7 @@ class CategoryTest extends AdminApiTestCase
 
         $response = $this->adminGraphQL($query);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
         expect(count($response->json('errors')))->toBeGreaterThan(0);
     }
@@ -207,7 +207,7 @@ class CategoryTest extends AdminApiTestCase
 
         $response = $this->adminGraphQL($query);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
         expect(count($response->json('errors')))->toBeGreaterThan(0);
     }
@@ -328,7 +328,7 @@ class CategoryTest extends AdminApiTestCase
 
         $response = $this->adminGraphQL($query, ['id' => $iri]);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
         expect(count($response->json('errors')))->toBeGreaterThan(0);
     }
@@ -521,7 +521,7 @@ class CategoryTest extends AdminApiTestCase
             ],
         ]);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 
@@ -666,7 +666,7 @@ class CategoryTest extends AdminApiTestCase
         GQL;
 
         $response = $this->adminGraphQL($mutation, ['input' => ['id' => $iri]]);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 

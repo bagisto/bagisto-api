@@ -209,7 +209,7 @@ class MarketingSitemapTest extends AdminApiTestCase
         $this->seedRequiredData();
         $query = '{ adminMarketingSitemaps(first: 1) { edges { node { _id } } } }';
         $response = $this->adminGraphQL($query);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->toBeArray();
     }
 

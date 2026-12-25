@@ -71,7 +71,7 @@ class SettingsInventorySourceTest extends AdminApiTestCase
         GQL;
 
         $response = $this->adminGraphQL($query);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 
@@ -217,7 +217,7 @@ class SettingsInventorySourceTest extends AdminApiTestCase
         GQL;
 
         $response = $this->adminGraphQL($mutation, ['input' => $this->validPayload()]);
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 

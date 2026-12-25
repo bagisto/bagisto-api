@@ -186,7 +186,7 @@ class ReportingTest extends AdminApiTestCase
         $query = 'query { viewStatsAdminReportingSales { entity } }';
         $response = $this->adminGraphQL($query);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not->toBeNull();
     }
 }

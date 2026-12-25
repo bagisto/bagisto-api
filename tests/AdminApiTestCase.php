@@ -229,7 +229,7 @@ abstract class AdminApiTestCase extends BagistoApiTestCase
 
         $headers = $admin ? $this->adminHeaders($admin, $token) : [];
 
-        return $this->postJson($this->graphqlUrl, $payload, $headers);
+        return $this->postJson($this->adminGraphqlUrl, $payload, $headers);
     }
 
     /**

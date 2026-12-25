@@ -118,7 +118,7 @@ class CatalogProductImageTest extends AdminApiTestCase
             ],
         ]);
 
-        $response->assertOk();
+        $response->assertStatus(401);
         expect($response->json('errors'))->not()->toBeNull();
     }
 

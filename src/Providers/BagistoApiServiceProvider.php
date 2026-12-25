@@ -211,6 +211,7 @@ class BagistoApiServiceProvider extends ServiceProvider
 
     /**
      * Bind the storefront and admin GraphQL entrypoints to schemas scoped to their own resources.
+     * The storefront one is extended, not bound, because API Platform registers later and replaces a binding.
      */
     protected function registerScopedGraphQlEntrypoints(): void
     {
@@ -247,11 +248,9 @@ class BagistoApiServiceProvider extends ServiceProvider
                 formats: config('api-platform.formats'),
             );
         };
-        if (! $this->app->environment('testing')) {
-            $this->app->singleton(EntrypointController::class, function ($app) use ($scopedEntrypoint) {
-                return $scopedEntrypoint($app, false);
-            });
-        }
+        $this->app->extend(EntrypointController::class, function ($controller, $app) use ($scopedEntrypoint) {
+            return $scopedEntrypoint($app, false);
+        });
 
         $this->app->singleton(AdminGraphQLEntrypointController::class, function ($app) use ($scopedEntrypoint) {
             return new AdminGraphQLEntrypointController(

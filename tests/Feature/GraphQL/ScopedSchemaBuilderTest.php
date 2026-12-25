@@ -35,6 +35,40 @@ class ScopedSchemaBuilderTest extends GraphQLTestCase
     }
 
     /**
+     * Test the storefront endpoint does not know an admin query and suggests no admin name for it.
+     */
+    public function test_the_storefront_endpoint_does_not_know_admin_queries(): void
+    {
+        $message = (string) $this->graphQL('query { adminOrder { id } }')->json('errors.0.message');
+
+        expect($message)->toContain('Cannot query field "adminOrder"')
+            ->not->toContain('adminOrders')
+            ->not->toContain('Did you mean "admin');
+    }
+
+    /**
+     * Test the storefront endpoint suggests only storefront mutations for an unknown one.
+     */
+    public function test_the_storefront_endpoint_suggests_no_admin_mutation(): void
+    {
+        $message = (string) $this->graphQL('mutation { createCmsPage(input: {}) { clientMutationId } }')->json('errors.0.message');
+
+        expect($message)->toContain('Cannot query field "createCmsPage"')
+            ->not->toContain('Admin');
+    }
+
+    /**
+     * Test the storefront endpoint does not describe an admin type through introspection.
+     */
+    public function test_the_storefront_endpoint_does_not_introspect_admin_types(): void
+    {
+        $response = $this->graphQL('query { __type(name: "AdminCustomer") { name } }');
+
+        expect($response->json('errors'))->toBeNull();
+        expect($response->json('data.__type'))->toBeNull();
+    }
+
+    /**
      * Build scoped query field names.
      */
     private function buildScopedQueryFieldNames(bool $adminScope): array

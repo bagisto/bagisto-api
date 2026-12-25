@@ -343,9 +343,14 @@ class AdminAuthTest extends AdminApiTestCase
 
         $this->expireAccessToken();
 
-        $this->withBearer('GET', self::PROFILE, $token)
-            ->assertStatus(401)
-            ->assertJsonPath('error', 'access_token_expired');
+        $response = $this->withBearer('GET', self::PROFILE, $token);
+
+        $response->assertStatus(401)
+            ->assertJsonPath('error', 'access_token_expired')
+            ->assertJsonPath('type', '/errors/401')
+            ->assertJsonPath('title', 'Unauthorized')
+            ->assertJsonPath('status', 401)
+            ->assertJsonPath('detail', $response->json('message'));
     }
 
     /**

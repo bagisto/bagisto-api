@@ -158,7 +158,12 @@ class LocaleChannelCurrencyHeaderTest extends GraphQLTestCase
 
         $response->assertStatus(400);
         $response->assertJsonPath('error', 'invalid_channel');
-        $response->assertJsonPath('header_name', 'X-Channel');
+        $response->assertJsonPath('headerName', 'X-Channel');
+        $response->assertJsonPath('type', '/errors/400');
+        $response->assertJsonPath('title', 'Bad Request');
+        $response->assertJsonPath('status', 400);
+        $response->assertJsonPath('detail', $response->json('message'));
+        $response->assertJsonMissingPath('header_name');
     }
 
     /**

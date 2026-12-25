@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Webkul\BagistoApi\Support\ProblemBody;
 use Webkul\BagistoApi\Support\RequestChannel;
 
 class SetLocaleChannel
@@ -23,11 +24,11 @@ class SetLocaleChannel
             $requestedChannel = RequestChannel::fromHeader($request);
 
             if (! $requestedChannel) {
-                return response()->json([
-                    'message' => trans('bagistoapi::app.graphql.headers.unknown-channel', ['code' => $channelCode]),
-                    'error' => 'invalid_channel',
-                    'header_name' => 'X-Channel',
-                ], 400);
+                $message = trans('bagistoapi::app.graphql.headers.unknown-channel', ['code' => $channelCode]);
+
+                return response()->json(ProblemBody::make(400, $message, 'invalid_channel', [
+                    'headerName' => 'X-Channel',
+                ]), 400);
             }
 
             core()->setCurrentChannel($requestedChannel);

@@ -172,14 +172,10 @@ Every failed field validation answers `422` through `InvalidInputException`, a m
 
 ### Error bodies
 
-Two shapes reach a REST client, and a client has to read both:
+One shape reaches a REST client: a problem document, `{ type, title, status, detail }`.
 
-- **A problem document**, `{ type, title, status, detail }`, for every exception in the table above.
-  The `title` is the reason phrase of the status (`Unprocessable Content` for `422`, `Conflict` for `409`).
-- **`{ message, error }`** from the middleware that refuses a request before any operation runs: the
-  storefront key (`VerifyStorefrontKey`: `missing_key` with `header_name` and `key_type`,
-  `invalid_key`, `rate_limit_exceeded` with `retry_after`), the admin and customer token checks and
-  the throttles. An `ApiAuthException` answers with both shapes merged.
+- **An exception from the table above** answers those four fields. The `title` is the reason phrase of the status (`Unprocessable Content` for `422`, `Conflict` for `409`).
+- **The middleware that refuses a request before any operation runs** answers the same four fields and adds `message` (equal to `detail`) and a machine-readable `error`: the storefront key (`VerifyStorefrontKey`: `missing_key` with `headerName` and `keyType`, `invalid_key`, `rate_limit_exceeded` with `retryAfter`), the admin and customer token checks, the throttles and the `X-Channel` check (`invalid_channel` with `headerName`). An `ApiAuthException` raised inside an operation answers the same six fields. Build such a body with `Support\ProblemBody::make()` or `ApiAuthException::toProblemBody()`, and give any extra key a camelCase name.
 
 The codes in `error` are lowercase snake_case, as `ApiAuthException::CODE_*` defines them. Over
 GraphQL the same code is in `errors[].extensions.code`, except for the storefront key middleware

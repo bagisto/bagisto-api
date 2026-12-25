@@ -241,7 +241,12 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         $response = $this->profileWith($token);
 
-        $response->assertStatus(429)->assertJsonPath('error', 'rate_limit_exceeded');
+        $response->assertStatus(429)
+            ->assertJsonPath('error', 'rate_limit_exceeded')
+            ->assertJsonPath('type', '/errors/429')
+            ->assertJsonPath('title', 'Too Many Requests')
+            ->assertJsonPath('status', 429)
+            ->assertJsonPath('detail', $response->json('message'));
         $this->assertNotNull($response->headers->get('Retry-After'));
     }
 
@@ -489,7 +494,9 @@ class CustomerSessionAuthTest extends RestApiTestCase
 
         $this->deleteJson('/api/shop/customer/sessions/'.$pair->session->id, [], $this->storefrontHeaders())
             ->assertStatus(401)
-            ->assertJsonPath('error', 'unauthenticated');
+            ->assertJsonPath('error', 'unauthenticated')
+            ->assertJsonPath('type', '/errors/401')
+            ->assertJsonPath('status', 401);
 
         $this->assertNull($pair->session->fresh()->revoked_at);
     }

@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** The refusals answered before an operation runs, by the storefront key check, the admin and customer token checks, the request throttles and the `X-Channel` check, now carry the problem fields `type`, `title`, `status` and `detail` beside `message` and `error`, so a client needs one error parser. Their extra keys `header_name`, `key_type` and `retry_after` are renamed `headerName`, `keyType` and `retryAfter`. `Support\ProblemBody::make()` and `ApiAuthException::toProblemBody()` build the body for a package's own middleware.
+
 - **Breaking.** A missing or invalid field now answers `422` on every operation. Contact us, registration, login, the profile, addresses, the cart, wishlist, compare, reviews, GDPR requests, the newsletter and returns on the storefront, and the draft cart, product mass actions, dashboard and report types and transactions in the admin API, answered `400` for it. `GET /api/shop/return-messages` without `return_id` answers `422` instead of `404`. `400` remains for a request a rule of the store refuses. `UPGRADE.md` section 10 lists the operations.
 
 - **Breaking.** Applying a coupon that is already on an admin draft cart answers `409` instead of `400`, and `Exception\ValidationException`, which only that refusal used, is removed along with its `exception_to_status` entry.

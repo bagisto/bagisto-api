@@ -80,6 +80,10 @@ class CustomerAuthResponses
      * A missing, invalid or revoked customer access token.
      */
     public const UNAUTHENTICATED = [
+        'type' => '/errors/401',
+        'title' => 'Unauthorized',
+        'status' => 401,
+        'detail' => 'Invalid or expired token',
         'message' => 'Invalid or expired token',
         'error' => 'unauthenticated',
     ];

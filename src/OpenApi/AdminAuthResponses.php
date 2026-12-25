@@ -166,6 +166,10 @@ class AdminAuthResponses
      * Too many admin API requests in a minute, from the request rate limiter.
      */
     public const RATE_LIMIT_EXCEEDED = [
+        'type' => '/errors/429',
+        'title' => 'Too Many Requests',
+        'status' => 429,
+        'detail' => 'Too Many Attempts.',
         'message' => 'Too Many Attempts.',
         'error' => 'rate_limit_exceeded',
     ];
@@ -222,6 +226,10 @@ class AdminAuthResponses
      * A request without a valid bearer token, refused before the operation runs.
      */
     public const UNAUTHENTICATED = [
+        'type' => '/errors/401',
+        'title' => 'Unauthorized',
+        'status' => 401,
+        'detail' => 'Unauthenticated.',
         'message' => 'Unauthenticated.',
         'error' => 'unauthenticated',
     ];
@@ -230,6 +238,10 @@ class AdminAuthResponses
      * An expired access token, refused before the operation runs.
      */
     public const ACCESS_TOKEN_EXPIRED = [
+        'type' => '/errors/401',
+        'title' => 'Unauthorized',
+        'status' => 401,
+        'detail' => 'The access token has expired. Refresh it to continue.',
         'message' => 'The access token has expired. Refresh it to continue.',
         'error' => 'access_token_expired',
     ];

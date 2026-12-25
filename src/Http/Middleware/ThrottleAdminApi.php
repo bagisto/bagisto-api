@@ -11,6 +11,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Services\AdminApiAuthSettings;
+use Webkul\BagistoApi\Support\ProblemBody;
 
 class ThrottleAdminApi extends ThrottleRequests
 {
@@ -31,10 +32,9 @@ class ThrottleAdminApi extends ThrottleRequests
         try {
             return parent::handle($request, $next, self::LIMITER);
         } catch (ThrottleRequestsException $exception) {
-            return new JsonResponse([
-                'message' => trans('bagistoapi::app.admin.auth.errors.rate-limit-exceeded'),
-                'error' => 'rate_limit_exceeded',
-            ], 429, $exception->getHeaders());
+            $message = trans('bagistoapi::app.admin.auth.errors.rate-limit-exceeded');
+
+            return new JsonResponse(ProblemBody::make(429, $message, 'rate_limit_exceeded'), 429, $exception->getHeaders());
         }
     }
 

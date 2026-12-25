@@ -102,7 +102,7 @@ A failed login answers `401` with `invalid_credentials`, an inactive or unverifi
 
 ## Errors
 
-Storefront key errors carry a code in `error` and a `message`. Other errors are problem documents with `type`, `title`, `status` and `detail`.
+Every error is a problem document with `type`, `title`, `status` and `detail`. Storefront key, token and rate limit errors add a machine-readable code in `error` and repeat the text in `message`.
 
 | Status | Meaning |
 |---|---|

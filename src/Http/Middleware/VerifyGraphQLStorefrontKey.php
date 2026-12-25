@@ -21,6 +21,7 @@ use Throwable;
 use Webkul\BagistoApi\Attributes\AllowPublic;
 use Webkul\BagistoApi\Attributes\RequiresStorefrontKey;
 use Webkul\BagistoApi\Services\ApiKeyService;
+use Webkul\BagistoApi\Support\ProblemBody;
 
 class VerifyGraphQLStorefrontKey
 {
@@ -378,10 +379,10 @@ class VerifyGraphQLStorefrontKey
         string $keyType = 'shop'
     ): JsonResponse {
         return response()->json([
-            'message' => $message,
-            'error' => $error,
-            'header_name' => $headerName,
-            'key_type' => $keyType,
+            ...ProblemBody::make(401, $message, $error, [
+                'headerName' => $headerName,
+                'keyType' => $keyType,
+            ]),
 
             'errors' => [
                 [
@@ -405,9 +406,9 @@ class VerifyGraphQLStorefrontKey
         $message = trans('bagistoapi::app.graphql.headers.api-key-rate-limit-exceeded');
 
         return response()->json([
-            'message' => $message,
-            'error' => 'rate_limit_exceeded',
-            'retry_after' => $retryAfter,
+            ...ProblemBody::make(429, $message, 'rate_limit_exceeded', [
+                'retryAfter' => $retryAfter,
+            ]),
 
             'errors' => [
                 [

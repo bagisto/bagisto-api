@@ -161,6 +161,28 @@ class OrderTest extends AdminApiTestCase
     }
 
     /**
+     * Test that adminOrders accepts its filter arguments in camelCase and that their values reach the filter.
+     */
+    public function test_orders_query_accepts_camel_case_filter_args(): void
+    {
+        $admin = $this->createAdmin();
+
+        $accepted = $this->adminGraphQL('query { adminOrders(first: 5, status: "processing", dateRange: "this_year", grandTotalFrom: 0) { edges { node { id status } } } }', [], $admin);
+
+        $accepted->assertOk();
+        expect($accepted->json('errors'))->toBeNull();
+
+        foreach ($accepted->json('data.adminOrders.edges') as $edge) {
+            expect($edge['node']['status'])->toBe('processing');
+        }
+
+        $narrowed = $this->adminGraphQL('query { adminOrders(first: 5, grandTotalFrom: 99999999999) { edges { node { id } } } }', [], $admin);
+
+        expect($narrowed->json('errors'))->toBeNull();
+        expect($narrowed->json('data.adminOrders.edges'))->toBe([]);
+    }
+
+    /**
      * Test orders query requires authentication.
      */
     public function test_orders_query_requires_authentication(): void

@@ -206,6 +206,7 @@ lists the renames that introduced it.
   map it with `uriVariables` (`'id' => new Link(fromClass: AdminCart::class)`); an action that reads
   only the path declares `input: false` and `read: false`.
 - **GraphQL queries** are nouns: the default item query (`cart`, `adminAccount`) or collection query.
+- **GraphQL arguments** are camelCase. An admin operation may still declare a filter argument in snake_case, after its REST query parameter: `Admin\Metadata\CamelCaseArgumentResourceMetadataCollectionFactory` adds the camelCase argument to the schema and marks the snake_case one deprecated, and `Resolver\Factory\AdminArgumentAliasResolverFactory` hands the state classes the value under the snake_case name, so read `$context['args']['channel_code']` whichever spelling the client sent. The snake_case spelling is removed in v3.1; declare a new argument in camelCase.
 - **GraphQL mutations** are `{action}{Resource}`, declared on the resource they act on: `name: 'massDelete'`
   on `AdminAttribute` becomes `massDeleteAdminAttribute` and answers under `adminAttribute`. A mutation
   not named `create` gets a required `id` input unless it declares `args`, so list the fields it reads

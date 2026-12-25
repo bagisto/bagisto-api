@@ -22,6 +22,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - `AcceptsCamelCaseWrites` now lives in `Webkul\BagistoApi\Dto\Concerns`, where storefront classes can use it without importing from the admin tree. `Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites` stays and uses it, so a class that imports the old name keeps working.
 
+- Removed `Serializer\InvalidInputExceptionNormalizer` and `Serializer\BagistoApiExceptionSerializer`. Nothing registered or called either class, so no response changes; the first described a `400` body with an `error` field that the API never sent.
+
 ## **v3.0.0-beta1 (25th of December 2026)** - *Release*
 
 - **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{item_id}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.

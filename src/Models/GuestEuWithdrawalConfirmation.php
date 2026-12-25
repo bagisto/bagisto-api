@@ -16,7 +16,7 @@ use Webkul\BagistoApi\State\GuestEuWithdrawalConfirmationProvider;
     shortName: 'GuestEuWithdrawalConfirmation',
     operations: [
         new Get(
-            uriTemplate: '/eu-withdrawals/guest/{uuid}',
+            uriTemplate: '/guest-eu-withdrawals/{uuid}',
             provider: GuestEuWithdrawalConfirmationProvider::class,
             output: self::class,
             openapi: new Model\Operation(

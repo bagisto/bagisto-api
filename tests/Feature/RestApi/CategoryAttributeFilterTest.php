@@ -14,7 +14,7 @@ class CategoryAttributeFilterTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $response = $this->publicGet('/api/shop/categories/attributes');
+        $response = $this->publicGet('/api/shop/category-attributes');
 
         $response->assertOk();
 
@@ -40,7 +40,7 @@ class CategoryAttributeFilterTest extends RestApiTestCase
         DB::table('category_filterable_attributes')->where('category_id', $categoryId)->delete();
         DB::table('category_filterable_attributes')->insert(['category_id' => $categoryId, 'attribute_id' => $attributeId]);
 
-        $response = $this->publicGet('/api/shop/categories/attributes?category_id='.$categoryId);
+        $response = $this->publicGet('/api/shop/category-attributes?category_id='.$categoryId);
 
         $response->assertOk();
 
@@ -54,6 +54,6 @@ class CategoryAttributeFilterTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        $this->publicGet('/api/shop/categories/attributes?category_id=999999')->assertNotFound();
+        $this->publicGet('/api/shop/category-attributes?category_id=999999')->assertNotFound();
     }
 }

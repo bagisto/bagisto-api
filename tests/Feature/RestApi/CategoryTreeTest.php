@@ -11,10 +11,10 @@ class CategoryTreeTest extends RestApiTestCase
     /**
      * The url.
      */
-    private string $url = '/api/shop/categories/tree';
+    private string $url = '/api/shop/category-tree';
 
     // ============================================================================
-    // GET /categories/tree (No ParentId)
+    // GET /category-tree (No ParentId)
     // ============================================================================
 
     /**
@@ -166,7 +166,7 @@ class CategoryTreeTest extends RestApiTestCase
     }
 
     // ============================================================================
-    // GET /categories/tree?parentId={id}
+    // GET /category-tree?parentId={id}
     // ============================================================================
 
     /**

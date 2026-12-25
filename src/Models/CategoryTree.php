@@ -13,7 +13,7 @@ use Webkul\BagistoApi\State\CategoryTreeProvider;
     routePrefix: '/api/shop',
     operations: [
         new GetCollection(
-            uriTemplate: '/categories/tree',
+            uriTemplate: '/category-tree',
             provider: CategoryTreeProvider::class,
             paginationEnabled: false,
             openapi: new Operation(

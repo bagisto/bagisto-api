@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** Four storefront paths are renamed so that a kind of record has a path of its own: `GET /api/shop/categories/tree` is `/category-tree`, `GET /api/shop/categories/attributes` is `/category-attributes`, and `POST /api/shop/eu-withdrawals/guest` and `GET /api/shop/eu-withdrawals/guest/{uuid}` are `/guest-eu-withdrawals` and `/guest-eu-withdrawals/{uuid}`. The old paths are gone. The admin paths and the GraphQL operations are unchanged.
+
 - **Breaking.** `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver` and `/search-redirect` now answer the record as a JSON object. They answered a list that held one record, so a client had to read `[0]` on these six reads and on no other single record. The GraphQL queries are unchanged.
 
 - `UPGRADE.md` now names the admin panel permission keys as the code has them, `settings.api.tokens`, `settings.api.sessions` and `settings.api.audit` with their children. It gave them as `settings.api_tokens`, `settings.api_sessions` and `settings.api_audit`, which no role can be granted. A new table lists the 2.4 `integration.*` menu and permission keys beside the keys that replace them.

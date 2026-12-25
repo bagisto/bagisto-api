@@ -4,7 +4,7 @@ export const SHOP_CATALOG = {
   GROUPED_PRODUCT: (id: number | string) => `/api/shop/product-grouped-products/${id}`,
   IMAGE_SEARCHES: '/api/shop/image-searches',
   THEME: '/api/shop/theme',
-  CATEGORY_TREES: '/api/shop/categories/tree',
+  CATEGORY_TREES: '/api/shop/category-tree',
   ADMIN_PRODUCTS: '/api/admin/catalog/products',
   ADMIN_PRODUCT: (id: number | string) => `/api/admin/catalog/products/${id}`,
   ADMIN_CATEGORIES: '/api/admin/catalog/categories',

@@ -17,7 +17,7 @@ use Webkul\BagistoApi\State\EuWithdrawalProcessor;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new Post(
-            uriTemplate: '/eu-withdrawals/guest',
+            uriTemplate: '/guest-eu-withdrawals',
             processor: EuWithdrawalProcessor::class,
             read: false,
             openapi: new Model\Operation(

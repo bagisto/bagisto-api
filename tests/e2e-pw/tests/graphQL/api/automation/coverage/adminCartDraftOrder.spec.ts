@@ -372,7 +372,7 @@ test.describe('admin create order draft cart graphql', () => {
         method: 'POST',
         data: { code: rule.code },
       });
-      expect(applied.status(), await applied.text()).toBe(201);
+      expect(applied.status(), await applied.text()).toBe(200);
 
       const body = await gql(request, ADMIN_COVERAGE_CART_REMOVE_COUPON, cartInput(cart.cartId));
       const node = expectData(body, 'removeCouponAdminCart.adminCart');

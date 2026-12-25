@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionPublishProcessor;
     operations: [
         new Post(
             uriTemplate: '/appearance/themes/{code}/sections/publish',
+            status: 200,
             input: AdminAppearanceSectionPublishInput::class,
             processor: AdminAppearanceSectionPublishProcessor::class,
             openapi: new Model\Operation(
@@ -54,7 +55,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionPublishProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Staged edits published.',
                         content: new \ArrayObject([
                             'application/json' => [

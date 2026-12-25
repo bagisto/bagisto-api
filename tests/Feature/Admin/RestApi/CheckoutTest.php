@@ -66,7 +66,7 @@ class CheckoutTest extends AdminApiTestCase
         $setResp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/shipping-methods', [
             'shippingMethod' => $firstMethod,
         ]);
-        expect($setResp->getStatusCode())->toBeIn([200, 201]);
+        expect($setResp->getStatusCode())->toBeIn([200]);
 
         $payments = $this->adminGet($admin, '/api/admin/carts/'.$cartId.'/payment-methods');
 
@@ -172,7 +172,7 @@ class CheckoutTest extends AdminApiTestCase
         $payResp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/payment-methods', [
             'method' => 'cashondelivery',
         ]);
-        expect($payResp->getStatusCode())->toBeIn([200, 201]);
+        expect($payResp->getStatusCode())->toBeIn([200]);
         expect($payResp->json())->toHaveKey('paymentMethod');
     }
 

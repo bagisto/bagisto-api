@@ -16,6 +16,7 @@ use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/verification-email',
+            status: 200,
             processor: ResendVerificationEmailProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -49,7 +50,7 @@ use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Verification email result.',
                         content: new \ArrayObject([
                             'application/json' => [

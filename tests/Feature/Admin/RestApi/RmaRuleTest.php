@@ -86,7 +86,7 @@ class RmaRuleTest extends AdminApiTestCase
         $a = $this->createRule('A-'.uniqid());
         $b = $this->createRule('B-'.uniqid());
         $response = $this->adminPost($admin, '/api/admin/rma/rules/mass-delete', ['indices' => [$a, $b]]);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         $this->assertDatabaseMissing('rma_rules', ['id' => $a]);
     }
 
@@ -101,7 +101,7 @@ class RmaRuleTest extends AdminApiTestCase
             'indices' => [$id],
             'value' => 0,
         ]);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         $this->assertDatabaseHas('rma_rules', [
             'id' => $id,
             'status' => 0,

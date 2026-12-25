@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** An action `POST` answers `201` only when it creates a record and `200` otherwise. 52 actions that answered `201` now answer `200`: the storefront sign-in family, the cart's address, method, coupon, estimate, merge, mass-delete, move and payment calls, order cancel and reorder, the return and wishlist actions, contact us and newsletter unsubscribe, and in the admin API the draft cart's address, method and coupon calls, order cancel, refund preview, the EU withdrawal, RMA and appearance actions. `POST /api/admin/catalog/products/{id}/copy` and `/marketing/cart-rules/{id}/copy`, which return a new record, answer `201` instead of `200`. Bodies are unchanged. `UPGRADE.md` section 10 lists every operation.
+
 - **Breaking.** An unknown, inactive, deleted or expired storefront key answers `401 invalid_key` over REST, as it already did over GraphQL. It answered `403`. A key used from an address outside its allowed list still answers `403` over REST.
 
 - **Breaking.** A storefront key that could not be checked because the lookup failed answers `503` with the code `key_unverifiable`, a `Retry-After` header and `retryAfter` in the body, over REST and GraphQL. It was refused as an invalid key (`403` over REST, `401` over GraphQL), which told a client to discard a key that may be valid.

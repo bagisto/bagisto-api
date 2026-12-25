@@ -16,6 +16,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/verify-token',
+            status: 200,
             processor: VerifyTokenProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -40,7 +41,7 @@ use Webkul\BagistoApi\State\VerifyTokenProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Token is valid.',
                         content: new \ArrayObject([
                             'application/json' => [

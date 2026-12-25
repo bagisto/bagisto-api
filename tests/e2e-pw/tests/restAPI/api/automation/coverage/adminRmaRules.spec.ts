@@ -182,7 +182,7 @@ test.describe('admin rma rules rest api', () => {
       method: 'POST',
       data: { indices: [first.id, second.id, UNKNOWN_ID], value: 1 },
     });
-    expect(resp.status()).toBe(201);
+    expect(resp.status()).toBe(200);
     const body = await safeJson(resp);
     expect(body.updated).toEqual([first.id, second.id]);
     expect(body.message).toBe('Selected items updated.');
@@ -221,7 +221,7 @@ test.describe('admin rma rules rest api', () => {
       method: 'POST',
       data: { indices: [UNKNOWN_ID, first.id, second.id] },
     });
-    expect(resp.status()).toBe(201);
+    expect(resp.status()).toBe(200);
     const body = await safeJson(resp);
     expect(body.deleted).toEqual([first.id, second.id]);
     expect(body.message).toBe('Selected items deleted.');

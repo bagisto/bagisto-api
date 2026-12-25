@@ -19,7 +19,7 @@ class MoveCartItemsToWishlistTest extends RestApiTestCase
             'quantities' => [1],
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         $this->assertDatabaseMissing('cart_items', ['id' => $cartItem->id]);
         $this->assertDatabaseHas('wishlist_items', [

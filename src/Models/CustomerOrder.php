@@ -57,6 +57,7 @@ use Webkul\Sales\Repositories\OrderRepository;
         ),
         new Post(
             uriTemplate: '/customer-orders/{id}/cancel',
+            status: 200,
             requirements: ['id' => '\d+'],
             input: false,
             output: CancelOrderOutput::class,
@@ -73,7 +74,7 @@ use Webkul\Sales\Repositories\OrderRepository;
                     new Parameter('id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'The result of the cancellation.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -93,6 +94,7 @@ use Webkul\Sales\Repositories\OrderRepository;
         ),
         new Post(
             uriTemplate: '/customer-orders/{id}/reorder',
+            status: 200,
             requirements: ['id' => '\d+'],
             input: false,
             output: ReorderOutput::class,
@@ -109,7 +111,7 @@ use Webkul\Sales\Repositories\OrderRepository;
                     new Parameter('id', 'path', 'Order ID', true, schema: ['type' => 'integer']),
                 ],
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'The items added to the cart.',
                         content: new \ArrayObject([
                             'application/json' => [

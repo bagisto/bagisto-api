@@ -19,6 +19,7 @@ use Webkul\BagistoApi\State\Processor\ContactUsProcessor;
         new Post(
             name: 'submitContactUs',
             uriTemplate: '/contact-us',
+            status: 200,
             input: ContactUsInput::class,
             output: ContactUsOutput::class,
             processor: ContactUsProcessor::class,
@@ -76,7 +77,7 @@ use Webkul\BagistoApi\State\Processor\ContactUsProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Inquiry submitted.',
                         content: new \ArrayObject([
                             'application/json' => [

@@ -24,7 +24,7 @@ class CustomerTest extends RestApiTestCase
             'password' => 'Password123!',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('success'))->toBeTrue();
         expect($response->json('token'))->toBeString()->not()->toBeEmpty();
     }
@@ -42,7 +42,7 @@ class CustomerTest extends RestApiTestCase
             'password' => 'Password123!',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json())->not->toHaveKey('apiToken');
         expect($response->json('token'))->toBe($response->json('accessToken'));
         expect(substr_count((string) $response->json('accessToken'), '.'))->toBe(2);
@@ -91,8 +91,8 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->publicPost('/api/shop/customer/login', []);
 
-        expect($response->getStatusCode())->toBeIn([201, 400, 422]);
-        if ($response->getStatusCode() === 201) {
+        expect($response->getStatusCode())->toBeIn([200, 400, 422]);
+        if ($response->getStatusCode() === 200) {
             expect($response->json('success'))->toBeFalse();
         }
     }
@@ -113,7 +113,7 @@ class CustomerTest extends RestApiTestCase
             'password' => 'Password123!',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('success'))->toBeTrue();
         expect($response->json('token'))->not->toBeNull();
     }
@@ -128,7 +128,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/customer/logout');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('success'))->toBeTrue();
     }
 
@@ -141,7 +141,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->publicPost('/api/shop/customer/logout');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('success'))->toBeFalse();
     }
 
@@ -714,7 +714,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/customer/verify-token');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('isValid'))->toBeTrue();
         expect($response->json('id'))->toBe($customer->id);
         expect($response->json('email'))->toBe($customer->email);
@@ -732,7 +732,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->publicPost('/api/shop/customer/verify-token');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('isValid'))->toBeFalse();
         expect($response->json('id'))->toBe(0);
         expect($response->json('message'))->toBeString()->not()->toBeEmpty();
@@ -748,7 +748,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/customer/verify-token');
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('isValid'))->toBeFalse();
         expect($response->json('message'))->toBeString()->not()->toBeEmpty();
     }
@@ -763,7 +763,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/customer/verify-token', []);
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('isValid'))->toBeTrue();
     }
 
@@ -779,7 +779,7 @@ class CustomerTest extends RestApiTestCase
             'email' => $customer->email,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('success'))->toBeBool();
         expect($response->json('message'))->toBeString()->not()->toBeEmpty();
     }
@@ -798,7 +798,7 @@ class CustomerTest extends RestApiTestCase
             'email' => 'does-not-exist-'.uniqid().'@example.com',
         ]);
 
-        $unknown->assertCreated();
+        $unknown->assertOk();
         expect($unknown->json())->toBe($known->json());
         expect($unknown->json('success'))->toBeTrue();
         expect($unknown->json('message'))->toBe(__('bagistoapi::app.graphql.forgot-password.reset-link-sent'));
@@ -816,7 +816,7 @@ class CustomerTest extends RestApiTestCase
 
         $repeat = $this->publicPost('/api/shop/customer/forgot-password', ['email' => $customer->email]);
 
-        $repeat->assertCreated();
+        $repeat->assertOk();
         expect($repeat->json())->toBe($first->json());
     }
 

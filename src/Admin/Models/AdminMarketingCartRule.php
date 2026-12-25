@@ -562,7 +562,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
             input: AdminMarketingCartRuleCopyInput::class,
             output: AdminMarketingCartRuleRestDto::class,
             processor: AdminMarketingCartRuleCopyProcessor::class,
-            status: 200,
+            status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Marketing: Promotions'],
                 summary: 'Copy a Cart Rule',
@@ -581,7 +581,7 @@ use Webkul\BagistoApi\Admin\State\AdminMarketingCartRuleWriteProvider;
                     ]),
                 ),
                 responses: [
-                    '200' => new Model\Response(
+                    '201' => new Model\Response(
                         description: 'Cart rule copied; returns the new rule detail.',
                         content: new \ArrayObject([
                             'application/json' => [

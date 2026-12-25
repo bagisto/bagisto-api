@@ -534,7 +534,7 @@ sequenceDiagram
     participant API as Bagisto Shop API
     App->>API: POST /api/shop/customer/login {email, password, device_name, client_type, guest_cart_token?}
     API->>API: check the customer on the current channel, start a session, merge the guest cart
-    API-->>App: 201 {accessToken, expiresIn, refreshToken, session, customer, cartId}
+    API-->>App: 200 {accessToken, expiresIn, refreshToken, session, customer, cartId}
     App->>App: keep the access token in memory, the refresh token in secure storage
     App->>API: GET /api/shop/customer/profile  Authorization: Bearer accessToken
     API-->>App: 200
@@ -553,7 +553,7 @@ curl -X POST https://shop.example.com/api/shop/customer/login \
 - Field names are accepted in snake_case or camelCase; answers are camelCase.
 - Each login is its own session, so a customer can be signed in on several devices at once. *Maximum Active Sessions per Customer* (see [Customer configuration](#customer-configuration)) ends the oldest one when the limit is reached.
 
-The answer (`201`):
+The answer (`200`):
 
 ```json
 {

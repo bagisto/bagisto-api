@@ -110,7 +110,7 @@ class RmaReasonTest extends AdminApiTestCase
 
         $response = $this->adminPost($admin, '/api/admin/rma/reasons/mass-delete', ['indices' => [$a, $b]]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         $this->assertDatabaseMissing('rma_reasons', ['id' => $a]);
         $this->assertDatabaseMissing('rma_reasons', ['id' => $b]);
     }
@@ -129,7 +129,7 @@ class RmaReasonTest extends AdminApiTestCase
             'value' => 0,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         $this->assertDatabaseHas('rma_reasons', [
             'id' => $a,
             'status' => 0,

@@ -534,6 +534,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_remove_items',
             uriTemplate: '/cart/items/mass-delete',
+            status: 200,
             input: CartInput::class,
             output: CartData::class,
             provider: CartTokenMutationProvider::class,
@@ -571,7 +572,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(description: 'Updated cart with the items removed.'),
+                    '200' => new Model\Response(description: 'Updated cart with the items removed.'),
                     '400' => new Model\Response(description: 'An item is not in the cart.'),
                     '422' => new Model\Response(description: 'The itemIds are missing or empty.'),
                 ],
@@ -580,6 +581,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_move_items_to_wishlist',
             uriTemplate: '/cart/items/move-to-wishlist',
+            status: 200,
             input: CartInput::class,
             output: CartData::class,
             provider: CartTokenMutationProvider::class,
@@ -626,7 +628,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(description: 'The updated cart after its items were moved.'),
+                    '200' => new Model\Response(description: 'The updated cart after its items were moved.'),
                     '401' => new Model\Response(description: 'A bearer cart token is required.'),
                     '404' => new Model\Response(description: 'The cart or its items were not found.'),
                     '422' => new Model\Response(description: 'The item IDs are missing or invalid.'),
@@ -636,6 +638,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_apply_coupon',
             uriTemplate: '/cart/coupon',
+            status: 200,
             input: CartInput::class,
             output: CartData::class,
             provider: CartTokenMutationProvider::class,
@@ -672,7 +675,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(description: 'Coupon applied. Returns the full cart.'),
+                    '200' => new Model\Response(description: 'Coupon applied. Returns the full cart.'),
                     '400' => new Model\Response(description: 'The coupon is invalid, inactive or not applicable to this cart.'),
                     '422' => new Model\Response(description: 'The couponCode is missing.'),
                 ],
@@ -702,6 +705,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_merge',
             uriTemplate: '/cart/merge',
+            status: 200,
             input: CartInput::class,
             output: CartData::class,
             processor: CartTokenProcessor::class,
@@ -739,7 +743,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(description: 'Guest cart merged. Returns the customer\'s updated cart.'),
+                    '200' => new Model\Response(description: 'Guest cart merged. Returns the customer\'s updated cart.'),
                     '404' => new Model\Response(description: 'Guest cart not found, or the guest cart token is missing or does not match.'),
                 ],
             ),
@@ -747,6 +751,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_estimate_shipping',
             uriTemplate: '/cart/estimate-shipping',
+            status: 200,
             input: CartInput::class,
             output: CartData::class,
             provider: CartTokenMutationProvider::class,
@@ -796,7 +801,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(description: 'Estimated cart totals and shipping information.'),
+                    '200' => new Model\Response(description: 'Estimated cart totals and shipping information.'),
                     '401' => new Model\Response(description: 'A bearer cart token is required.'),
                     '422' => new Model\Response(description: 'The address details are incomplete.'),
                 ],
@@ -805,6 +810,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_save_address',
             uriTemplate: '/cart/addresses',
+            status: 200,
             output: CheckoutAddressOutput::class,
             deserialize: false,
             processor: CheckoutProcessor::class,
@@ -968,7 +974,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The saved addresses.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -1007,6 +1013,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_set_shipping_method',
             uriTemplate: '/cart/shipping-methods',
+            status: 200,
             output: CheckoutShippingMethodOutput::class,
             deserialize: false,
             processor: CheckoutProcessor::class,
@@ -1045,7 +1052,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Shipping method saved.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -1066,6 +1073,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Post(
             name: 'shop_cart_set_payment_method',
             uriTemplate: '/cart/payment-methods',
+            status: 200,
             output: CheckoutPaymentMethodOutput::class,
             deserialize: false,
             processor: CheckoutProcessor::class,
@@ -1117,7 +1125,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Payment method saved.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -1206,6 +1214,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         ),
         new Post(
             uriTemplate: '/cart/payments/initiate',
+            status: 200,
             input: CheckoutPaymentSessionInput::class,
             output: CheckoutPaymentSessionOutput::class,
             processor: CheckoutPaymentSessionProcessor::class,
@@ -1242,7 +1251,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'What the client needs to start the payment.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -1359,6 +1368,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         ),
         new Post(
             uriTemplate: '/cart/payments/confirm',
+            status: 200,
             input: CheckoutPaymentConfirmationInput::class,
             output: CheckoutPaymentConfirmationOutput::class,
             processor: CheckoutPaymentConfirmationProcessor::class,
@@ -1439,7 +1449,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The order of the payment, or no order yet.',
                         content: new \ArrayObject([
                             'application/json' => [

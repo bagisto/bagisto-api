@@ -133,9 +133,9 @@ class CheckoutRulesTest extends RestApiTestCase
         expect($checkout->items->pluck('product_id')->all())->toBe([$buyNow->id]);
         expect($basket->fresh()->items)->toHaveCount(2);
 
-        $this->postJson('/api/shop/cart/addresses', $this->address)->assertCreated();
-        $this->postJson('/api/shop/cart/shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertCreated();
-        $this->postJson('/api/shop/cart/payment-methods', ['paymentMethod' => 'cashondelivery'])->assertCreated();
+        $this->postJson('/api/shop/cart/addresses', $this->address)->assertOk();
+        $this->postJson('/api/shop/cart/shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertOk();
+        $this->postJson('/api/shop/cart/payment-methods', ['paymentMethod' => 'cashondelivery'])->assertOk();
         $this->postJson('/api/shop/cart/place-order')->assertSuccessful();
 
         expect(Order::query()->where('cart_id', $checkout->id)->exists())->toBeTrue();
@@ -171,15 +171,15 @@ class CheckoutRulesTest extends RestApiTestCase
 
         expect($checkoutToken)->toBeString()->not->toBe($token);
 
-        $this->guestPost($checkoutToken, '/api/shop/cart/addresses', $this->address)->assertCreated();
+        $this->guestPost($checkoutToken, '/api/shop/cart/addresses', $this->address)->assertOk();
 
         $checkout = Cart::query()->where('is_buy_now', 1)->whereHas('items', fn ($query) => $query->where('product_id', $product->id))->sole();
 
         expect($checkout->billing_address)->not->toBeNull();
         expect((bool) $checkout->is_active)->toBeFalse();
 
-        $this->guestPost($checkoutToken, '/api/shop/cart/shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertCreated();
-        $this->guestPost($checkoutToken, '/api/shop/cart/payment-methods', ['paymentMethod' => 'cashondelivery'])->assertCreated();
+        $this->guestPost($checkoutToken, '/api/shop/cart/shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertOk();
+        $this->guestPost($checkoutToken, '/api/shop/cart/payment-methods', ['paymentMethod' => 'cashondelivery'])->assertOk();
         $this->guestPost($checkoutToken, '/api/shop/cart/place-order')->assertSuccessful();
 
         expect(Order::query()->where('cart_id', $checkout->id)->exists())->toBeTrue();
@@ -262,9 +262,9 @@ class CheckoutRulesTest extends RestApiTestCase
         expect((bool) $checkout->is_active)->toBeTrue();
         expect($checkout->items->pluck('product_id')->all())->toBe([$buyNow->id]);
 
-        $this->guestPost($checkoutToken, '/api/shop/cart/addresses', $this->address)->assertCreated();
-        $this->guestPost($checkoutToken, '/api/shop/cart/shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertCreated();
-        $this->guestPost($checkoutToken, '/api/shop/cart/payment-methods', ['paymentMethod' => 'cashondelivery'])->assertCreated();
+        $this->guestPost($checkoutToken, '/api/shop/cart/addresses', $this->address)->assertOk();
+        $this->guestPost($checkoutToken, '/api/shop/cart/shipping-methods', ['shippingMethod' => 'flatrate_flatrate'])->assertOk();
+        $this->guestPost($checkoutToken, '/api/shop/cart/payment-methods', ['paymentMethod' => 'cashondelivery'])->assertOk();
         $this->guestPost($checkoutToken, '/api/shop/cart/place-order')->assertSuccessful();
 
         expect(Order::query()->where('cart_id', $checkout->id)->exists())->toBeTrue();
@@ -292,7 +292,7 @@ class CheckoutRulesTest extends RestApiTestCase
 
         $response = $this->guestPost($token, '/api/shop/cart/addresses', $this->address);
 
-        expect($response->getStatusCode())->not->toBeIn([200, 201]);
+        expect($response->getStatusCode())->not->toBeIn([200]);
     }
 
     /**
@@ -352,7 +352,7 @@ class CheckoutRulesTest extends RestApiTestCase
         $this->bearerPost($customer, '/api/shop/cart/addresses', [
             ...$this->address,
             'billingAddress' => str_repeat('a', 255),
-        ])->assertCreated();
+        ])->assertOk();
     }
 
     /**
@@ -382,7 +382,7 @@ class CheckoutRulesTest extends RestApiTestCase
 
         expect($cart->shipping_method)->toBe('flatrate_flatrate');
 
-        $this->bearerPost($customer, '/api/shop/cart/addresses', $this->address)->assertCreated();
+        $this->bearerPost($customer, '/api/shop/cart/addresses', $this->address)->assertOk();
 
         expect($cart->fresh()->shipping_method)->toBeNull();
     }
@@ -402,17 +402,17 @@ class CheckoutRulesTest extends RestApiTestCase
             'quantity' => 1,
         ])->assertSuccessful();
 
-        $this->bearerPost($customer, '/api/shop/cart/addresses', $this->address)->assertCreated();
+        $this->bearerPost($customer, '/api/shop/cart/addresses', $this->address)->assertOk();
 
         $this->bearerPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
-        ])->assertCreated();
+        ])->assertOk();
 
         $response = $this->bearerPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => 'paypal_smart_button',
         ]);
 
-        expect($response->getStatusCode())->not->toBeIn([200, 201]);
+        expect($response->getStatusCode())->not->toBeIn([200]);
     }
 
     /**
@@ -549,15 +549,15 @@ class CheckoutRulesTest extends RestApiTestCase
             'quantity' => 1,
         ])->assertSuccessful();
 
-        $this->guestPost($token, '/api/shop/cart/addresses', $this->address)->assertCreated();
+        $this->guestPost($token, '/api/shop/cart/addresses', $this->address)->assertOk();
 
         $this->guestPost($token, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
-        ])->assertCreated();
+        ])->assertOk();
 
         $this->guestPost($token, '/api/shop/cart/payment-methods', [
             'paymentMethod' => 'cashondelivery',
-        ])->assertCreated();
+        ])->assertOk();
 
         $orderId = $this->guestPost($token, '/api/shop/cart/place-order')
             ->assertSuccessful()
@@ -638,15 +638,15 @@ class CheckoutRulesTest extends RestApiTestCase
             'quantity' => 1,
         ])->assertSuccessful();
 
-        $this->bearerPost($customer, '/api/shop/cart/addresses', $this->address)->assertCreated();
+        $this->bearerPost($customer, '/api/shop/cart/addresses', $this->address)->assertOk();
 
         $this->bearerPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
-        ])->assertCreated();
+        ])->assertOk();
 
         $this->bearerPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => $paymentMethod,
-        ])->assertCreated();
+        ])->assertOk();
 
         return $product;
     }

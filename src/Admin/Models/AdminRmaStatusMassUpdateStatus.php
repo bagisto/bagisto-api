@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusMassUpdateStatusProcessor;
     operations: [
         new Post(
             uriTemplate: '/rma/statuses/mass-update-status',
+            status: 200,
             input: AdminRmaStatusMassUpdateStatusInput::class,
             processor: AdminRmaStatusMassUpdateStatusProcessor::class,
             openapi: new Model\Operation(
@@ -49,7 +50,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusMassUpdateStatusProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The updated status ids.',
                         content: new \ArrayObject([
                             'application/json' => [

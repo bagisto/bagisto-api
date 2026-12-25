@@ -571,7 +571,7 @@ class WishlistTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([201, 400]);
+        expect($response->getStatusCode())->toBeIn([200, 400]);
     }
 
     /**
@@ -602,7 +602,7 @@ class WishlistTest extends RestApiTestCase
             'quantity' => 3,
         ]);
 
-        if ($response->getStatusCode() !== 201) {
+        if ($response->getStatusCode() !== 200) {
             $this->markTestSkipped('The fixture product cannot be added to the cart here.');
         }
 

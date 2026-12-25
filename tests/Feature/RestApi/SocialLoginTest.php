@@ -26,7 +26,7 @@ class SocialLoginTest extends RestApiTestCase
             'idToken' => 'x',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('success'))->toBeFalse();
         expect($response->json('code'))->toBe('PROVIDER_NOT_SUPPORTED');
     }
@@ -120,7 +120,7 @@ class SocialLoginTest extends RestApiTestCase
             'idToken' => 'valid',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('success'))->toBeTrue();
         expect($response->json('token'))->not->toBeNull();
         expect($response->json('email'))->toBe($email);

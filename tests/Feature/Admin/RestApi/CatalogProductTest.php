@@ -914,7 +914,7 @@ class CatalogProductTest extends AdminApiTestCase
 
         $response = $this->adminPost($admin, "/api/admin/catalog/products/{$product->id}/copy", []);
 
-        $response->assertOk();
+        $response->assertCreated();
         $body = $response->json();
         $this->assertSame($product->id, $body['sourceId']);
         $this->assertTrue($body['success']);
@@ -950,7 +950,7 @@ class CatalogProductTest extends AdminApiTestCase
         $sourceId = (int) $created->json('id');
 
         $response = $this->adminPost($admin, "/api/admin/catalog/products/{$sourceId}/copy", []);
-        $this->assertSame(200, $response->getStatusCode(), 'Body: '.$response->getContent());
+        $this->assertSame(201, $response->getStatusCode(), 'Body: '.$response->getContent());
 
         $body = $response->json();
         $this->assertTrue($body['success']);

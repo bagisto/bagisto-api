@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusMassDeleteProcessor;
     operations: [
         new Post(
             uriTemplate: '/rma/statuses/mass-delete',
+            status: 200,
             input: AdminRmaStatusMassDeleteInput::class,
             processor: AdminRmaStatusMassDeleteProcessor::class,
             openapi: new Model\Operation(
@@ -43,7 +44,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaStatusMassDeleteProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The deleted status ids (default statuses skipped).',
                         content: new \ArrayObject([
                             'application/json' => [

@@ -141,7 +141,7 @@ class RmaCustomFieldTest extends AdminApiTestCase
         $a = $this->createField('a_'.uniqid());
         $b = $this->createField('b_'.uniqid());
         $response = $this->adminPost($admin, '/api/admin/rma/custom-fields/mass-delete', ['indices' => [$a, $b]]);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         $this->assertDatabaseMissing('rma_custom_fields', ['id' => $a]);
     }
 
@@ -156,7 +156,7 @@ class RmaCustomFieldTest extends AdminApiTestCase
             'indices' => [$id],
             'value' => 0,
         ]);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         $this->assertDatabaseHas('rma_custom_fields', [
             'id' => $id,
             'status' => 0,

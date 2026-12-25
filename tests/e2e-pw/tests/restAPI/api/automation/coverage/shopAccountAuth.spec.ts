@@ -41,7 +41,7 @@ async function login(request: APIRequestContext, email: string, password: string
     data: { email, password },
   });
 
-  expect(response.status()).toBe(201);
+  expect(response.status()).toBe(200);
 
   return response.json();
 }
@@ -73,7 +73,7 @@ test.describe('shop account logout rest api', () => {
       headers: bearer(customer.token),
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.LOGGED_OUT);
@@ -84,7 +84,7 @@ test.describe('shop account logout rest api', () => {
   test('should refuse a logout without a bearer token', async ({ request }) => {
     const response = await sendRestRequest(request, SHOP_ACCOUNT.CUSTOMER_LOGOUT, { method: 'POST', data: {} });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toBe(MSG.UNAUTHENTICATED);
@@ -173,7 +173,7 @@ test.describe('shop account social login rest api', () => {
       data: { provider: 'github', idToken: `e2e-${uniqueSuffix()}` },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.code).toBe('PROVIDER_NOT_SUPPORTED');
@@ -187,7 +187,7 @@ test.describe('shop account social login rest api', () => {
       data: { provider: 'google' },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
 
@@ -211,7 +211,7 @@ test.describe('shop account forgot password rest api', () => {
       data: { email: customer.email },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.RESET_LINK_SENT);
@@ -223,7 +223,7 @@ test.describe('shop account forgot password rest api', () => {
       data: { email: `shop-account-missing-${uniqueSuffix()}@example.com` },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.RESET_LINK_SENT);
@@ -255,7 +255,7 @@ test.describe('shop account reset password rest api', () => {
       },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toBe(MSG.RESET_TOKEN_INVALID);
@@ -275,7 +275,7 @@ test.describe('shop account reset password rest api', () => {
       },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toBe(MSG.RESET_USER_NOT_FOUND);
@@ -294,7 +294,7 @@ test.describe('shop account reset password rest api', () => {
       },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toBe(MSG.PASSWORD_CONFIRMATION_MISMATCH);
@@ -310,7 +310,7 @@ test.describe('shop account verification email rest api', () => {
       data: { email: customer.email },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.VERIFICATION_SENT);
@@ -322,7 +322,7 @@ test.describe('shop account verification email rest api', () => {
       data: { email: 'not-an-email' },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toBe(MSG.EMAIL_INVALID);
@@ -336,7 +336,7 @@ test.describe('shop account verify account rest api', () => {
       data: { token: `not-issued-${uniqueSuffix()}` },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toBe(MSG.VERIFY_FAILED);
@@ -348,7 +348,7 @@ test.describe('shop account verify account rest api', () => {
       data: { token: '' },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(false);
     expect(body.message).toBe(MSG.TOKEN_FIELD_REQUIRED);
@@ -362,7 +362,7 @@ test.describe('shop account newsletter unsubscribe rest api', () => {
       data: { token: `e2e-${uniqueSuffix()}` },
     });
 
-    expect(response.status()).toBe(201);
+    expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.UNSUBSCRIBED);

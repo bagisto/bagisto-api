@@ -115,7 +115,7 @@ class AuthParityTest extends RestApiTestCase
     {
         $response = $this->publicPost('/api/shop/customer/logout');
 
-        expect($response->getStatusCode())->toBe(201);
+        expect($response->getStatusCode())->toBe(200);
         expect($response->json('success'))->toBeFalse();
         expect($response->json('message'))->not->toBeEmpty();
     }

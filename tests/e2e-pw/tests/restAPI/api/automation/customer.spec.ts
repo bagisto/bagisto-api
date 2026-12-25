@@ -52,7 +52,7 @@ async function registerCustomer(request: APIRequestContext): Promise<RegisteredC
   return { id: Number(body.id), ...credentials, token: body.accessToken };
 }
 
-async function login(request: APIRequestContext, email: string, password: string, status = 201): Promise<any> {
+async function login(request: APIRequestContext, email: string, password: string, status = 200): Promise<any> {
   const response = await sendRestRequest(request, ENDPOINTS.CUSTOMER_LOGIN, {
     method: 'POST',
     data: { email, password },
@@ -199,7 +199,7 @@ test.describe('customer token verification rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.isValid).toBe(false);
     expect(body.id).toBe(0);
     expect(body.email).toBe('');

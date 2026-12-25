@@ -125,7 +125,7 @@ test.describe('shop checkout payment initiate rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.cartId).toBe(line.cartId);
     expect(body.sessionId).toMatch(/^cs_/);

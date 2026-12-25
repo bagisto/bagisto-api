@@ -426,7 +426,7 @@ class MarketingCartRuleTest extends AdminApiTestCase
         ]);
 
         $resp = $this->adminPost($admin, '/api/admin/marketing/cart-rules/'.$sourceId.'/copy');
-        $resp->assertStatus(200);
+        $resp->assertStatus(201);
 
         $newId = (int) $resp->json('id');
         expect($newId)->not->toBe($sourceId);

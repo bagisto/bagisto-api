@@ -13,7 +13,7 @@ async function loginToken(request: APIRequestContext, customer: E2eCustomerFixtu
     data: { email: customer.email, password: customer.password },
   });
 
-  expect(response.status()).toBe(201);
+  expect(response.status()).toBe(200);
   const body = await response.json();
   expect(body.success).toBe(true);
 

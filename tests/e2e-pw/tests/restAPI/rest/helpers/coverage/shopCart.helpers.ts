@@ -348,7 +348,7 @@ export async function saveCheckoutAddress(
   });
   const body = await readJson(response);
 
-  expect(response.status(), `saving the checkout address failed: ${JSON.stringify(body)}`).toBe(201);
+  expect(response.status(), `saving the checkout address failed: ${JSON.stringify(body)}`).toBe(200);
   expect(body?.success, JSON.stringify(body)).toBe(true);
 }
 
@@ -371,7 +371,7 @@ export async function chooseFirstShippingMethod(request: APIRequestContext, toke
   });
   const saveBody = await readJson(save);
 
-  expect(save.status(), `saving shipping method ${methods[0]} failed: ${JSON.stringify(saveBody)}`).toBe(201);
+  expect(save.status(), `saving shipping method ${methods[0]} failed: ${JSON.stringify(saveBody)}`).toBe(200);
   expect(saveBody?.success, JSON.stringify(saveBody)).toBe(true);
 
   return methods[0];
@@ -396,7 +396,7 @@ export async function choosePaymentMethod(request: APIRequestContext, token: str
   });
   const body = await readJson(response);
 
-  expect(response.status(), `saving payment method ${method} failed: ${JSON.stringify(body)}`).toBe(201);
+  expect(response.status(), `saving payment method ${method} failed: ${JSON.stringify(body)}`).toBe(200);
   expect(body?.success, JSON.stringify(body)).toBe(true);
 }
 

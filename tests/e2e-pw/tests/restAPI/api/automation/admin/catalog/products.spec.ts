@@ -200,7 +200,7 @@ test.describe('admin catalog products rest api', () => {
       method: 'POST',
       data: {},
     });
-    expect(copyResp.status()).toBe(200);
+    expect(copyResp.status()).toBe(201);
     const copy = await copyResp.json();
     createdIds.push(copy.id);
     expect(copy.id).not.toBe(source.id);

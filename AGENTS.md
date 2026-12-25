@@ -189,9 +189,7 @@ The codes in `error` are lowercase snake_case, as `ApiAuthException::CODE_*` def
   default to 30 (`DEFAULT_PER_PAGE` in their providers), as a few storefront GraphQL lists do; a new
   list uses 10. Admin collections wrap as `{ data, meta }` (via `AdminCollectionEnvelopeNormalizer`);
   both surfaces expose the `X-Total-*` headers.
-- A `POST` that creates answers 201. An action `POST` answers 201 on the storefront and 200 on most
-  of the admin surface; `UPGRADE.md` lists which. Give a new action the status its resource's other
-  actions have, and state it in the operation's `openapi` responses.
+- A `POST` answers 201 only when it creates a record: a `POST` to a collection, an upload, `copy`, `duplicate`, the admin `reorder`, coupon `generate` and `place-order`. Every other action `POST` answers 200, sign-in and the mass actions included: declare `status: 200` on the operation, because a `Post` defaults to 201, and state the status in its `openapi` responses.
 - Output properties are **snake_case** with `use AcceptsCamelCaseWrites`
   (`Webkul\BagistoApi\Dto\Concerns`, for both surfaces; the trait of the same name under
   `Admin\Dto\Concerns` is kept for the classes that import it); output still surfaces as

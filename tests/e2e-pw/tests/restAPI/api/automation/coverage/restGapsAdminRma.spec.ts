@@ -103,7 +103,7 @@ test.describe('admin rma request status and reopen rest api', () => {
     const response = await updateStatus(request, created.id, { rma_status_id: RMA_STATUS.DECLINED });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.id).toBe(created.id);
     expect(body.statusId).toBe(RMA_STATUS.DECLINED);
     expect(body.canReopen).toBe(true);
@@ -136,12 +136,12 @@ test.describe('admin rma request status and reopen rest api', () => {
 
     const declinedResponse = await updateStatus(request, created.id, { rma_status_id: RMA_STATUS.DECLINED });
     const declined = await safeJson(declinedResponse);
-    expect(declinedResponse.status(), JSON.stringify(declined)).toBe(201);
+    expect(declinedResponse.status(), JSON.stringify(declined)).toBe(200);
 
     const response = await reopen(request, created.id);
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.id).toBe(created.id);
     expect(body.statusId).toBe(RMA_STATUS.PENDING);
     expect(body.canReopen).toBe(false);

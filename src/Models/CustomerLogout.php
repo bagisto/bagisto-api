@@ -16,6 +16,7 @@ use Webkul\BagistoApi\State\LogoutProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/logout',
+            status: 200,
             input: LogoutInput::class,
             output: CustomerLogout::class,
             processor: LogoutProcessor::class,
@@ -44,7 +45,7 @@ use Webkul\BagistoApi\State\LogoutProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Logged out successfully.',
                         content: new \ArrayObject([
                             'application/json' => [

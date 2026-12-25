@@ -182,6 +182,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
         new Post(
             name: 'toggle_post',
             uriTemplate: '/wishlists/toggle',
+            status: 200,
             processor: WishlistProcessor::class,
             openapi: new Operation(
                 tags: ['Wishlist'],
@@ -212,7 +213,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Product toggled. `message` states whether it was added or removed.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -234,6 +235,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
         ),
         new Post(
             uriTemplate: '/wishlists/{id}/move-to-cart',
+            status: 200,
             requirements: ['id' => '\d+'],
             input: MoveWishlistToCartInput::class,
             output: CartData::class,
@@ -275,7 +277,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(description: 'Item moved to cart. Returns the updated cart.'),
+                    '200' => new Response(description: 'Item moved to cart. Returns the updated cart.'),
                     '404' => new Response(description: 'Wishlist item not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),

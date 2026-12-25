@@ -199,7 +199,7 @@ test.describe('admin create order draft cart rest api', () => {
     });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.ADDRESS_SAVED);
     expect(body.billingAddress.email).toBe(cart.customer.email);
@@ -271,7 +271,7 @@ test.describe('admin create order draft cart rest api', () => {
     });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.SHIPPING_METHOD_SAVED);
     expect(body.shippingMethod).toBe(method);
@@ -336,7 +336,7 @@ test.describe('admin create order draft cart rest api', () => {
     });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.PAYMENT_METHOD_SAVED);
     expect(body.paymentMethod).toBe(method);
@@ -378,7 +378,7 @@ test.describe('admin create order draft cart rest api', () => {
       });
       const body = await safeJson(response);
 
-      expect(response.status(), JSON.stringify(body)).toBe(201);
+      expect(response.status(), JSON.stringify(body)).toBe(200);
       expect(body.success).toBe(true);
       expect(body.message).toBe(MSG.COUPON_APPLIED);
       expect(body.couponCode).toBe(rule.code);
@@ -398,7 +398,7 @@ test.describe('admin create order draft cart rest api', () => {
         method: 'POST',
         data: { code: rule.code },
       });
-      expect(first.status(), await first.text()).toBe(201);
+      expect(first.status(), await first.text()).toBe(200);
 
       const response = await sendAdminRequest(request, API.CART_COUPON(cart.cartId), {
         method: 'POST',
@@ -442,7 +442,7 @@ test.describe('admin create order draft cart rest api', () => {
         method: 'POST',
         data: { code: rule.code },
       });
-      expect(applied.status(), await applied.text()).toBe(201);
+      expect(applied.status(), await applied.text()).toBe(200);
 
       const response = await sendAdminRequest(request, API.CART_COUPON(cart.cartId), { method: 'DELETE' });
       const body = await safeJson(response);

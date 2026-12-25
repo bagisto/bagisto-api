@@ -109,7 +109,7 @@ test.describe('admin order actions rest api', () => {
     });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.id).toBe(order.orderId);
     expect(body.status).toBe('canceled');
     expect((await readOrder(request, order.orderId)).status).toBe('canceled');
@@ -230,7 +230,7 @@ test.describe('admin order actions rest api', () => {
     });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.orderId).toBe(order.orderId);
     expect(body.subtotal).toBeGreaterThan(0);
     expect(body.shipping).toBe(0);

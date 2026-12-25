@@ -838,7 +838,7 @@ class CustomerReturnTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/returns/'.$data['rma']->id.'/cancel', []);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect((int) $response->json('statusId'))->toBe(9);
         $this->assertDatabaseHas('rma', [
             'id' => $data['rma']->id,
@@ -895,7 +895,7 @@ class CustomerReturnTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/returns/'.$data['rma']->id.'/close', []);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect((int) $response->json('statusId'))->toBe(6);
     }
 

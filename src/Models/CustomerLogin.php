@@ -19,6 +19,7 @@ use Webkul\BagistoApi\State\LoginProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/login',
+            status: 200,
             input: LoginInput::class,
             output: self::class,
             processor: LoginProcessor::class,
@@ -81,7 +82,7 @@ use Webkul\BagistoApi\State\LoginProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Signed in. Send `accessToken` as `Authorization: Bearer <accessToken>`; exchange `refreshToken` at `/api/shop/customer/refresh` before or after the access token expires. `token` is the same access token, kept for one release for clients of the old flow.',
                         content: new \ArrayObject([
                             'application/json' => [

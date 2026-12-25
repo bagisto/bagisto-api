@@ -2,7 +2,7 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
-## **v3.0.0 (25th of December 2026)** - *Release*
+## **v3.0.0-beta1 (25th of December 2026)** - *Release*
 
 - **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{item_id}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.
 
@@ -506,7 +506,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The four on/off security fields of *Configuration → API* (revoke sessions on password change for admins and customers, revoke API tokens on password change, and allow non-expiring API tokens) now declare their defaults as the integers `1` and `0`, as core's configuration convention requires. The settings behave as before.
 
-- The OpenAPI documents now report the package version `3.0.0`.
+- The OpenAPI documents now report the package version `3.0.0-beta1`.
 
 - Forgot password now sends the reset link for the account on the current channel, as core does, so an email registered on two channels resets the right account.
 

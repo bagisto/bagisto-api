@@ -11,9 +11,11 @@ Comprehensive REST and GraphQL APIs for seamless e-commerce integration and exte
 ## Installation
 
 ```bash
-composer require bagisto/bagisto-api
+composer require bagisto/bagisto-api:3.0.0-beta1
 php artisan bagisto-api-platform:install
 ```
+
+v3.0.0 is in beta, so the version is named: Composer does not install a beta on its own.
 
 The installer publishes the configuration and assets, runs the migrations, creates a storefront key and writes it to `.env`, clears the caches and caches the configuration and routes again, so the APIs work as soon as it finishes.
 

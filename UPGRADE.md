@@ -76,8 +76,10 @@ Two requests answer `403` although no other account is known to own the record, 
 ## 2. Update the package
 
 ```bash
-composer require bagisto/bagisto-api:3.0.0
+composer require bagisto/bagisto-api:3.0.0-beta1
 ```
+
+v3.0.0 is in beta. Composer installs a beta only when its version is named, as above.
 
 The package now declares `php: ^8.4` and `illuminate/support: ^13.0`, as Bagisto 2.5 does. Its API Platform and Symfony requirements are the same as in 2.4.4, so Composer installs them for you. If you upgrade Bagisto core in the same Composer run, add `-W` so Composer can move the shared dependencies.
 

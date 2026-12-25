@@ -10,6 +10,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - `AGENTS.md` is corrected where it disagreed with the code: `ValidationException` answers `400`, not `422`; the install command names the beta version; the provider concerns are `Registers*`; the page size and action status exceptions are stated; and the two REST error bodies, the namespace rule that decides a resource's surface and the handling of a bearer the API did not issue are written down.
 
+- The package now ships a `LICENSE` file with the MIT licence its `composer.json` and README declare.
+
 ## **v3.0.0-beta1 (25th of December 2026)** - *Release*
 
 - **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{item_id}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.

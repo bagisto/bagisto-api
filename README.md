@@ -259,4 +259,4 @@ For issues and questions, please visit:
 
 ## 📝 License
 
-The Bagisto API Platform is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The Bagisto API Platform is open-source software licensed under the [MIT license](LICENSE).

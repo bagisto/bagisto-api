@@ -244,7 +244,7 @@ API tokens signed by an old key keep verifying while its public key is listed th
 - GraphQL Playground (Admin): [Interactive Playground](https://api-demo.bagisto.com/api/admin/graphiql)
 - Release history: see [`CHANGELOG.md`](CHANGELOG.md)
 - Upgrading from 2.4: see [`UPGRADE.md`](UPGRADE.md)
-- Renamed endpoints and operations, old name to new: see [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations-unreleased)
+- Renamed endpoints and operations, old name to new: see [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations)
  
 ## Support
 
@@ -255,4 +255,4 @@ For issues and questions, please visit:
 
 ## 📝 License
 
-The Bagisto API Platform is open-source software licensed under the [MIT license](LICENSE).
+The Bagisto API Platform is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).

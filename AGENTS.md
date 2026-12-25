@@ -183,7 +183,7 @@ and you get a 404 or wrong data; an untagged Processor cannot be resolved for DI
 
 ### Naming
 
-Both surfaces follow one convention; [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations-unreleased)
+Both surfaces follow one convention; [`UPGRADE.md`](UPGRADE.md#9-renamed-endpoints-and-operations)
 lists the renames that introduced it.
 
 - **REST paths** are kebab-case nouns, plural for a collection (`/cart/items`). Create, read, update and
@@ -615,9 +615,9 @@ it, ja, nl, pl, pt_BR, ro, ru, sin, sw, tr, uk, zh_CN.
 
 | Workflow | Trigger | What it does |
 |----------|---------|--------------|
-| `pest-tests.yml` | push, pull request | **Pest Tests**: installs Bagisto v2.5.1 and v2.5.2, wires the package in through a path repository and runs the Pest suites (shop and admin GraphQL and REST, admin audit and web, package, unit, schema export) in parallel on PHP 8.4 × MySQL 8.0, 8.4 and 9.7, MariaDB 10.11, 11.8 and 12.3, and PostgreSQL 10, 14 and 18 |
+| `pest-tests.yml` | push, pull request | **Pest Tests**: installs Bagisto v2.5.0, v2.5.1, v2.5.2 and v2.5.3, wires the package in through a path repository and runs the Pest suites (shop and admin GraphQL and REST, admin audit and web, package, unit, schema export) in parallel on PHP 8.4 × MySQL 8.0, 8.4 and 9.7, MariaDB 10.11, 11.8 and 12.3, and PostgreSQL 10, 14 and 18 |
 | `pint-tests.yml` | push, pull request | **Pint Tests**: runs `pint --test` with Pint 1.32.1, the version Bagisto 2.5 locks |
-| `playwright-tests.yml` | push, pull request | **Playwright Tests**: installs the package into `packages/Webkul/BagistoApi` and runs the Playwright suites in 4 shards on each database above |
+| `playwright-tests.yml` | push, pull request labelled **Need Playwright Testing**, manual | **Playwright Tests**: installs the package into `packages/Webkul/BagistoApi` and runs the Playwright suites in 4 shards on each Bagisto version and database above |
 | `validate.yml` | push, pull request, manual | **Validate Collections**: checks the Postman collections and environment, then rebuilds the collections from the schema and fails if the committed copies differ |
 | `push-to-postman.yml` | push to `main`, manual | **Push Collections to Postman**: publishes the collections to the Postman workspace when they change |
 | `sync-postman.yml` | release published, manual | **Sync Collections from Postman**: pulls edits made in Postman back into the repository |

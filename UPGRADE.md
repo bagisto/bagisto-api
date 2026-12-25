@@ -213,14 +213,14 @@ On Bagisto 2.5, flag fields such as customer `status`, `isVerified` and `isSuspe
 
 On Bagisto 2.5 the theme endpoints are `/api/admin/appearance/themes`, the admin section operations under `/api/admin/appearance/sections/`, `/api/shop/sections` and `/api/shop/theme`, and they need the `appearance.*` permissions. The installer in step 3 clears the caches, so this set is picked up.
 
-<a id="7-admin-uploads-and-rich-text-unreleased"></a>
+<a id="7-admin-uploads-and-rich-text"></a>
 
 ## 7. Admin uploads and rich text
 
 - HTML sent to the admin API for CMS pages, email templates, category descriptions and WYSIWYG product attributes is now cleaned with core's `clean_content()` before it is saved. Content that was saved through the API before this change keeps its markup until it is next saved; open and save it again, through the API or the admin panel, to clean it.
 - Product images uploaded through the admin API are stored as webp under a generated name in `products/{id}/`, as the admin panel stores them. Images uploaded earlier stay where they are.
 
-<a id="7a-configuration-clean-up-unreleased"></a>
+<a id="7a-configuration-clean-up"></a>
 
 ## 7a. Configuration clean-up
 
@@ -228,7 +228,7 @@ On Bagisto 2.5 the theme endpoints are `/api/admin/appearance/themes`, the admin
 - The `security_headers` values of `config/api-platform.php` now apply. Check `csp_header` in your published copy: a custom value replaces the default Content-Security-Policy, and `enabled => false` stops the API's own headers (Bagisto core still sends its `X-Frame-Options`, `Referrer-Policy` and `Strict-Transport-Security`).
 - The audit retention moved to *Configuration → API → Admin Authentication → Data Retention*. `BAGISTO_API_AUDIT_RETENTION_DAYS` is still used while that field is empty, and `bagisto-api:prune-audits` now runs daily through the scheduler.
 
-<a id="7b-storefront-customer-tokens-unreleased"></a>
+<a id="7b-storefront-customer-tokens"></a>
 
 ## 7b. Storefront customer tokens
 
@@ -259,7 +259,7 @@ On a store whose disks are not local (for example S3), copy the `rma-conversatio
 
 The same folder also holds the files customers attached through the storefront API (`POST /api/shop/return-messages`), which this release still stores publicly. Their `attachmentUrl` in the storefront return messages is a `/storage/...` link, so a moved customer file stops opening from that link. Move the folder only if the storefront clients do not rely on those links.
 
-<a id="9-renamed-endpoints-and-operations-unreleased"></a>
+<a id="9-renamed-endpoints-and-operations"></a>
 
 ## 9. Renamed endpoints and operations
 

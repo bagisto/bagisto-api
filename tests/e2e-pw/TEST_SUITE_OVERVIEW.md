@@ -1,6 +1,6 @@
 # Bagisto Playwright Test Suite Overview
 
-This project contains Playwright-based API automation for the Bagisto GraphQL shop API.
+This project contains Playwright-based API automation for the Bagisto shop and admin APIs, over GraphQL and REST. The GraphQL suite lives in `tests/graphQL/` and the REST suite in `tests/restAPI/`. The structure below describes the GraphQL suite; the REST suite mirrors it, with `tests/restAPI/rest/endpoints` in place of the queries folder.
 
 The goal of the project is to:
 - keep GraphQL query coverage organized
@@ -10,7 +10,7 @@ The goal of the project is to:
 
 ## Main Structure
 
-### `tests/api/automation`
+### `tests/graphQL/api/automation`
 These files contain the actual Playwright test cases.
 
 In simple terms:
@@ -24,7 +24,7 @@ In simple terms:
 
 These files are where requests are sent and assertions are made.
 
-## `tests/graphql/Queries`
+## `tests/graphQL/graphql/Queries`
 These files contain reusable GraphQL queries and mutations.
 
 In simple terms:
@@ -39,7 +39,7 @@ Examples:
 
 This keeps the specs cleaner and makes query updates easier when docs or schema change.
 
-## `tests/graphql/assertions`
+## `tests/graphQL/graphql/assertions`
 These files contain reusable validation logic for API responses.
 
 In simple terms:
@@ -49,7 +49,7 @@ In simple terms:
 
 So instead of rewriting the same checks in many specs, common assertions are kept here.
 
-## `tests/graphql/helpers`
+## `tests/graphQL/graphql/helpers`
 These files contain shared utilities used by the tests.
 
 ### `graphqlClient.ts`
@@ -78,7 +78,7 @@ Why it is used:
 - many tests need the same response handling
 - this makes tests shorter, cleaner, and more consistent
 
-## `tests/config`
+## `tests/graphQL/config`
 These files contain configuration helpers used across the suite.
 
 ### `env.ts`
@@ -129,7 +129,7 @@ What it does:
 ## How The Flow Works
 
 In general, the project works like this:
-1. A spec file imports a query from `tests/graphql/Queries`
+1. A spec file imports a query from `tests/graphQL/graphql/Queries`
 2. The spec sends the request using `graphqlClient.ts`
 3. Auth helpers are used when required
 4. Response helpers/assertions validate the result
@@ -147,11 +147,11 @@ This structure is used to make the suite:
 ## Short Summary
 
 If someone is new to this repo:
-- `tests/api/automation` = test cases
-- `tests/graphql/Queries` = GraphQL queries/mutations
-- `tests/graphql/assertions` = reusable validations
-- `tests/graphql/helpers` = shared test utilities
-- `tests/config` = environment and auth setup
+- `tests/graphQL/api/automation` = test cases
+- `tests/graphQL/graphql/Queries` = GraphQL queries/mutations
+- `tests/graphQL/graphql/assertions` = reusable validations
+- `tests/graphQL/graphql/helpers` = shared test utilities
+- `tests/graphQL/config` = environment and auth setup
 - `.env` = local configuration values
 - `playwright.config.ts` = Playwright runtime config
 
@@ -172,7 +172,7 @@ Behavior:
 
 ---
 
-## Storefront specs for the unreleased API changes
+## Storefront specs for the v3.0.0 API changes
 
 | Spec | Covers |
 |---|---|
@@ -188,7 +188,7 @@ Not covered, because the suite has no way to create a purchased, invoiced or shi
 
 ---
 
-## Admin specs for the unreleased API changes
+## Admin specs for the v3.0.0 API changes
 
 | Spec | Covers |
 |---|---|

@@ -93,8 +93,9 @@ If your harness has no skill loader and the skills are not present, this file is
 The package is one Composer package, `bagisto/bagisto-api`, namespace `Webkul\BagistoApi` → `src/`.
 It installs into a Bagisto app one of two ways:
 
-- **Composer (stable)** — `composer require bagisto/bagisto-api`, so the code lives at
-  `vendor/bagisto/bagisto-api/`.
+- **Composer** — `composer require bagisto/bagisto-api:3.0.0-beta1`, so the code lives at
+  `vendor/bagisto/bagisto-api/`. While 3.0 is in beta the version has to be named: Composer does not
+  install a beta on its own.
 - **Path / manual (newest)** — the package sits at `packages/Webkul/BagistoApi/`, registered by the
   root `composer.json` path repository or by hand.
 
@@ -139,8 +140,8 @@ separate.
 
 Every Provider (`ProviderInterface`) and Processor (`ProcessorInterface`) must be tagged before it
 resolves. The tagging lives in `src/Providers/ApiStateBindingsServiceProvider::register()` (a tagged
-list), split across the provider concerns `RegisterStorefrontState`, `RegisterAdminProcessors`,
-`RegisterGraphQlServices` and `RegisterCoreServices` used by `BagistoApiServiceProvider`. An
+list), split across the provider concerns `RegistersStorefrontState`, `RegistersAdminProcessors`,
+`RegistersGraphQlServices` and `RegistersCoreServices` used by `BagistoApiServiceProvider`. An
 untagged Provider is silently bypassed — API Platform falls back to the default Eloquent provider
 and you get a 404 or wrong data; an untagged Processor cannot be resolved for DI. New
 `src/Admin/{Models,Dto}` directories must also be listed in the `resources` array of both
@@ -163,10 +164,31 @@ and you get a 404 or wrong data; an untagged Processor cannot be resolved for DI
 |-----------|-------------|---------|---------|
 | `AuthenticationException` | 401 | `errors[]` | Missing/invalid token |
 | `AuthorizationException` | 403 | `errors[]` | Authenticated but not permitted / cross-user |
-| `InvalidInputException` | 400 (or an explicit status, e.g. 409/422) | `errors[]` | Missing/invalid input, business-rule violation, wrong-step sequence |
+| `InvalidInputException` | 400 (or an explicit status, e.g. 409/422) | `errors[]` | Missing/invalid input, business-rule violation, wrong-step sequence; a failed validator is `new InvalidInputException($validator->errors()->first(), 422)` |
 | `ResourceNotFoundException` | 404 | `errors[]` | Entity not found |
-| `ValidationException` | 422 | `errors[]` | Form-level validation failure |
-| `OperationFailedException` | 500 | `errors[]` + `null` data | A GraphQL remove that must return `null` with a message |
+| `ValidationException` | 400 (`exception_to_status` in `config/api-platform.php`) | `errors[]` | Legacy: thrown once, by `AdminCartApplyCouponProcessor`. Do not use it in new code |
+| `OperationFailedException` | 500 | `errors[]` + `null` data | A cart, checkout or wishlist write that core reported as failed without saying why |
+
+New code answers a failed validation with `422` through `InvalidInputException`. Some older storefront
+operations still answer `400` for a missing or invalid field; `UPGRADE.md` lists them under
+[Exceptions to the conventions](UPGRADE.md#exceptions-to-the-conventions). Do not change the status of
+an existing operation without an entry there.
+
+### Error bodies
+
+Two shapes reach a REST client, and a client has to read both:
+
+- **A problem document**, `{ type, title, status, detail }`, for every exception in the table above.
+  `InvalidInputException` gives the title `Bad Request` whatever its status, so read `status`.
+- **`{ message, error }`** from the middleware that refuses a request before any operation runs: the
+  storefront key (`VerifyStorefrontKey`: `missing_key` with `header_name` and `key_type`,
+  `invalid_key`, `rate_limit_exceeded` with `retry_after`), the admin and customer token checks and
+  the throttles. An `ApiAuthException` answers with both shapes merged.
+
+The codes in `error` are lowercase snake_case, as `ApiAuthException::CODE_*` defines them. Over
+GraphQL the same code is in `errors[].extensions.code`, except for the storefront key middleware
+(`VerifyGraphQLStorefrontKey`), which sends `UNAUTHENTICATED` and `RATE_LIMITED` there and the
+lowercase code in the top-level `error`. Give new codes the lowercase form.
 
 ### Response conventions
 
@@ -174,9 +196,13 @@ and you get a 404 or wrong data; an untagged Processor cannot be resolved for DI
   returning data).
 - **Null fields are always included** — every Eloquent-backed `#[ApiResource]` sets
   `normalizationContext: ['skip_null_values' => false]`.
-- Pagination is `?per_page=N` (+ `?page=N`), default 10, cap 50. Admin collections wrap as
-  `{ data, meta }` (via `AdminCollectionEnvelopeNormalizer`); both surfaces expose the `X-Total-*`
-  headers.
+- Pagination is `?per_page=N` (+ `?page=N`), default 10, cap 50. The product and product review lists
+  default to 30 (`DEFAULT_PER_PAGE` in their providers), as a few storefront GraphQL lists do; a new
+  list uses 10. Admin collections wrap as `{ data, meta }` (via `AdminCollectionEnvelopeNormalizer`);
+  both surfaces expose the `X-Total-*` headers.
+- A `POST` that creates answers 201. An action `POST` answers 201 on the storefront and 200 on most
+  of the admin surface; `UPGRADE.md` lists which. Give a new action the status its resource's other
+  actions have, and state it in the operation's `openapi` responses.
 - Output properties are **snake_case** with `use AcceptsCamelCaseWrites`; output still surfaces as
   camelCase through `OutputOnlySnakeToCamelNameConverter`. A multi-word field that skips this
   returns **null over GraphQL** — always add a GraphQL test that queries a multi-word field.
@@ -238,12 +264,26 @@ token requests carry no session admin, so resolve permissions from the resolved 
 `ChecksAdminPermission` trait — **never call `bouncer()`**, which reads the session admin a token
 request does not have.
 
+### Extending from another package
+
+A package that adds operations to either surface relies on these rules, so treat them as a contract:
+
+- **The surface of a resource is decided by its namespace.** `ScopedSchemaBuilder` and
+  `QueryScopedSchemaBuilder` put a resource class whose name contains the segment `\Admin\` into the
+  admin GraphQL schema and every other class into the storefront schema. A package therefore keeps
+  its admin resources under an `Admin` namespace and never uses that segment for a storefront one.
+- **A bearer the API did not issue passes the storefront untouched.** `EnforceCustomerApiAuth` refuses
+  a bearer only when its JWT payload claims `typ` = `JwtSigner::TYPE_CUSTOMER_ACCESS` and it does not
+  verify, and `ThrottleCustomerApi` limits only a resolved customer. A package's own token on
+  `/api/shop/*` or `/api/graphql` reaches the package's state classes, which must authenticate it
+  themselves; it must not claim the customer `typ`.
+
 ## Commands
 
 ### Install and configure
 
 ```bash
-composer require bagisto/bagisto-api     # or install at packages/Webkul/BagistoApi
+composer require bagisto/bagisto-api:3.0.0-beta1   # name the version while 3.0 is in beta; or install at packages/Webkul/BagistoApi
 php artisan bagisto-api-platform:install # publish config/assets, migrate, create storefront key, cache
 php artisan bagisto-api:generate-key     # issue a storefront key (X-STOREFRONT-KEY)
 php artisan bagisto-api:key:manage       # rotate / expire / manage storefront keys
@@ -682,7 +722,8 @@ Every list, search, sort and export must behave identically on all three engines
    across lines, database access through a repository, output fields snake_case +
    `AcceptsCamelCaseWrites`
 8. A `CHANGELOG.md` entry under `## Unreleased` for any user-facing change: one sentence-led
-   bullet, separated from the next by a blank line, in the core changelog's style
+   bullet, separated from the next by a blank line, in the core changelog's style. A release renames
+   the heading, so when it is missing add `## Unreleased` above the latest release
 
 ## Further Reading
 

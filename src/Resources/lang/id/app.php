@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'Header X-STOREFRONT-KEY diperlukan',
             'storefront-key-invalid' => 'Kunci storefront tidak valid',
             'storefront-key-rate-limited' => 'Batas laju terlampaui. Silakan coba lagi setelah :seconds detik',
+            'api-key-header-required' => 'Header :header diperlukan',
+            'api-key-header-required-for-operation' => 'Header :header diperlukan untuk operasi ini',
+            'api-key-invalid-or-inactive' => 'Kunci API :type tidak valid atau tidak aktif',
+            'api-key-ip-not-allowed' => 'Alamat IP tidak diizinkan untuk kunci ini',
+            'api-key-invalid' => 'Kunci API tidak valid',
+            'api-key-unverifiable' => 'Kunci API tidak dapat diverifikasi. Silakan coba lagi.',
+            'api-key-rate-limit-exceeded' => 'Batas permintaan terlampaui',
         ],
 
         'cart' => [

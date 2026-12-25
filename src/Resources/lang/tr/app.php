@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'X-STOREFRONT-KEY başlığı gereklidir',
             'storefront-key-invalid' => 'Geçersiz mağaza anahtarı',
             'storefront-key-rate-limited' => 'İstek sınırı aşıldı. Lütfen :seconds saniye sonra tekrar deneyin',
+            'api-key-header-required' => ':header başlığı gereklidir',
+            'api-key-header-required-for-operation' => 'Bu işlem için :header başlığı gereklidir',
+            'api-key-invalid-or-inactive' => 'Geçersiz veya etkin olmayan :type API anahtarı',
+            'api-key-ip-not-allowed' => 'Bu anahtar için IP adresine izin verilmiyor',
+            'api-key-invalid' => 'Geçersiz API anahtarı',
+            'api-key-unverifiable' => 'API anahtarı doğrulanamadı. Lütfen tekrar deneyin.',
+            'api-key-rate-limit-exceeded' => 'İstek sınırı aşıldı',
         ],
 
         'cart' => [

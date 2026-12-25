@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'Antetul X-STOREFRONT-KEY este obligatoriu',
             'storefront-key-invalid' => 'Cheie storefront invalidă',
             'storefront-key-rate-limited' => 'Limita de cereri a fost depășită. Vă rugăm să încercați din nou după :seconds secunde',
+            'api-key-header-required' => 'Antetul :header este obligatoriu',
+            'api-key-header-required-for-operation' => 'Antetul :header este obligatoriu pentru această operațiune',
+            'api-key-invalid-or-inactive' => 'Cheie API :type invalidă sau inactivă',
+            'api-key-ip-not-allowed' => 'Adresa IP nu este permisă pentru această cheie',
+            'api-key-invalid' => 'Cheie API invalidă',
+            'api-key-unverifiable' => 'Cheia API nu a putut fi verificată. Încercați din nou.',
+            'api-key-rate-limit-exceeded' => 'Limita de cereri a fost depășită',
         ],
 
         'cart' => [

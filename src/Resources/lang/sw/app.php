@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'Kichwa cha X-STOREFRONT-KEY kinahitajika',
             'storefront-key-invalid' => 'Ufunguo wa duka si sahihi',
             'storefront-key-rate-limited' => 'Kikomo cha maombi kimezidishwa. Tafadhali jaribu tena baada ya sekunde :seconds',
+            'api-key-header-required' => 'Kichwa cha :header kinahitajika',
+            'api-key-header-required-for-operation' => 'Kichwa cha :header kinahitajika kwa operesheni hii',
+            'api-key-invalid-or-inactive' => 'Ufunguo wa API wa :type si sahihi au haujawashwa',
+            'api-key-ip-not-allowed' => 'Anwani ya IP hairuhusiwi kwa ufunguo huu',
+            'api-key-invalid' => 'Ufunguo wa API si sahihi',
+            'api-key-unverifiable' => 'Ufunguo wa API haukuweza kuthibitishwa. Tafadhali jaribu tena.',
+            'api-key-rate-limit-exceeded' => 'Kikomo cha maombi kimezidishwa',
         ],
 
         'cart' => [

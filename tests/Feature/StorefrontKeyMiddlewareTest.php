@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\Tests\Feature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Mockery;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\BagistoApi\Http\Middleware\VerifyGraphQLStorefrontKey;
 use Webkul\BagistoApi\Http\Middleware\VerifyStorefrontKey;
@@ -18,6 +19,10 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
      * The products query constant.
      */
     private const PRODUCTS_QUERY = '{ products { edges { node { id } } } }';
+
+    // ========================================================================
+    // Key Enforcement
+    // ========================================================================
 
     /**
      * Test graphql query string on post requires a key.
@@ -181,6 +186,142 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
         $this->travel(11)->minutes();
 
         expect(app(ApiKeyService::class)->validate($key, ApiKeyService::KEY_TYPE_SHOP, '203.0.113.10')['valid'])->toBeFalse();
+    }
+
+    // ========================================================================
+    // Refusal Messages
+    // ========================================================================
+
+    /**
+     * Test a missing rest key keeps its body and its English message.
+     */
+    public function test_rest_missing_key_answers_the_translated_message(): void
+    {
+        $response = app(VerifyStorefrontKey::class)->handle(Request::create('/api/shop/products', 'GET'), fn () => response()->json([]));
+
+        expect($response->getStatusCode())->toBe(401);
+
+        expect(json_decode($response->getContent(), true))->toBe([
+            'message' => 'X-STOREFRONT-KEY header is required',
+            'error' => 'missing_key',
+            'header_name' => 'X-STOREFRONT-KEY',
+            'key_type' => 'shop',
+        ]);
+    }
+
+    /**
+     * Test an unknown rest key keeps its body and its English message.
+     */
+    public function test_rest_unknown_key_answers_the_translated_message(): void
+    {
+        $response = $this->runRest('pk_storefront_'.Str::random(32));
+
+        expect($response->getStatusCode())->toBe(403);
+
+        expect(json_decode($response->getContent(), true))->toBe([
+            'message' => 'Invalid or inactive shop API key',
+            'error' => 'invalid_key',
+        ]);
+    }
+
+    /**
+     * Test a key used from an address outside its list names the address rule.
+     */
+    public function test_rest_key_from_a_disallowed_ip_answers_the_translated_message(): void
+    {
+        $key = $this->createKey(['allowed_ips' => json_encode(['198.51.100.1'])]);
+
+        $response = $this->runRest($key);
+
+        expect($response->getStatusCode())->toBe(403);
+
+        expect(json_decode($response->getContent(), true))->toBe([
+            'message' => 'IP address not allowed for this key',
+            'error' => 'invalid_key',
+        ]);
+    }
+
+    /**
+     * Test the rest refusals follow the application locale.
+     */
+    public function test_rest_refusals_follow_the_locale(): void
+    {
+        app()->setLocale('fr');
+
+        $missing = app(VerifyStorefrontKey::class)->handle(Request::create('/api/shop/products', 'GET'), fn () => response()->json([]));
+
+        $unknown = $this->runRest('pk_storefront_'.Str::random(32));
+
+        expect(json_decode($missing->getContent(), true)['message'])
+            ->toBe(trans('bagistoapi::app.graphql.headers.api-key-header-required', ['header' => 'X-STOREFRONT-KEY'], 'fr'))
+            ->not->toBe('X-STOREFRONT-KEY header is required');
+
+        expect(json_decode($unknown->getContent(), true)['message'])
+            ->toBe(trans('bagistoapi::app.graphql.headers.api-key-invalid-or-inactive', ['type' => 'shop'], 'fr'));
+    }
+
+    /**
+     * Test a failed key lookup does not send the exception message to the client.
+     */
+    public function test_rest_failed_lookup_does_not_disclose_the_exception(): void
+    {
+        $service = Mockery::mock(ApiKeyService::class);
+
+        $service->shouldReceive('validate')->andReturn([
+            'valid' => false,
+            'client' => null,
+            'message' => 'Validation error: SQLSTATE[HY000] [2002] Connection refused',
+            'reason' => ApiKeyService::REASON_UNVERIFIABLE,
+        ]);
+
+        $request = Request::create('/api/shop/products', 'GET');
+        $request->headers->set('X-STOREFRONT-KEY', 'pk_storefront_'.Str::random(32));
+
+        $response = (new VerifyStorefrontKey($service))->handle($request, fn () => response()->json([]));
+
+        expect($response->getStatusCode())->toBe(403);
+
+        expect(json_decode($response->getContent(), true))->toBe([
+            'message' => 'The API key could not be verified. Please try again.',
+            'error' => 'invalid_key',
+        ]);
+    }
+
+    /**
+     * Test the graphql refusals keep their body, codes and English messages.
+     */
+    public function test_graphql_refusals_keep_their_body(): void
+    {
+        $body = json_encode(['query' => self::PRODUCTS_QUERY]);
+
+        $missing = json_decode($this->runGraphQL($this->graphQLRequest('/api/graphql', $body))->getContent(), true);
+
+        $unknown = json_decode($this->runGraphQL($this->graphQLRequest('/api/graphql', $body, ['X-STOREFRONT-KEY' => 'pk_storefront_'.Str::random(32)]))->getContent(), true);
+
+        expect($missing['message'])->toBe('X-STOREFRONT-KEY header is required for this operation');
+        expect($missing['error'])->toBe('missing_key');
+        expect($missing['errors'][0]['message'])->toBe($missing['message']);
+        expect($missing['errors'][0]['extensions']['code'])->toBe('UNAUTHENTICATED');
+
+        expect($unknown['message'])->toBe('Invalid API key');
+        expect($unknown['error'])->toBe('invalid_key');
+    }
+
+    /**
+     * Test the graphql rate limit refusal keeps its body and its English message.
+     */
+    public function test_graphql_rate_limit_refusal_keeps_its_body(): void
+    {
+        $key = $this->createKey(['rate_limit' => 1]);
+        $body = json_encode(['query' => self::PRODUCTS_QUERY]);
+
+        $this->runGraphQL($this->graphQLRequest('/api/graphql', $body, ['X-STOREFRONT-KEY' => $key]));
+
+        $refused = json_decode($this->runGraphQL($this->graphQLRequest('/api/graphql', $body, ['X-STOREFRONT-KEY' => $key]))->getContent(), true);
+
+        expect($refused['message'])->toBe('Rate limit exceeded');
+        expect($refused['error'])->toBe('rate_limit_exceeded');
+        expect($refused['errors'][0]['extensions']['code'])->toBe('RATE_LIMITED');
     }
 
     /**

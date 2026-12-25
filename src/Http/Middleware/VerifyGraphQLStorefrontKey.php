@@ -63,8 +63,8 @@ class VerifyGraphQLStorefrontKey
             return $response;
         }
 
-        $isAdminRequest = str_starts_with($path, '/admin/graphql') ||
-                         $request->header('X-Admin-Key') !== null;
+        $isAdminRequest = str_starts_with($path, '/admin/graphql')
+            || $request->header('X-Admin-Key') !== null;
 
         $queries = $this->extractQueries($request);
 
@@ -79,7 +79,7 @@ class VerifyGraphQLStorefrontKey
 
         if (! $key) {
             return $this->sendAuthenticationError(
-                "$headerName header is required for this operation",
+                trans('bagistoapi::app.graphql.headers.api-key-header-required-for-operation', ['header' => $headerName]),
                 'missing_key',
                 $headerName,
                 $keyType
@@ -90,7 +90,7 @@ class VerifyGraphQLStorefrontKey
         $validation = $this->apiKeyService->validate($key, $keyType, $ipAddress);
 
         if (! $validation['valid']) {
-            return $this->sendAuthenticationError('Invalid API key', 'invalid_key', $headerName, $keyType);
+            return $this->sendAuthenticationError(trans('bagistoapi::app.graphql.headers.api-key-invalid'), 'invalid_key', $headerName, $keyType);
         }
 
         $client = $validation['client'];
@@ -258,11 +258,8 @@ class VerifyGraphQLStorefrontKey
     }
 
     /**
-     * Check if a GraphQL operation has authentication attributes
-     * Searches for resolvers/mutations with the operation name and checks:
-     *
-     * @param  string|null  $operationName  The operation name to find
-     * @return bool|null null if no attribute found, bool if found
+     * Find the resolver named like the operation and read its authentication attributes.
+     * Null when no attribute is found, else whether the operation needs a key.
      */
     protected function checkOperationAttributes(?string $operationName): ?bool
     {
@@ -373,9 +370,6 @@ class VerifyGraphQLStorefrontKey
 
     /**
      * Send authentication error response.
-     *
-     * @param  string  $headerName  The header name required (X-STOREFRONT-KEY or X-Admin-Key)
-     * @param  string  $keyType  The key type needed (shop or admin)
      */
     protected function sendAuthenticationError(
         string $message,
@@ -408,14 +402,16 @@ class VerifyGraphQLStorefrontKey
     {
         $retryAfter = (int) ($rateLimit['reset_at'] ?? 60);
 
+        $message = trans('bagistoapi::app.graphql.headers.api-key-rate-limit-exceeded');
+
         return response()->json([
-            'message' => 'Rate limit exceeded',
+            'message' => $message,
             'error' => 'rate_limit_exceeded',
             'retry_after' => $retryAfter,
 
             'errors' => [
                 [
-                    'message' => 'Rate limit exceeded',
+                    'message' => $message,
 
                     'extensions' => [
                         'code' => 'RATE_LIMITED',

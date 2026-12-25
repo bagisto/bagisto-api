@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'ترويسة X-STOREFRONT-KEY مطلوبة',
             'storefront-key-invalid' => 'مفتاح واجهة المتجر غير صحيح',
             'storefront-key-rate-limited' => 'تم تجاوز حد المعدل. يرجى إعادة المحاولة بعد :seconds ثانية',
+            'api-key-header-required' => 'الترويسة :header مطلوبة',
+            'api-key-header-required-for-operation' => 'الترويسة :header مطلوبة لهذه العملية',
+            'api-key-invalid-or-inactive' => 'مفتاح API من النوع :type غير صالح أو غير نشط',
+            'api-key-ip-not-allowed' => 'عنوان IP غير مسموح به لهذا المفتاح',
+            'api-key-invalid' => 'مفتاح API غير صالح',
+            'api-key-unverifiable' => 'تعذّر التحقق من مفتاح API. يُرجى المحاولة مرة أخرى.',
+            'api-key-rate-limit-exceeded' => 'تم تجاوز حد الطلبات',
         ],
 
         'cart' => [

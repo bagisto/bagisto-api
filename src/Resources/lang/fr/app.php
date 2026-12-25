@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'L\'en-tête X-STOREFRONT-KEY est requis',
             'storefront-key-invalid' => 'Clé de boutique invalide',
             'storefront-key-rate-limited' => 'Limite de débit dépassée. Veuillez réessayer dans :seconds secondes',
+            'api-key-header-required' => 'L\'en-tête :header est requis',
+            'api-key-header-required-for-operation' => 'L\'en-tête :header est requis pour cette opération',
+            'api-key-invalid-or-inactive' => 'Clé d\'API :type invalide ou inactive',
+            'api-key-ip-not-allowed' => 'Adresse IP non autorisée pour cette clé',
+            'api-key-invalid' => 'Clé d\'API invalide',
+            'api-key-unverifiable' => 'La clé d\'API n\'a pas pu être vérifiée. Veuillez réessayer.',
+            'api-key-rate-limit-exceeded' => 'Limite de requêtes dépassée',
         ],
 
         'cart' => [

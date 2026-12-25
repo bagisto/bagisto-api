@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'Nagłówek X-STOREFRONT-KEY jest wymagany',
             'storefront-key-invalid' => 'Nieprawidłowy klucz sklepu',
             'storefront-key-rate-limited' => 'Przekroczono limit żądań. Spróbuj ponownie za :seconds s',
+            'api-key-header-required' => 'Nagłówek :header jest wymagany',
+            'api-key-header-required-for-operation' => 'Nagłówek :header jest wymagany dla tej operacji',
+            'api-key-invalid-or-inactive' => 'Nieprawidłowy lub nieaktywny klucz API typu :type',
+            'api-key-ip-not-allowed' => 'Adres IP nie jest dozwolony dla tego klucza',
+            'api-key-invalid' => 'Nieprawidłowy klucz API',
+            'api-key-unverifiable' => 'Nie udało się zweryfikować klucza API. Spróbuj ponownie.',
+            'api-key-rate-limit-exceeded' => 'Przekroczono limit żądań',
         ],
 
         'cart' => [

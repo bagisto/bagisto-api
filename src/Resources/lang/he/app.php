@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'כותרת X-STOREFRONT-KEY נדרשת',
             'storefront-key-invalid' => 'מפתח חלון הראווה אינו תקף',
             'storefront-key-rate-limited' => 'חריגה ממגבלת הקצב. אנא נסה שוב בעוד :seconds שניות',
+            'api-key-header-required' => 'הכותרת :header נדרשת',
+            'api-key-header-required-for-operation' => 'הכותרת :header נדרשת לפעולה זו',
+            'api-key-invalid-or-inactive' => 'מפתח API מסוג :type אינו תקין או אינו פעיל',
+            'api-key-ip-not-allowed' => 'כתובת ה-IP אינה מורשית עבור מפתח זה',
+            'api-key-invalid' => 'מפתח API אינו תקין',
+            'api-key-unverifiable' => 'לא ניתן היה לאמת את מפתח ה-API. נסו שוב.',
+            'api-key-rate-limit-exceeded' => 'חרגתם ממגבלת הבקשות',
         ],
 
         'cart' => [

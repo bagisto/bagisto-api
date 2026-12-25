@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'Cal la capçalera X-STOREFRONT-KEY',
             'storefront-key-invalid' => 'Clau de botiga no vàlida',
             'storefront-key-rate-limited' => 'S\'ha superat el límit de sol·licituds. Torneu-ho a provar d\'aquí a :seconds segons',
+            'api-key-header-required' => 'Cal la capçalera :header',
+            'api-key-header-required-for-operation' => 'Cal la capçalera :header per a aquesta operació',
+            'api-key-invalid-or-inactive' => 'Clau d\'API :type no vàlida o inactiva',
+            'api-key-ip-not-allowed' => 'Adreça IP no permesa per a aquesta clau',
+            'api-key-invalid' => 'Clau d\'API no vàlida',
+            'api-key-unverifiable' => 'No s\'ha pogut verificar la clau d\'API. Torneu-ho a provar.',
+            'api-key-rate-limit-exceeded' => 'S\'ha superat el límit de peticions',
         ],
 
         'cart' => [

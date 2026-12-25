@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'X-STOREFRONT-KEY header is required',
             'storefront-key-invalid' => 'Invalid storefront key',
             'storefront-key-rate-limited' => 'Rate limit exceeded. Please retry after :seconds seconds',
+            'api-key-header-required' => ':header header is required',
+            'api-key-header-required-for-operation' => ':header header is required for this operation',
+            'api-key-invalid-or-inactive' => 'Invalid or inactive :type API key',
+            'api-key-ip-not-allowed' => 'IP address not allowed for this key',
+            'api-key-invalid' => 'Invalid API key',
+            'api-key-unverifiable' => 'The API key could not be verified. Please try again.',
+            'api-key-rate-limit-exceeded' => 'Rate limit exceeded',
         ],
 
         'cart' => [

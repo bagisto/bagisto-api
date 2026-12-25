@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'O cabeçalho X-STOREFRONT-KEY é obrigatório',
             'storefront-key-invalid' => 'Chave de loja inválida',
             'storefront-key-rate-limited' => 'Limite de requisições excedido. Tente novamente após :seconds segundos',
+            'api-key-header-required' => 'O cabeçalho :header é obrigatório',
+            'api-key-header-required-for-operation' => 'O cabeçalho :header é obrigatório para esta operação',
+            'api-key-invalid-or-inactive' => 'Chave de API :type inválida ou inativa',
+            'api-key-ip-not-allowed' => 'Endereço IP não permitido para esta chave',
+            'api-key-invalid' => 'Chave de API inválida',
+            'api-key-unverifiable' => 'Não foi possível verificar a chave de API. Tente novamente.',
+            'api-key-rate-limit-exceeded' => 'Limite de requisições excedido',
         ],
 
         'cart' => [

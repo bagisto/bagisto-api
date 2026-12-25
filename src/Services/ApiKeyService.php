@@ -24,6 +24,21 @@ class ApiKeyService
     public const KEY_TYPE_ADMIN = 'admin';
 
     /**
+     * The refusal reason of a key that is unknown, inactive, deleted or expired.
+     */
+    public const REASON_INVALID_KEY = 'invalid_key';
+
+    /**
+     * The refusal reason of a key used from an address outside its allowed list.
+     */
+    public const REASON_IP_NOT_ALLOWED = 'ip_not_allowed';
+
+    /**
+     * The refusal reason of a key that could not be checked because the lookup failed.
+     */
+    public const REASON_UNVERIFIABLE = 'unverifiable';
+
+    /**
      * The header names constant.
      */
     protected const HEADER_NAMES = [
@@ -63,10 +78,9 @@ class ApiKeyService
     }
 
     /**
-     * Validate an API key of specific type.
+     * Validate an API key of specific type; a refusal carries one of the REASON_* constants as `reason`.
      *
-     * @param  string  $keyType  self::KEY_TYPE_SHOP or self::KEY_TYPE_ADMIN
-     * @return array ['valid' => bool, 'client' => object|null, 'message' => string]
+     * @return array{valid: bool, client: object|null, message: string, reason?: string}
      */
     public function validate(string $key, string $keyType = self::KEY_TYPE_SHOP, string $ipAddress = ''): array
     {
@@ -114,6 +128,7 @@ class ApiKeyService
                         'valid' => false,
                         'client' => null,
                         'message' => 'IP address not allowed for this key',
+                        'reason' => self::REASON_IP_NOT_ALLOWED,
                     ];
                 }
 
@@ -146,6 +161,7 @@ class ApiKeyService
                     'valid' => false,
                     'client' => null,
                     'message' => "Invalid or inactive {$keyType} API key",
+                    'reason' => self::REASON_INVALID_KEY,
                 ];
             }
 
@@ -157,6 +173,7 @@ class ApiKeyService
                     'valid' => false,
                     'client' => null,
                     'message' => 'IP address not allowed for this key',
+                    'reason' => self::REASON_IP_NOT_ALLOWED,
                 ];
             }
 
@@ -172,10 +189,13 @@ class ApiKeyService
                 'message' => 'Valid',
             ];
         } catch (\Exception $exception) {
+            report($exception);
+
             return [
                 'valid' => false,
                 'client' => null,
                 'message' => 'Validation error: '.$exception->getMessage(),
+                'reason' => self::REASON_UNVERIFIABLE,
             ];
         }
     }

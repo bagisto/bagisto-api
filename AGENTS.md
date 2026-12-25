@@ -203,7 +203,9 @@ lowercase code in the top-level `error`. Give new codes the lowercase form.
 - A `POST` that creates answers 201. An action `POST` answers 201 on the storefront and 200 on most
   of the admin surface; `UPGRADE.md` lists which. Give a new action the status its resource's other
   actions have, and state it in the operation's `openapi` responses.
-- Output properties are **snake_case** with `use AcceptsCamelCaseWrites`; output still surfaces as
+- Output properties are **snake_case** with `use AcceptsCamelCaseWrites`
+  (`Webkul\BagistoApi\Dto\Concerns`, for both surfaces; the trait of the same name under
+  `Admin\Dto\Concerns` is kept for the classes that import it); output still surfaces as
   camelCase through `OutputOnlySnakeToCamelNameConverter`. A multi-word field that skips this
   returns **null over GraphQL** — always add a GraphQL test that queries a multi-word field.
 

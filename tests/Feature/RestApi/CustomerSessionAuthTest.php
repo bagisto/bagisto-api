@@ -40,7 +40,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
             'client_type' => 'mobile',
         ]);
 
-        $response->assertCreated()
+        $response->assertOk()
             ->assertJsonPath('tokenType', 'Bearer')
             ->assertJsonPath('expiresIn', 900)
             ->assertJsonPath('session.name', 'iPhone 15')

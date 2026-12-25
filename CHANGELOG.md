@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Security.** `POST /api/graphql` now serves the storefront schema only. The package bound its scoped storefront entrypoint before API Platform registered its own, which replaced it, so the storefront endpoint served the admin schema as well: admin types answered introspection (`__type(name: "AdminCustomer")`), admin queries were validated, and an unknown field was answered with admin names ("Did you mean createAdminCmsPage"). The admin operations still refused a caller without an admin token, so no admin data was read this way. The entrypoint is now decorated, which holds whatever the order of the providers, and the tests run against the scoped schema too.
+
 - The remaining cart and checkout catch blocks no longer send the text of an unexpected exception to the client. Applying or removing a coupon, moving items to the wishlist, the shipping estimate, saving the checkout address, shipping method and payment method, placing the order and removing several cart items report the exception and answer `422` with a translated message. A refusal the API or core raises as an HTTP error keeps its own status and message.
 
 - A request body that cannot be read answers `422` with the title `Unprocessable Content`, the title every other `422` carries. It read `Unprocessable Entity`.

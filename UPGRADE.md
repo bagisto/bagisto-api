@@ -125,7 +125,7 @@ Granting follows the core admin panel:
 
 - A role can only be created or changed with permissions the calling admin holds. Only an all-access admin can create or edit an all-access role.
 - An admin user can only be given a role whose permissions the caller holds. A caller cannot edit or delete an admin whose role is wider than their own.
-- An API token can only be created for another admin with `settings.api_tokens.manage_others`, and only when every permission of that admin's role is also held by the creator.
+- An API token can only be created for another admin with `settings.api.tokens.manage_others`, and only when every permission of that admin's role is also held by the creator.
 - An admin whose role lacks the permission for an order action (cancel, invoice, ship, refund, reorder) gets `403` before any order-state rule is checked, instead of `422`.
 - A resource missing from the admin permission map is refused with `403` instead of being open to any signed-in admin.
 
@@ -151,8 +151,26 @@ Other changes clients notice:
 - The guard answers with a code in the REST `error` field and in GraphQL `extensions.code`: `access_token_expired`, `unauthenticated`, `refresh_token_invalid`, `api_token_expired`, `api_token_revoked`, `api_token_domain_mismatch`. Logout, the sessions list and `PUT /api/admin/account` need a login session and refuse an API token with `403` and `access_token_required`.
 - Rate limits apply per admin for login sessions and per API token, from *Configuration → API → Admin Authentication*; the per-token limits of Integration tokens are gone.
 - `GET /api/admin/account` and `adminAccount` also return `tokenKind`, `tokenId` and `tokenExpiresAt`.
-- The audit history moved from *Settings → Integration → History* to *Settings → API Audit*. Roles that held `integration.history` or `integration.history.delete` need `settings.api_audit` and `settings.api_audit.delete`; roles that managed Integration tokens need `settings.api_tokens` and its children, and `settings.api_sessions` to see and revoke login sessions.
+- The audit history moved from *Settings → Integration → History* to *Settings → API Audit*. Roles that held `integration.history` or `integration.history.delete` need `settings.api.audit` and `settings.api.audit.delete`; roles that managed Integration tokens need `settings.api.tokens` and its children, and `settings.api.sessions` to see and revoke login sessions. The table under [Admin panel menu and permission keys](#admin-panel-menu-and-permission-keys) lists every key.
 - The Postman environment replaces `adminToken` with `adminEmail`, `adminPassword`, `adminAccessToken`, `adminRefreshToken`, `adminAccessTokenExpiresAt` and `adminApiToken`; import it again.
+
+### Admin panel menu and permission keys
+
+The *Integration* menu of 2.4 is gone, and the package's screens sit under *Settings → API*. A role stores its permissions by key, and a package that adds a menu item or a permission below one of the old keys has to move it to the new one. No key is converted by the migration: grant the new keys to every custom role that held an old one.
+
+| 2.4.4 key | Nearest 3.0 key | Kind |
+|---|---|---|
+| `integration` | `settings.api` | Menu and permission group |
+| `integration.tokens` (menu), `integration.view` | `settings.api.tokens` | Menu and permission |
+| `integration.create`, `integration.edit`, `integration.generate`, `integration.regenerate` | `settings.api.tokens.create` | Permission; it also covers renaming a token |
+| `integration.delete` | `settings.api.tokens.delete` | Permission |
+| None | `settings.api.tokens.manage_others` | Permission |
+| None | `settings.api.sessions`, `settings.api.sessions.delete` | Menu and permissions |
+| `integration.history`, `integration.history.view` | `settings.api.audit` | Menu and permission |
+| `integration.history.delete` | `settings.api.audit.delete` | Permission |
+| None | `customers.api_sessions`, `customers.api_sessions.delete` | Menu and permissions under *Customers* |
+
+The route names moved with them, from `admin.integration.*` to `admin.settings.api_tokens.*`, `admin.settings.api_sessions.*`, `admin.settings.api_audit.*` and `admin.customers.api_sessions.*`. The keys under *Settings → API* are dotted at every level (`settings.api.tokens`), while the route names and the customer keys keep an underscore (`api_tokens`, `customers.api_sessions`), so do not derive one from the other.
 
 ### Signing keys
 
@@ -282,6 +300,19 @@ This release renames REST paths and GraphQL operations so that both surfaces fol
 - Queries are nouns: singular for one item, plural for a collection.
 - Mutations are `{action}{Resource}`: `create`, `update` or `delete`, or a domain action such as `addItem`, `applyCoupon` or `cancel`, followed by the resource the action applies to and returns. The admin cart already works this way (`addItemAdminCart`).
 - The resource name is also the GraphQL type and the key of the mutation payload: `addItemCart(input: {...}) { cart { ... } }`.
+
+### Exceptions to the conventions
+
+The conventions above describe most operations, not all of them. v3.0.0-beta1 ships the exceptions below. They are written down so that a client or a package does not have to find them by trial; any of them that changes before v3.0.0 will be listed in this guide.
+
+- **A single record answered as a list.** Six storefront reads are collections on a singular path, and answer a JSON list that holds one record: `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver` and `/search-redirect`. Their GraphQL queries (`gdprStatus`, `euWithdrawalStatus`, `storeConfig`, `theme`, `urlResolver`, `searchRedirect`) return the record itself. The bearer's own records (`GET /api/shop/cart`, `/customer/profile`, `GET /api/admin/account`) answer one object over both transports.
+- **A qualifier after a collection.** Most kinds of record have a path of their own (`/customer-orders`, `/returnable-orders`). A few are served below another collection instead: `GET /api/shop/categories/tree`, `GET /api/shop/categories/attributes`, `POST /api/shop/eu-withdrawals/guest` and `GET /api/shop/eu-withdrawals/guest/{uuid}`, and in the admin API `GET /api/admin/catalog/categories/tree`, `/configuration/menu`, `/configuration/slugs`, `/dashboard/stats` and the `/reporting/{sales,customers,products}/view` and `/export` pairs.
+- **An action named by a noun.** The sign-in family keeps noun paths on both surfaces: `POST /customer/login`, `/logout`, `/logout-all`, `/refresh`, `/social-login`, `/forgot-password`, `/reset-password` and `/verification-email`, and `POST /api/admin/auth/login`, `/logout`, `/logout-all`, `/refresh`, `/two-factor`, `/forgot-password` and `/reset-password`. In the cart, `POST /cart/coupon` applies a coupon and `DELETE /cart/coupon` removes it, and `POST /cart/addresses`, `/cart/shipping-methods` and `/cart/payment-methods` save the shopper's choice; the admin cart (`/api/admin/carts/{id}/...`) has the same four.
+- **An action that answers `200`.** A `POST` that creates a record answers `201`, and so do the storefront actions, with four exceptions that answer `200`: `POST /api/shop/customer/logout-all`, `/customer/refresh`, `/gdpr-requests/{id}/revoke` and `/image-searches`. In the admin API the split runs the other way: the `/auth/*` calls (`/auth/login` answers `200`, or `202` with a two-factor challenge), every `mass-delete` and `mass-update-status` outside `/rma`, `copy`, `send`, `send-duplicate`, `generate` on a sitemap, `set-default`, `process`, `gdpr-download-data`, `update-rates`, `POST /configuration` and the data transfer actions answer `200`, while the order, EU withdrawal, appearance and RMA actions, `/rma/*/mass-delete` among them, answer `201`. Read the success status of an action from the OpenAPI document instead of assuming one.
+- **A path variable that is not `{id}` for the record itself.** `DELETE /api/admin/carts/{id}/items/{item_id}` and `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{option_id}` name the record `{item_id}` and `{option_id}`; a theme is addressed by `{code}` and a guest withdrawal by `{uuid}`. `GET` and `DELETE /api/admin/settings/users/{id}/sessions` use `{id}` for the admin user, the parent of the sessions, and `GET /api/admin/rma/messages/{id}/attachment` and `GET /api/shop/return-messages/{id}/attachment` use it for the message the file belongs to.
+- **GraphQL query arguments.** Fields are camelCase on both surfaces. Filter arguments are camelCase on the storefront, except `product_id` on the product image, review and video queries, and mostly snake_case in the admin API (`admin_id`, `channel_code`, `base_grand_total_from`), which names them after the REST query parameters; a few admin arguments are camelCase (`cartId`, `customerId`, `orderId`, `productId`).
+- **Page size.** A list returns 10 records when `per_page` or `first` is left out, and never more than 50. The exceptions return 30: the product and product review lists over REST and GraphQL, and the GraphQL lists `compareItems`, `wishlists`, `gdprRequests`, `euWithdrawals` and `customerOrderShipmentItems`, as their descriptions say.
+- **Validation status.** A failed field validation answers `422` on most operations. Some older storefront operations answer `400` for a missing or invalid field instead, among them `POST /api/shop/contact-us` and a wrong current password on `PUT /api/shop/customer/profile` (`DELETE /api/shop/customer/profile` answers `422` for the same mistake). `GET /api/shop/return-messages` without `return_id` answers `404`. Treat `400` and `422` alike as a refused input.
 
 ### Generated paths
 

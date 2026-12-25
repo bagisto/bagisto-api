@@ -2,6 +2,12 @@
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
+## Unreleased
+
+- `UPGRADE.md` now names the admin panel permission keys as the code has them, `settings.api.tokens`, `settings.api.sessions` and `settings.api.audit` with their children. It gave them as `settings.api_tokens`, `settings.api_sessions` and `settings.api_audit`, which no role can be granted. A new table lists the 2.4 `integration.*` menu and permission keys beside the keys that replace them.
+
+- `UPGRADE.md` section 9 lists the operations that do not follow the naming conventions: single records answered as a list, qualifier paths, actions named by a noun, actions that answer `200`, path variables, GraphQL argument casing, the lists that return 30 records by default and the operations that answer `400` for a refused field.
+
 ## **v3.0.0-beta1 (25th of December 2026)** - *Release*
 
 - **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{item_id}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.

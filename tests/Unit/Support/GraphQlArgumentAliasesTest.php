@@ -24,8 +24,19 @@ class GraphQlArgumentAliasesTest extends BagistoApiTest
         expect(array_keys($declared))->toBe(['status', 'grandTotalFrom', 'grand_total_from']);
         expect($declared['grandTotalFrom'])->toBe(['type' => 'Float', 'description' => 'Lowest grand total.']);
         expect($declared['grand_total_from']['type'])->toBe('Float');
-        expect($declared['grand_total_from']['description'])->toContain('Lowest grand total.')->toContain('Deprecated: use `grandTotalFrom`.');
+        expect($declared['grand_total_from']['description'])->toBe('Lowest grand total.');
+        expect($declared['grand_total_from']['deprecationReason'])->toContain('Use `grandTotalFrom`.');
+    }
 
+    /**
+     * Test a required argument becomes optional in both spellings, so that either one can be sent.
+     */
+    public function test_a_required_argument_becomes_optional_in_both_spellings(): void
+    {
+        $declared = GraphQlArgumentAliases::declare(['admin_id' => ['type' => 'Int!']]);
+
+        expect($declared['adminId']['type'])->toBe('Int');
+        expect($declared['admin_id']['type'])->toBe('Int');
     }
 
     /**

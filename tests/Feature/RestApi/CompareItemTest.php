@@ -157,7 +157,7 @@ class CompareItemTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, $this->baseUrl, []);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**

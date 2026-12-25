@@ -164,22 +164,18 @@ and you get a 404 or wrong data; an untagged Processor cannot be resolved for DI
 |-----------|-------------|---------|---------|
 | `AuthenticationException` | 401 | `errors[]` | Missing/invalid token |
 | `AuthorizationException` | 403 | `errors[]` | Authenticated but not permitted / cross-user |
-| `InvalidInputException` | 400 (or an explicit status, e.g. 409/422) | `errors[]` | Missing/invalid input, business-rule violation, wrong-step sequence; a failed validator is `new InvalidInputException($validator->errors()->first(), 422)` |
+| `InvalidInputException` | the status it is given: 422, 400 or 409 | `errors[]` | `422` for a missing or invalid field (`new InvalidInputException($validator->errors()->first(), 422)`); `400`, the default, for a rule of the store that refuses the request or a wrong-step sequence; `409` for a conflict with the current state |
 | `ResourceNotFoundException` | 404 | `errors[]` | Entity not found |
-| `ValidationException` | 400 (`exception_to_status` in `config/api-platform.php`) | `errors[]` | Legacy: thrown once, by `AdminCartApplyCouponProcessor`. Do not use it in new code |
 | `OperationFailedException` | 500 | `errors[]` + `null` data | A cart, checkout or wishlist write that core reported as failed without saying why |
 
-New code answers a failed validation with `422` through `InvalidInputException`. Some older storefront
-operations still answer `400` for a missing or invalid field; `UPGRADE.md` lists them under
-[Exceptions to the conventions](UPGRADE.md#exceptions-to-the-conventions). Do not change the status of
-an existing operation without an entry there.
+Every failed field validation answers `422` through `InvalidInputException`, a missing required field included; always pass the status, because the default is `400`. `Exception\ValidationException` was removed in v3.0.0-beta2. Do not change the status of an existing operation without an entry in `UPGRADE.md`.
 
 ### Error bodies
 
 Two shapes reach a REST client, and a client has to read both:
 
 - **A problem document**, `{ type, title, status, detail }`, for every exception in the table above.
-  `InvalidInputException` gives the title `Bad Request` whatever its status, so read `status`.
+  The `title` is the reason phrase of the status (`Unprocessable Content` for `422`, `Conflict` for `409`).
 - **`{ message, error }`** from the middleware that refuses a request before any operation runs: the
   storefront key (`VerifyStorefrontKey`: `missing_key` with `header_name` and `key_type`,
   `invalid_key`, `rate_limit_exceeded` with `retry_after`), the admin and customer token checks and

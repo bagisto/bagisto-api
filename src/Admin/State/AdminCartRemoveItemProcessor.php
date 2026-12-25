@@ -21,7 +21,7 @@ class AdminCartRemoveItemProcessor implements ProcessorInterface
         $itemId = $this->resolveCartItemId($data, $context, $uriVariables);
 
         if (! $itemId) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.cart.cart-item-required'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.cart-item-required'), 422);
         }
 
         Cart::setCart($cart);

@@ -80,7 +80,7 @@ class TransactionCreateTest extends AdminApiTestCase
             'invoiceId' => $invoice->id,
             'paymentMethod' => 'cashondelivery',
             'amount' => 200,
-        ])->assertStatus(400);
+        ])->assertStatus(422);
     }
 
     /**
@@ -111,7 +111,7 @@ class TransactionCreateTest extends AdminApiTestCase
             'invoiceId' => $invoice->id,
             'paymentMethod' => 'cashondelivery',
             'amount' => 0,
-        ])->assertStatus(400);
+        ])->assertStatus(422);
     }
 
     /**

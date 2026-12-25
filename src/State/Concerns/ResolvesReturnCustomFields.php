@@ -50,7 +50,8 @@ trait ResolvesReturnCustomFields
 
             if (! $field) {
                 throw new InvalidInputException(
-                    __('bagistoapi::app.graphql.return.invalid-custom-field', ['id' => $fieldId])
+                    __('bagistoapi::app.graphql.return.invalid-custom-field', ['id' => $fieldId]),
+                    422,
                 );
             }
 
@@ -63,7 +64,8 @@ trait ResolvesReturnCustomFields
                 && $this->isEmptyCustomFieldValue($answers[(int) $field->id] ?? null)
             ) {
                 throw new InvalidInputException(
-                    __('bagistoapi::app.graphql.return.custom-field-required', ['field' => $field->label ?? $field->code])
+                    __('bagistoapi::app.graphql.return.custom-field-required', ['field' => $field->label ?? $field->code]),
+                    422,
                 );
             }
         }
@@ -90,7 +92,8 @@ trait ResolvesReturnCustomFields
 
         if (is_array($value)) {
             throw new InvalidInputException(
-                __('bagistoapi::app.graphql.return.invalid-custom-field-value', ['field' => $field->label ?? $field->code])
+                __('bagistoapi::app.graphql.return.invalid-custom-field-value', ['field' => $field->label ?? $field->code]),
+                422,
             );
         }
 
@@ -114,7 +117,8 @@ trait ResolvesReturnCustomFields
 
         if (! in_array((string) $value, $allowed, true)) {
             throw new InvalidInputException(
-                __('bagistoapi::app.graphql.return.invalid-custom-field-value', ['field' => $field->label ?? $field->code])
+                __('bagistoapi::app.graphql.return.invalid-custom-field-value', ['field' => $field->label ?? $field->code]),
+                422,
             );
         }
     }

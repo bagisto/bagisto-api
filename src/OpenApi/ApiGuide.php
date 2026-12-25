@@ -106,7 +106,8 @@ Storefront key errors carry a code in `error` and a `message`. Other errors are 
 
 | Status | Meaning |
 |---|---|
-| 400, 422 | The input is invalid; `detail` holds the first message. |
+| 400 | The request is refused by a rule of the store, such as an item that is not in the cart; `detail` says why. |
+| 422 | A field is missing or invalid; `detail` holds the first message. |
 | 401 | The storefront key or the bearer token is missing, invalid or expired. |
 | 403 | The storefront key is not allowed, the record belongs to another customer, or the caller may not act on it. |
 | 404 | The record does not exist, or a guest cart token asks for a record it does not hold. |

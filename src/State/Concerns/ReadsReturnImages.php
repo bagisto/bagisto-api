@@ -48,7 +48,7 @@ trait ReadsReturnImages
                 $binary === false
                 || $binary === ''
             ) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'), 422);
             }
 
             $path = tempnam(sys_get_temp_dir(), 'return-image-');
@@ -80,7 +80,7 @@ trait ReadsReturnImages
                 ! empty($allowed)
                 && ! in_array($image->getMimeType(), $allowed, true)
             ) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-image'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-image'), 422);
             }
         }
     }

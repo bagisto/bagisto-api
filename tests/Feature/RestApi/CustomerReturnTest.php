@@ -438,6 +438,19 @@ class CustomerReturnTest extends RestApiTestCase
         $response->assertForbidden();
     }
 
+    /**
+     * Test messages without a return id are refused with 422.
+     */
+    public function test_messages_without_a_return_id_are_refused_with_422(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+
+        $response = $this->authenticatedGet($customer, '/api/shop/return-messages');
+
+        $response->assertStatus(422);
+    }
+
     // ========================================================================
     // Message Attachments
     // ========================================================================

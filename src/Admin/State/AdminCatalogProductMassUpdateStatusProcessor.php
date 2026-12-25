@@ -39,14 +39,14 @@ class AdminCatalogProductMassUpdateStatusProcessor implements ProcessorInterface
         $value = $this->resolveScalar($data, $context, 'value');
 
         if (empty($indices)) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.product.indices-required'), 400);
+            throw new InvalidInputException(__('bagistoapi::app.admin.product.indices-required'), 422);
         }
 
         if (
             $value === null
             || ! in_array((int) $value, [0, 1], true)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.product.value-invalid'), 400);
+            throw new InvalidInputException(__('bagistoapi::app.admin.product.value-invalid'), 422);
         }
 
         $value = (int) $value;

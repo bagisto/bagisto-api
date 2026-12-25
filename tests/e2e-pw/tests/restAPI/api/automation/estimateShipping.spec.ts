@@ -36,7 +36,7 @@ test.describe('estimate shipping rest api', () => {
     await expectProblem(response, 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
-  test('post without a state on a guest cart returns 400', async ({ request }) => {
+  test('post without a state on a guest cart returns 422', async ({ request }) => {
     const cart = await createGuestCart(request);
 
     const response = await sendRestRequest(request, ENDPOINTS.CART_ESTIMATE_SHIPPING, {
@@ -45,6 +45,6 @@ test.describe('estimate shipping rest api', () => {
       headers: bearer(cart.token),
     });
 
-    await expectProblem(response, 400, SHOP_CART_MESSAGES.ADDRESS_DATA_REQUIRED);
+    await expectProblem(response, 422, SHOP_CART_MESSAGES.ADDRESS_DATA_REQUIRED);
   });
 });

@@ -113,17 +113,17 @@ class CustomerProfileHelper
                 $decodedData = base64_decode($base64Data, true);
 
                 if ($decodedData === false) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'), 422);
                 }
 
                 if (strlen($decodedData) > 5 * 1024 * 1024) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.size-exceeds-limit'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.size-exceeds-limit'), 422);
                 }
 
                 $imageFormat = self::verifiedProfileImageExtension($decodedData);
 
                 if (! $imageFormat) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'), 422);
                 }
 
                 $directory = 'customer/'.$customer->id;
@@ -141,7 +141,7 @@ class CustomerProfileHelper
 
                 Event::dispatch('customer.image.upload.after', $customer);
             } else {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'), 422);
             }
         } catch (\Exception $exception) {
             throw new InvalidInputException($exception->getMessage(), 0, $exception);

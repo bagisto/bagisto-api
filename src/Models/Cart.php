@@ -448,7 +448,10 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                         ]),
                     ),
                     '400' => new Model\Response(
-                        description: 'Missing/invalid productId or quantity, or product not saleable.',
+                        description: 'The product cannot be added: it is not saleable, or the store refused the options sent.',
+                    ),
+                    '422' => new Model\Response(
+                        description: 'The productId or the quantity is missing or invalid, or a required option is missing.',
                     ),
                 ],
             ),
@@ -497,7 +500,8 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                 ),
                 responses: [
                     '200' => new Model\Response(description: 'Cart item quantity updated. Returns the full cart.'),
-                    '400' => new Model\Response(description: 'Missing quantity, or item not in cart.'),
+                    '400' => new Model\Response(description: 'The item is not in the cart, or its quantity cannot be changed.'),
+                    '422' => new Model\Response(description: 'The quantity is missing or invalid.'),
                 ],
             ),
         ),
@@ -568,7 +572,8 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                 ),
                 responses: [
                     '201' => new Model\Response(description: 'Updated cart with the items removed.'),
-                    '400' => new Model\Response(description: 'Missing/empty itemIds, or items not in cart.'),
+                    '400' => new Model\Response(description: 'An item is not in the cart.'),
+                    '422' => new Model\Response(description: 'The itemIds are missing or empty.'),
                 ],
             ),
         ),
@@ -622,9 +627,9 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                 ),
                 responses: [
                     '201' => new Model\Response(description: 'The updated cart after its items were moved.'),
-                    '400' => new Model\Response(description: 'Item IDs are missing or invalid.'),
                     '401' => new Model\Response(description: 'A bearer cart token is required.'),
                     '404' => new Model\Response(description: 'The cart or its items were not found.'),
+                    '422' => new Model\Response(description: 'The item IDs are missing or invalid.'),
                 ],
             ),
         ),
@@ -668,7 +673,8 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                 ),
                 responses: [
                     '201' => new Model\Response(description: 'Coupon applied. Returns the full cart.'),
-                    '400' => new Model\Response(description: 'Missing couponCode, or coupon invalid/inactive/not applicable to this cart.'),
+                    '400' => new Model\Response(description: 'The coupon is invalid, inactive or not applicable to this cart.'),
+                    '422' => new Model\Response(description: 'The couponCode is missing.'),
                 ],
             ),
         ),
@@ -791,8 +797,8 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                 ),
                 responses: [
                     '201' => new Model\Response(description: 'Estimated cart totals and shipping information.'),
-                    '400' => new Model\Response(description: 'The address details are incomplete.'),
                     '401' => new Model\Response(description: 'A bearer cart token is required.'),
+                    '422' => new Model\Response(description: 'The address details are incomplete.'),
                 ],
             ),
         ),

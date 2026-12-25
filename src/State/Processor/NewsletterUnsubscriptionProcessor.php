@@ -34,7 +34,7 @@ class NewsletterUnsubscriptionProcessor implements ProcessorInterface
         $validator = Validator::make(['token' => $token], ['token' => 'required|string|max:255']);
 
         if ($validator->fails()) {
-            throw new InvalidInputException($validator->errors()->first('token'));
+            throw new InvalidInputException($validator->errors()->first('token'), 422);
         }
 
         $this->subscribers->deleteWhere(['token' => $token]);

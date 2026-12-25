@@ -96,15 +96,15 @@ class DashboardTest extends AdminApiTestCase
     }
 
     /**
-     * An unknown stat type is rejected with a 400.
+     * An unknown stat type is rejected with a 422.
      */
-    public function test_invalid_type_returns_400(): void
+    public function test_invalid_type_returns_422(): void
     {
         $admin = $this->createAdmin();
 
         $response = $this->adminGet($admin, '/api/admin/dashboard/stats?type=does-not-exist');
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**

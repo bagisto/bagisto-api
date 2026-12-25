@@ -14,8 +14,8 @@ const MSG = {
 async function expectRejected(response: APIResponse, detail: string): Promise<void> {
   const body = await response.json();
 
-  expect(response.status(), JSON.stringify(body)).toBe(400);
-  expect(body.title).toBe('Bad Request');
+  expect(response.status(), JSON.stringify(body)).toBe(422);
+  expect(body.title).toBe('Unprocessable Content');
   expect(body.detail).toBe(detail);
 }
 

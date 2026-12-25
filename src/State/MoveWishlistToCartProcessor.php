@@ -100,7 +100,7 @@ class MoveWishlistToCartProcessor implements ProcessorInterface
         }
 
         if ($input->quantity < 1) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.invalid-quantity'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.invalid-quantity'), 422);
         }
 
         $wishlistItem = Wishlist::with('product')

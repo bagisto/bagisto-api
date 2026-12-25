@@ -303,7 +303,7 @@ class CustomerTest extends RestApiTestCase
             ['email' => $other->email]
         );
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
         expect($customer->fresh()->email)->not()->toBe($other->email);
     }
 
@@ -321,7 +321,7 @@ class CustomerTest extends RestApiTestCase
             ['email' => 'not-an-email']
         );
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
         expect($customer->fresh()->email)->not()->toBe('not-an-email');
     }
 
@@ -360,7 +360,7 @@ class CustomerTest extends RestApiTestCase
             ]
         );
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
@@ -407,7 +407,7 @@ class CustomerTest extends RestApiTestCase
             ]
         );
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
         expect($customer->fresh()->password)->toBe($oldHash);
     }
 
@@ -642,7 +642,7 @@ class CustomerTest extends RestApiTestCase
             'firstName' => 'Jane',
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
@@ -660,7 +660,7 @@ class CustomerTest extends RestApiTestCase
             'confirmPassword' => 'WrongPassword!',
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
@@ -679,7 +679,7 @@ class CustomerTest extends RestApiTestCase
             'confirmPassword' => 'Password123!',
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**

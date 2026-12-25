@@ -44,7 +44,7 @@ class ReorderProcessor implements ProcessorInterface
         }
 
         if (empty($input->orderId)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.reorder.order-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.reorder.order-id-required'), 422);
         }
 
         $order = $customer->orders()

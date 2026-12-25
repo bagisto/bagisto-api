@@ -585,7 +585,7 @@ class WishlistTest extends RestApiTestCase
             'quantity' => 0,
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
 
         expect($response->json('detail'))->toBe(__('bagistoapi::app.graphql.wishlist.invalid-quantity'));
         expect(Wishlist::query()->whereKey($testData['wishlistItem1']->id)->exists())->toBeTrue();

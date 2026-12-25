@@ -275,7 +275,7 @@ class AdminAuthResponses
      */
     public const VALIDATION_FAILED = [
         'type' => '/errors/422',
-        'title' => 'Bad Request',
+        'title' => 'Unprocessable Content',
         'status' => 422,
         'detail' => 'The email field is required.',
     ];

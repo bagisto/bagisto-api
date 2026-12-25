@@ -134,7 +134,7 @@ test.describe('customizable option file upload rest api', () => {
         data: { product_id: product.productId, option_id: product.optionId },
       });
 
-      await expectProblem(resp, 400, MSG.FILE_INVALID);
+      await expectProblem(resp, 422, MSG.FILE_INVALID);
     } finally {
       await deleteProduct(request, product.productId);
     }
@@ -154,7 +154,7 @@ test.describe('customizable option file upload rest api', () => {
         },
       });
 
-      await expectProblem(resp, 400, MSG.FILE_TOKEN_INVALID);
+      await expectProblem(resp, 422, MSG.FILE_TOKEN_INVALID);
     } finally {
       await deleteProduct(request, product.productId);
     }

@@ -194,11 +194,11 @@ class ProductReviewProcessor implements ProcessorInterface
     private function assertTitleAndComment(mixed $title, mixed $comment): void
     {
         if (blank($title)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.title-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.title-required'), 422);
         }
 
         if (blank($comment)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.comment-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.comment-required'), 422);
         }
     }
 
@@ -321,7 +321,7 @@ class ProductReviewProcessor implements ProcessorInterface
         }
 
         if (empty($productId)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.product-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.product-id-required'), 422);
         }
 
         $product = app(ProductRepository::class)->find($productId);
@@ -337,7 +337,7 @@ class ProductReviewProcessor implements ProcessorInterface
                 $ratingVal < 1
                 || $ratingVal > 5
             ) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.rating-invalid'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.rating-invalid'), 422);
             }
         }
 
@@ -346,10 +346,10 @@ class ProductReviewProcessor implements ProcessorInterface
 
         if ($review instanceof CreateProductReviewInput) {
             if (empty($title)) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.title-required'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.title-required'), 422);
             }
             if (empty($comment)) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.comment-required'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.comment-required'), 422);
             }
         }
     }
@@ -426,7 +426,7 @@ class ProductReviewProcessor implements ProcessorInterface
             $attachments = json_decode($attachmentsJson, true);
 
             if (! is_array($attachments)) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.invalid-attachments'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.product-review.invalid-attachments'), 422);
             }
 
             foreach ($attachments as $item) {
@@ -443,25 +443,25 @@ class ProductReviewProcessor implements ProcessorInterface
     private function handleReviewMedia($mediaData, $reviewId)
     {
         if (! preg_match('/^data:(image|video)\/(\w+);base64,/', $mediaData, $matches)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'), 422);
         }
 
         $pure = substr($mediaData, strpos($mediaData, ',') + 1);
         $decoded = base64_decode($pure, true);
 
         if ($decoded === false) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'), 422);
         }
 
         if (strlen($decoded) > 5 * 1024 * 1024) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.size-exceeds-limit'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.size-exceeds-limit'), 422);
         }
 
         $mimeType = (new finfo(FILEINFO_MIME_TYPE))->buffer($decoded);
         $extension = self::REVIEW_MEDIA_MIME_EXTENSIONS[$mimeType] ?? null;
 
         if (! $extension) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'), 422);
         }
 
         $mediaType = strtok($mimeType, '/');

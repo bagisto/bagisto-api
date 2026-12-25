@@ -36,7 +36,7 @@ class DownloadableProductProcessor implements ProcessorInterface
         $downloadableLinkPurchasedId = $this->extractDownloadLinkId($data);
 
         if (! $downloadableLinkPurchasedId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.downloadable-product.link-id-required'), 400);
+            throw new InvalidInputException(__('bagistoapi::app.graphql.downloadable-product.link-id-required'), 422);
         }
 
         $downloadableLinkPurchased = $this->downloadableLinkPurchasedRepository->findOneWhere([

@@ -95,7 +95,7 @@ test.describe('admin reporting view and export rest api', () => {
     const resp = await sendAdminRequest(request, ADMIN_REPORTING_COVERAGE.SALES_VIEW, {
       params: { type: 'bogus' },
     });
-    expect(resp.status()).toBe(400);
+    expect(resp.status()).toBe(422);
     expect((await safeJson(resp)).detail).toBe(INVALID_TYPE_MESSAGE);
   });
 
@@ -123,7 +123,7 @@ test.describe('admin reporting view and export rest api', () => {
     const resp = await sendAdminRequest(request, ADMIN_REPORTING_COVERAGE.PRODUCTS_VIEW, {
       params: { type: 'total-sales' },
     });
-    expect(resp.status()).toBe(400);
+    expect(resp.status()).toBe(422);
     expect((await safeJson(resp)).detail).toBe(INVALID_TYPE_MESSAGE);
   });
 
@@ -180,7 +180,7 @@ test.describe('admin reporting view and export rest api', () => {
       params: { type: 'bogus', format: 'csv' },
       headers: { Accept: CSV },
     });
-    expect(resp.status()).toBe(400);
+    expect(resp.status()).toBe(422);
     expect(resp.headers()['content-disposition']).toBeUndefined();
     expect((await safeJson(resp)).detail).toBe(INVALID_TYPE_MESSAGE);
   });
@@ -233,7 +233,7 @@ test.describe('admin reporting view and export rest api', () => {
       params: { type: 'total-customers' },
       headers: { Accept: CSV },
     });
-    expect(resp.status()).toBe(400);
+    expect(resp.status()).toBe(422);
     expect((await safeJson(resp)).detail).toBe(INVALID_TYPE_MESSAGE);
   });
 

@@ -27,7 +27,7 @@ trait HandlesCartCouponsAndExtras
         }
 
         if (! $data->couponCode) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.coupon-code-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.coupon-code-required'), 422);
         }
 
         if (
@@ -116,7 +116,7 @@ trait HandlesCartCouponsAndExtras
             || ! is_array($data->itemIds)
             || empty($data->itemIds)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.item-ids-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.item-ids-required'), 422);
         }
 
         CartFacade::setCart($cart);
@@ -156,7 +156,7 @@ trait HandlesCartCouponsAndExtras
             || ! $data->state
             || ! $data->postcode
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.address-data-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.address-data-required'), 422);
         }
 
         CartFacade::setCart($cart);

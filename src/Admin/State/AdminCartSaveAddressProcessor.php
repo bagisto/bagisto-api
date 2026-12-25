@@ -29,7 +29,7 @@ class AdminCartSaveAddressProcessor implements ProcessorInterface
             ! is_array($billing)
             || empty($billing)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.cart.address-required'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.address-required'), 422);
         }
 
         $params['billing'] = $this->normaliseAddress($billing);

@@ -92,7 +92,7 @@ class WishlistProcessor implements ProcessorInterface
         $user = $this->authenticatedCustomer();
 
         if (empty($input->product_id)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.product-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.product-id-required'), 422);
         }
 
         $product = Product::find($input->product_id);
@@ -137,7 +137,7 @@ class WishlistProcessor implements ProcessorInterface
         $user = $this->authenticatedCustomer();
 
         if (empty($input->product_id)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.product-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.product-id-required'), 422);
         }
 
         $product = Product::find($input->product_id);
@@ -319,7 +319,7 @@ class WishlistProcessor implements ProcessorInterface
         $user = $this->authenticatedCustomer();
 
         if (empty($input->id)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.id-required'), 422);
         }
 
         $wishlistItemId = basename($input->id);
@@ -353,7 +353,7 @@ class WishlistProcessor implements ProcessorInterface
         $wishlistItemId = $uriVariables['id'] ?? null;
 
         if (! $wishlistItemId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.wishlist.id-required'), 422);
         }
 
         $wishlistItem = Wishlist::find($wishlistItemId);

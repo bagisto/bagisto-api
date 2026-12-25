@@ -191,7 +191,7 @@ test.describe('admin customer reporting view and export rest api', () => {
   test('should reject an unknown customers view type', async ({ request }) => {
     const response = await sendAdminRequest(request, API.REPORTING_CUSTOMERS_VIEW, { params: { type: 'total-sales' } });
 
-    await expectProblem(response, 400, MSG.REPORTING_INVALID_TYPE);
+    await expectProblem(response, 422, MSG.REPORTING_INVALID_TYPE);
   });
 
   test('should refuse the customers view without an admin token', async ({ request }) => {
@@ -230,7 +230,7 @@ test.describe('admin customer reporting view and export rest api', () => {
       headers: acceptFor('csv'),
     });
 
-    await expectProblem(response, 400, MSG.REPORTING_INVALID_TYPE);
+    await expectProblem(response, 422, MSG.REPORTING_INVALID_TYPE);
   });
 
   test('should refuse the customers export without an admin token', async ({ request }) => {

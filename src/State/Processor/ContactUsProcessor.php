@@ -35,7 +35,7 @@ class ContactUsProcessor implements ProcessorInterface
         ]);
 
         if ($validator->fails()) {
-            throw new InvalidInputException(implode(' ', $validator->errors()->all()));
+            throw new InvalidInputException(implode(' ', $validator->errors()->all()), 422);
         }
 
         try {

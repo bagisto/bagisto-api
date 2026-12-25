@@ -115,7 +115,7 @@ test.describe('admin create order draft cart rest api', () => {
       data: { quantity: 1 },
     });
 
-    await expectProblem(response, 400, MSG.PRODUCT_REQUIRED);
+    await expectProblem(response, 422, MSG.PRODUCT_REQUIRED);
   });
 
   test('should return 404 when adding an unknown product', async ({ request }) => {
@@ -155,7 +155,7 @@ test.describe('admin create order draft cart rest api', () => {
       data: { qty: {} },
     });
 
-    await expectProblem(response, 400, MSG.QTY_REQUIRED);
+    await expectProblem(response, 422, MSG.QTY_REQUIRED);
   });
 
   test('should remove a cart item', async ({ request }) => {
@@ -217,7 +217,7 @@ test.describe('admin create order draft cart rest api', () => {
       data: {},
     });
 
-    await expectProblem(response, 400, MSG.ADDRESS_REQUIRED);
+    await expectProblem(response, 422, MSG.ADDRESS_REQUIRED);
   });
 
   test('should reject an incomplete billing address', async ({ request }) => {
@@ -288,7 +288,7 @@ test.describe('admin create order draft cart rest api', () => {
       data: {},
     });
 
-    await expectProblem(response, 400, MSG.SHIPPING_METHOD_REQUIRED);
+    await expectProblem(response, 422, MSG.SHIPPING_METHOD_REQUIRED);
   });
 
   test('should refuse a shipping selection before the addresses are saved', async ({ request }) => {
@@ -351,7 +351,7 @@ test.describe('admin create order draft cart rest api', () => {
       data: {},
     });
 
-    await expectProblem(response, 400, MSG.PAYMENT_METHOD_REQUIRED);
+    await expectProblem(response, 422, MSG.PAYMENT_METHOD_REQUIRED);
   });
 
   test('should refuse a payment selection before a shipping method is selected', async ({ request }) => {
@@ -405,7 +405,7 @@ test.describe('admin create order draft cart rest api', () => {
         data: { code: rule.code },
       });
 
-      await expectProblem(response, 400, MSG.COUPON_ALREADY_APPLIED);
+      await expectProblem(response, 409, MSG.COUPON_ALREADY_APPLIED);
     } finally {
       await deleteCartRule(request, rule.id);
     }
@@ -430,7 +430,7 @@ test.describe('admin create order draft cart rest api', () => {
       data: { code: '' },
     });
 
-    await expectProblem(response, 400, MSG.COUPON_CODE_REQUIRED);
+    await expectProblem(response, 422, MSG.COUPON_CODE_REQUIRED);
   });
 
   test('should remove the applied coupon from the draft cart', async ({ request }) => {

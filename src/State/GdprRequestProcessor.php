@@ -87,17 +87,17 @@ class GdprRequestProcessor implements ProcessorInterface
         $type = is_string($input->type) ? strtolower(trim($input->type)) : null;
 
         if (empty($type)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.gdpr.type-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.gdpr.type-required'), 422);
         }
 
         if (! in_array($type, ['delete', 'update'], true)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.gdpr.type-invalid'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.gdpr.type-invalid'), 422);
         }
 
         $message = is_string($input->message) ? trim($input->message) : '';
 
         if ($message === '') {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.gdpr.message-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.gdpr.message-required'), 422);
         }
 
         $this->safeDispatch('customer.account.gdpr-request.create.before', null);

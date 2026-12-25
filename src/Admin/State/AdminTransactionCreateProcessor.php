@@ -73,11 +73,11 @@ class AdminTransactionCreateProcessor implements ProcessorInterface
         $transactionAmtBefore = (float) $this->orderTransactionRepository->where('invoice_id', $invoice->id)->sum('amount');
 
         if ($amount + $transactionAmtBefore > (float) $invoice->base_grand_total) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.sales.transaction.create.amount-exceeds'), 400);
+            throw new InvalidInputException(__('bagistoapi::app.admin.sales.transaction.create.amount-exceeds'), 422);
         }
 
         if ($amount <= 0) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.sales.transaction.create.amount-zero'), 400);
+            throw new InvalidInputException(__('bagistoapi::app.admin.sales.transaction.create.amount-zero'), 422);
         }
 
         $order = $this->orderRepository->find($invoice->order_id);

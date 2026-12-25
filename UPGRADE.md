@@ -311,7 +311,7 @@ The conventions above describe most operations, not all of them. The exceptions 
 - **A path variable that is not `{id}` for the record itself.** `DELETE /api/admin/carts/{id}/items/{item_id}` and `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{option_id}` name the record `{item_id}` and `{option_id}`; a theme is addressed by `{code}` and a guest withdrawal by `{uuid}`. `GET` and `DELETE /api/admin/settings/users/{id}/sessions` use `{id}` for the admin user, the parent of the sessions, and `GET /api/admin/rma/messages/{id}/attachment` and `GET /api/shop/return-messages/{id}/attachment` use it for the message the file belongs to.
 - **GraphQL query arguments.** Fields are camelCase on both surfaces. Filter arguments are camelCase on the storefront, except `product_id` on the product image, review and video queries, and mostly snake_case in the admin API (`admin_id`, `channel_code`, `base_grand_total_from`), which names them after the REST query parameters; a few admin arguments are camelCase (`cartId`, `customerId`, `orderId`, `productId`).
 - **Page size.** A list returns 10 records when `per_page` or `first` is left out, and never more than 50. The exceptions return 30: the product and product review lists over REST and GraphQL, and the GraphQL lists `compareItems`, `wishlists`, `gdprRequests`, `euWithdrawals` and `customerOrderShipmentItems`, as their descriptions say.
-- **Validation status.** A failed field validation answers `422` on most operations. Some older storefront operations answer `400` for a missing or invalid field instead, among them `POST /api/shop/contact-us` and a wrong current password on `PUT /api/shop/customer/profile` (`DELETE /api/shop/customer/profile` answers `422` for the same mistake). `GET /api/shop/return-messages` without `return_id` answers `404`. Treat `400` and `422` alike as a refused input.
+- **Validation status.** A missing or invalid field answers `422`. `400` remains for a request a rule of the store refuses (an item that is not in the cart, a product that is not saleable, a record that cannot be deleted, a feature that is switched off), and for a missing or malformed query parameter on `GET /api/shop/booking-slots`, the attribute option and country state lists and the id of a GraphQL item query, which are refused before the operation's own validation runs.
 
 ### From v3.0.0-beta1 to v3.0.0-beta2
 
@@ -700,3 +700,55 @@ v3.0.0-beta2 changes the statuses and error bodies below. The renames of the sam
 | Operation | beta1 | beta2 |
 |---|---|---|
 | `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver`, `/search-redirect` | `200` with a list of one record | `200` with the record |
+
+**Refused fields answer `422`**
+
+A missing or invalid field answered `400` on the operations below and now answers `422`, as the rest of the API does. The `detail` text is unchanged. A refusal by a rule of the store keeps `400`.
+
+| Operation | Refusal | beta1 | beta2 |
+|---|---|---|---|
+| `POST /api/shop/contact-us` | Any missing or invalid field | `400` | `422` |
+| `POST /api/shop/customers` | Missing or invalid field, password mismatch, email already registered | `400` | `422` |
+| `POST /api/shop/customer/login` | Missing or malformed email or password | `400` | `422` |
+| `PUT /api/shop/customer/profile` | Invalid or taken email, missing or wrong current password, password mismatch, invalid phone, gender or image | `400` | `422` |
+| `POST`, `PUT`, `DELETE /api/shop/customer-addresses` | Missing required field or address id | `400` | `422` |
+| `POST /api/shop/cart/items` | Missing `productId`, invalid quantity, missing or invalid grouped, booking or customizable option, invalid file token | `400` | `422` |
+| `PUT /api/shop/cart/items/{id}` | Missing or zero quantity | `400` | `422` |
+| `POST /api/shop/cart/items/mass-delete`, `/cart/items/move-to-wishlist` | Missing item ids | `400` | `422` |
+| `POST /api/shop/cart/coupon` | Missing `couponCode` | `400` | `422` |
+| `POST /api/shop/cart/estimate-shipping` | Incomplete address | `400` | `422` |
+| `POST /api/shop/customizable-option-files` | Option that takes no file, or a refused file | `400` | `422` |
+| `POST /api/shop/compare-items`, `POST /api/shop/wishlists`, `/wishlists/toggle` | Missing `productId` | `400` | `422` |
+| `POST /api/shop/wishlists/{id}/move-to-cart` | Quantity below one | `400` | `422` |
+| `POST /api/shop/reviews`, `PATCH /api/shop/reviews/{id}` | Missing title, comment or product, invalid rating or attachment | `400` | `422` |
+| `POST /api/shop/gdpr-requests` | Missing or invalid type, missing message | `400` | `422` |
+| `POST /api/shop/newsletters`, `/newsletters/unsubscribe` | Missing or invalid email or token | `400` | `422` |
+| `POST /api/shop/returns` | Missing agreement, invalid field, package condition, order, item, quantity, custom field or image | `400` | `422` |
+| `POST /api/shop/return-messages` | Missing return id, invalid image | `400` | `422` |
+| `GET /api/shop/return-messages` | Missing `return_id` | `404` | `422` |
+| `GET /api/shop/return-reasons` | Unknown `resolution_type` | `400` | `422` |
+| `POST /api/admin/carts/{id}/items`, `PUT /items`, `/addresses`, `/shipping-methods`, `/payment-methods`, `/coupon` | Missing product, quantities, address, method or coupon code | `400` | `422` |
+| `POST /api/admin/carts/{id}/coupon` | The coupon is already applied to the cart | `400` | `409` |
+| `POST /api/admin/catalog/products/mass-delete`, `/mass-update-status` | Empty `indices`, `value` not 0 or 1 | `400` | `422` |
+| `GET /api/admin/dashboard/stats`, `/reporting/*` | Unknown `type` | `400` | `422` |
+| `POST /api/admin/transactions` | Amount of zero or less, or above the invoice total | `400` | `422` |
+| `POST /api/admin/rma/messages` | Invalid image | `400` | `422` |
+
+The GraphQL mutations of the same operations report the same messages in `errors[]` as before; GraphQL carries no HTTP status for them.
+
+**Problem titles**
+
+`title` is now the reason phrase of the status. Every `InvalidInputException` answer carried `Bad Request` before, whatever its status.
+
+| Status | beta1 `title` | beta2 `title` |
+|---|---|---|
+| `400` | `Bad Request` | `Bad Request` |
+| `404` | `Bad Request` | `Not Found` |
+| `409` | `Bad Request` | `Conflict` |
+| `422` | `Bad Request` | `Unprocessable Content` |
+| `429` | `Bad Request` | `Too Many Requests` |
+| `500` | `Bad Request` | `Internal Server Error` |
+
+**Removed class**
+
+`Webkul\BagistoApi\Exception\ValidationException` is removed. It was thrown once and mapped to `400`. Throw `InvalidInputException` with the status the refusal needs. A published `config/api-platform.php` that still lists the class under `exception_to_status` keeps working, because the entry is only a class name; republish the config to drop it.

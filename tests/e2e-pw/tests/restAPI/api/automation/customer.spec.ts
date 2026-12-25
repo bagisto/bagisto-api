@@ -143,7 +143,7 @@ test.describe('customer login rest api', () => {
       data: {},
     });
 
-    await expectProblem(response, 400, MSG.LOGIN_FIELDS_REQUIRED);
+    await expectProblem(response, 422, MSG.LOGIN_FIELDS_REQUIRED);
   });
 });
 
@@ -324,7 +324,7 @@ test.describe('customer password change rest api', () => {
       headers: bearer(customer.token),
     });
 
-    await expectProblem(response, 400, MSG.CURRENT_PASSWORD_INCORRECT);
+    await expectProblem(response, 422, MSG.CURRENT_PASSWORD_INCORRECT);
 
     const withOld = await login(request, customer.email, customer.password);
     expect(withOld.success).toBe(true);

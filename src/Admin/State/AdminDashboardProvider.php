@@ -50,7 +50,7 @@ class AdminDashboardProvider implements ProviderInterface
         $type = $type ?: self::DEFAULT_TYPE;
 
         if (! array_key_exists($type, self::TYPE_FUNCTIONS)) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.dashboard.invalid-type'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.dashboard.invalid-type'), 422);
         }
 
         $helper = app(Dashboard::class);

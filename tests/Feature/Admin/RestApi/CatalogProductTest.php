@@ -727,13 +727,13 @@ class CatalogProductTest extends AdminApiTestCase
     }
 
     /**
-     * Test mass delete empty indices returns 400.
+     * Test mass delete empty indices returns 422.
      */
-    public function test_mass_delete_empty_indices_returns_400(): void
+    public function test_mass_delete_empty_indices_returns_422(): void
     {
         $admin = $this->createAdmin();
         $response = $this->adminPost($admin, '/api/admin/catalog/products/mass-delete', ['indices' => []]);
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -827,9 +827,9 @@ class CatalogProductTest extends AdminApiTestCase
     }
 
     /**
-     * Test mass update status invalid value returns 400.
+     * Test mass update status invalid value returns 422.
      */
-    public function test_mass_update_status_invalid_value_returns_400(): void
+    public function test_mass_update_status_invalid_value_returns_422(): void
     {
         $admin = $this->createAdmin();
         $product = $this->createBaseProduct('simple');
@@ -838,20 +838,20 @@ class CatalogProductTest extends AdminApiTestCase
             'value' => 99,
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
-     * Test mass update status missing indices returns 400.
+     * Test mass update status missing indices returns 422.
      */
-    public function test_mass_update_status_missing_indices_returns_400(): void
+    public function test_mass_update_status_missing_indices_returns_422(): void
     {
         $admin = $this->createAdmin();
         $response = $this->adminPost($admin, '/api/admin/catalog/products/mass-update-status', [
             'value' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**

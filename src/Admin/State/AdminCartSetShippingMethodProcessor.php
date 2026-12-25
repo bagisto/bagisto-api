@@ -24,7 +24,7 @@ class AdminCartSetShippingMethodProcessor implements ProcessorInterface
         $code = $this->resolveShippingMethod($data, $context);
 
         if (empty($code)) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.cart.shipping-method-required'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.shipping-method-required'), 422);
         }
 
         Cart::setCart($cart);

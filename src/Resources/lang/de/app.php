@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'Der X-STOREFRONT-KEY-Header ist erforderlich',
             'storefront-key-invalid' => 'Ungültiger Storefront-Schlüssel',
             'storefront-key-rate-limited' => 'Ratenlimit überschritten. Bitte versuchen Sie es in :seconds Sekunden erneut',
+            'api-key-header-required' => 'Der :header-Header ist erforderlich',
+            'api-key-header-required-for-operation' => 'Der :header-Header ist für diesen Vorgang erforderlich',
+            'api-key-invalid-or-inactive' => 'Ungültiger oder inaktiver :type-API-Schlüssel',
+            'api-key-ip-not-allowed' => 'IP-Adresse für diesen Schlüssel nicht zulässig',
+            'api-key-invalid' => 'Ungültiger API-Schlüssel',
+            'api-key-unverifiable' => 'Der API-Schlüssel konnte nicht überprüft werden. Bitte versuchen Sie es erneut.',
+            'api-key-rate-limit-exceeded' => 'Anfragelimit überschritten',
         ],
 
         'cart' => [

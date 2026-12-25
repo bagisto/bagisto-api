@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'X-STOREFRONT-KEY হেডার প্রয়োজন',
             'storefront-key-invalid' => 'অবৈধ স্টোরফ্রন্ট কী',
             'storefront-key-rate-limited' => 'রেট লিমিট অতিক্রম করেছে। অনুগ্রহ করে :seconds সেকেন্ড পরে আবার চেষ্টা করুন',
+            'api-key-header-required' => ':header হেডার প্রয়োজন',
+            'api-key-header-required-for-operation' => 'এই অপারেশনের জন্য :header হেডার প্রয়োজন',
+            'api-key-invalid-or-inactive' => ':type API কী অবৈধ বা নিষ্ক্রিয়',
+            'api-key-ip-not-allowed' => 'এই কী-এর জন্য IP ঠিকানাটি অনুমোদিত নয়',
+            'api-key-invalid' => 'অবৈধ API কী',
+            'api-key-unverifiable' => 'API কী যাচাই করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+            'api-key-rate-limit-exceeded' => 'অনুরোধের সীমা অতিক্রম করেছে',
         ],
 
         'cart' => [

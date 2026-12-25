@@ -12,6 +12,10 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The package now ships a `LICENSE` file with the MIT licence its `composer.json` and README declare.
 
+- The storefront key refusals (`missing_key`, `invalid_key`, `rate_limit_exceeded`) are translated, over REST and GraphQL, in all 23 locales. The English messages, the statuses and the bodies are unchanged.
+
+- A storefront key that cannot be checked because the lookup failed is now refused with a fixed message, and the failure is reported to the log. The answer used to carry the text of the exception, which could name the database host or a table.
+
 ## **v3.0.0-beta1 (25th of December 2026)** - *Release*
 
 - **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{item_id}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.

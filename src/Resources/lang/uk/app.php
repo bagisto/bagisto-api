@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'Потрібен заголовок X-STOREFRONT-KEY',
             'storefront-key-invalid' => 'Недійсний ключ вітрини',
             'storefront-key-rate-limited' => 'Перевищено ліміт запитів. Повторіть спробу через :seconds с',
+            'api-key-header-required' => 'Потрібен заголовок :header',
+            'api-key-header-required-for-operation' => 'Для цієї операції потрібен заголовок :header',
+            'api-key-invalid-or-inactive' => 'Недійсний або неактивний API-ключ типу :type',
+            'api-key-ip-not-allowed' => 'IP-адресу не дозволено для цього ключа',
+            'api-key-invalid' => 'Недійсний API-ключ',
+            'api-key-unverifiable' => 'Не вдалося перевірити API-ключ. Спробуйте ще раз.',
+            'api-key-rate-limit-exceeded' => 'Перевищено ліміт запитів',
         ],
 
         'cart' => [

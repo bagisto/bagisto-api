@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'X-STOREFRONT-KEY हेडर आवश्यक है',
             'storefront-key-invalid' => 'अमान्य स्टोरफ्रंट कुंजी',
             'storefront-key-rate-limited' => 'दर सीमा पार हो गई। कृपया :seconds सेकंड बाद पुनः प्रयास करें',
+            'api-key-header-required' => ':header हेडर आवश्यक है',
+            'api-key-header-required-for-operation' => 'इस ऑपरेशन के लिए :header हेडर आवश्यक है',
+            'api-key-invalid-or-inactive' => ':type API कुंजी अमान्य या निष्क्रिय है',
+            'api-key-ip-not-allowed' => 'इस कुंजी के लिए IP पता अनुमत नहीं है',
+            'api-key-invalid' => 'अमान्य API कुंजी',
+            'api-key-unverifiable' => 'API कुंजी सत्यापित नहीं की जा सकी। कृपया पुनः प्रयास करें।',
+            'api-key-rate-limit-exceeded' => 'अनुरोध सीमा पार हो गई',
         ],
 
         'cart' => [

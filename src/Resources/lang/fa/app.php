@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'هدر X-STOREFRONT-KEY الزامی است',
             'storefront-key-invalid' => 'کلید ویترین فروشگاه نامعتبر است',
             'storefront-key-rate-limited' => 'از حد مجاز درخواست‌ها فراتر رفته‌اید. لطفاً پس از :seconds ثانیه دوباره تلاش کنید',
+            'api-key-header-required' => 'هدر :header الزامی است',
+            'api-key-header-required-for-operation' => 'هدر :header برای این عملیات الزامی است',
+            'api-key-invalid-or-inactive' => 'کلید API نوع :type نامعتبر یا غیرفعال است',
+            'api-key-ip-not-allowed' => 'نشانی IP برای این کلید مجاز نیست',
+            'api-key-invalid' => 'کلید API نامعتبر است',
+            'api-key-unverifiable' => 'تأیید کلید API ممکن نشد. لطفاً دوباره تلاش کنید.',
+            'api-key-rate-limit-exceeded' => 'از حد مجاز درخواست‌ها فراتر رفته‌اید',
         ],
 
         'cart' => [

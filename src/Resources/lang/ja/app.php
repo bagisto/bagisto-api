@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'X-STOREFRONT-KEY ヘッダーが必要です',
             'storefront-key-invalid' => 'ストアフロントキーが無効です',
             'storefront-key-rate-limited' => 'レート制限を超えました。:seconds 秒後に再試行してください',
+            'api-key-header-required' => ':header ヘッダーが必要です',
+            'api-key-header-required-for-operation' => 'この操作には :header ヘッダーが必要です',
+            'api-key-invalid-or-inactive' => ':type API キーが無効か、有効化されていません',
+            'api-key-ip-not-allowed' => 'この IP アドレスはこのキーで許可されていません',
+            'api-key-invalid' => 'API キーが無効です',
+            'api-key-unverifiable' => 'API キーを確認できませんでした。もう一度お試しください。',
+            'api-key-rate-limit-exceeded' => 'リクエスト数の上限を超えました',
         ],
 
         'cart' => [

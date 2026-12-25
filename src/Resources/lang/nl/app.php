@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'X-STOREFRONT-KEY-header is vereist',
             'storefront-key-invalid' => 'Ongeldige storefront-sleutel',
             'storefront-key-rate-limited' => 'Limiet voor aantal verzoeken overschreden. Probeer het over :seconds seconden opnieuw',
+            'api-key-header-required' => ':header-header is vereist',
+            'api-key-header-required-for-operation' => ':header-header is vereist voor deze bewerking',
+            'api-key-invalid-or-inactive' => 'Ongeldige of inactieve :type-API-sleutel',
+            'api-key-ip-not-allowed' => 'IP-adres niet toegestaan voor deze sleutel',
+            'api-key-invalid' => 'Ongeldige API-sleutel',
+            'api-key-unverifiable' => 'De API-sleutel kon niet worden gecontroleerd. Probeer het opnieuw.',
+            'api-key-rate-limit-exceeded' => 'Aanvraaglimiet overschreden',
         ],
 
         'cart' => [

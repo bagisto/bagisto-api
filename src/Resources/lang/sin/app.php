@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => 'X-STOREFRONT-KEY ශීර්ෂය අවශ්‍ය වේ',
             'storefront-key-invalid' => 'අවලංගු storefront යතුර',
             'storefront-key-rate-limited' => 'අනුපාත සීමාව ඉක්මවා ඇත. කරුණාකර තත්පර :seconds කට පසු නැවත උත්සාහ කරන්න',
+            'api-key-header-required' => ':header ශීර්ෂය අවශ්‍ය වේ',
+            'api-key-header-required-for-operation' => 'මෙම මෙහෙයුම සඳහා :header ශීර්ෂය අවශ්‍ය වේ',
+            'api-key-invalid-or-inactive' => ':type API යතුර වලංගු නැත හෝ අක්‍රියයි',
+            'api-key-ip-not-allowed' => 'මෙම යතුර සඳහා IP ලිපිනයට අවසර නැත',
+            'api-key-invalid' => 'වලංගු නොවන API යතුරකි',
+            'api-key-unverifiable' => 'API යතුර සත්‍යාපනය කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.',
+            'api-key-rate-limit-exceeded' => 'ඉල්ලීම් සීමාව ඉක්මවා ඇත',
         ],
 
         'cart' => [

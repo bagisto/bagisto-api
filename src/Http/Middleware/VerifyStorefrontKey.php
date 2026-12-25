@@ -64,7 +64,7 @@ class VerifyStorefrontKey
         $validation = $this->apiKeyService->validate($key, $keyType, $ipAddress);
 
         if (! $validation['valid']) {
-            return $this->unauthorizedResponse($validation['message']);
+            return $this->unauthorizedResponse($this->apiKeyRefusalMessage($validation, $keyType));
         }
 
         $client = $validation['client'];
@@ -86,8 +86,6 @@ class VerifyStorefrontKey
     /**
      * Determine which API key type a route requires, or null for admin routes,
      * which authenticate with the `admin-api` Bearer token instead.
-     *
-     * @return string|null ApiKeyService::KEY_TYPE_* or null
      */
     protected function getRequiredKeyType(string $path): ?string
     {
@@ -151,15 +149,13 @@ class VerifyStorefrontKey
 
     /**
      * Return missing API key response.
-     *
-     * @param  string  $keyType  The required key type
      */
     protected function missingKeyResponse(string $keyType = 'shop'): JsonResponse
     {
         $headerName = $keyType === 'admin' ? 'X-Admin-Key' : 'X-STOREFRONT-KEY';
 
         return response()->json([
-            'message' => "{$headerName} header is required",
+            'message' => trans('bagistoapi::app.graphql.headers.api-key-header-required', ['header' => $headerName]),
             'error' => 'missing_key',
             'header_name' => $headerName,
             'key_type' => $keyType,
@@ -167,9 +163,20 @@ class VerifyStorefrontKey
     }
 
     /**
+     * The translated message for a key the service refused, by the reason it gave.
+     */
+    protected function apiKeyRefusalMessage(array $validation, string $keyType): string
+    {
+        return match ($validation['reason'] ?? null) {
+            ApiKeyService::REASON_INVALID_KEY => trans('bagistoapi::app.graphql.headers.api-key-invalid-or-inactive', ['type' => $keyType]),
+            ApiKeyService::REASON_IP_NOT_ALLOWED => trans('bagistoapi::app.graphql.headers.api-key-ip-not-allowed'),
+            ApiKeyService::REASON_UNVERIFIABLE => trans('bagistoapi::app.graphql.headers.api-key-unverifiable'),
+            default => (string) ($validation['message'] ?? trans('bagistoapi::app.graphql.headers.api-key-invalid')),
+        };
+    }
+
+    /**
      * Return an unauthorized JSON response.
-     *
-     * @return JsonResponse
      */
     protected function unauthorizedResponse(string $message): Response
     {
@@ -181,13 +188,11 @@ class VerifyStorefrontKey
 
     /**
      * Return rate limit exceeded response.
-     *
-     * @return JsonResponse
      */
     protected function rateLimitExceededResponse(array $rateLimit): Response
     {
         return response()->json([
-            'message' => 'Rate limit exceeded',
+            'message' => trans('bagistoapi::app.graphql.headers.api-key-rate-limit-exceeded'),
             'error' => 'rate_limit_exceeded',
             'retry_after' => $rateLimit['reset_at'] ?? 60,
         ], 429, ['Retry-After' => (string) ($rateLimit['reset_at'] ?? 60)]);

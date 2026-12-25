@@ -8,6 +8,13 @@ return [
             'storefront-key-required' => '需要 X-STOREFRONT-KEY 请求头',
             'storefront-key-invalid' => '店面密钥无效',
             'storefront-key-rate-limited' => '已超出速率限制。请在 :seconds 秒后重试',
+            'api-key-header-required' => '需要 :header 请求头',
+            'api-key-header-required-for-operation' => '此操作需要 :header 请求头',
+            'api-key-invalid-or-inactive' => ':type API 密钥无效或未启用',
+            'api-key-ip-not-allowed' => '此密钥不允许该 IP 地址',
+            'api-key-invalid' => 'API 密钥无效',
+            'api-key-unverifiable' => '无法验证 API 密钥，请重试。',
+            'api-key-rate-limit-exceeded' => '超出请求频率限制',
         ],
 
         'cart' => [

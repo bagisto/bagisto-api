@@ -73,7 +73,7 @@ class ProductReviewsByProductIdResolver implements QueryCollectionResolverInterf
         }
 
         $query->orderBy('id', 'asc');
-        $perPage = $this->clampPageSize($first ?? $last ?? 30);
+        $perPage = $this->clampPageSize($first ?? $last ?? 10);
         $paginator = $query->paginate($perPage);
 
         return new Paginator($paginator);

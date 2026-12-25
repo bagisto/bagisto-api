@@ -23,7 +23,7 @@ class ProductRestProvider extends ProductGraphQLProvider
     /**
      * The default per page constant.
      */
-    private const DEFAULT_PER_PAGE = 30;
+    private const DEFAULT_PER_PAGE = 10;
 
     /**
      * Provide.

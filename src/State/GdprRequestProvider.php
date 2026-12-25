@@ -42,7 +42,7 @@ class GdprRequestProvider implements ProviderInterface
         }
 
         $args = $context['args'] ?? [];
-        $requested = $this->requestedCursorLimit($args, 30);
+        $requested = $this->requestedCursorLimit($args, 10);
         $limit = $requested > 0 ? $this->clampPageSize($requested) : 0;
 
         [$sortColumn, $sortDirection] = $this->resolveListSort($args, ['id', 'created_at'], 'desc');

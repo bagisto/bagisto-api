@@ -163,7 +163,7 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
         ),
         new QueryCollection(
             provider: EuWithdrawalProvider::class,
-            description: 'EU withdrawal declarations on the authenticated customer\'s orders, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`.',
+            description: 'EU withdrawal declarations on the authenticated customer\'s orders, newest first. Paginate forward only: `first` (default 10, between 1 and 50) and `after`.',
             paginationType: 'cursor',
             args: [
                 'first' => ['type' => 'Int'],

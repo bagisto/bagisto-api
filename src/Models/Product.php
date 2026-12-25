@@ -174,8 +174,8 @@ use Webkul\Product\Models\Product as BaseProduct;
                         required: false,
                         schema: [
                             'type' => 'integer',
-                            'default' => 30,
-                            'example' => 30,
+                            'default' => 10,
+                            'example' => 10,
                         ],
                     ),
                     new Parameter(
@@ -326,7 +326,7 @@ use Webkul\Product\Models\Product as BaseProduct;
         ),
         new QueryCollection(
             provider: ProductGraphQLProvider::class,
-            description: 'Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page.',
+            description: 'Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             args: [
                 'sortKey' => [
                     'type' => 'String',

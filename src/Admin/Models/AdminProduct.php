@@ -28,9 +28,9 @@ use Webkul\BagistoApi\Admin\State\AdminProductProvider;
                         'type' => 'integer',
                         'example' => 1,
                     ]),
-                    new Model\Parameter('per_page', 'query', 'Items per page (max 50, default 30)', false, schema: [
+                    new Model\Parameter('per_page', 'query', 'Items per page (max 50, default 10)', false, schema: [
                         'type' => 'integer',
-                        'example' => 30,
+                        'example' => 10,
                     ]),
                     new Model\Parameter('query', 'query', 'Search term — matches product name OR SKU (partial match).', false, schema: ['type' => 'string']),
                     new Model\Parameter('sku', 'query', 'Exact SKU match.', false, schema: ['type' => 'string']),

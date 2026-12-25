@@ -17,7 +17,7 @@ class AdminProductProvider implements ProviderInterface
     /**
      * The default per page constant.
      */
-    protected const DEFAULT_PER_PAGE = 30;
+    protected const DEFAULT_PER_PAGE = 10;
 
     /**
      * The max per page constant.

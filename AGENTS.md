@@ -185,10 +185,7 @@ The codes in `error` are lowercase snake_case, as `ApiAuthException::CODE_*` def
   returning data).
 - **Null fields are always included** — every Eloquent-backed `#[ApiResource]` sets
   `normalizationContext: ['skip_null_values' => false]`.
-- Pagination is `?per_page=N` (+ `?page=N`), default 10, cap 50. The product and product review lists
-  default to 30 (`DEFAULT_PER_PAGE` in their providers), as a few storefront GraphQL lists do; a new
-  list uses 10. Admin collections wrap as `{ data, meta }` (via `AdminCollectionEnvelopeNormalizer`);
-  both surfaces expose the `X-Total-*` headers.
+- Pagination is `?per_page=N` (+ `?page=N`) over REST and `first` or `last` over GraphQL, default 10, cap 50, on every list of both surfaces. Admin collections wrap as `{ data, meta }` (via `AdminCollectionEnvelopeNormalizer`); both surfaces expose the `X-Total-*` headers.
 - A `POST` answers 201 only when it creates a record: a `POST` to a collection, an upload, `copy`, `duplicate`, the admin `reorder`, coupon `generate` and `place-order`. Every other action `POST` answers 200, sign-in and the mass actions included: declare `status: 200` on the operation, because a `Post` defaults to 201, and state the status in its `openapi` responses.
 - Output properties are **snake_case** with `use AcceptsCamelCaseWrites`
   (`Webkul\BagistoApi\Dto\Concerns`, for both surfaces; the trait of the same name under

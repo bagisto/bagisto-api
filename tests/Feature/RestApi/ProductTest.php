@@ -404,6 +404,21 @@ class ProductTest extends RestApiTestCase
     }
 
     /**
+     * Test the list returns 10 products when per_page is left out.
+     */
+    public function test_default_page_size_is_10(): void
+    {
+        for ($i = 0; $i < 12; $i++) {
+            $this->seedSaleableProduct('simple', 'REST-DEFAULT-'.$i.'-'.uniqid());
+        }
+
+        $response = $this->publicGet($this->collectionUrl);
+
+        $response->assertOk();
+        expect(count($response->json()))->toBe(10);
+    }
+
+    /**
      * Test pagination page.
      */
     public function test_pagination_page(): void

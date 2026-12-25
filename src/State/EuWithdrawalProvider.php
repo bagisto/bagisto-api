@@ -81,7 +81,7 @@ class EuWithdrawalProvider implements ProviderInterface
     {
         $args = $context['args'] ?? [];
         $first = isset($args['first']) ? (int) $args['first'] : null;
-        $perPage = $first ?? (int) (request()->query('per_page', 30));
+        $perPage = $first ?? (int) (request()->query('per_page', 10));
         $perPage = max(1, min($perPage, 50));
 
         $offset = 0;

@@ -845,3 +845,19 @@ Every list returns 10 records when the page size is left out. The lists below re
 | `GET /api/shop/eu-withdrawals`, GraphQL `euWithdrawals` | 30 | 10 |
 | GraphQL `compareItems`, `wishlists`, `gdprRequests`, `customerOrderShipmentItems` | 30 | 10 |
 | GraphQL `attributes`, `categoryAttributeFilters` and the related, up-sell and cross-sell products of a product | 30 | 10 |
+
+**Refused cart, checkout and wishlist writes**
+
+A write that core refused, or that failed while the totals were collected, was thrown as `OperationFailedException`, which carries no status, so REST answered `500` and monitoring counted a refused request as a server error. These paths answer `422` now. Over GraphQL the message is unchanged; the category of the error, where the server exposes it, is `invalid_input` instead of `operation_failed`.
+
+| Operation | Refusal | beta1 | beta2 |
+|---|---|---|---|
+| `POST /api/shop/cart/items` | Core did not add the product | `500` | `422` |
+| `DELETE /api/shop/cart/items/{id}` | Core did not remove the item, or the removal failed | `500` with the exception message | `422` with "Failed to remove cart item" |
+| `POST /api/shop/cart/items/mass-delete`, `/cart/items/move-to-wishlist` | The removal or the move failed | `500` | `422` |
+| `POST`, `DELETE /api/shop/cart/coupon` | Applying or removing the coupon failed | `500` | `422` |
+| `POST /api/shop/cart/estimate-shipping` | The estimate failed | `500` | `422` |
+| `POST /api/shop/cart/addresses`, `/cart/shipping-methods`, `/cart/payment-methods`, `/cart/place-order` | The step failed for a reason that is not already a `4xx` | `500` | `422` |
+| GraphQL `toggleWishlist` on a product already listed | The item is removed and reported as an error | `operation_failed` | `invalid_input` |
+
+`Webkul\BagistoApi\Exception\OperationFailedException` stays in the package and still answers `500`, for a package that throws it for a failure of the server's own.

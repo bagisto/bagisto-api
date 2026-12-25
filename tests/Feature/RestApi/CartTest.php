@@ -3,6 +3,7 @@
 namespace Webkul\BagistoApi\Tests\Feature\RestApi;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Webkul\BagistoApi\Tests\RestApiTestCase;
 use Webkul\Checkout\Models\CartItem;
@@ -424,6 +425,26 @@ class CartTest extends RestApiTestCase
 
         expect($response->getStatusCode())->toBeIn([200, 201]);
         expect((int) $response->json('itemsCount'))->toBe(0);
+    }
+
+    /**
+     * A removal that fails answers 422 with the translated message, not the text of the exception.
+     */
+    public function test_a_failed_cart_item_removal_answers_422_without_the_exception_message(): void
+    {
+        $this->seedRequiredData();
+        $cart = $this->createGuestCartWithProduct();
+
+        Event::listen('cart.item.after.remove', function () {
+            throw new \RuntimeException('Simulated failure with an internal detail.');
+        });
+
+        $response = $this->deleteWithToken($this->cartItemUrl.$cart['cartItemId'], $cart['token']);
+
+        $response->assertStatus(422);
+
+        expect($response->json('detail'))->toBe(__('bagistoapi::app.graphql.cart.remove-item-failed'))
+            ->and($response->getContent())->not->toContain('Simulated failure');
     }
 
     /**

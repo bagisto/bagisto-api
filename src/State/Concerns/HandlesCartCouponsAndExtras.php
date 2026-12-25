@@ -6,7 +6,6 @@ use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\CartInput;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\CartRule\Repositories\CartRuleCouponRepository;
 use Webkul\Checkout\Facades\Cart as CartFacade;
@@ -53,7 +52,7 @@ trait HandlesCartCouponsAndExtras
             try {
                 CartFacade::setCouponCode($coupon->code)->collectTotals();
             } catch (\Exception $exception) {
-                throw new OperationFailedException($exception->getMessage(), 0, $exception);
+                throw new InvalidInputException($exception->getMessage(), 422, $exception);
             }
         }
 
@@ -87,7 +86,7 @@ trait HandlesCartCouponsAndExtras
             $cart = CartFacade::getCart();
 
             if (! $cart) {
-                throw new OperationFailedException(__('bagistoapi::app.graphql.cart.remove-coupon-failed'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.cart.remove-coupon-failed'), 422);
             }
 
             $cartData = CartData::fromModel($cart);
@@ -96,7 +95,7 @@ trait HandlesCartCouponsAndExtras
 
             return (array) $cartData;
         } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
+            throw new InvalidInputException($exception->getMessage(), 422, $exception);
         }
     }
 
@@ -126,7 +125,7 @@ trait HandlesCartCouponsAndExtras
                 $qty = $data->quantities[$index] ?? 1;
                 CartFacade::moveToWishlist($itemId, $qty);
             } catch (\Exception $exception) {
-                throw new OperationFailedException($exception->getMessage(), 0, $exception);
+                throw new InvalidInputException($exception->getMessage(), 422, $exception);
             }
         }
 
@@ -191,7 +190,7 @@ trait HandlesCartCouponsAndExtras
 
             return (array) CartData::fromModel($estimated);
         } catch (\Exception $exception) {
-            throw new OperationFailedException($exception->getMessage(), 0, $exception);
+            throw new InvalidInputException($exception->getMessage(), 422, $exception);
         }
     }
 

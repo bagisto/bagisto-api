@@ -37,7 +37,7 @@ class AdminCatalogProductMassDeleteProcessor implements ProcessorInterface
         $indices = $this->resolveIndices($data, $context);
 
         if (empty($indices)) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.product.indices-required'), 400);
+            throw new InvalidInputException(__('bagistoapi::app.admin.product.indices-required'), 422);
         }
 
         $deleted = [];

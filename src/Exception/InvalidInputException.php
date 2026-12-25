@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\Exception;
 use ApiPlatform\Metadata\Exception\HttpExceptionInterface;
 use ApiPlatform\Metadata\Exception\ProblemExceptionInterface;
 use GraphQL\Error\ClientAware;
+use Symfony\Component\HttpFoundation\Response;
 
 class InvalidInputException extends \Exception implements ClientAware, HttpExceptionInterface, ProblemExceptionInterface
 {
@@ -68,11 +69,11 @@ class InvalidInputException extends \Exception implements ClientAware, HttpExcep
     }
 
     /**
-     * Get the problem title.
+     * Get the problem title, which is the reason phrase of the status.
      */
     public function getTitle(): ?string
     {
-        return 'Bad Request';
+        return Response::$statusTexts[$this->status] ?? 'Bad Request';
     }
 
     /**

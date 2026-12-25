@@ -159,7 +159,7 @@ test.describe('shop account return lookups rest api', () => {
 
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURN_REASONS, { token, params: { resolution_type: 'exchange' } });
 
-    expect(status).toBe(400);
+    expect(status).toBe(422);
     expect(body.detail).toBe(MSG.RETURN_INVALID_RESOLUTION);
   });
 
@@ -365,7 +365,7 @@ test.describe('shop account return create rest api', () => {
 
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNS, { method: 'POST', token, data: { ...basePayload(), agreement: false } });
 
-    expect(status).toBe(400);
+    expect(status).toBe(422);
     expect(body.detail).toBe(MSG.RETURN_AGREEMENT_REQUIRED);
 
     const list = await call(request, SHOP_ACCOUNT.RETURNS, { token });
@@ -377,7 +377,7 @@ test.describe('shop account return create rest api', () => {
 
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNS, { method: 'POST', token, data: { ...basePayload(), resolution_type: 'exchange' } });
 
-    expect(status).toBe(400);
+    expect(status).toBe(422);
     expect(body.detail).toBe(MSG.RETURN_INVALID_INPUT);
   });
 
@@ -386,7 +386,7 @@ test.describe('shop account return create rest api', () => {
 
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNS, { method: 'POST', token, data: { ...basePayload(), package_condition: 'broken' } });
 
-    expect(status).toBe(400);
+    expect(status).toBe(422);
     expect(body.detail).toBe(MSG.RETURN_INVALID_PACKAGE_CONDITION);
   });
 
@@ -399,7 +399,7 @@ test.describe('shop account return create rest api', () => {
       data: { ...basePayload(), custom_attributes: { '999999999': 'e2e' } },
     });
 
-    expect(status).toBe(400);
+    expect(status).toBe(422);
     expect(body.detail).toBe(MSG.RETURN_UNKNOWN_CUSTOM_FIELD('999999999'));
   });
 
@@ -604,7 +604,7 @@ test.describe('shop account return messages rest api', () => {
 
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURN_MESSAGES, { method: 'POST', token, data: { message: 'e2e' } });
 
-    expect(status).toBe(400);
+    expect(status).toBe(422);
     expect(body.detail).toBe(MSG.RETURN_INVALID_INPUT);
   });
 

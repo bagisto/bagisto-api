@@ -117,7 +117,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
                                     'validation_failed' => [
                                         'value' => [
                                             'type' => '/errors/422',
-                                            'title' => 'Bad Request',
+                                            'title' => 'Unprocessable Content',
                                             'status' => 422,
                                             'detail' => 'The current password field is required.',
                                         ],

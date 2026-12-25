@@ -127,7 +127,7 @@ class CustomerReturnProcessor implements ProcessorInterface
         }
 
         if ($input->agreement !== true) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.agreement-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.agreement-required'), 422);
         }
 
         $validResolutions = array_map(fn ($resolution) => $resolution->value, DefaultRMAResolution::cases());
@@ -139,14 +139,14 @@ class CustomerReturnProcessor implements ProcessorInterface
             || (int) $input->rma_qty < 1
             || ! in_array($input->resolution_type, $validResolutions, true)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-input'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-input'), 422);
         }
 
         if (
             ! empty($input->package_condition)
             && ! in_array($input->package_condition, self::PACKAGE_CONDITIONS, true)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-package-condition'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-package-condition'), 422);
         }
 
         $customAttributes = $this->validateReturnCustomAttributes(
@@ -166,14 +166,14 @@ class CustomerReturnProcessor implements ProcessorInterface
                 throw OwnedResourceRefusal::forbidden();
             }
 
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-order'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-order'), 422);
         }
 
         $eligibleItem = $this->resolveReturnableItems($this->rmaHelper, $this->rmaItemRepository, (int) $order->id)
             ->firstWhere('order_item_id', (int) $input->order_item_id);
 
         if (! $eligibleItem) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-item'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-item'), 422);
         }
 
         $resolutionMax = $input->resolution_type === DefaultRMAResolution::CANCEL_ITEMS->value
@@ -183,7 +183,7 @@ class CustomerReturnProcessor implements ProcessorInterface
         $maxQty = max(0, min($resolutionMax, (int) $eligibleItem->currentQuantity));
 
         if ((int) $input->rma_qty > $maxQty) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.qty-exceeds'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.qty-exceeds'), 422);
         }
 
         $payload = [

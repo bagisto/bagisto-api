@@ -96,7 +96,7 @@ class GdprRequestTest extends RestApiTestCase
             'message' => 'Some message',
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -112,7 +112,7 @@ class GdprRequestTest extends RestApiTestCase
             'message' => 'Some message',
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -127,7 +127,7 @@ class GdprRequestTest extends RestApiTestCase
             'type' => 'update',
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**

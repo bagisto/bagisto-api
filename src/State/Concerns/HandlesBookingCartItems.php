@@ -27,7 +27,7 @@ trait HandlesBookingCartItems
                 ! is_string($note)
                 || trim($note) === ''
             ) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-note-required'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-note-required'), 422);
             }
         }
 
@@ -48,7 +48,7 @@ trait HandlesBookingCartItems
             ! is_string($date)
             || $date === ''
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-date-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-date-required'), 422);
         }
 
         $timestamps = (new BookingSlotParser)->parse($date, $booking['slot'], $this->getChannelTimezone());
@@ -86,7 +86,7 @@ trait HandlesBookingCartItems
             ! is_array($qty)
             || empty($qty)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-qty-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-qty-required'), 422);
         }
 
         $hasAtLeastOne = false;
@@ -103,7 +103,7 @@ trait HandlesBookingCartItems
                 ! is_numeric($count)
                 || (int) $count < 0
             ) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-ticket-qty-invalid'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-ticket-qty-invalid'), 422);
             }
 
             if ((int) $count > 0) {
@@ -112,7 +112,7 @@ trait HandlesBookingCartItems
         }
 
         if (! $hasAtLeastOne) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-ticket-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.booking-ticket-required'), 422);
         }
     }
 

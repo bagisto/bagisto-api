@@ -57,15 +57,15 @@ class ReportingTest extends AdminApiTestCase
     }
 
     /**
-     * An unknown overview type is rejected with a 400.
+     * An unknown overview type is rejected with a 422.
      */
-    public function test_overview_invalid_type_returns_400(): void
+    public function test_overview_invalid_type_returns_422(): void
     {
         $admin = $this->createAdmin();
 
         $response = $this->adminGet($admin, '/api/admin/reporting/stats?type=nope');
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -126,7 +126,7 @@ class ReportingTest extends AdminApiTestCase
     }
 
     /**
-     * An unknown sales report type is rejected with a 400.
+     * An unknown sales report type is rejected with a 422.
      */
     public function test_sales_invalid_type(): void
     {
@@ -134,7 +134,7 @@ class ReportingTest extends AdminApiTestCase
 
         $response = $this->adminGet($admin, '/api/admin/reporting/sales?type=bogus');
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -220,7 +220,7 @@ class ReportingTest extends AdminApiTestCase
     }
 
     /**
-     * An unknown products report type is rejected with a 400.
+     * An unknown products report type is rejected with a 422.
      */
     public function test_products_invalid_type(): void
     {
@@ -228,7 +228,7 @@ class ReportingTest extends AdminApiTestCase
 
         $response = $this->adminGet($admin, '/api/admin/reporting/products?type=junk');
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -320,12 +320,12 @@ class ReportingTest extends AdminApiTestCase
     }
 
     /**
-     * An unknown sales view type is rejected with a 400.
+     * An unknown sales view type is rejected with a 422.
      */
-    public function test_sales_view_invalid_type_returns_400(): void
+    public function test_sales_view_invalid_type_returns_422(): void
     {
         $admin = $this->createAdmin();
-        expect($this->adminGet($admin, '/api/admin/reporting/sales/view?type=bogus')->getStatusCode())->toBe(400);
+        expect($this->adminGet($admin, '/api/admin/reporting/sales/view?type=bogus')->getStatusCode())->toBe(422);
     }
 
     /**

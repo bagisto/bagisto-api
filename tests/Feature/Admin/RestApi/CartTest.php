@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Webkul\Attribute\Models\Attribute;
 use Webkul\BagistoApi\Tests\AdminApiTestCase;
 use Webkul\BagistoApi\Tests\Concerns\AdminFixtureFactory;
+use Webkul\CartRule\Models\CartRule;
+use Webkul\CartRule\Models\CartRuleCoupon;
 use Webkul\Checkout\Facades\Cart as CartFacade;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Product\Models\Product;
@@ -250,6 +252,28 @@ class CartTest extends AdminApiTestCase
 
         $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/coupon', ['code' => 'NO_SUCH_COUPON_XYZ_'.uniqid()]);
         $resp->assertStatus(404);
+    }
+
+    /**
+     * Test apply coupon already on the cart answers 409.
+     */
+    public function test_apply_coupon_already_on_the_cart_answers_409(): void
+    {
+        $admin = $this->createAdmin();
+        $cartId = $this->bootstrapDraftCart($admin);
+
+        $rule = CartRule::factory()->create(['status' => 1]);
+
+        $coupon = CartRuleCoupon::factory()->make(['code' => 'DUP'.uniqid()]);
+        $coupon->cart_rule_id = $rule->id;
+        $coupon->save();
+
+        DB::table('cart')->where('id', $cartId)->update(['coupon_code' => $coupon->code]);
+
+        $resp = $this->adminPost($admin, '/api/admin/carts/'.$cartId.'/coupon', ['code' => $coupon->code]);
+
+        $resp->assertStatus(409);
+        expect($resp->json('title'))->toBe('Conflict');
     }
 
     /**

@@ -100,7 +100,7 @@ use Webkul\BagistoApi\OpenApi\ApiSchemas;
                                 'schema' => ['$ref' => ApiSchemas::PROBLEM_REF],
                                 'example' => [
                                     'type' => '/errors/422',
-                                    'title' => 'Bad Request',
+                                    'title' => 'Unprocessable Content',
                                     'status' => 422,
                                     'detail' => 'The challenge token field is required.',
                                 ],

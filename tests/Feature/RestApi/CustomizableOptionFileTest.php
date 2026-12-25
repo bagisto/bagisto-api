@@ -67,7 +67,7 @@ class CustomizableOptionFileTest extends RestApiTestCase
             UploadedFile::fake()->create('spec.pdf', 10, 'application/pdf')
         );
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -86,7 +86,7 @@ class CustomizableOptionFileTest extends RestApiTestCase
             UploadedFile::fake()->create('malware.exe', 10, 'application/octet-stream')
         );
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -168,7 +168,7 @@ class CustomizableOptionFileTest extends RestApiTestCase
             'customizableOptions' => [(string) $optionId => [$token]],
         ]);
 
-        expect($reuse->getStatusCode())->toBe(400);
+        expect($reuse->getStatusCode())->toBe(422);
     }
 
     /**
@@ -185,7 +185,7 @@ class CustomizableOptionFileTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**
@@ -203,7 +203,7 @@ class CustomizableOptionFileTest extends RestApiTestCase
             'customizableOptions' => [(string) $optionId => ['not-a-real-token']],
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
     }
 
     /**

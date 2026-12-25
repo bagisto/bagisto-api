@@ -4,6 +4,12 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** A missing or invalid field now answers `422` on every operation. Contact us, registration, login, the profile, addresses, the cart, wishlist, compare, reviews, GDPR requests, the newsletter and returns on the storefront, and the draft cart, product mass actions, dashboard and report types and transactions in the admin API, answered `400` for it. `GET /api/shop/return-messages` without `return_id` answers `422` instead of `404`. `400` remains for a request a rule of the store refuses. `UPGRADE.md` section 10 lists the operations.
+
+- **Breaking.** Applying a coupon that is already on an admin draft cart answers `409` instead of `400`, and `Exception\ValidationException`, which only that refusal used, is removed along with its `exception_to_status` entry.
+
+- **Breaking.** The `title` of a problem document thrown as `InvalidInputException` is the reason phrase of its status, so a `422` reads `Unprocessable Content` and a `409` `Conflict`. It read `Bad Request` for every status.
+
 - The action paths named by a noun, `/cart/coupon`, `/cart/addresses`, `/cart/shipping-methods`, `/cart/payment-methods` and the sign-in family on both surfaces, stay as they are in v3.0.0. `UPGRADE.md` section 9 lists them as settled exceptions to the verb rule.
 
 - **Breaking.** Four storefront paths are renamed so that a kind of record has a path of its own: `GET /api/shop/categories/tree` is `/category-tree`, `GET /api/shop/categories/attributes` is `/category-attributes`, and `POST /api/shop/eu-withdrawals/guest` and `GET /api/shop/eu-withdrawals/guest/{uuid}` are `/guest-eu-withdrawals` and `/guest-eu-withdrawals/{uuid}`. The old paths are gone. The admin paths and the GraphQL operations are unchanged.

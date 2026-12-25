@@ -134,7 +134,7 @@ class CustomerProfileProcessor implements ProcessorInterface
         $validator = Validator::make(['email' => $email], ['email' => 'email']);
 
         if ($validator->fails()) {
-            throw new InvalidInputException($validator->errors()->first('email'));
+            throw new InvalidInputException($validator->errors()->first('email'), 422);
         }
 
         $taken = Customer::where('email', $email)
@@ -143,7 +143,7 @@ class CustomerProfileProcessor implements ProcessorInterface
             ->exists();
 
         if ($taken) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.email-already-taken'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.email-already-taken'), 422);
         }
     }
 
@@ -223,11 +223,11 @@ class CustomerProfileProcessor implements ProcessorInterface
             $currentPassword = property_exists($data, 'currentPassword') ? $data->currentPassword : null;
 
             if (empty($currentPassword)) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.customer.current-password-required'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.customer.current-password-required'), 422);
             }
 
             if (! Hash::check($currentPassword, $authenticatedCustomer->password)) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.customer.current-password-incorrect'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.customer.current-password-incorrect'), 422);
             }
 
             if (
@@ -235,7 +235,7 @@ class CustomerProfileProcessor implements ProcessorInterface
                 && property_exists($data, 'confirmPassword')
             ) {
                 if ($data->password !== $data->confirmPassword) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.customer.password-mismatch'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.customer.password-mismatch'), 422);
                 }
             }
 
@@ -366,17 +366,17 @@ class CustomerProfileProcessor implements ProcessorInterface
                 $decodedData = base64_decode($base64Data, true);
 
                 if ($decodedData === false) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-base64'), 422);
                 }
 
                 if (strlen($decodedData) > 5 * 1024 * 1024) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.size-exceeds-limit'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.size-exceeds-limit'), 422);
                 }
 
                 $imageFormat = CustomerProfileHelper::verifiedProfileImageExtension($decodedData);
 
                 if (! $imageFormat) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'), 422);
                 }
 
                 $directory = 'customer/'.$customer->id;
@@ -394,7 +394,7 @@ class CustomerProfileProcessor implements ProcessorInterface
 
                 Event::dispatch('customer.image.upload.after', $customer);
             } else {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.upload.invalid-format'), 422);
             }
         } catch (\Exception $exception) {
             throw new InvalidInputException(__('bagistoapi::app.graphql.upload.failed'));
@@ -418,7 +418,7 @@ class CustomerProfileProcessor implements ProcessorInterface
         $cleanedPhone = preg_replace('/[^0-9]/', '', $phone);
 
         if ($cleanedPhone !== $phone) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.phone-special-chars-not-allowed'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.phone-special-chars-not-allowed'), 422);
         }
     }
 }

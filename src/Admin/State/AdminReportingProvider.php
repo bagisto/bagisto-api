@@ -101,14 +101,14 @@ class AdminReportingProvider implements ProviderInterface
     public static function buildPayload(string $entity, ?string $type = null, string $mode = 'graph'): array
     {
         if (! array_key_exists($entity, self::ENTITY_MAPS)) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.reporting.invalid-entity'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.reporting.invalid-entity'), 422);
         }
 
         $map = self::ENTITY_MAPS[$entity];
         $type = $type ?: array_key_first($map);
 
         if (! array_key_exists($type, $map)) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.reporting.invalid-type'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.reporting.invalid-type'), 422);
         }
 
         $helper = app(ReportingHelper::class);

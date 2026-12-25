@@ -51,11 +51,11 @@ test.describe('admin dashboard rest api', () => {
     expect((await response.json())[0].type).toBe('over-all');
   });
 
-  test('stats type invalid is rejected with 400', async ({ request }) => {
+  test('stats type invalid is rejected with 422', async ({ request }) => {
     const response = await sendAdminRequest(request, ENDPOINTS.ADMIN_DASHBOARD_STATS, {
       params: { type: 'definitely-not-a-real-type' },
     });
-    expect(response.status()).toBe(400);
+    expect(response.status()).toBe(422);
     expect((await response.json()).detail).toBe(
       'Unknown dashboard stat type. Valid types: over-all, today, stock-threshold-products, total-sales, top-selling-products, top-customers.',
     );

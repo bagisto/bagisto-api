@@ -69,7 +69,7 @@ class CustomizableOptionFileProcessor implements ProcessorInterface
             ! $option
             || $option->type !== 'file'
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.customizable-file-option-invalid'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.customizable-file-option-invalid'), 422);
         }
 
         $allowed = $this->allowedExtensions($option->supported_file_extensions);
@@ -87,7 +87,7 @@ class CustomizableOptionFileProcessor implements ProcessorInterface
                 && $file->getSize() > $maxBytes
             )
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.customizable-file-invalid'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.customizable-file-invalid'), 422);
         }
 
         $staged = $this->staging->stage($file, $productId, $optionId, $ownerId);
@@ -126,7 +126,7 @@ class CustomizableOptionFileProcessor implements ProcessorInterface
         $binary = base64_decode($payload, true);
 
         if ($binary === false) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.customizable-file-invalid'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.customizable-file-invalid'), 422);
         }
 
         $path = tempnam(sys_get_temp_dir(), 'cart-option-file-');

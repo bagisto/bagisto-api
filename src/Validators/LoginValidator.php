@@ -28,7 +28,7 @@ class LoginValidator
         if ($validator->fails()) {
             $errors = $validator->errors()->all();
             $errorMessage = implode(' ', $errors);
-            throw new InvalidInputException($errorMessage);
+            throw new InvalidInputException($errorMessage, 422);
         }
     }
 }

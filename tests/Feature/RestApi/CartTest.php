@@ -132,7 +132,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
@@ -193,7 +193,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->postWithToken($this->applyCouponUrl, $cart['token'], []);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
@@ -575,7 +575,7 @@ class CartTest extends RestApiTestCase
 
         $response = $this->postWithToken($this->removeItemsUrl, $token, []);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
@@ -635,7 +635,7 @@ class CartTest extends RestApiTestCase
             'quantity' => 0,
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**

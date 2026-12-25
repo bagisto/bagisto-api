@@ -237,7 +237,7 @@ test.describe('admin catalog products rest api', () => {
       method: 'POST',
       data: { indices: [] },
     });
-    expect(resp.status()).toBe(400);
+    expect(resp.status()).toBe(422);
     expect((await resp.json()).detail).toBe('The indices field is required and must be a non-empty array.');
   });
 
@@ -249,7 +249,7 @@ test.describe('admin catalog products rest api', () => {
       method: 'POST',
       data: { indices: [created.id], value: 99 },
     });
-    expect(resp.status()).toBe(400);
+    expect(resp.status()).toBe(422);
     expect((await resp.json()).detail).toBe('The value field is required and must be 0 or 1.');
   });
 

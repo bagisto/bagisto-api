@@ -155,7 +155,7 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
             openapi: new Model\Operation(
                 tags: ['Admin Sales: Transactions'],
                 summary: 'Record a Payment',
-                description: 'Records a manual payment against an invoice — the admin Sales → Transactions "Record Payment" action. Inserts a paid `order_transactions` row; when the cumulative payments reach the invoice grand total it marks the invoice paid and advances the order to completed (if a shipment exists) or processing. Returns the created transaction. Requires the `sales.transactions.view` permission. Errors: `422` (missing/non-numeric fields), `400` (unknown invoice, invoice already paid, amount ≤ 0, or amount would exceed the invoice grand total).',
+                description: 'Records a manual payment against an invoice — the admin Sales → Transactions "Record Payment" action. Inserts a paid `order_transactions` row; when the cumulative payments reach the invoice grand total it marks the invoice paid and advances the order to completed (if a shipment exists) or processing. Returns the created transaction. Requires the `sales.transactions.view` permission. Errors: `422` (missing or non-numeric fields, amount ≤ 0, or amount would exceed the invoice grand total), `400` (unknown invoice, or invoice already paid).',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -197,10 +197,10 @@ use Webkul\BagistoApi\Admin\State\AdminTransactionItemProvider;
                             'application/json' => ['example' => self::SAMPLE],
                         ]),
                     ),
-                    '400' => new Model\Response(description: 'Unknown invoice, invoice already paid, amount ≤ 0, or amount exceeds the invoice grand total.'),
+                    '400' => new Model\Response(description: 'Unknown invoice, or invoice already paid.'),
                     '401' => new Model\Response(description: 'Missing or invalid admin token.'),
                     '403' => new Model\Response(description: 'Admin role lacks sales.transactions.view.'),
-                    '422' => new Model\Response(description: 'Missing or non-numeric invoiceId / paymentMethod / amount.'),
+                    '422' => new Model\Response(description: 'Missing or non-numeric invoiceId / paymentMethod / amount, amount ≤ 0, or amount exceeds the invoice grand total.'),
                 ],
             ),
         ),

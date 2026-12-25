@@ -157,8 +157,8 @@ test.describe('cart item operations', () => {
     const response = await cartRequest(request, 'POST', ENDPOINTS.CART_ITEMS, cart.token, { quantity: 1 });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(400);
-    expect(body.title).toBe('Bad Request');
+    expect(response.status(), JSON.stringify(body)).toBe(422);
+    expect(body.title).toBe('Unprocessable Content');
 
     const after = await expectCartPayload(await readCart(request, cart.token), 200);
     expect(after.itemsCount).toBe(0);

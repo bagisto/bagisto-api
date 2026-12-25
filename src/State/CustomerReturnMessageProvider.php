@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Webkul\BagistoApi\Exception\AuthenticationException;
+use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Models\CustomerReturnMessage;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 use Webkul\BagistoApi\Support\OwnedResourceRefusal;
@@ -34,7 +35,11 @@ class CustomerReturnMessageProvider implements ProviderInterface
 
         $returnId = $context['args']['returnId'] ?? request()->query('return_id');
 
-        $owned = $returnId && $this->rmaRepository
+        if (! $returnId) {
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-input'), 422);
+        }
+
+        $owned = $this->rmaRepository
             ->whereHas('order', fn ($query) => $query->where('customer_id', $customer->id))
             ->find($returnId);
 

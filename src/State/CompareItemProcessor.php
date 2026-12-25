@@ -80,7 +80,7 @@ class CompareItemProcessor implements ProcessorInterface
     private function handleCreate(CreateCompareItemInput $input): CompareItem
     {
         if (empty($input->product_id)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.compare-item.product-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.compare-item.product-id-required'), 422);
         }
 
         $product = Product::find($input->product_id);
@@ -125,7 +125,7 @@ class CompareItemProcessor implements ProcessorInterface
         }
 
         if (empty($input->id)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.compare-item.id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.compare-item.id-required'), 422);
         }
 
         $compareItemId = basename($input->id);

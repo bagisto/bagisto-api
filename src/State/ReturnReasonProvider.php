@@ -35,7 +35,7 @@ class ReturnReasonProvider implements ProviderInterface
         $valid = array_map(fn ($resolution) => $resolution->value, DefaultRMAResolution::cases());
 
         if (! in_array($resolutionType, $valid, true)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-resolution-type'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-resolution-type'), 422);
         }
 
         return $this->rmaReasonRepository

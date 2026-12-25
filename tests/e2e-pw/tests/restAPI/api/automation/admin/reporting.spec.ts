@@ -79,11 +79,11 @@ test.describe('admin reporting rest api', () => {
       expect((await response.json())[0].type).toBe(sub.defaultType);
     });
 
-    test(`${sub.label} unknown type is rejected with 400`, async ({ request }) => {
+    test(`${sub.label} unknown type is rejected with 422`, async ({ request }) => {
       const response = await sendAdminRequest(request, sub.endpoint, {
         params: { type: 'definitely-not-a-real-type' },
       });
-      expect(response.status()).toBe(400);
+      expect(response.status()).toBe(422);
       expect((await response.json()).detail).toBe('Unknown reporting stat type for this entity.');
     });
   }

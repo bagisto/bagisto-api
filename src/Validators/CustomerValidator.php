@@ -42,7 +42,7 @@ class CustomerValidator
             $errors = $validator->errors()->all();
             $errorMessage = implode(' ', $errors);
 
-            throw new InvalidInputException($errorMessage);
+            throw new InvalidInputException($errorMessage, 422);
         }
 
         $this->validatePhone($customer->phone);
@@ -99,7 +99,7 @@ class CustomerValidator
             if ($validator->fails()) {
                 $errors = $validator->errors()->all();
                 $errorMessage = implode(' ', $errors);
-                throw new InvalidInputException($errorMessage);
+                throw new InvalidInputException($errorMessage, 422);
             }
         }
     }
@@ -125,7 +125,8 @@ class CustomerValidator
                 __('bagistoapi::app.graphql.customer.invalid-gender', [
                     'gender' => $gender,
                     'valid' => implode(', ', self::VALID_GENDERS),
-                ])
+                ]),
+                422,
             );
         }
 
@@ -157,7 +158,7 @@ class CustomerValidator
         $cleanedPhone = preg_replace('/[^0-9]/', '', $phone);
 
         if ($cleanedPhone !== $phone) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.phone-special-chars-not-allowed'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.phone-special-chars-not-allowed'), 422);
         }
     }
 }

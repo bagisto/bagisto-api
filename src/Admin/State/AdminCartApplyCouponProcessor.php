@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Log;
 use Webkul\BagistoApi\Admin\Models\AdminCart;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Exception\ValidationException;
 use Webkul\CartRule\Repositories\CartRuleCouponRepository;
 use Webkul\Checkout\Facades\Cart;
 
@@ -27,7 +26,7 @@ class AdminCartApplyCouponProcessor implements ProcessorInterface
             $code === null
             || $code === ''
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.cart.coupon-code-required'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.coupon-code-required'), 422);
         }
 
         Cart::setCart($cart);
@@ -42,7 +41,7 @@ class AdminCartApplyCouponProcessor implements ProcessorInterface
         }
 
         if (Cart::getCart()?->coupon_code === $coupon->code) {
-            throw new ValidationException(__('bagistoapi::app.admin.cart.coupon-already-applied'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.coupon-already-applied'), 409);
         }
 
         try {

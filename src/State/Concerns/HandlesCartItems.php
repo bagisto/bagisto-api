@@ -31,7 +31,7 @@ trait HandlesCartItems
     private function handleAddProduct(?CartModel $cart, ?Customer $customer, CartInput $data): array
     {
         if (! $data->productId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.product-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.product-id-required'), 422);
         }
 
         if ($data->quantity === null) {
@@ -39,7 +39,7 @@ trait HandlesCartItems
         }
 
         if ($data->quantity < 1) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.invalid-quantity'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.invalid-quantity'), 422);
         }
 
         $product = app(ProductRepository::class)->find($data->productId);
@@ -58,7 +58,7 @@ trait HandlesCartItems
             $product->type === 'grouped'
             && ! is_array($groupedQty)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.grouped-qty-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.grouped-qty-required'), 422);
         }
 
         if ($product->type === 'grouped') {
@@ -84,7 +84,8 @@ trait HandlesCartItems
                 throw new InvalidInputException(
                     __('bagistoapi::app.graphql.cart.grouped-qty-must-include-all', [
                         'ids' => implode(', ', $missingIds),
-                    ])
+                    ]),
+                    422,
                 );
             }
 
@@ -93,7 +94,8 @@ trait HandlesCartItems
                 throw new InvalidInputException(
                     __('bagistoapi::app.graphql.cart.grouped-qty-invalid-associated', [
                         'ids' => implode(', ', $unexpectedIds),
-                    ])
+                    ]),
+                    422,
                 );
             }
 
@@ -112,7 +114,8 @@ trait HandlesCartItems
                     throw new InvalidInputException(
                         __('bagistoapi::app.graphql.cart.grouped-qty-invalid-quantity', [
                             'id' => (string) $associatedId,
-                        ])
+                        ]),
+                        422,
                     );
                 }
             }
@@ -282,7 +285,7 @@ trait HandlesCartItems
             ) {
                 throw new InvalidInputException(__('bagistoapi::app.graphql.cart.customizable-option-required', [
                     'label' => $this->customizableOptionLabel($option),
-                ]));
+                ]), 422);
             }
         }
 
@@ -309,7 +312,7 @@ trait HandlesCartItems
                 $payload = $this->optionFileStaging->resolve((string) $tokenValue);
 
                 if (! $payload) {
-                    throw new InvalidInputException(__('bagistoapi::app.graphql.cart.file-token-invalid'));
+                    throw new InvalidInputException(__('bagistoapi::app.graphql.cart.file-token-invalid'), 422);
                 }
 
                 if (
@@ -380,17 +383,17 @@ trait HandlesCartItems
         }
 
         if (! is_string($value)) {
-            throw new InvalidInputException(sprintf('Invalid "%s" value. Expected JSON string or array.', $fieldName));
+            throw new InvalidInputException(sprintf('Invalid "%s" value. Expected JSON string or array.', $fieldName), 422);
         }
 
         try {
             $decoded = json_decode($value, true, flags: JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
-            throw new InvalidInputException(sprintf('Invalid "%s" JSON string.', $fieldName));
+            throw new InvalidInputException(sprintf('Invalid "%s" JSON string.', $fieldName), 422);
         }
 
         if (! is_array($decoded)) {
-            throw new InvalidInputException(sprintf('Invalid "%s" JSON string. Expected an object/array.', $fieldName));
+            throw new InvalidInputException(sprintf('Invalid "%s" JSON string. Expected an object/array.', $fieldName), 422);
         }
 
         return $decoded;
@@ -466,7 +469,7 @@ trait HandlesCartItems
             ! $data->cartItemId
             || ! $data->quantity
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.cart-item-id-quantity-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.cart-item-id-quantity-required'), 422);
         }
 
         if (
@@ -523,7 +526,7 @@ trait HandlesCartItems
         }
 
         if (! $data->cartItemId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.cart-item-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.cart-item-id-required'), 422);
         }
 
         if (
@@ -591,7 +594,7 @@ trait HandlesCartItems
             || ! is_array($data->itemIds)
             || empty($data->itemIds)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.item-ids-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.item-ids-required'), 422);
         }
 
         if (

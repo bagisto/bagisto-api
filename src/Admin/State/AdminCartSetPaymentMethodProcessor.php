@@ -25,7 +25,7 @@ class AdminCartSetPaymentMethodProcessor implements ProcessorInterface
         $method = $this->resolvePaymentMethod($data, $context);
 
         if (empty($method)) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.cart.payment-method-required'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.payment-method-required'), 422);
         }
 
         Cart::setCart($cart);

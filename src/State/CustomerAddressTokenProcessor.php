@@ -156,7 +156,7 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
 
         foreach ($required as $field => $value) {
             if (blank($value)) {
-                throw new InvalidInputException(__('bagistoapi::app.graphql.address.field-required', ['field' => $field]));
+                throw new InvalidInputException(__('bagistoapi::app.graphql.address.field-required', ['field' => $field]), 422);
             }
         }
     }
@@ -188,7 +188,7 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
     private function handleUpdate(Customer $customer, CustomerAddressInput $data): array
     {
         if (! $data->addressId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.address.address-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.address.address-id-required'), 422);
         }
 
         $address = app(CustomerAddressRepository::class)->findOneWhere([
@@ -235,7 +235,7 @@ class CustomerAddressTokenProcessor implements ProcessorInterface
         $addressId = $data->addressId ?? $data->id ?? null;
 
         if (! $addressId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.address.address-id-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.address.address-id-required'), 422);
         }
 
         $address = app(CustomerAddressRepository::class)->findOneWhere([

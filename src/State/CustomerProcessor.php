@@ -85,7 +85,7 @@ class CustomerProcessor implements ProcessorInterface
             && ! empty($data->confirm_password)
             && $data->password !== $data->confirm_password
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.password-mismatch'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.password-mismatch'), 422);
         }
 
         if (
@@ -194,11 +194,11 @@ class CustomerProcessor implements ProcessorInterface
         }
 
         if (empty($data->confirm_password)) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.confirm-password-required'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.confirm-password-required'), 422);
         }
 
         if ($data->password !== $data->confirm_password) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.password-mismatch'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.customer.password-mismatch'), 422);
         }
 
         if (! Hash::isHashed($data->password)) {

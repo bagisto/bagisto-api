@@ -17,7 +17,6 @@ use ApiPlatform\Metadata\UrlGeneratorInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\BagistoApi\Exception\ValidationException;
 use Webkul\BagistoApi\Providers\BagistoApiServiceProvider;
 use Webkul\BagistoApi\Serializer\OutputOnlySnakeToCamelNameConverter;
 
@@ -126,7 +125,6 @@ return [
     'exception_to_status' => [
         AuthenticationException::class => 401,
         AuthorizationException::class => 403,
-        ValidationException::class => 400,
         InvalidInputException::class => 400,
     ],
 

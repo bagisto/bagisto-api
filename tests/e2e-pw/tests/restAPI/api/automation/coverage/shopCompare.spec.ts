@@ -65,7 +65,7 @@ test.describe('shop compare items rest api', () => {
       headers: bearer(customer.token),
     });
 
-    await expectProblem(response, 400, SHOP_CART_MESSAGES.COMPARE_PRODUCT_ID_REQUIRED);
+    await expectProblem(response, 422, SHOP_CART_MESSAGES.COMPARE_PRODUCT_ID_REQUIRED);
   });
 
   test('should report a product that does not exist', async ({ request }) => {

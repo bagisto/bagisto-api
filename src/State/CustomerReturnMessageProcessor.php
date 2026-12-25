@@ -61,7 +61,7 @@ class CustomerReturnMessageProcessor implements ProcessorInterface
         }
 
         if (! $returnId) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-input'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-input'), 422);
         }
 
         $rma = $this->rmaRepository
@@ -81,7 +81,7 @@ class CustomerReturnMessageProcessor implements ProcessorInterface
             $file
             && ! in_array($file->getMimeType(), $allowedTypes, true)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-image'));
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-image'), 422);
         }
 
         $stored = $this->rmaMessageRepository->create([

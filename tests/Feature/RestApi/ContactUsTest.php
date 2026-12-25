@@ -93,9 +93,9 @@ class ContactUsTest extends RestApiTestCase
     // ============================================================================
 
     /**
-     * Test missing name returns 400.
+     * Test missing name returns 422.
      */
-    public function test_missing_name_returns_400(): void
+    public function test_missing_name_returns_422(): void
     {
         $this->seedRequiredData();
         Mail::fake();
@@ -105,13 +105,13 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $payload);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
-     * Test missing email returns 400.
+     * Test missing email returns 422.
      */
-    public function test_missing_email_returns_400(): void
+    public function test_missing_email_returns_422(): void
     {
         $this->seedRequiredData();
         Mail::fake();
@@ -121,13 +121,13 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $payload);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
-     * Test invalid email returns 400.
+     * Test invalid email returns 422.
      */
-    public function test_invalid_email_returns_400(): void
+    public function test_invalid_email_returns_422(): void
     {
         $this->seedRequiredData();
         Mail::fake();
@@ -137,13 +137,13 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $payload);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
-     * Test missing message returns 400.
+     * Test missing message returns 422.
      */
-    public function test_missing_message_returns_400(): void
+    public function test_missing_message_returns_422(): void
     {
         $this->seedRequiredData();
         Mail::fake();
@@ -153,20 +153,20 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $payload);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**
-     * Test empty body returns 400.
+     * Test empty body returns 422.
      */
-    public function test_empty_body_returns_400(): void
+    public function test_empty_body_returns_422(): void
     {
         $this->seedRequiredData();
         Mail::fake();
 
         $response = $this->publicPost($this->url, []);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     // ============================================================================
@@ -174,9 +174,9 @@ class ContactUsTest extends RestApiTestCase
     // ============================================================================
 
     /**
-     * Test graphql input wrapper returns 400.
+     * Test graphql input wrapper returns 422.
      */
-    public function test_graphql_input_wrapper_returns_400(): void
+    public function test_graphql_input_wrapper_returns_422(): void
     {
         $this->seedRequiredData();
         Mail::fake();
@@ -185,7 +185,7 @@ class ContactUsTest extends RestApiTestCase
             'input' => $this->validPayload(),
         ]);
 
-        $response->assertStatus(400);
+        $response->assertStatus(422);
     }
 
     /**

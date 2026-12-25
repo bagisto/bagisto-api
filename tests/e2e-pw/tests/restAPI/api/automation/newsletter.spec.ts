@@ -50,7 +50,7 @@ test.describe('newsletter subscribe rest api', () => {
       data: { customerEmail: 'not-an-email' },
     });
 
-    await expectProblem(response, 400, MSG.EMAIL_INVALID);
+    await expectProblem(response, 422, MSG.EMAIL_INVALID);
   });
 
   test('a missing email is rejected', async ({ request }) => {
@@ -59,7 +59,7 @@ test.describe('newsletter subscribe rest api', () => {
       data: {},
     });
 
-    await expectProblem(response, 400, MSG.EMAIL_REQUIRED);
+    await expectProblem(response, 422, MSG.EMAIL_REQUIRED);
   });
 
   test('an empty email string is rejected', async ({ request }) => {
@@ -68,6 +68,6 @@ test.describe('newsletter subscribe rest api', () => {
       data: { customerEmail: '' },
     });
 
-    await expectProblem(response, 400, MSG.EMAIL_REQUIRED);
+    await expectProblem(response, 422, MSG.EMAIL_REQUIRED);
   });
 });

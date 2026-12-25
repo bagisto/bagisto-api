@@ -274,7 +274,7 @@ test.describe('customer product reviews rest api', () => {
       data: { productId, title: 'Bad rating', comment: 'Comment', rating: 6 },
     });
 
-    await expectDetail(response, 400, MESSAGES.RATING_INVALID);
+    await expectDetail(response, 422, MESSAGES.RATING_INVALID);
     expect(await customerReviews(request, customer)).toEqual([]);
   });
 });

@@ -25,7 +25,7 @@ class AdminCartAddItemProcessor implements ProcessorInterface
         $productId = (int) ($params['product_id'] ?? $params['productId'] ?? 0);
 
         if ($productId <= 0) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.cart.product-required'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.product-required'), 422);
         }
 
         $product = app(ProductRepository::class)->find($productId);

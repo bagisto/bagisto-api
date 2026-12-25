@@ -95,7 +95,7 @@ test.describe('shop move wishlist to cart rest api', () => {
       headers: bearer(customer.token),
     });
 
-    await expectProblem(response, 400, SHOP_CART_MESSAGES.WISHLIST_INVALID_QUANTITY);
+    await expectProblem(response, 422, SHOP_CART_MESSAGES.WISHLIST_INVALID_QUANTITY);
     expect(await listWishlistProductIds(request, customer)).toEqual([productId]);
   });
 

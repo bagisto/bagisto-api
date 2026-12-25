@@ -24,7 +24,7 @@ class AdminCartUpdateItemsProcessor implements ProcessorInterface
             empty($qty)
             || ! is_array($qty)
         ) {
-            throw new InvalidInputException(__('bagistoapi::app.admin.cart.qty-required'));
+            throw new InvalidInputException(__('bagistoapi::app.admin.cart.qty-required'), 422);
         }
 
         Cart::setCart($cart);

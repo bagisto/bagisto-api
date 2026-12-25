@@ -142,7 +142,7 @@ test.describe('shop remove cart items rest api', () => {
       headers: bearer(guest.token),
     });
 
-    await expectProblem(response, 400, SHOP_CART_MESSAGES.ITEM_IDS_REQUIRED);
+    await expectProblem(response, 422, SHOP_CART_MESSAGES.ITEM_IDS_REQUIRED);
 
     const cart = await readJson(await readCart(request, guest.token));
 
@@ -224,7 +224,7 @@ test.describe('shop move cart items to wishlist rest api', () => {
       headers: bearer(customer.token),
     });
 
-    await expectProblem(response, 400, SHOP_CART_MESSAGES.ITEM_IDS_REQUIRED);
+    await expectProblem(response, 422, SHOP_CART_MESSAGES.ITEM_IDS_REQUIRED);
 
     const cart = await readJson(await readCart(request, customer.token));
 

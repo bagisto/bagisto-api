@@ -80,7 +80,7 @@ class ProductReviewTest extends RestApiTestCase
             'name' => 'John Doe',
         ]);
 
-        expect($response->getStatusCode())->toBe(400);
+        expect($response->getStatusCode())->toBe(422);
         expect(ProductReview::where('product_id', $product->id)->exists())->toBeFalse();
     }
 

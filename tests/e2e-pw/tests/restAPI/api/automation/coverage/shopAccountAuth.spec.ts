@@ -374,7 +374,7 @@ test.describe('shop account newsletter unsubscribe rest api', () => {
       data: {},
     });
 
-    expect(response.status()).toBe(400);
+    expect(response.status()).toBe(422);
     const body = await response.json();
     expect(body.detail).toBe(MSG.TOKEN_FIELD_REQUIRED);
   });
@@ -385,7 +385,7 @@ test.describe('shop account newsletter unsubscribe rest api', () => {
       data: { token: 'x'.repeat(256) },
     });
 
-    expect(response.status()).toBe(400);
+    expect(response.status()).toBe(422);
     const body = await response.json();
     expect(body.detail).toBe(MSG.TOKEN_FIELD_TOO_LONG);
   });

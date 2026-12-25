@@ -201,7 +201,7 @@ test.describe('shop account gdpr requests rest api', () => {
       data: { type: 'export', message: 'e2e gdpr' },
     });
 
-    expect(status).toBe(400);
+    expect(status).toBe(422);
     expect(body.detail).toBe(MSG.GDPR_TYPE_INVALID);
 
     const list = await call(request, SHOP_ACCOUNT.GDPR_REQUESTS, { token: customer.token });
@@ -214,11 +214,11 @@ test.describe('shop account gdpr requests rest api', () => {
     const customer = await registerCustomer(request);
 
     const missingType = await call(request, SHOP_ACCOUNT.GDPR_REQUESTS, { method: 'POST', token: customer.token, data: { message: 'e2e gdpr' } });
-    expect(missingType.status).toBe(400);
+    expect(missingType.status).toBe(422);
     expect(missingType.body.detail).toBe(MSG.GDPR_TYPE_REQUIRED);
 
     const missingMessage = await call(request, SHOP_ACCOUNT.GDPR_REQUESTS, { method: 'POST', token: customer.token, data: { type: 'delete', message: '   ' } });
-    expect(missingMessage.status).toBe(400);
+    expect(missingMessage.status).toBe(422);
     expect(missingMessage.body.detail).toBe(MSG.GDPR_MESSAGE_REQUIRED);
 
     const list = await call(request, SHOP_ACCOUNT.GDPR_REQUESTS, { token: customer.token });

@@ -29,12 +29,13 @@ class GraphQlArgumentAliasesTest extends BagistoApiTest
     }
 
     /**
-     * Test an argument without an underscore, or whose camelCase name is already declared, is left alone.
+     * Test an argument that is not snake_case, `_id` included, or whose camelCase name is already declared, is left alone.
      */
     public function test_an_argument_that_needs_no_twin_is_left_alone(): void
     {
         $args = [
             'first' => ['type' => 'Int'],
+            '_id' => ['type' => 'Int'],
             'orderId' => ['type' => 'Int'],
             'order_id' => ['type' => 'String'],
         ];

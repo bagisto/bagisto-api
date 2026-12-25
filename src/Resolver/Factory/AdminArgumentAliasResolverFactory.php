@@ -4,6 +4,7 @@ namespace Webkul\BagistoApi\Resolver\Factory;
 
 use ApiPlatform\GraphQl\Resolver\Factory\ResolverFactoryInterface;
 use ApiPlatform\Metadata\GraphQl\Operation;
+use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\Metadata\Property\Factory\PropertyMetadataFactoryInterface;
 use GraphQL\Type\Definition\ResolveInfo;
 use Webkul\BagistoApi\Support\GraphQlArgumentAliases;
@@ -41,7 +42,7 @@ class AdminArgumentAliasResolverFactory implements ResolverFactoryInterface
     }
 
     /**
-     * The arguments an admin operation declares, or none for a storefront operation.
+     * The arguments an admin query declares, or none for a mutation or a storefront operation.
      *
      * @return array<string, mixed>
      */
@@ -49,7 +50,7 @@ class AdminArgumentAliasResolverFactory implements ResolverFactoryInterface
     {
         if (
             $resourceClass === null
-            || $operation === null
+            || ! $operation instanceof Query
             || ! str_contains($resourceClass, '\\Admin\\')
         ) {
             return [];

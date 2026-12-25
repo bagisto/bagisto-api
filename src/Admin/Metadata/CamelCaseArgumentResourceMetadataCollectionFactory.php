@@ -3,6 +3,7 @@
 namespace Webkul\BagistoApi\Admin\Metadata;
 
 use ApiPlatform\Metadata\GraphQl\Operation;
+use ApiPlatform\Metadata\GraphQl\Query;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 use ApiPlatform\Metadata\Resource\ResourceMetadataCollection;
 use Webkul\BagistoApi\Support\GraphQlArgumentAliases;
@@ -52,10 +53,14 @@ class CamelCaseArgumentResourceMetadataCollectionFactory implements ResourceMeta
     }
 
     /**
-     * Alias the declared and the extra arguments of one operation.
+     * Alias the declared and the extra arguments of one query; a mutation's arguments are its input fields and stay.
      */
     protected function aliasOperation(Operation $operation): Operation
     {
+        if (! $operation instanceof Query) {
+            return $operation;
+        }
+
         if ($operation->getArgs()) {
             $operation = $operation->withArgs(GraphQlArgumentAliases::declare($operation->getArgs()));
         }

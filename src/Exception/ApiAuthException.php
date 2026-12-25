@@ -121,6 +121,20 @@ class ApiAuthException extends \Exception implements ClientAware, HttpExceptionI
     }
 
     /**
+     * The body a middleware refuses with: the problem fields, then the message and the error code.
+     */
+    public function toProblemBody(): array
+    {
+        return [
+            'type' => $this->getType(),
+            'title' => $this->getTitle(),
+            'status' => $this->getStatus(),
+            'detail' => $this->getDetail(),
+            ...$this->toResponseBody(),
+        ];
+    }
+
+    /**
      * Whether client safe.
      */
     public function isClientSafe(): bool

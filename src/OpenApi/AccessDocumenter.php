@@ -171,11 +171,19 @@ class AccessDocumenter
     {
         $unauthenticated = [
             'unauthenticated' => [
+                'type' => '/errors/401',
+                'title' => 'Unauthorized',
+                'status' => 401,
+                'detail' => 'Unauthenticated.',
                 'message' => 'Unauthenticated.',
                 'error' => 'unauthenticated',
             ],
 
             'access_token_expired' => [
+                'type' => '/errors/401',
+                'title' => 'Unauthorized',
+                'status' => 401,
+                'detail' => 'The access token has expired. Refresh it to continue.',
                 'message' => 'The access token has expired. Refresh it to continue.',
                 'error' => 'access_token_expired',
             ],
@@ -209,11 +217,19 @@ class AccessDocumenter
             ...$unauthenticated,
 
             'api_token_revoked' => [
+                'type' => '/errors/401',
+                'title' => 'Unauthorized',
+                'status' => 401,
+                'detail' => 'The API token has been revoked.',
                 'message' => 'The API token has been revoked.',
                 'error' => 'api_token_revoked',
             ],
 
             'api_token_expired' => [
+                'type' => '/errors/401',
+                'title' => 'Unauthorized',
+                'status' => 401,
+                'detail' => 'The API token has expired.',
                 'message' => 'The API token has expired.',
                 'error' => 'api_token_expired',
             ],
@@ -223,6 +239,10 @@ class AccessDocumenter
             'no_permission' => ApiSchemas::problem(403, 'Forbidden', 'You do not have permission to perform this action.'),
 
             'api_token_domain_mismatch' => [
+                'type' => '/errors/403',
+                'title' => 'Forbidden',
+                'status' => 403,
+                'detail' => 'The API token cannot be used from this domain.',
                 'message' => 'The API token cannot be used from this domain.',
                 'error' => 'api_token_domain_mismatch',
             ],
@@ -249,13 +269,21 @@ class AccessDocumenter
     protected function shopResponses(string $access): array
     {
         $missingKey = [
+            'type' => '/errors/401',
+            'title' => 'Unauthorized',
+            'status' => 401,
+            'detail' => 'X-STOREFRONT-KEY header is required',
             'message' => 'X-STOREFRONT-KEY header is required',
             'error' => 'missing_key',
-            'header_name' => 'X-STOREFRONT-KEY',
-            'key_type' => 'shop',
+            'headerName' => 'X-STOREFRONT-KEY',
+            'keyType' => 'shop',
         ];
 
         $invalidKey = [
+            'type' => '/errors/403',
+            'title' => 'Forbidden',
+            'status' => 403,
+            'detail' => 'Invalid or inactive shop API key',
             'message' => 'Invalid or inactive shop API key',
             'error' => 'invalid_key',
         ];

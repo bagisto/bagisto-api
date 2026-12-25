@@ -50,10 +50,14 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                                 'schema' => ['$ref' => ApiSchemas::STOREFRONT_KEY_ERROR_REF],
 
                                 'example' => [
+                                    'type' => '/errors/401',
+                                    'title' => 'Unauthorized',
+                                    'status' => 401,
+                                    'detail' => 'X-STOREFRONT-KEY header is required',
                                     'message' => 'X-STOREFRONT-KEY header is required',
                                     'error' => 'missing_key',
-                                    'header_name' => 'X-STOREFRONT-KEY',
-                                    'key_type' => 'shop',
+                                    'headerName' => 'X-STOREFRONT-KEY',
+                                    'keyType' => 'shop',
                                 ],
                             ],
                         ]),
@@ -65,6 +69,10 @@ use Webkul\BagistoApi\State\PaymentMethodsProvider;
                                 'schema' => ['$ref' => ApiSchemas::STOREFRONT_KEY_ERROR_REF],
 
                                 'example' => [
+                                    'type' => '/errors/403',
+                                    'title' => 'Forbidden',
+                                    'status' => 403,
+                                    'detail' => 'Invalid or inactive shop API key',
                                     'message' => 'Invalid or inactive shop API key',
                                     'error' => 'invalid_key',
                                 ],

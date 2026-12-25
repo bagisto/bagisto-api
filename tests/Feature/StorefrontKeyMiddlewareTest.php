@@ -193,7 +193,7 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
     // ========================================================================
 
     /**
-     * Test a missing rest key keeps its body and its English message.
+     * Test a missing rest key answers the problem fields, the code and the camelCase extras.
      */
     public function test_rest_missing_key_answers_the_translated_message(): void
     {
@@ -202,15 +202,19 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
         expect($response->getStatusCode())->toBe(401);
 
         expect(json_decode($response->getContent(), true))->toBe([
+            'type' => '/errors/401',
+            'title' => 'Unauthorized',
+            'status' => 401,
+            'detail' => 'X-STOREFRONT-KEY header is required',
             'message' => 'X-STOREFRONT-KEY header is required',
             'error' => 'missing_key',
-            'header_name' => 'X-STOREFRONT-KEY',
-            'key_type' => 'shop',
+            'headerName' => 'X-STOREFRONT-KEY',
+            'keyType' => 'shop',
         ]);
     }
 
     /**
-     * Test an unknown rest key keeps its body and its English message.
+     * Test an unknown rest key answers the problem fields and the code.
      */
     public function test_rest_unknown_key_answers_the_translated_message(): void
     {
@@ -219,6 +223,10 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
         expect($response->getStatusCode())->toBe(403);
 
         expect(json_decode($response->getContent(), true))->toBe([
+            'type' => '/errors/403',
+            'title' => 'Forbidden',
+            'status' => 403,
+            'detail' => 'Invalid or inactive shop API key',
             'message' => 'Invalid or inactive shop API key',
             'error' => 'invalid_key',
         ]);
@@ -236,6 +244,10 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
         expect($response->getStatusCode())->toBe(403);
 
         expect(json_decode($response->getContent(), true))->toBe([
+            'type' => '/errors/403',
+            'title' => 'Forbidden',
+            'status' => 403,
+            'detail' => 'IP address not allowed for this key',
             'message' => 'IP address not allowed for this key',
             'error' => 'invalid_key',
         ]);
@@ -261,6 +273,34 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
     }
 
     /**
+     * Test the rest rate limit refusal carries the problem fields and retryAfter.
+     */
+    public function test_rest_rate_limit_refusal_carries_the_problem_fields(): void
+    {
+        $key = $this->createKey(['rate_limit' => 1]);
+
+        $this->runRest($key);
+
+        $response = $this->runRest($key);
+
+        $refused = json_decode($response->getContent(), true);
+
+        expect($response->getStatusCode())->toBe(429);
+        expect($response->headers->get('Retry-After'))->toBe((string) $refused['retryAfter']);
+
+        expect($refused)->toMatchArray([
+            'type' => '/errors/429',
+            'title' => 'Too Many Requests',
+            'status' => 429,
+            'detail' => 'Rate limit exceeded',
+            'message' => 'Rate limit exceeded',
+            'error' => 'rate_limit_exceeded',
+        ]);
+
+        expect($refused)->not->toHaveKey('retry_after');
+    }
+
+    /**
      * Test a failed key lookup does not send the exception message to the client.
      */
     public function test_rest_failed_lookup_does_not_disclose_the_exception(): void
@@ -282,6 +322,10 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
         expect($response->getStatusCode())->toBe(403);
 
         expect(json_decode($response->getContent(), true))->toBe([
+            'type' => '/errors/403',
+            'title' => 'Forbidden',
+            'status' => 403,
+            'detail' => 'The API key could not be verified. Please try again.',
             'message' => 'The API key could not be verified. Please try again.',
             'error' => 'invalid_key',
         ]);
@@ -300,6 +344,13 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
 
         expect($missing['message'])->toBe('X-STOREFRONT-KEY header is required for this operation');
         expect($missing['error'])->toBe('missing_key');
+        expect($missing['type'])->toBe('/errors/401');
+        expect($missing['title'])->toBe('Unauthorized');
+        expect($missing['status'])->toBe(401);
+        expect($missing['detail'])->toBe($missing['message']);
+        expect($missing['headerName'])->toBe('X-STOREFRONT-KEY');
+        expect($missing['keyType'])->toBe('shop');
+        expect($missing)->not->toHaveKeys(['header_name', 'key_type']);
         expect($missing['errors'][0]['message'])->toBe($missing['message']);
         expect($missing['errors'][0]['extensions']['code'])->toBe('UNAUTHENTICATED');
 
@@ -321,6 +372,12 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
 
         expect($refused['message'])->toBe('Rate limit exceeded');
         expect($refused['error'])->toBe('rate_limit_exceeded');
+        expect($refused['type'])->toBe('/errors/429');
+        expect($refused['title'])->toBe('Too Many Requests');
+        expect($refused['status'])->toBe(429);
+        expect($refused['detail'])->toBe($refused['message']);
+        expect($refused['retryAfter'])->toBeInt();
+        expect($refused)->not->toHaveKey('retry_after');
         expect($refused['errors'][0]['extensions']['code'])->toBe('RATE_LIMITED');
     }
 

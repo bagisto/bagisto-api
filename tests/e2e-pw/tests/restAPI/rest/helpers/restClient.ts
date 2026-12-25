@@ -25,7 +25,7 @@ async function fetchWithRetry(
       try {
         const bodyText = await lastResponse.text();
         const parsed = JSON.parse(bodyText);
-        console.log(`Rate limited on ${url}, retry_after: ${parsed.retry_after}`);
+        console.log(`Rate limited on ${url}, retryAfter: ${parsed.retryAfter}`);
       } catch {
         console.log(`Rate limited on ${url}`);
       }
@@ -42,8 +42,8 @@ async function fetchWithRetry(
     try {
       const bodyText = await lastResponse.text();
       const parsed = JSON.parse(bodyText);
-      if (parsed.retry_after) {
-        const retryAfter = parseInt(parsed.retry_after, 10);
+      if (parsed.retryAfter) {
+        const retryAfter = parseInt(parsed.retryAfter, 10);
         if (!isNaN(retryAfter) && retryAfter > 0) {
           delay = Math.min(retryAfter * 1000, MAX_DELAY_MS);
         }

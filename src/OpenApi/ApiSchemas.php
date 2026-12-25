@@ -63,7 +63,7 @@ class ApiSchemas
      */
     public const AUTH_ERROR = [
         'type' => 'object',
-        'description' => 'An admin authentication error. `error` is the machine-readable code to branch on and `message` the translated text; over GraphQL the code is in `extensions.code`. The bearer token check answers with `message` and `error` only; an error raised while the operation runs, such as a wrong password or refresh token, also carries the problem fields `type`, `title`, `status` and `detail`.',
+        'description' => 'An admin authentication error. `error` is the machine-readable code to branch on and `message` the translated text; over GraphQL the code is in `extensions.code`. Every answer also carries the problem fields `type`, `title`, `status` and `detail`, whether the bearer token check or the operation raised it.',
         'required' => ['message', 'error'],
 
         'properties' => [
@@ -123,10 +123,31 @@ class ApiSchemas
      */
     public const STOREFRONT_KEY_ERROR = [
         'type' => 'object',
-        'description' => 'A storefront key error. `error` is `missing_key` (401), `invalid_key` (403) or `rate_limit_exceeded` (429).',
-        'required' => ['message', 'error'],
+        'description' => 'A storefront key error. `error` is `missing_key` (401), `invalid_key` (403) or `rate_limit_exceeded` (429). The problem fields `type`, `title`, `status` and `detail` are present as on every other error; `detail` repeats `message`.',
+        'required' => ['type', 'title', 'status', 'detail', 'message', 'error'],
 
         'properties' => [
+            'type' => [
+                'type' => 'string',
+                'description' => '`/errors/` followed by the HTTP status.',
+                'example' => '/errors/401',
+            ],
+
+            'title' => [
+                'type' => 'string',
+                'example' => 'Unauthorized',
+            ],
+
+            'status' => [
+                'type' => 'integer',
+                'example' => 401,
+            ],
+
+            'detail' => [
+                'type' => 'string',
+                'example' => 'X-STOREFRONT-KEY header is required',
+            ],
+
             'message' => [
                 'type' => 'string',
                 'example' => 'X-STOREFRONT-KEY header is required',
@@ -138,19 +159,19 @@ class ApiSchemas
                 'example' => 'missing_key',
             ],
 
-            'header_name' => [
+            'headerName' => [
                 'type' => 'string',
                 'description' => 'The header to send; only with `missing_key`.',
                 'example' => 'X-STOREFRONT-KEY',
             ],
 
-            'key_type' => [
+            'keyType' => [
                 'type' => 'string',
                 'description' => 'The kind of key expected; only with `missing_key`.',
                 'example' => 'shop',
             ],
 
-            'retry_after' => [
+            'retryAfter' => [
                 'type' => 'integer',
                 'description' => 'Seconds to wait; only with `rate_limit_exceeded`.',
                 'example' => 60,

@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Webkul\BagistoApi\Services\ApiKeyService;
+use Webkul\BagistoApi\Support\ProblemBody;
 
 class VerifyStorefrontKey
 {
@@ -154,12 +155,12 @@ class VerifyStorefrontKey
     {
         $headerName = $keyType === 'admin' ? 'X-Admin-Key' : 'X-STOREFRONT-KEY';
 
-        return response()->json([
-            'message' => trans('bagistoapi::app.graphql.headers.api-key-header-required', ['header' => $headerName]),
-            'error' => 'missing_key',
-            'header_name' => $headerName,
-            'key_type' => $keyType,
-        ], 401);
+        $message = trans('bagistoapi::app.graphql.headers.api-key-header-required', ['header' => $headerName]);
+
+        return response()->json(ProblemBody::make(401, $message, 'missing_key', [
+            'headerName' => $headerName,
+            'keyType' => $keyType,
+        ]), 401);
     }
 
     /**
@@ -180,10 +181,7 @@ class VerifyStorefrontKey
      */
     protected function unauthorizedResponse(string $message): Response
     {
-        return response()->json([
-            'message' => $message,
-            'error' => 'invalid_key',
-        ], 403);
+        return response()->json(ProblemBody::make(403, $message, 'invalid_key'), 403);
     }
 
     /**
@@ -191,11 +189,13 @@ class VerifyStorefrontKey
      */
     protected function rateLimitExceededResponse(array $rateLimit): Response
     {
-        return response()->json([
-            'message' => trans('bagistoapi::app.graphql.headers.api-key-rate-limit-exceeded'),
-            'error' => 'rate_limit_exceeded',
-            'retry_after' => $rateLimit['reset_at'] ?? 60,
-        ], 429, ['Retry-After' => (string) ($rateLimit['reset_at'] ?? 60)]);
+        $retryAfter = $rateLimit['reset_at'] ?? 60;
+
+        $message = trans('bagistoapi::app.graphql.headers.api-key-rate-limit-exceeded');
+
+        return response()->json(ProblemBody::make(429, $message, 'rate_limit_exceeded', [
+            'retryAfter' => $retryAfter,
+        ]), 429, ['Retry-After' => (string) $retryAfter]);
     }
 
     /**

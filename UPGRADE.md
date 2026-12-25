@@ -752,3 +752,16 @@ The GraphQL mutations of the same operations report the same messages in `errors
 **Removed class**
 
 `Webkul\BagistoApi\Exception\ValidationException` is removed. It was thrown once and mapped to `400`. Throw `InvalidInputException` with the status the refusal needs. A published `config/api-platform.php` that still lists the class under `exception_to_status` keeps working, because the entry is only a class name; republish the config to drop it.
+
+**Error bodies of the storefront key, token, throttle and channel checks**
+
+These refusals are answered by middleware, before any operation runs. They carried `message` and `error` only; they now also carry `type`, `title`, `status` and `detail`, so one parser reads every error. `message` and `error` are unchanged. Three extra keys were snake_case and are camelCase now, as every other field of the API is.
+
+| Body key | beta1 | beta2 |
+|---|---|---|
+| The header to send, with `missing_key` and `invalid_channel` | `header_name` | `headerName` |
+| The kind of key expected, with `missing_key` | `key_type` | `keyType` |
+| Seconds to wait, with the storefront key's `rate_limit_exceeded` | `retry_after` | `retryAfter` |
+| Problem fields on a middleware refusal | absent | `type`, `title`, `status`, `detail` |
+
+The `Retry-After` header is unchanged; read the wait from it and no body key is needed.

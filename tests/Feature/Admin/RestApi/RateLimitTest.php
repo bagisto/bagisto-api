@@ -23,7 +23,13 @@ class RateLimitTest extends AdminApiTestCase
         $response = $this->getWithToken($token);
 
         $response->assertStatus(429);
-        $response->assertJson(['error' => 'rate_limit_exceeded']);
+        $response->assertJson([
+            'type' => '/errors/429',
+            'title' => 'Too Many Requests',
+            'status' => 429,
+            'detail' => $response->json('message'),
+            'error' => 'rate_limit_exceeded',
+        ]);
         $this->assertNotNull($response->headers->get('Retry-After'));
     }
 

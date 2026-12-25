@@ -98,7 +98,7 @@ class EnforceAdminApiAuth
      */
     protected function reject(Request $request, AdminAuthException $exception): JsonResponse
     {
-        $body = $exception->toResponseBody();
+        $body = $exception->toProblemBody();
 
         if (rtrim($request->getPathInfo(), '/') === self::GRAPHQL_PATH) {
             $body['errors'] = [[

@@ -11,6 +11,7 @@ use Webkul\BagistoApi\Auth\CustomerApiGuard;
 use Webkul\BagistoApi\Exception\CustomerAuthException;
 use Webkul\BagistoApi\Services\CustomerAuth\CustomerApiAuthSettings;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\ProblemBody;
 
 class ThrottleCustomerApi
 {
@@ -44,10 +45,9 @@ class ThrottleCustomerApi
         if ($this->limiter->tooManyAttempts($key, $limit)) {
             $seconds = max(1, $this->limiter->availableIn($key));
 
-            return new JsonResponse([
-                'message' => trans('bagistoapi::app.graphql.auth.rate-limit-exceeded'),
-                'error' => CustomerAuthException::CODE_RATE_LIMIT_EXCEEDED,
-            ], 429, [
+            $message = trans('bagistoapi::app.graphql.auth.rate-limit-exceeded');
+
+            return new JsonResponse(ProblemBody::make(429, $message, CustomerAuthException::CODE_RATE_LIMIT_EXCEEDED), 429, [
                 'Retry-After' => (string) $seconds,
                 'X-RateLimit-Limit' => (string) $limit,
                 'X-RateLimit-Remaining' => '0',

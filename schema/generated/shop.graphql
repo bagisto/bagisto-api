@@ -148,7 +148,7 @@ type Query {
   "One compare-list item of the authenticated customer. Another customer's item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   compareItem(id: ID!): CompareItem
 
-  "The authenticated customer's compare list, oldest first. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+  "The authenticated customer's compare list, oldest first. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
   compareItems(
     "Returns the first n elements from the list."
     first: Int
@@ -295,7 +295,7 @@ type Query {
   "One shipped item of the authenticated customer's shipments. Another customer's shipped item is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   customerOrderShipmentItem(id: ID!): CustomerOrderShipmentItem
 
-  "Shipped items across the authenticated customer's shipments, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`; `last` and `before` are ignored."
+  "Shipped items across the authenticated customer's shipments, newest first. Paginate forward only: `first` (default 10, between 1 and 50) and `after`; `last` and `before` are ignored."
   customerOrderShipmentItems(
     "Returns the first n elements from the list."
     first: Int
@@ -406,7 +406,7 @@ type Query {
   "Whether customers can file an EU withdrawal on the current channel. Takes no arguments and needs no customer login."
   euWithdrawalStatus: EuWithdrawalStatus
 
-  "EU withdrawal declarations on the authenticated customer's orders, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`."
+  "EU withdrawal declarations on the authenticated customer's orders, newest first. Paginate forward only: `first` (default 10, between 1 and 50) and `after`."
   euWithdrawals(first: Int, after: String): EuWithdrawalCursorConnection
 
   "Returns the authenticated customer's profile, addresses, and orders when GDPR is enabled."
@@ -418,7 +418,7 @@ type Query {
   "One GDPR data request of the authenticated customer. Another customer's request is refused. Fails while GDPR is switched off in the store settings. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   gdprRequest(id: ID!): GdprRequest
 
-  "The authenticated customer's GDPR data requests. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default). Fails while GDPR is switched off. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+  "The authenticated customer's GDPR data requests. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default). Fails while GDPR is switched off. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
   gdprRequests(
     "Returns the first n elements from the list."
     first: Int
@@ -613,11 +613,14 @@ type Query {
     after: String
   ): ProductGroupedProductCursorConnection
 
+  "One product image. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  productImage(id: ID!): ProductImage
+
   "Product images ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10."
   productImages(
     "Filter by product ID."
     product_id: Int
-  ): ProductImagesCursorConnection
+  ): ProductImageCursorConnection
 
   "One approved product review; a pending or disapproved review is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   productReview(id: ID!): ProductReview
@@ -625,7 +628,7 @@ type Query {
   "Translate an approved product review into the current store locale."
   productReviewTranslation(productId: Int!, reviewId: Int!): ProductReviewTranslation
 
-  "Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+  "Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
   productReviews(
     "Filter reviews by product ID."
     product_id: Int
@@ -649,13 +652,16 @@ type Query {
     before: String
   ): ProductReviewCursorConnection
 
+  "One product video. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+  productVideo(id: ID!): ProductVideo
+
   "Product videos ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10."
   productVideos(
     "Filter by product ID."
     product_id: Int
-  ): ProductVideosCursorConnection
+  ): ProductVideoCursorConnection
 
-  "Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+  "Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
   products(
     "Sort products by field (TITLE, CREATED_AT, UPDATED_AT, PRICE, etc.)"
     sortKey: String
@@ -768,7 +774,7 @@ type Query {
   "One wishlist item of the authenticated customer on the current channel. Another customer's item is refused and any other is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
   wishlist(id: ID!): Wishlist
 
-  "The authenticated customer's wishlist on the current channel. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+  "The authenticated customer's wishlist on the current channel. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
   wishlists(
     "Returns the first n elements from the list."
     first: Int
@@ -1290,7 +1296,7 @@ type Category implements Node {
   bannerPath: String
   bannerUrl: String
 
-  "Direct child category IDs (use /categories/tree for the full nested tree)."
+  "Direct child category IDs (use /category-tree for the full nested tree)."
   children(
     "Returns the first n elements from the list."
     first: Int
@@ -1815,7 +1821,7 @@ type Product implements Node {
 
     "Returns the elements in the list that come after the specified cursor."
     after: String
-  ): ProductImagesCursorConnection
+  ): ProductImageCursorConnection
   index: String @deprecated(reason: "Use the VariantAttributeMap property instead")
   isInCompare: Int
   isInWishlist: Int
@@ -1927,7 +1933,7 @@ type Product implements Node {
 
     "Returns the elements in the list that come after the specified cursor."
     after: String
-  ): ProductVideosCursorConnection
+  ): ProductVideoCursorConnection
   visibleIndividually: Boolean
   weight: String
   width: String
@@ -1981,21 +1987,21 @@ type AttributeValuePageInfo {
   startCursor: String
 }
 
-"Cursor connection for ProductImages."
-type ProductImagesCursorConnection {
-  edges: [ProductImagesEdge]
-  pageInfo: ProductImagesPageInfo!
+"Cursor connection for ProductImage."
+type ProductImageCursorConnection {
+  edges: [ProductImageEdge]
+  pageInfo: ProductImagePageInfo!
   totalCount: Int!
 }
 
-"Edge of ProductImages."
-type ProductImagesEdge {
+"Edge of ProductImage."
+type ProductImageEdge {
   cursor: String!
-  node: ProductImages
+  node: ProductImage
 }
 
 "Product images ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10."
-type ProductImages implements Node {
+type ProductImage implements Node {
   _id: Int!
   altText: String
   fileName: String
@@ -2008,28 +2014,28 @@ type ProductImages implements Node {
 }
 
 "Information about the current page."
-type ProductImagesPageInfo {
+type ProductImagePageInfo {
   endCursor: String
   hasNextPage: Boolean!
   hasPreviousPage: Boolean!
   startCursor: String
 }
 
-"Cursor connection for ProductVideos."
-type ProductVideosCursorConnection {
-  edges: [ProductVideosEdge]
-  pageInfo: ProductVideosPageInfo!
+"Cursor connection for ProductVideo."
+type ProductVideoCursorConnection {
+  edges: [ProductVideoEdge]
+  pageInfo: ProductVideoPageInfo!
   totalCount: Int!
 }
 
-"Edge of ProductVideos."
-type ProductVideosEdge {
+"Edge of ProductVideo."
+type ProductVideoEdge {
   cursor: String!
-  node: ProductVideos
+  node: ProductVideo
 }
 
 "Product videos ordered by ID, optionally only those of product `product_id`. The query takes no pagination arguments, so it returns at most the first 10."
-type ProductVideos implements Node {
+type ProductVideo implements Node {
   _id: Int!
   id: ID!
   path: String!
@@ -2040,7 +2046,7 @@ type ProductVideos implements Node {
 }
 
 "Information about the current page."
-type ProductVideosPageInfo {
+type ProductVideoPageInfo {
   endCursor: String
   hasNextPage: Boolean!
   hasPreviousPage: Boolean!
@@ -2060,7 +2066,7 @@ type ProductReviewEdge {
   node: ProductReview
 }
 
-"Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+"Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
 type ProductReview implements Node {
   _id: Int!
   attachments: String

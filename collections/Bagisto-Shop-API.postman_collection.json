@@ -1247,13 +1247,12 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/categories/tree",
+                                    "raw": "{{baseUrl}}/category-tree",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
                                     "path": [
-                                        "categories",
-                                        "tree"
+                                        "category-tree"
                                     ],
                                     "query": [
                                         {
@@ -1374,7 +1373,7 @@
                                         }
                                     ]
                                 },
-                                "description": "Returns a flat list of the active categories; disabled ones are never returned. Use `?parent_id=N` for direct children of a category. Each item embeds its `translation`, `children`, and `filterableAttributes`. For a hierarchical tree response use /categories/tree instead."
+                                "description": "Returns a flat list of the active categories; disabled ones are never returned. Use `?parent_id=N` for direct children of a category. Each item embeds its `translation`, `children`, and `filterableAttributes`. For a hierarchical tree response use /category-tree instead."
                             }
                         },
                         {
@@ -1404,13 +1403,12 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/categories/attributes",
+                                    "raw": "{{baseUrl}}/category-attributes",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
                                     "path": [
-                                        "categories",
-                                        "attributes"
+                                        "category-attributes"
                                     ],
                                     "query": [
                                         {
@@ -5822,13 +5820,12 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/eu-withdrawals/guest",
+                                    "raw": "{{baseUrl}}/guest-eu-withdrawals",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
                                     "path": [
-                                        "eu-withdrawals",
-                                        "guest"
+                                        "guest-eu-withdrawals"
                                     ]
                                 },
                                 "description": "Records a withdrawal for a guest order, proving ownership with the order's increment ID and email. Idempotent. Triggers the durable-medium confirmation email. Answers `404`, without saying why, when the order and email do not match a guest order on an EU-enabled channel.",
@@ -5968,13 +5965,12 @@
                                     }
                                 ],
                                 "url": {
-                                    "raw": "{{baseUrl}}/eu-withdrawals/guest/:uuid?email=",
+                                    "raw": "{{baseUrl}}/guest-eu-withdrawals/:uuid?email=",
                                     "host": [
                                         "{{baseUrl}}"
                                     ],
                                     "path": [
-                                        "eu-withdrawals",
-                                        "guest",
+                                        "guest-eu-withdrawals",
                                         ":uuid"
                                     ],
                                     "query": [
@@ -8468,7 +8464,7 @@
                                         {
                                             "key": "id",
                                             "value": "1",
-                                            "description": "Product images ID"
+                                            "description": "Product image ID"
                                         }
                                     ]
                                 },
@@ -8560,7 +8556,7 @@
                                         {
                                             "key": "id",
                                             "value": "1",
-                                            "description": "Product videos ID"
+                                            "description": "Product video ID"
                                         }
                                     ]
                                 },
@@ -8662,7 +8658,7 @@
                                         }
                                     ]
                                 },
-                                "description": "Call before searching. When the term has a redirect URL in Marketing > Search Terms for the current channel and locale, the storefront sends the shopper there instead of showing results; `redirectUrl` is that URL, or null. `suggestion` is the \"did you mean\" term of the storefront search engine, or null. Returned as a list of one entry."
+                                "description": "Call before searching. When the term has a redirect URL in Marketing > Search Terms for the current channel and locale, the storefront sends the shopper there instead of showing results; `redirectUrl` is that URL, or null. `suggestion` is the \"did you mean\" term of the storefront search engine, or null."
                             }
                         },
                         {
@@ -9066,7 +9062,7 @@
                                         {
                                             "key": "per_page",
                                             "value": "10",
-                                            "description": "Items per page (alias: `limit`). Default 30, max 50.",
+                                            "description": "Items per page (alias: `limit`). Default 10, max 50.",
                                             "disabled": true
                                         }
                                     ]
@@ -9187,7 +9183,7 @@
                                         },
                                         {
                                             "key": "per_page",
-                                            "value": "30",
+                                            "value": "10",
                                             "description": "Items per page. Default matches the GraphQL `first` default.",
                                             "disabled": true
                                         },
@@ -9302,7 +9298,7 @@
                                         {
                                             "key": "per_page",
                                             "value": "10",
-                                            "description": "Items per page (alias: `limit`). Default 30, max 50.",
+                                            "description": "Items per page (alias: `limit`). Default 10, max 50.",
                                             "disabled": true
                                         }
                                     ],
@@ -9785,13 +9781,13 @@
                                         }
                                     ]
                                 },
-                                "description": "Tells a headless storefront what a path is, in the order the storefront checks it: a category slug, a product URL key (only a visible, enabled product), the last segment of a nested category path (a 301), then a URL rewrite. `type` is `category`, `product`, `redirect` or `home`. A path nothing matches answers `404`. Returned as a list of one entry."
+                                "description": "Tells a headless storefront what a path is, in the order the storefront checks it: a category slug, a product URL key (only a visible, enabled product), the last segment of a nested category path (a 301), then a URL rewrite. `type` is `category`, `product`, `redirect` or `home`. A path nothing matches answers `404`."
                             }
                         }
                     ]
                 },
                 {
-                    "name": "Wishlist",
+                    "name": "Wishlists",
                     "item": [
                         {
                             "name": "Create a Wishlist Item",
@@ -11810,7 +11806,7 @@
                                                 "variables": "{\n    \"first\": 10\n}"
                                             }
                                         },
-                                        "description": "The authenticated customer's compare list, oldest first. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+                                        "description": "The authenticated customer's compare list, oldest first. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
                                     }
                                 }
                             ]
@@ -13177,7 +13173,7 @@
                                                 "variables": "{\n    \"first\": 10\n}"
                                             }
                                         },
-                                        "description": "Shipped items across the authenticated customer's shipments, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`; `last` and `before` are ignored."
+                                        "description": "Shipped items across the authenticated customer's shipments, newest first. Paginate forward only: `first` (default 10, between 1 and 50) and `after`; `last` and `before` are ignored."
                                     }
                                 },
                                 {
@@ -14048,7 +14044,7 @@
                                                 "variables": "{\n    \"first\": 10\n}"
                                             }
                                         },
-                                        "description": "EU withdrawal declarations on the authenticated customer's orders, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`."
+                                        "description": "EU withdrawal declarations on the authenticated customer's orders, newest first. Paginate forward only: `first` (default 10, between 1 and 50) and `after`."
                                     }
                                 },
                                 {
@@ -14335,7 +14331,7 @@
                                                 "variables": "{\n    \"first\": 10\n}"
                                             }
                                         },
-                                        "description": "The authenticated customer's GDPR data requests. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default). Fails while GDPR is switched off. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+                                        "description": "The authenticated customer's GDPR data requests. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default). Fails while GDPR is switched off. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
                                     }
                                 },
                                 {
@@ -15098,6 +15094,40 @@
                                     }
                                 },
                                 {
+                                    "name": "productImage",
+                                    "request": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "key": "X-STOREFRONT-KEY",
+                                                "value": "{{storefrontKey}}"
+                                            }
+                                        ],
+                                        "url": {
+                                            "raw": "{{url}}/api/graphql",
+                                            "host": [
+                                                "{{url}}"
+                                            ],
+                                            "path": [
+                                                "api",
+                                                "graphql"
+                                            ]
+                                        },
+                                        "body": {
+                                            "mode": "graphql",
+                                            "graphql": {
+                                                "query": "query ProductImage($id: ID!) {\n  productImage(id: $id) {\n    _id\n    altText\n    fileName\n    id\n    path\n    position\n    productId\n    publicPath\n    type\n  }\n}\n",
+                                                "variables": "{\n    \"id\": \"1\"\n}"
+                                            }
+                                        },
+                                        "description": "One product image. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
+                                    }
+                                },
+                                {
                                     "name": "productImages",
                                     "request": {
                                         "method": "POST",
@@ -15230,7 +15260,41 @@
                                                 "variables": "{\n    \"first\": 10\n}"
                                             }
                                         },
-                                        "description": "Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+                                        "description": "Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
+                                    }
+                                },
+                                {
+                                    "name": "productVideo",
+                                    "request": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "key": "X-STOREFRONT-KEY",
+                                                "value": "{{storefrontKey}}"
+                                            }
+                                        ],
+                                        "url": {
+                                            "raw": "{{url}}/api/graphql",
+                                            "host": [
+                                                "{{url}}"
+                                            ],
+                                            "path": [
+                                                "api",
+                                                "graphql"
+                                            ]
+                                        },
+                                        "body": {
+                                            "mode": "graphql",
+                                            "graphql": {
+                                                "query": "query ProductVideo($id: ID!) {\n  productVideo(id: $id) {\n    _id\n    id\n    path\n    position\n    productId\n    publicPath\n    type\n  }\n}\n",
+                                                "variables": "{\n    \"id\": \"1\"\n}"
+                                            }
+                                        },
+                                        "description": "One product video. Pass the IRI or the numeric ID as `id`; an unknown ID is an error."
                                     }
                                 },
                                 {
@@ -15298,7 +15362,7 @@
                                                 "variables": "{\n    \"first\": 10\n}"
                                             }
                                         },
-                                        "description": "Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+                                        "description": "Products visible in the storefront of the channel. `query` searches SKU and name (partial match); `filter` is a JSON object of attribute filters such as type, sku, category_id or price; `sortKey` is TITLE (or NAME), CREATED_AT, UPDATED_AT, PRICE or ID (default), ascending unless `reverse` is true. `locale` and `channel` (codes) choose where values are read. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
                                     }
                                 },
                                 {
@@ -15584,7 +15648,7 @@
                     ]
                 },
                 {
-                    "name": "Wishlist",
+                    "name": "Wishlists",
                     "item": [
                         {
                             "name": "Mutations",
@@ -15829,7 +15893,7 @@
                                                 "variables": "{\n    \"first\": 10\n}"
                                             }
                                         },
-                                        "description": "The authenticated customer's wishlist on the current channel. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page."
+                                        "description": "The authenticated customer's wishlist on the current channel. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` (default) or `desc`. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page."
                                     }
                                 }
                             ]

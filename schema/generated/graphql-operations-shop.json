@@ -310,7 +310,7 @@
     },
     "createWishlist": {
         "kind": "mutation",
-        "tag": "Wishlist",
+        "tag": "Wishlists",
         "resource": "Webkul\\BagistoApi\\Models\\Wishlist",
         "example": {
             "productId": 1
@@ -438,7 +438,7 @@
     },
     "deleteAllWishlist": {
         "kind": "mutation",
-        "tag": "Wishlist",
+        "tag": "Wishlists",
         "resource": "Webkul\\BagistoApi\\Models\\Wishlist"
     },
     "deleteCompareItem": {
@@ -481,7 +481,7 @@
     },
     "deleteWishlist": {
         "kind": "mutation",
-        "tag": "Wishlist",
+        "tag": "Wishlists",
         "resource": "Webkul\\BagistoApi\\Models\\Wishlist"
     },
     "estimateShippingCart": {
@@ -583,7 +583,7 @@
     },
     "moveToCartWishlist": {
         "kind": "mutation",
-        "tag": "Wishlist",
+        "tag": "Wishlists",
         "resource": "Webkul\\BagistoApi\\Models\\Wishlist",
         "example": {
             "quantity": 1
@@ -679,6 +679,11 @@
         "tag": "Product Types",
         "resource": "Webkul\\BagistoApi\\Models\\ProductGroupedProduct"
     },
+    "productImage": {
+        "kind": "query",
+        "tag": "Products",
+        "resource": "Webkul\\BagistoApi\\Models\\ProductImage"
+    },
     "productImages": {
         "kind": "query",
         "tag": "Products",
@@ -698,6 +703,11 @@
         "kind": "query",
         "tag": "Products",
         "resource": "Webkul\\BagistoApi\\Models\\ProductReview"
+    },
+    "productVideo": {
+        "kind": "query",
+        "tag": "Products",
+        "resource": "Webkul\\BagistoApi\\Models\\ProductVideo"
     },
     "productVideos": {
         "kind": "query",
@@ -864,7 +874,7 @@
     },
     "toggleWishlist": {
         "kind": "mutation",
-        "tag": "Wishlist",
+        "tag": "Wishlists",
         "resource": "Webkul\\BagistoApi\\Models\\Wishlist",
         "example": {
             "productId": 1
@@ -934,12 +944,12 @@
     },
     "wishlist": {
         "kind": "query",
-        "tag": "Wishlist",
+        "tag": "Wishlists",
         "resource": "Webkul\\BagistoApi\\Models\\Wishlist"
     },
     "wishlists": {
         "kind": "query",
-        "tag": "Wishlist",
+        "tag": "Wishlists",
         "resource": "Webkul\\BagistoApi\\Models\\Wishlist"
     }
 }

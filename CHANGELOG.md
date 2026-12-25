@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The admin GraphQL queries accept their filter arguments in camelCase: `adminOrders(dateFrom:, grandTotalFrom:)`, `channelCode`, `adminId` and the rest of the 77 arguments that were snake_case only. camelCase is the documented spelling. The snake_case spelling keeps working in v3.0, is marked deprecated in its description and is removed in v3.1, so nothing breaks in this release.
+
 - **Breaking.** A refused logout, password reset, account verification, verification email and social login is an HTTP error instead of a `2xx` answer with `success: false`: `401` for a logout without a customer token, `422` for a missing or invalid field or an invalid or expired token, `500` when the operation itself failed, and `401`, `403` or `422` for a social login. Over GraphQL the refusal is in `errors[]`. The social login codes are lowercase and move from `code` in the payload to `error` (`extensions.code` over GraphQL): `PROVIDER_DISABLED` is `provider_disabled`, and so on.
 
 - **Breaking.** A cart, checkout or wishlist write that core refuses answers `422` instead of `500`: adding, removing and moving cart items, applying and removing a coupon, the shipping estimate and the checkout steps. The 14 places that threw `OperationFailedException` throw `InvalidInputException` with `422`; the class remains for packages and still answers `500`.

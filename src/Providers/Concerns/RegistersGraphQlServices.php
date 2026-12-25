@@ -12,6 +12,7 @@ use ApiPlatform\Metadata\IdentifiersExtractorInterface;
 use ApiPlatform\Metadata\IriConverterInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 use Symfony\Component\Serializer\NameConverter\NameConverterInterface;
+use Webkul\BagistoApi\Admin\Metadata\CamelCaseArgumentResourceMetadataCollectionFactory;
 use Webkul\BagistoApi\Admin\Resolver\AdminAppearanceSectionFieldsQueryResolver;
 use Webkul\BagistoApi\Admin\Resolver\AdminAppearanceSectionPreviewQueryResolver;
 use Webkul\BagistoApi\Admin\Resolver\AdminAppearanceThemeImpactQueryResolver;
@@ -44,6 +45,7 @@ use Webkul\BagistoApi\Resolver\CompareItemQueryResolver;
 use Webkul\BagistoApi\Resolver\CustomerQueryResolver;
 use Webkul\BagistoApi\Resolver\DefaultChannelQueryResolver;
 use Webkul\BagistoApi\Resolver\EuWithdrawalStatusQueryResolver;
+use Webkul\BagistoApi\Resolver\Factory\AdminArgumentAliasResolverFactory;
 use Webkul\BagistoApi\Resolver\Factory\ProductRelationResolverFactory;
 use Webkul\BagistoApi\Resolver\GdprDataPdfQueryResolver;
 use Webkul\BagistoApi\Resolver\GdprDataQueryResolver;
@@ -127,6 +129,14 @@ trait RegistersGraphQlServices
                 $resolverFactory,
                 $app->make(ProductRelationProvider::class)
             );
+        });
+
+        $this->app->extend(ResolverFactoryInterface::class, function ($resolverFactory) {
+            return new AdminArgumentAliasResolverFactory($resolverFactory);
+        });
+
+        $this->app->extend(ResourceMetadataCollectionFactoryInterface::class, function ($factory) {
+            return new CamelCaseArgumentResourceMetadataCollectionFactory($factory);
         });
 
         $this->app->extend(IdentifiersExtractorInterface::class, function ($extractor) {

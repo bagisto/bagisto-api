@@ -638,11 +638,20 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
         ];
 
         $invalidKey = [
+            'type' => '/errors/401',
+            'title' => 'Unauthorized',
+            'status' => 401,
+            'detail' => 'Invalid or inactive shop API key',
+            'message' => 'Invalid or inactive shop API key',
+            'error' => 'invalid_key',
+        ];
+
+        $keyNotAllowed = [
             'type' => '/errors/403',
             'title' => 'Forbidden',
             'status' => 403,
-            'detail' => 'Invalid or inactive shop API key',
-            'message' => 'Invalid or inactive shop API key',
+            'detail' => 'IP address not allowed for this key',
+            'message' => 'IP address not allowed for this key',
             'error' => 'invalid_key',
         ];
 
@@ -656,18 +665,19 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             responses: [
                 '200' => $this->fileResponse('The invoice PDF, as an attachment named `invoice-<dd-mm-yyyy>.pdf`.', 'application/pdf'),
                 '401' => $this->plainErrorResponse(
-                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).',
+                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`), or no customer token was sent (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
                         'missing_key' => $missingKeyExample,
+                        'invalid_key' => $invalidKey,
                         'no_customer_token' => $noCustomer,
                     ],
                 ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), or the invoice belongs to another customer (a problem document).',
+                    'The storefront key is not allowed from this IP address (`invalid_key`), or the invoice belongs to another customer (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
-                        'invalid_key' => $invalidKey,
+                        'key_not_allowed' => $keyNotAllowed,
                         'not_owner' => $notOwner,
                     ],
                 ),
@@ -688,7 +698,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             responses: [
                 '200' => $this->fileResponse('The purchased file, as an attachment, with its own content type.', 'application/octet-stream'),
                 '401' => $this->plainErrorResponse(
-                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (`unauthenticated`).',
+                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`), or no customer token was sent (`unauthenticated`).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, self::DOWNLOAD_REFUSAL_SCHEMA],
                     [
                         'missing_key' => [
@@ -702,14 +712,15 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
                             'keyType' => 'shop',
                         ],
 
+                        'invalid_key' => $invalidKey,
                         'unauthenticated' => $this->downloadRefusal('unauthenticated'),
                     ],
                 ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), the purchase is another customer\'s (`forbidden`) or still pending (`download_pending`), or no downloads remain (`download_limit_exceeded`, `no_downloads_remaining`).',
+                    'The storefront key is not allowed from this IP address (`invalid_key`), the purchase is another customer\'s (`forbidden`) or still pending (`download_pending`), or no downloads remain (`download_limit_exceeded`, `no_downloads_remaining`).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, self::DOWNLOAD_REFUSAL_SCHEMA],
                     [
-                        'invalid_key' => $invalidKey,
+                        'key_not_allowed' => $keyNotAllowed,
                         'forbidden' => $this->downloadRefusal('forbidden'),
                         'download_pending' => $this->downloadRefusal('download_pending'),
                         'download_limit_exceeded' => $this->downloadRefusal('download_limit_exceeded'),
@@ -735,8 +746,8 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             tags: ['GDPR'],
             responses: [
                 '200' => $this->fileResponse('The customer\'s data as a PDF attachment named `customerInfo.pdf`.', 'application/pdf'),
-                '401' => new Response(description: 'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).'),
-                '403' => new Response(description: 'The storefront key is invalid or inactive (`invalid_key`).'),
+                '401' => new Response(description: 'The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`), or no customer token was sent (a problem document).'),
+                '403' => new Response(description: 'The storefront key is not allowed from this IP address (`invalid_key`).'),
                 '404' => new Response(description: 'GDPR is disabled.'),
             ],
             summary: 'Download GDPR Data PDF',
@@ -749,18 +760,19 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             responses: [
                 '200' => $this->fileResponse('The file attached to the message, as an attachment under its original name and with its own content type.', 'application/octet-stream'),
                 '401' => $this->plainErrorResponse(
-                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).',
+                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`), or no customer token was sent (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
                         'missing_key' => $missingKeyExample,
+                        'invalid_key' => $invalidKey,
                         'no_customer_token' => $noCustomer,
                     ],
                 ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), or the message belongs to another customer (a problem document).',
+                    'The storefront key is not allowed from this IP address (`invalid_key`), or the message belongs to another customer (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
-                        'invalid_key' => $invalidKey,
+                        'key_not_allowed' => $keyNotAllowed,
                         'not_owner' => $notOwner,
                     ],
                 ),
@@ -781,18 +793,19 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
             responses: [
                 '200' => $this->fileResponse('The image, inline and with its own content type.', 'application/octet-stream'),
                 '401' => $this->plainErrorResponse(
-                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`), or no customer token was sent (a problem document).',
+                    'The `X-STOREFRONT-KEY` header is missing (`missing_key`) or the key is invalid, inactive or expired (`invalid_key`), or no customer token was sent (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
                         'missing_key' => $missingKeyExample,
+                        'invalid_key' => $invalidKey,
                         'no_customer_token' => $noCustomer,
                     ],
                 ),
                 '403' => $this->plainErrorResponse(
-                    'The storefront key is invalid (`invalid_key`), or the image belongs to another customer (a problem document).',
+                    'The storefront key is not allowed from this IP address (`invalid_key`), or the image belongs to another customer (a problem document).',
                     [ApiSchemas::STOREFRONT_KEY_ERROR_REF, ApiSchemas::PROBLEM_REF],
                     [
-                        'invalid_key' => $invalidKey,
+                        'key_not_allowed' => $keyNotAllowed,
                         'not_owner' => $notOwner,
                     ],
                 ),

@@ -775,3 +775,18 @@ The `Retry-After` header is unchanged; read the wait from it and no body key is 
 | The `X-STOREFRONT-KEY` header is missing | `UNAUTHENTICATED` | `missing_key` |
 | The key is unknown, inactive, expired or not allowed from the address | `UNAUTHENTICATED` | `invalid_key` |
 | The key's rate limit is exceeded | `RATE_LIMITED` | `rate_limit_exceeded` |
+
+**Status of a refused storefront key**
+
+An invalid key answered `403` over REST and `401` over GraphQL. Both transports answer `401` now, so `401` means "send a usable key" on either. A key that could not be checked because the lookup itself failed, during a database outage for example, was refused as invalid; it now answers `503` with `Retry-After`, because the key may be perfectly valid. Do not discard a key on `503`.
+
+| Refusal | Transport | beta1 | beta2 |
+|---|---|---|---|
+| Key unknown, inactive, deleted or expired | REST | `403 invalid_key` | `401 invalid_key` |
+| Key unknown, inactive, deleted or expired | GraphQL | `401 invalid_key` | `401 invalid_key` |
+| The key lookup failed | REST | `403 invalid_key` | `503 key_unverifiable`, `Retry-After: 30`, `retryAfter: 30` |
+| The key lookup failed | GraphQL | `401 invalid_key` | `503 key_unverifiable`, `Retry-After: 30`, `retryAfter: 30` |
+| Key used from an address outside its allowed list | REST | `403 invalid_key` | `403 invalid_key` |
+| Key used from an address outside its allowed list | GraphQL | `401 invalid_key` | `401 invalid_key` |
+
+The last two rows are unchanged and still differ between the transports.

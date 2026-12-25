@@ -85,7 +85,7 @@ Each operation lists what it needs under **security**.
 
 ### Storefront Key
 
-Every request carries the storefront key in `X-STOREFRONT-KEY`. Create one with `php artisan bagisto-api:generate-key` and manage it with `php artisan bagisto-api:key:manage`. A missing key answers `401` with `missing_key`; an invalid or inactive key, or one used from an IP address it does not allow, answers `403` with `invalid_key`; and a key over its rate limit answers `429` with `rate_limit_exceeded` and `Retry-After`.
+Every request carries the storefront key in `X-STOREFRONT-KEY`. Create one with `php artisan bagisto-api:generate-key` and manage it with `php artisan bagisto-api:key:manage`. A missing key answers `401` with `missing_key`; an invalid, inactive or expired key answers `401` with `invalid_key`; a key used from an IP address it does not allow answers `403` with `invalid_key`; a key over its rate limit answers `429` with `rate_limit_exceeded` and `Retry-After`; and a key the store could not check answers `503` with `key_unverifiable` and `Retry-After`.
 
 ### Customers
 
@@ -107,10 +107,11 @@ Every error is a problem document with `type`, `title`, `status` and `detail`. S
 | Status | Meaning |
 |---|---|
 | 400 | The request is refused by a rule of the store, such as an item that is not in the cart; `detail` says why. |
-| 422 | A field is missing or invalid; `detail` holds the first message. |
 | 401 | The storefront key or the bearer token is missing, invalid or expired. |
-| 403 | The storefront key is not allowed, the record belongs to another customer, or the caller may not act on it. |
+| 403 | The storefront key is not allowed from this IP address, the record belongs to another customer, or the caller may not act on it. |
 | 404 | The record does not exist, or a guest cart token asks for a record it does not hold. |
+| 422 | A field is missing or invalid; `detail` holds the first message. |
 | 429 | Too many requests or failed logins; wait for the `Retry-After` seconds. |
+| 503 | The storefront key could not be checked; wait for the `Retry-After` seconds. |
 MARKDOWN;
 }

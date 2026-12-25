@@ -123,7 +123,7 @@ class ApiSchemas
      */
     public const STOREFRONT_KEY_ERROR = [
         'type' => 'object',
-        'description' => 'A storefront key error. `error` is `missing_key` (401), `invalid_key` (403) or `rate_limit_exceeded` (429). The problem fields `type`, `title`, `status` and `detail` are present as on every other error; `detail` repeats `message`.',
+        'description' => 'A storefront key error. `error` is `missing_key` (401), `invalid_key` (401, or 403 when the key is not allowed from the caller\'s IP address), `rate_limit_exceeded` (429) or `key_unverifiable` (503, when the key could not be checked; retry after `retryAfter` seconds). The problem fields `type`, `title`, `status` and `detail` are present as on every other error; `detail` repeats `message`.',
         'required' => ['type', 'title', 'status', 'detail', 'message', 'error'],
 
         'properties' => [
@@ -155,7 +155,7 @@ class ApiSchemas
 
             'error' => [
                 'type' => 'string',
-                'enum' => ['missing_key', 'invalid_key', 'rate_limit_exceeded'],
+                'enum' => ['missing_key', 'invalid_key', 'rate_limit_exceeded', 'key_unverifiable'],
                 'example' => 'missing_key',
             ],
 
@@ -173,7 +173,7 @@ class ApiSchemas
 
             'retryAfter' => [
                 'type' => 'integer',
-                'description' => 'Seconds to wait; only with `rate_limit_exceeded`.',
+                'description' => 'Seconds to wait; only with `rate_limit_exceeded` and `key_unverifiable`.',
                 'example' => 60,
             ],
         ],

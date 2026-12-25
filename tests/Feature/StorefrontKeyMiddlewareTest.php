@@ -147,7 +147,7 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
     {
         $key = $this->createKey(['expires_at' => now()->subMinute()]);
 
-        expect($this->runRest($key)->getStatusCode())->toBe(403);
+        expect($this->runRest($key)->getStatusCode())->toBe(401);
     }
 
     /**
@@ -157,7 +157,7 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
     {
         $key = $this->createKey(['deleted_at' => now()]);
 
-        expect($this->runRest($key)->getStatusCode())->toBe(403);
+        expect($this->runRest($key)->getStatusCode())->toBe(401);
     }
 
     /**
@@ -171,7 +171,7 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
 
         StorefrontKey::where('key', $key)->first()->delete();
 
-        expect($this->runRest($key)->getStatusCode())->toBe(403);
+        expect($this->runRest($key)->getStatusCode())->toBe(401);
     }
 
     /**
@@ -220,12 +220,12 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
     {
         $response = $this->runRest('pk_storefront_'.Str::random(32));
 
-        expect($response->getStatusCode())->toBe(403);
+        expect($response->getStatusCode())->toBe(401);
 
         expect(json_decode($response->getContent(), true))->toBe([
-            'type' => '/errors/403',
-            'title' => 'Forbidden',
-            'status' => 403,
+            'type' => '/errors/401',
+            'title' => 'Unauthorized',
+            'status' => 401,
             'detail' => 'Invalid or inactive shop API key',
             'message' => 'Invalid or inactive shop API key',
             'error' => 'invalid_key',
@@ -301,9 +301,9 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
     }
 
     /**
-     * Test a failed key lookup does not send the exception message to the client.
+     * Test a failed key lookup answers 503 with Retry-After and does not send the exception message.
      */
-    public function test_rest_failed_lookup_does_not_disclose_the_exception(): void
+    public function test_rest_failed_lookup_answers_503_without_the_exception(): void
     {
         $service = Mockery::mock(ApiKeyService::class);
 
@@ -319,16 +319,59 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
 
         $response = (new VerifyStorefrontKey($service))->handle($request, fn () => response()->json([]));
 
-        expect($response->getStatusCode())->toBe(403);
+        expect($response->getStatusCode())->toBe(503);
+        expect($response->headers->get('Retry-After'))->toBe((string) ApiKeyService::UNVERIFIABLE_RETRY_AFTER);
 
         expect(json_decode($response->getContent(), true))->toBe([
-            'type' => '/errors/403',
-            'title' => 'Forbidden',
-            'status' => 403,
+            'type' => '/errors/503',
+            'title' => 'Service Unavailable',
+            'status' => 503,
             'detail' => 'The API key could not be verified. Please try again.',
             'message' => 'The API key could not be verified. Please try again.',
-            'error' => 'invalid_key',
+            'error' => 'key_unverifiable',
+            'retryAfter' => ApiKeyService::UNVERIFIABLE_RETRY_AFTER,
         ]);
+    }
+
+    /**
+     * Test a failed key lookup answers 503 over graphql as it does over rest.
+     */
+    public function test_graphql_failed_lookup_answers_503(): void
+    {
+        $service = Mockery::mock(ApiKeyService::class);
+
+        $service->shouldReceive('validate')->andReturn([
+            'valid' => false,
+            'client' => null,
+            'message' => 'Validation error: SQLSTATE[HY000] [2002] Connection refused',
+            'reason' => ApiKeyService::REASON_UNVERIFIABLE,
+        ]);
+
+        $request = $this->graphQLRequest('/api/graphql', json_encode(['query' => self::PRODUCTS_QUERY]), ['X-STOREFRONT-KEY' => 'pk_storefront_'.Str::random(32)]);
+
+        $response = (new VerifyGraphQLStorefrontKey($service))->handle($request, fn () => response()->json(['data' => []]));
+
+        $body = json_decode($response->getContent(), true);
+
+        expect($response->getStatusCode())->toBe(503);
+        expect($response->headers->get('Retry-After'))->toBe((string) ApiKeyService::UNVERIFIABLE_RETRY_AFTER);
+        expect($body['error'])->toBe('key_unverifiable');
+        expect($body['status'])->toBe(503);
+        expect($body['message'])->toBe('The API key could not be verified. Please try again.');
+        expect($body['errors'][0]['extensions']['code'])->toBe('key_unverifiable');
+    }
+
+    /**
+     * Test an unknown key answers 401 over rest and over graphql alike.
+     */
+    public function test_an_unknown_key_answers_401_on_both_transports(): void
+    {
+        $key = 'pk_storefront_'.Str::random(32);
+
+        $graphQL = $this->runGraphQL($this->graphQLRequest('/api/graphql', json_encode(['query' => self::PRODUCTS_QUERY]), ['X-STOREFRONT-KEY' => $key]));
+
+        expect($this->runRest($key)->getStatusCode())->toBe(401);
+        expect($graphQL->getStatusCode())->toBe(401);
     }
 
     /**

@@ -3,7 +3,7 @@
 namespace Webkul\BagistoApi\Dto;
 
 use ApiPlatform\Metadata\ApiProperty;
-use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
+use Webkul\BagistoApi\Dto\Concerns\AcceptsCamelCaseWrites;
 
 class CustomerTokenRefreshInput
 {

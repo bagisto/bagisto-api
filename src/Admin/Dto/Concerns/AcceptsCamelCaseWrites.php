@@ -2,24 +2,9 @@
 
 namespace Webkul\BagistoApi\Admin\Dto\Concerns;
 
+use Webkul\BagistoApi\Dto\Concerns\AcceptsCamelCaseWrites as AcceptsCamelCaseWritesOnBothSurfaces;
+
 trait AcceptsCamelCaseWrites
 {
-    /**
-     * Handle the set magic method.
-     */
-    public function __set(string $name, mixed $value): void
-    {
-        $snake = strtolower((string) preg_replace('/[A-Z]/', '_$0', lcfirst($name)));
-
-        if (
-            $snake !== $name
-            && property_exists($this, $snake)
-        ) {
-            $this->{$snake} = $value;
-
-            return;
-        }
-
-        $this->{$name} = $value;
-    }
+    use AcceptsCamelCaseWritesOnBothSurfaces;
 }

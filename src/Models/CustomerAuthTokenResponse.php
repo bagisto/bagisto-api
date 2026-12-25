@@ -3,8 +3,8 @@
 namespace Webkul\BagistoApi\Models;
 
 use ApiPlatform\Metadata\ApiProperty;
-use Webkul\BagistoApi\Admin\Dto\Concerns\AcceptsCamelCaseWrites;
 use Webkul\BagistoApi\Contracts\SnakeCaseFieldsResource;
+use Webkul\BagistoApi\Dto\Concerns\AcceptsCamelCaseWrites;
 
 abstract class CustomerAuthTokenResponse implements SnakeCaseFieldsResource
 {

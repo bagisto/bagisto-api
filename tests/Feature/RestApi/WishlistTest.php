@@ -313,7 +313,7 @@ class WishlistTest extends RestApiTestCase
             'productId' => $product->id,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
         $data = $response->json();
 
         expect($data)->toHaveKey('id');
@@ -338,7 +338,7 @@ class WishlistTest extends RestApiTestCase
             'productId' => $product->id,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
         $data = $response->json();
 
         expect($data)->toHaveKey('message');
@@ -388,7 +388,7 @@ class WishlistTest extends RestApiTestCase
         $addResponse = $this->authenticatedPost($customer, $this->baseUrl.'/toggle', [
             'productId' => $product->id,
         ]);
-        $addResponse->assertCreated();
+        $addResponse->assertOk();
         expect(
             Wishlist::where('customer_id', $customer->id)->where('product_id', $product->id)->exists()
         )->toBeTrue();
@@ -396,7 +396,7 @@ class WishlistTest extends RestApiTestCase
         $removeResponse = $this->authenticatedPost($customer, $this->baseUrl.'/toggle', [
             'productId' => $product->id,
         ]);
-        $removeResponse->assertCreated();
+        $removeResponse->assertOk();
         expect(
             Wishlist::where('customer_id', $customer->id)->where('product_id', $product->id)->exists()
         )->toBeFalse();

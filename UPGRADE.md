@@ -360,7 +360,7 @@ The collection queries keep their names, `productImages` and `productVideos`. Th
 | beta1 | beta2 (preferred) | Still accepted until v3.1 |
 |---|---|---|
 | `adminOrders(date_from:, grand_total_from:, order_id:)` | `adminOrders(dateFrom:, grandTotalFrom:, orderId:)` | `date_from`, `grand_total_from`, `order_id` |
-| `channel_code`, `admin_id`, `customer_group_id`, `base_grand_total_from` and the other 73 snake_case arguments | `channelCode`, `adminId`, `customerGroupId`, `baseGrandTotalFrom`, each the camelCase form of its name | the snake_case name |
+| `channel_code`, `admin_id`, `category_id`, `base_grand_total_from` and every other snake_case argument | `channelCode`, `adminId`, `categoryId`, `baseGrandTotalFrom`, each the camelCase form of its name | the snake_case name |
 
 The arguments that were camelCase already (`cartId`, `customerId`, `orderId`, `productId` on the queries that declared them so) are unchanged. The REST query parameters stay snake_case, as section 9 "Conventions" says for paths and parameters.
 

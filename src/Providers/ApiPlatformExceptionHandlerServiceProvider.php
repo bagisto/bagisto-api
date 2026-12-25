@@ -51,7 +51,7 @@ class ApiPlatformExceptionHandlerServiceProvider extends ServiceProvider
                         ) {
                             return response()->json([
                                 'type' => '/errors/422',
-                                'title' => 'Unprocessable Entity',
+                                'title' => 'Unprocessable Content',
                                 'status' => 422,
                                 'detail' => $this->malformedInputDetail($exception),
                             ], 422);

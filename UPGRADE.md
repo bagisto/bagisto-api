@@ -337,17 +337,17 @@ v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client writt
 | `POST /api/shop/eu-withdrawals/guest` | `POST /api/shop/guest-eu-withdrawals` |
 | `GET /api/shop/eu-withdrawals/guest/{uuid}` | `GET /api/shop/guest-eu-withdrawals/{uuid}` |
 
-**Type and schema names.** Three resources had a short name that broke the pattern of their neighbours. The short name is the GraphQL type name and the OpenAPI schema name, so generated clients and GraphQL fragments have to follow. Paths, query names and fields are unchanged.
+**GraphQL type names.** Three resources had a short name that broke the pattern of their neighbours. The short name is the GraphQL type name, so fragments and generated GraphQL clients have to follow. Paths, query names and fields are unchanged, and the exported OpenAPI documents hold no schema under these names.
 
 | Kind | beta1 | beta2 |
 |---|---|---|
-| OpenAPI schema of `POST /api/shop/customer/logout` | `Logout` | `CustomerLogout` |
-| GraphQL type and OpenAPI schema of a product image | `ProductImages` | `ProductImage` |
+| Short name of `POST /api/shop/customer/logout` (it has no GraphQL type) | `Logout` | `CustomerLogout` |
+| GraphQL type of a product image | `ProductImages` | `ProductImage` |
 | GraphQL connection types of `productImages` and `Product.images` | `ProductImagesCursorConnection`, `ProductImagesEdge`, `ProductImagesPageInfo` | `ProductImageCursorConnection`, `ProductImageEdge`, `ProductImagePageInfo` |
-| GraphQL type and OpenAPI schema of a product video | `ProductVideos` | `ProductVideo` |
+| GraphQL type of a product video | `ProductVideos` | `ProductVideo` |
 | GraphQL connection types of `productVideos` and `Product.videos` | `ProductVideosCursorConnection`, `ProductVideosEdge`, `ProductVideosPageInfo` | `ProductVideoCursorConnection`, `ProductVideoEdge`, `ProductVideoPageInfo` |
 
-The collection queries keep their names, `productImages` and `productVideos`. The singular names free the item queries `productImage(id:)` and `productVideo(id:)`, which the plural short name had hidden behind the collection query of the same name.
+The collection queries keep their names, `productImages` and `productVideos`. The singular names add the item queries `productImage(id:)` and `productVideo(id:)`, which the plural short name had hidden behind the collection query of the same name.
 
 **OpenAPI tags.** A tag is plural where its noun names records. `Wishlist` was the one tag that named records in the singular; the tag is also the Postman folder and the group of a generated SDK. `Cart`, `Checkout`, `Theme`, `Search`, `Newsletter`, `GDPR`, `Contact Us`, `Customer Profile`, `Store Configuration`, `URL Resolver` and `Customer Authentication` name one thing or an activity and stay singular.
 
@@ -355,7 +355,7 @@ The collection queries keep their names, `productImages` and `productVideos`. Th
 |---|---|
 | `Wishlist` | `Wishlists` |
 
-**Admin GraphQL filter arguments.** Every snake_case argument of an admin query now has a camelCase spelling, which is the documented one. The snake_case spelling still works in v3.0 and its description says it is deprecated; it is removed in v3.1. When a request sends both, the snake_case value is used. Nothing breaks in this release: rename at your own pace before v3.1.
+**Admin GraphQL filter arguments.** Every snake_case argument of an admin query now has a camelCase spelling, which is the documented one. The snake_case spelling still works in v3.0 and is marked `@deprecated` in the schema; it is removed in v3.1. `adminSettingsUserSessions(admin_id: Int!)` was the one required argument: `adminId` and `admin_id` are both `Int` now, because GraphQL cannot require either of two, and a query that sends neither answers not found. When a request sends both, the snake_case value is used. Nothing breaks in this release: rename at your own pace before v3.1.
 
 | beta1 | beta2 (preferred) | Still accepted until v3.1 |
 |---|---|---|
@@ -876,6 +876,8 @@ A write that core refused, or that failed while the totals were collected, was t
 | `POST /api/shop/cart/estimate-shipping` | The estimate failed | `500` | `422` |
 | `POST /api/shop/cart/addresses`, `/cart/shipping-methods`, `/cart/payment-methods`, `/cart/place-order` | The step failed for a reason that is not already a `4xx` | `500` | `422` |
 | GraphQL `toggleWishlist` on a product already listed | The item is removed and reported as an error | `operation_failed` | `invalid_input` |
+
+On these paths an unexpected exception is reported to the log and answered with a translated message ("Failed to save address", "Failed to create order", "Coupon code can't be applied." and so on); beta1 sent the text of the exception. A refusal that the API raises with its own status and message, such as a coupon that is invalid or a minimum order amount that is not met, is unchanged.
 
 `Webkul\BagistoApi\Exception\OperationFailedException` stays in the package and still answers `500`, for a package that throws it for a failure of the server's own.
 

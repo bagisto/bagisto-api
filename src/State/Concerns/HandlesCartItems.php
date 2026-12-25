@@ -619,7 +619,9 @@ trait HandlesCartItems
             try {
                 CartFacade::removeItem($itemId);
             } catch (\Exception $exception) {
-                throw new InvalidInputException($exception->getMessage(), 422, $exception);
+                report($exception);
+
+                throw new InvalidInputException(__('bagistoapi::app.graphql.cart.remove-item-failed'), 422, $exception);
             }
         }
 

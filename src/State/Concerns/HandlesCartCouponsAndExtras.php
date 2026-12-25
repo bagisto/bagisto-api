@@ -2,6 +2,7 @@
 
 namespace Webkul\BagistoApi\State\Concerns;
 
+use ApiPlatform\Metadata\Exception\HttpExceptionInterface;
 use Webkul\BagistoApi\Dto\CartData;
 use Webkul\BagistoApi\Dto\CartInput;
 use Webkul\BagistoApi\Exception\AuthorizationException;
@@ -51,8 +52,12 @@ trait HandlesCartCouponsAndExtras
         if ($coupon->cart_rule?->status) {
             try {
                 CartFacade::setCouponCode($coupon->code)->collectTotals();
+            } catch (HttpExceptionInterface $exception) {
+                throw $exception;
             } catch (\Exception $exception) {
-                throw new InvalidInputException($exception->getMessage(), 422, $exception);
+                report($exception);
+
+                throw new InvalidInputException(__('shop::app.checkout.coupon.apply-issue'), 422, $exception);
             }
         }
 
@@ -94,8 +99,12 @@ trait HandlesCartCouponsAndExtras
             $cartData->message = __('bagistoapi::app.graphql.cart.coupon-removed');
 
             return (array) $cartData;
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (\Exception $exception) {
-            throw new InvalidInputException($exception->getMessage(), 422, $exception);
+            report($exception);
+
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.remove-coupon-failed'), 422, $exception);
         }
     }
 
@@ -124,8 +133,12 @@ trait HandlesCartCouponsAndExtras
             try {
                 $qty = $data->quantities[$index] ?? 1;
                 CartFacade::moveToWishlist($itemId, $qty);
+            } catch (HttpExceptionInterface $exception) {
+                throw $exception;
             } catch (\Exception $exception) {
-                throw new InvalidInputException($exception->getMessage(), 422, $exception);
+                report($exception);
+
+                throw new InvalidInputException(__('bagistoapi::app.graphql.cart.move-to-wishlist-failed'), 422, $exception);
             }
         }
 
@@ -189,8 +202,12 @@ trait HandlesCartCouponsAndExtras
             $estimated->setRelation('shipping_address', $address);
 
             return (array) CartData::fromModel($estimated);
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (\Exception $exception) {
-            throw new InvalidInputException($exception->getMessage(), 422, $exception);
+            report($exception);
+
+            throw new InvalidInputException(__('bagistoapi::app.graphql.cart.estimate-shipping-failed'), 422, $exception);
         }
     }
 

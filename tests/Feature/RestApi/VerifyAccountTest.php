@@ -43,7 +43,8 @@ class VerifyAccountTest extends RestApiTestCase
             'token' => 'nonexistent_token_123',
         ]);
 
-        $this->assertFalse($response->json('success'));
+        $response->assertStatus(422);
+        $this->assertNotEmpty($response->json('detail'));
     }
 
     /**
@@ -55,6 +56,7 @@ class VerifyAccountTest extends RestApiTestCase
 
         $response = $this->publicPost('/api/shop/customer/verify-account', []);
 
-        $this->assertFalse($response->json('success'));
+        $response->assertStatus(422);
+        $this->assertNotEmpty($response->json('detail'));
     }
 }

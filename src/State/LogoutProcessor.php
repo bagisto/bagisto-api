@@ -6,6 +6,8 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
+use Webkul\BagistoApi\Exception\AuthenticationException;
+use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Models\CustomerLogout;
 use Webkul\BagistoApi\Services\CustomerAuth\CustomerApiAuthService;
 use Webkul\BagistoApi\Support\CurrentCustomer;
@@ -30,10 +32,7 @@ class LogoutProcessor implements ProcessorInterface
             ! $customer
             || ! $session
         ) {
-            return $this->output([
-                'success' => false,
-                'message' => __('bagistoapi::app.graphql.logout.unauthenticated'),
-            ]);
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         try {
@@ -51,18 +50,16 @@ class LogoutProcessor implements ProcessorInterface
             }
 
             $this->authService->logout($session);
-
-            return $this->output([
-                'success' => true,
-                'message' => __('bagistoapi::app.graphql.logout.logged-out-successfully'),
-            ]);
-
         } catch (\Exception $exception) {
-            return $this->output([
-                'success' => false,
-                'message' => __('bagistoapi::app.graphql.logout.error-during-logout'),
-            ]);
+            report($exception);
+
+            throw new OperationFailedException(__('bagistoapi::app.graphql.logout.error-during-logout'), 0, $exception);
         }
+
+        return $this->output([
+            'success' => true,
+            'message' => __('bagistoapi::app.graphql.logout.logged-out-successfully'),
+        ]);
     }
 
     /**

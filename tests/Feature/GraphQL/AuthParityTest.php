@@ -88,8 +88,8 @@ class AuthParityTest extends GraphQLTestCase
 
         $response->assertOk();
 
-        expect($response->json('data.deleteCurrentCustomerSession.customerSession.success'))->toBeFalse();
-        expect($response->json('data.deleteCurrentCustomerSession.customerSession.message'))->not->toBeEmpty();
+        expect($response->json('errors.0.message'))->toBe(__('bagistoapi::app.graphql.logout.unauthenticated'));
+        expect($response->json('data.deleteCurrentCustomerSession'))->toBeNull();
     }
 
     /**

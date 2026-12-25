@@ -61,6 +61,8 @@ use Webkul\BagistoApi\State\ResendVerificationEmailProcessor;
                             ],
                         ]),
                     ),
+                    '422' => new Response(description: 'The email is missing or invalid.'),
+                    '500' => new Response(description: 'The verification email could not be sent.'),
                 ],
             ),
         ),

@@ -26,9 +26,8 @@ class SocialLoginTest extends RestApiTestCase
             'idToken' => 'x',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200]);
-        expect($response->json('success'))->toBeFalse();
-        expect($response->json('code'))->toBe('PROVIDER_NOT_SUPPORTED');
+        $response->assertStatus(422);
+        expect($response->json('error'))->toBe('provider_not_supported');
     }
 
     /**
@@ -44,8 +43,8 @@ class SocialLoginTest extends RestApiTestCase
             'idToken' => 'x',
         ]);
 
-        expect($response->json('success'))->toBeFalse();
-        expect($response->json('code'))->toBe('PROVIDER_DISABLED');
+        $response->assertStatus(403);
+        expect($response->json('error'))->toBe('provider_disabled');
     }
 
     /**
@@ -58,8 +57,8 @@ class SocialLoginTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, ['provider' => 'google']);
 
-        expect($response->json('success'))->toBeFalse();
-        expect($response->json('code'))->toBe('SOCIAL_TOKEN_REQUIRED');
+        $response->assertStatus(422);
+        expect($response->json('error'))->toBe('social_token_required');
     }
 
     /**
@@ -77,8 +76,8 @@ class SocialLoginTest extends RestApiTestCase
             'idToken' => 'bogus',
         ]);
 
-        expect($response->json('success'))->toBeFalse();
-        expect($response->json('code'))->toBe('SOCIAL_TOKEN_INVALID');
+        $response->assertStatus(401);
+        expect($response->json('error'))->toBe('social_token_invalid');
     }
 
     /**
@@ -100,8 +99,8 @@ class SocialLoginTest extends RestApiTestCase
             'idToken' => 'valid',
         ]);
 
-        expect($response->json('success'))->toBeFalse();
-        expect($response->json('code'))->toBe('SOCIAL_PROVIDER_NOT_CONFIGURED');
+        $response->assertStatus(403);
+        expect($response->json('error'))->toBe('social_provider_not_configured');
     }
 
     /**
@@ -204,8 +203,8 @@ class SocialLoginTest extends RestApiTestCase
             'idToken' => 'valid',
         ]);
 
-        expect($response->json('success'))->toBeFalse();
-        expect($response->json('code'))->toBe('ACCOUNT_INACTIVE');
+        $response->assertStatus(403);
+        expect($response->json('error'))->toBe('account_inactive');
     }
 
     /**

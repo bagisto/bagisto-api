@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
 use Webkul\BagistoApi\Dto\SocialLoginInput;
+use Webkul\BagistoApi\Exception\CustomerAuthException;
 use Webkul\BagistoApi\Exception\SocialLoginException;
 use Webkul\BagistoApi\Models\SocialLogin;
 use Webkul\BagistoApi\Services\CustomerAuth\CustomerApiAuthService;
@@ -16,6 +17,17 @@ use Webkul\BagistoApi\State\Concerns\MapsCustomerTokenPair;
 class SocialLoginProcessor implements ProcessorInterface
 {
     use MapsCustomerTokenPair;
+
+    /**
+     * The status of each social login refusal that is not answered with 401.
+     */
+    protected const REFUSAL_STATUSES = [
+        'SOCIAL_TOKEN_REQUIRED' => 422,
+        'PROVIDER_NOT_SUPPORTED' => 422,
+        'PROVIDER_DISABLED' => 403,
+        'SOCIAL_PROVIDER_NOT_CONFIGURED' => 403,
+        'ACCOUNT_INACTIVE' => 403,
+    ];
 
     /**
      * Create a new instance.
@@ -52,7 +64,7 @@ class SocialLoginProcessor implements ProcessorInterface
 
             return $this->success($customer, $isNew, $deviceToken);
         } catch (SocialLoginException $exception) {
-            return $this->failure($exception->errorCode, $exception->getMessage());
+            throw $this->refusal($exception);
         }
     }
 
@@ -126,18 +138,14 @@ class SocialLoginProcessor implements ProcessorInterface
     }
 
     /**
-     * Failure.
+     * The refusal of a social login: its code in lowercase, with 422 for the input, 403 for a provider or account that may not sign in and 401 otherwise.
      */
-    protected function failure(string $code, string $message): SocialLogin
+    protected function refusal(SocialLoginException $exception): CustomerAuthException
     {
-        $output = new SocialLogin;
-
-        $output->id = 0;
-        $output->_id = 0;
-        $output->success = false;
-        $output->message = $message;
-        $output->code = $code;
-
-        return $output;
+        return new CustomerAuthException(
+            $exception->getMessage(),
+            strtolower($exception->errorCode),
+            self::REFUSAL_STATUSES[$exception->errorCode] ?? 401,
+        );
     }
 }

@@ -37,13 +37,10 @@ class SocialLoginTest extends GraphQLTestCase
     {
         $this->seedRequiredData();
 
-        $node = $this->node([
+        expect($this->refusalCode([
             'provider' => 'github',
             'idToken' => 'x',
-        ]);
-
-        expect($node['success'])->toBeFalse();
-        expect($node['code'])->toBe('PROVIDER_NOT_SUPPORTED');
+        ]))->toBe('provider_not_supported');
     }
 
     /**
@@ -54,10 +51,7 @@ class SocialLoginTest extends GraphQLTestCase
         $this->seedRequiredData();
         $this->enableGoogle();
 
-        $node = $this->node(['provider' => 'google']);
-
-        expect($node['success'])->toBeFalse();
-        expect($node['code'])->toBe('SOCIAL_TOKEN_REQUIRED');
+        expect($this->refusalCode(['provider' => 'google']))->toBe('social_token_required');
     }
 
     /**
@@ -70,13 +64,10 @@ class SocialLoginTest extends GraphQLTestCase
 
         Http::fake(['oauth2.googleapis.com/*' => Http::response(['error' => 'invalid_token'], 400)]);
 
-        $node = $this->node([
+        expect($this->refusalCode([
             'provider' => 'google',
             'idToken' => 'bogus',
-        ]);
-
-        expect($node['success'])->toBeFalse();
-        expect($node['code'])->toBe('SOCIAL_TOKEN_INVALID');
+        ]))->toBe('social_token_invalid');
     }
 
     /**
@@ -158,6 +149,18 @@ class SocialLoginTest extends GraphQLTestCase
                 'aud' => 'test-client-id.apps.googleusercontent.com',
             ], 200),
         ]);
+    }
+
+    /**
+     * The code of the error a refused social login answers with.
+     */
+    private function refusalCode(array $input): ?string
+    {
+        $response = $this->graphQL($this->mutation, ['input' => $input]);
+
+        expect($response->json('data.createSocialCustomerSession'))->toBeNull();
+
+        return $response->json('errors.0.extensions.code');
     }
 
     /**

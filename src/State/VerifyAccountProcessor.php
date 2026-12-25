@@ -8,6 +8,7 @@ use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Dto\VerifyAccountInput;
+use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Models\VerifyAccount;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Shop\Mail\Customer\RegistrationNotification;
@@ -26,11 +27,6 @@ class VerifyAccountProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = [])
     {
-        $defaultResponse = [
-            'success' => false,
-            'message' => '',
-        ];
-
         $isRestPost = $operation instanceof Post;
         $isGraphQlMutation = $operation->getName() === 'confirm';
 
@@ -38,9 +34,7 @@ class VerifyAccountProcessor implements ProcessorInterface
             ! $isRestPost
             && ! $isGraphQlMutation
         ) {
-            $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-operation');
-
-            return $this->output($defaultResponse);
+            throw new InvalidInputException(__('bagistoapi::app.graphql.forgot-password.invalid-operation'));
         }
 
         if (
@@ -53,9 +47,7 @@ class VerifyAccountProcessor implements ProcessorInterface
         }
 
         if (! ($data instanceof VerifyAccountInput)) {
-            $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-input-data');
-
-            return $this->output($defaultResponse);
+            throw new InvalidInputException(__('bagistoapi::app.graphql.forgot-password.invalid-input-data'));
         }
 
         $validator = Validator::make(['token' => $data->token ?? ''], [
@@ -63,19 +55,13 @@ class VerifyAccountProcessor implements ProcessorInterface
         ]);
 
         if ($validator->fails()) {
-            return $this->output([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ]);
+            throw new InvalidInputException($validator->errors()->first(), 422);
         }
 
         $customer = $this->customerRepository->findOneByField('token', $data->token);
 
         if (! $customer) {
-            return $this->output([
-                'success' => false,
-                'message' => trans('shop::app.customers.signup-form.verify-failed'),
-            ]);
+            throw new InvalidInputException(trans('shop::app.customers.signup-form.verify-failed'), 422);
         }
 
         $this->customerRepository->update([

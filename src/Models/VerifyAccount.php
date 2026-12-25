@@ -61,6 +61,7 @@ use Webkul\BagistoApi\State\VerifyAccountProcessor;
                             ],
                         ]),
                     ),
+                    '422' => new Response(description: 'The token is missing, or it is unknown or already used.'),
                 ],
             ),
         ),

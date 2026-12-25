@@ -577,7 +577,7 @@ The answer (`200`):
 
 - `token` repeats `accessToken` for clients of the old flow and will be removed; read `accessToken`.
 - `apiToken` is the device push token, **not** a bearer credential.
-- Social login (`POST /api/shop/customer/social-login`, `createSocialCustomerSession`) returns the same answer as login.
+- Social login (`POST /api/shop/customer/social-login`, `createSocialCustomerSession`) returns the same answer as login. A refused social login is an HTTP error with a lowercase code in `error`: `401` for `social_token_invalid`, `social_token_audience` and `social_email_required`; `403` for `provider_disabled`, `social_provider_not_configured` and `account_inactive`; `422` for `social_token_required` and `provider_not_supported`.
 
 **Registration** is `POST /api/shop/customers` (GraphQL `createCustomer`):
 

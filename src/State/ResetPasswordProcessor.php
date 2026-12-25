@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Webkul\BagistoApi\Dto\ResetPasswordInput;
+use Webkul\BagistoApi\Exception\InvalidInputException;
+use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Models\ResetPassword;
 use Webkul\BagistoApi\Services\CustomerAuth\CustomerApiAuthService;
 use Webkul\Core\Helpers\SessionPurger;
@@ -32,11 +34,6 @@ class ResetPasswordProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = [])
     {
-        $defaultResponse = [
-            'success' => false,
-            'message' => '',
-        ];
-
         $isRestPost = $operation instanceof Post;
         $isGraphQlMutation = $operation->getName() === 'reset';
 
@@ -44,9 +41,7 @@ class ResetPasswordProcessor implements ProcessorInterface
             ! $isRestPost
             && ! $isGraphQlMutation
         ) {
-            $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-operation');
-
-            return $this->output($defaultResponse);
+            throw new InvalidInputException(__('bagistoapi::app.graphql.forgot-password.invalid-operation'));
         }
 
         if (
@@ -62,9 +57,7 @@ class ResetPasswordProcessor implements ProcessorInterface
         }
 
         if (! ($data instanceof ResetPasswordInput)) {
-            $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-input-data');
-
-            return $this->output($defaultResponse);
+            throw new InvalidInputException(__('bagistoapi::app.graphql.forgot-password.invalid-input-data'));
         }
 
         $passwordConfirmation = $data->password_confirmation ?? '';
@@ -84,10 +77,7 @@ class ResetPasswordProcessor implements ProcessorInterface
         ]);
 
         if ($validator->fails()) {
-            return $this->output([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ]);
+            throw new InvalidInputException($validator->errors()->first(), 422);
         }
 
         try {
@@ -110,35 +100,29 @@ class ResetPasswordProcessor implements ProcessorInterface
 
                 event(new PasswordReset($customer));
             });
-
-            if ($response == Password::PASSWORD_RESET) {
-                $customer = $this->customerRepository->findOneWhere([
-                    'email' => $data->email,
-                    'channel_id' => core()->getCurrentChannel()->id,
-                ]);
-
-                if ($customer) {
-                    Event::dispatch('customer.password.update.after', $customer);
-                }
-
-                return $this->output([
-                    'success' => true,
-                    'message' => trans($response),
-                ]);
-            }
-
-            return $this->output([
-                'success' => false,
-                'message' => trans($response),
-            ]);
         } catch (\Exception $exception) {
             report($exception);
 
-            return $this->output([
-                'success' => false,
-                'message' => __('bagistoapi::app.graphql.reset-password.failed'),
-            ]);
+            throw new OperationFailedException(__('bagistoapi::app.graphql.reset-password.failed'), 0, $exception);
         }
+
+        if ($response !== Password::PASSWORD_RESET) {
+            throw new InvalidInputException(trans($response), 422);
+        }
+
+        $customer = $this->customerRepository->findOneWhere([
+            'email' => $data->email,
+            'channel_id' => core()->getCurrentChannel()->id,
+        ]);
+
+        if ($customer) {
+            Event::dispatch('customer.password.update.after', $customer);
+        }
+
+        return $this->output([
+            'success' => true,
+            'message' => trans($response),
+        ]);
     }
 
     /**

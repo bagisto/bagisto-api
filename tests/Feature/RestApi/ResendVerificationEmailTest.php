@@ -68,7 +68,8 @@ class ResendVerificationEmailTest extends RestApiTestCase
             'email' => 'not-an-email',
         ]);
 
-        $this->assertFalse($response->json('success'));
+        $response->assertStatus(422);
+        $this->assertNotEmpty($response->json('detail'));
     }
 
     /**
@@ -80,6 +81,7 @@ class ResendVerificationEmailTest extends RestApiTestCase
 
         $response = $this->publicPost('/api/shop/customer/verification-email', []);
 
-        $this->assertFalse($response->json('success'));
+        $response->assertStatus(422);
+        $this->assertNotEmpty($response->json('detail'));
     }
 }

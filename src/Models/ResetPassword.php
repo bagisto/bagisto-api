@@ -79,6 +79,7 @@ use Webkul\BagistoApi\State\ResetPasswordProcessor;
                             ],
                         ]),
                     ),
+                    '422' => new Response(description: 'A field is missing or invalid, the passwords do not match, or the token is invalid or expired for this email on the current channel.'),
                 ],
             ),
         ),

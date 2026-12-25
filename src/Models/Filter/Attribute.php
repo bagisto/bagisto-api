@@ -15,7 +15,7 @@ use Webkul\BagistoApi\State\FilterableAttributesProvider;
     normalizationContext: ['skip_null_values' => false],
     operations: [
         new GetCollection(
-            uriTemplate: '/categories/attributes',
+            uriTemplate: '/category-attributes',
             provider: FilterableAttributesProvider::class,
             paginationEnabled: false,
             openapi: new Model\Operation(

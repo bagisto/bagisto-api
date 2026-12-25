@@ -30,8 +30,8 @@ export const SHOP_ACCOUNT = {
   EU_WITHDRAWAL_STATUS: '/api/shop/eu-withdrawal-status',
   EU_WITHDRAWALS: '/api/shop/eu-withdrawals',
   EU_WITHDRAWAL: (id: number | string) => `/api/shop/eu-withdrawals/${id}`,
-  EU_WITHDRAWAL_GUEST: '/api/shop/eu-withdrawals/guest',
-  EU_WITHDRAWAL_GUEST_CONFIRMATION: (uuid: string) => `/api/shop/eu-withdrawals/guest/${uuid}`,
+  EU_WITHDRAWAL_GUEST: '/api/shop/guest-eu-withdrawals',
+  EU_WITHDRAWAL_GUEST_CONFIRMATION: (uuid: string) => `/api/shop/guest-eu-withdrawals/${uuid}`,
 
   GDPR_STATUS: '/api/shop/gdpr-status',
   GDPR_DATA: '/api/shop/gdpr-data',

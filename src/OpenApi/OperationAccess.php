@@ -65,10 +65,10 @@ class OperationAccess
     ];
 
     /**
-     * Storefront paths open to guests below a customer path.
+     * Storefront paths open to guests that would otherwise fall below a customer path.
      */
     public const SHOP_PUBLIC_PATHS = [
-        '/eu-withdrawals/guest',
+        '/guest-eu-withdrawals',
     ];
 
     /**

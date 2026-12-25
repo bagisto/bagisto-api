@@ -42,7 +42,7 @@ class AuthParityTest extends RestApiTestCase
     private const PUBLIC_COLLECTIONS = [
         '/api/shop/products',
         '/api/shop/categories',
-        '/api/shop/categories/tree',
+        '/api/shop/category-tree',
         '/api/shop/attributes',
         '/api/shop/attribute-options',
         '/api/shop/countries',

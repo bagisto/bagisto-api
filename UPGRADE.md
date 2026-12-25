@@ -305,7 +305,7 @@ This release renames REST paths and GraphQL operations so that both surfaces fol
 
 The conventions above describe most operations, not all of them. The exceptions below remain. They are written down so that a client or a package does not have to find them by trial. v3.0.0-beta2 removed several that v3.0.0-beta1 shipped; [From v3.0.0-beta1 to v3.0.0-beta2](#from-v300-beta1-to-v300-beta2) lists what changed.
 
-- **A qualifier after a collection.** Most kinds of record have a path of their own (`/customer-orders`, `/returnable-orders`). A few are served below another collection instead: `GET /api/shop/categories/tree`, `GET /api/shop/categories/attributes`, `POST /api/shop/eu-withdrawals/guest` and `GET /api/shop/eu-withdrawals/guest/{uuid}`, and in the admin API `GET /api/admin/catalog/categories/tree`, `/configuration/menu`, `/configuration/slugs`, `/dashboard/stats` and the `/reporting/{sales,customers,products}/view` and `/export` pairs.
+- **A qualifier after a collection.** Most kinds of record have a path of their own (`/customer-orders`, `/returnable-orders`). That holds for the whole storefront. A few admin records are served below another collection instead, because the admin paths follow the admin menu: `GET /api/admin/catalog/categories/tree`, `/configuration/menu`, `/configuration/slugs`, `/dashboard/stats` and the `/reporting/{sales,customers,products}/view` and `/export` pairs.
 - **An action named by a noun.** The sign-in family keeps noun paths on both surfaces: `POST /customer/login`, `/logout`, `/logout-all`, `/refresh`, `/social-login`, `/forgot-password`, `/reset-password` and `/verification-email`, and `POST /api/admin/auth/login`, `/logout`, `/logout-all`, `/refresh`, `/two-factor`, `/forgot-password` and `/reset-password`. In the cart, `POST /cart/coupon` applies a coupon and `DELETE /cart/coupon` removes it, and `POST /cart/addresses`, `/cart/shipping-methods` and `/cart/payment-methods` save the shopper's choice; the admin cart (`/api/admin/carts/{id}/...`) has the same four.
 - **An action that answers `200`.** A `POST` that creates a record answers `201`, and so do the storefront actions, with four exceptions that answer `200`: `POST /api/shop/customer/logout-all`, `/customer/refresh`, `/gdpr-requests/{id}/revoke` and `/image-searches`. In the admin API the split runs the other way: the `/auth/*` calls (`/auth/login` answers `200`, or `202` with a two-factor challenge), every `mass-delete` and `mass-update-status` outside `/rma`, `copy`, `send`, `send-duplicate`, `generate` on a sitemap, `set-default`, `process`, `gdpr-download-data`, `update-rates`, `POST /configuration` and the data transfer actions answer `200`, while the order, EU withdrawal, appearance and RMA actions, `/rma/*/mass-delete` among them, answer `201`. Read the success status of an action from the OpenAPI document instead of assuming one.
 - **A path variable that is not `{id}` for the record itself.** `DELETE /api/admin/carts/{id}/items/{item_id}` and `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{option_id}` name the record `{item_id}` and `{option_id}`; a theme is addressed by `{code}` and a guest withdrawal by `{uuid}`. `GET` and `DELETE /api/admin/settings/users/{id}/sessions` use `{id}` for the admin user, the parent of the sessions, and `GET /api/admin/rma/messages/{id}/attachment` and `GET /api/shop/return-messages/{id}/attachment` use it for the message the file belongs to.
@@ -315,7 +315,7 @@ The conventions above describe most operations, not all of them. The exceptions 
 
 ### From v3.0.0-beta1 to v3.0.0-beta2
 
-v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client written against beta1 has to follow the tables below. There is no alias for a renamed path, operation or type. The status and body changes of the same release are in [section 10](#from-beta1-to-beta2-statuses-and-bodies).
+v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client written against beta1 has to follow the tables below. There is no alias for a renamed path, operation or type. The older tables further down still give the names as v3.0.0-beta1 had them, so a client coming from 2.4 applies those first and this section after. The status and body changes of the same release are in [section 10](#from-beta1-to-beta2-statuses-and-bodies).
 
 **Single records answer an object.** Six storefront reads answered a JSON list that held one record, and now answer the record itself, as `GET /api/shop/cart` and `/customer/profile` do. Remove the `[0]`. Their GraphQL queries always returned the record and are unchanged.
 
@@ -327,6 +327,15 @@ v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client writt
 | `GET /api/shop/theme` | `[{ code, name, sectionTypes }]` | `{ code, name, sectionTypes }` |
 | `GET /api/shop/url-resolver?path=` | `[{ path, type, entityId, targetPath, redirectType }]` | `{ path, type, entityId, targetPath, redirectType }` |
 | `GET /api/shop/search-redirect?query=` | `[{ query, redirectUrl, suggestion }]` | `{ query, redirectUrl, suggestion }` |
+
+**Storefront paths.** A kind of record has a path of its own instead of a qualifier below another collection. The admin paths are unchanged.
+
+| beta1 | beta2 |
+|---|---|
+| `GET /api/shop/categories/tree` | `GET /api/shop/category-tree` |
+| `GET /api/shop/categories/attributes` | `GET /api/shop/category-attributes` |
+| `POST /api/shop/eu-withdrawals/guest` | `POST /api/shop/guest-eu-withdrawals` |
+| `GET /api/shop/eu-withdrawals/guest/{uuid}` | `GET /api/shop/guest-eu-withdrawals/{uuid}` |
 
 ### Generated paths
 

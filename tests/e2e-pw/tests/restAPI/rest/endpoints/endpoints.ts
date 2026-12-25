@@ -51,7 +51,7 @@ export const ENDPOINTS = {
   // ── CATEGORIES ──────────────────────────────────────────────
   CATEGORIES: '/api/shop/categories',
   CATEGORY: (id: number | string) => `/api/shop/categories/${id}`,
-  CATEGORY_TREE: '/api/shop/categories/tree',
+  CATEGORY_TREE: '/api/shop/category-tree',
   CATEGORY_TRANSLATIONS: '/api/shop/category-translations',
   CATEGORY_TRANSLATION: (id: number | string) => `/api/shop/category-translations/${id}`,
 

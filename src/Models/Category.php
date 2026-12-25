@@ -69,7 +69,7 @@ use Webkul\Category\Models\Category as BaseCategory;
             openapi: new Operation(
                 tags: ['Categories'],
                 summary: 'List Active Categories with Optional Parent Filtering',
-                description: 'Returns a flat list of the active categories; disabled ones are never returned. Use `?parent_id=N` for direct children of a category. Each item embeds its `translation`, `children`, and `filterableAttributes`. For a hierarchical tree response use /categories/tree instead.',
+                description: 'Returns a flat list of the active categories; disabled ones are never returned. Use `?parent_id=N` for direct children of a category. Each item embeds its `translation`, `children`, and `filterableAttributes`. For a hierarchical tree response use /category-tree instead.',
                 responses: [
                     '200' => new Response(
                         description: 'List of active categories.',
@@ -241,9 +241,9 @@ class Category extends BaseCategory implements PreloadsCollection
     }
 
     /**
-     * IDs only — a nested object tree here makes the serializer recurse the whole catalogue; use /categories/tree instead.
+     * IDs only — a nested object tree here makes the serializer recurse the whole catalogue; use /category-tree instead.
      */
-    #[ApiProperty(readableLink: false, description: 'Direct child category IDs (use /categories/tree for the full nested tree).')]
+    #[ApiProperty(readableLink: false, description: 'Direct child category IDs (use /category-tree for the full nested tree).')]
     public function getChildren(): array
     {
         try {

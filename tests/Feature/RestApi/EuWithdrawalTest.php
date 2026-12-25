@@ -118,7 +118,7 @@ class EuWithdrawalTest extends RestApiTestCase
             'status' => 'completed',
         ]);
 
-        $response = $this->publicPost('/api/shop/eu-withdrawals/guest', [
+        $response = $this->publicPost('/api/shop/guest-eu-withdrawals', [
             'order_increment_id' => $order->increment_id,
             'email' => 'guest@example.com',
             'reason_text' => 'No longer needed.',
@@ -152,7 +152,7 @@ class EuWithdrawalTest extends RestApiTestCase
             'status' => 'completed',
         ]);
 
-        $response = $this->publicPost('/api/shop/eu-withdrawals/guest', [
+        $response = $this->publicPost('/api/shop/guest-eu-withdrawals', [
             'order_increment_id' => $order->increment_id,
             'email' => 'wrong@example.com',
         ]);
@@ -174,7 +174,7 @@ class EuWithdrawalTest extends RestApiTestCase
         $statuses = [];
 
         foreach (range(1, 6) as $attempt) {
-            $statuses[] = $this->publicPost('/api/shop/eu-withdrawals/guest', [
+            $statuses[] = $this->publicPost('/api/shop/guest-eu-withdrawals', [
                 'order_increment_id' => $incrementId,
                 'email' => 'nobody@example.com',
             ])->getStatusCode();
@@ -203,14 +203,14 @@ class EuWithdrawalTest extends RestApiTestCase
             'status' => 'completed',
         ]);
 
-        $created = $this->publicPost('/api/shop/eu-withdrawals/guest', [
+        $created = $this->publicPost('/api/shop/guest-eu-withdrawals', [
             'order_increment_id' => $order->increment_id,
             'email' => 'guest@example.com',
         ]);
 
         $created->assertCreated();
 
-        $response = $this->publicGet('/api/shop/eu-withdrawals/guest/'.$created->json('uuid').'?email=guest%40example.com');
+        $response = $this->publicGet('/api/shop/guest-eu-withdrawals/'.$created->json('uuid').'?email=guest%40example.com');
 
         $response->assertOk()
             ->assertJsonPath('uuid', $created->json('uuid'))
@@ -236,14 +236,14 @@ class EuWithdrawalTest extends RestApiTestCase
             'status' => 'completed',
         ]);
 
-        $created = $this->publicPost('/api/shop/eu-withdrawals/guest', [
+        $created = $this->publicPost('/api/shop/guest-eu-withdrawals', [
             'order_increment_id' => $order->increment_id,
             'email' => 'guest@example.com',
         ]);
 
         $created->assertCreated();
 
-        $response = $this->publicGet('/api/shop/eu-withdrawals/guest/'.$created->json('uuid').'?email=wrong%40example.com');
+        $response = $this->publicGet('/api/shop/guest-eu-withdrawals/'.$created->json('uuid').'?email=wrong%40example.com');
 
         $response->assertNotFound();
     }
@@ -267,7 +267,7 @@ class EuWithdrawalTest extends RestApiTestCase
             'status' => 'completed',
         ]);
 
-        $created = $this->publicPost('/api/shop/eu-withdrawals/guest', [
+        $created = $this->publicPost('/api/shop/guest-eu-withdrawals', [
             'order_increment_id' => $order->increment_id,
             'email' => 'guest@example.com',
         ]);
@@ -275,7 +275,7 @@ class EuWithdrawalTest extends RestApiTestCase
         $created->assertCreated();
         $this->disable($channel);
 
-        $response = $this->publicGet('/api/shop/eu-withdrawals/guest/'.$created->json('uuid').'?email=guest%40example.com');
+        $response = $this->publicGet('/api/shop/guest-eu-withdrawals/'.$created->json('uuid').'?email=guest%40example.com');
 
         $response->assertNotFound();
     }

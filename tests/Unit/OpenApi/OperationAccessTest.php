@@ -22,7 +22,7 @@ class OperationAccessTest extends BagistoApiTest
         expect(OperationAccess::shop('/customer-orders/{id}', 'GET'))->toBe(OperationAccess::CUSTOMER);
         expect(OperationAccess::shop('/cart/items', 'POST'))->toBe(OperationAccess::CART);
         expect(OperationAccess::shop('/reviews', 'POST'))->toBe(OperationAccess::OPTIONAL_CUSTOMER);
-        expect(OperationAccess::shop('/eu-withdrawals/guest', 'POST'))->toBe(OperationAccess::PUBLIC);
+        expect(OperationAccess::shop('/guest-eu-withdrawals', 'POST'))->toBe(OperationAccess::PUBLIC);
     }
 
     /**

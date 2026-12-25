@@ -298,6 +298,12 @@ A package that adds operations to either surface relies on these rules, so treat
   wins over a path. This documents the operation; it enforces nothing. The package's state classes
   still authenticate the caller, as the API's own do.
 
+- **A package refuses a foreign record the way the API does.** `Support/OwnedResourceRefusal::make()`
+  takes an Eloquent builder; a package that reads through a repository passes the owner id its lookup
+  returned to `OwnedResourceRefusal::forOwner($ownerId, $notFoundMessage, $callerId)` instead, and
+  throws the result: `403` when another account owns the record, `404` when it does not exist, has no
+  owner or the caller is a guest.
+
 ## Commands
 
 ### Install and configure

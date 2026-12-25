@@ -1771,7 +1771,7 @@
                                         "method": "DELETE",
                                         "header": [],
                                         "url": {
-                                            "raw": "{{baseUrl}}/catalog/attributes/:attribute_id/options/:option_id",
+                                            "raw": "{{baseUrl}}/catalog/attributes/:attribute_id/options/:id",
                                             "host": [
                                                 "{{baseUrl}}"
                                             ],
@@ -1780,7 +1780,7 @@
                                                 "attributes",
                                                 ":attribute_id",
                                                 "options",
-                                                ":option_id"
+                                                ":id"
                                             ],
                                             "variable": [
                                                 {
@@ -1789,7 +1789,7 @@
                                                     "description": "Attribute ID."
                                                 },
                                                 {
-                                                    "key": "option_id",
+                                                    "key": "id",
                                                     "value": "45",
                                                     "description": "Option ID."
                                                 }
@@ -2030,7 +2030,7 @@
                                             }
                                         ],
                                         "url": {
-                                            "raw": "{{baseUrl}}/catalog/attributes/:attribute_id/options/:option_id",
+                                            "raw": "{{baseUrl}}/catalog/attributes/:attribute_id/options/:id",
                                             "host": [
                                                 "{{baseUrl}}"
                                             ],
@@ -2039,7 +2039,7 @@
                                                 "attributes",
                                                 ":attribute_id",
                                                 "options",
-                                                ":option_id"
+                                                ":id"
                                             ],
                                             "variable": [
                                                 {
@@ -2048,7 +2048,7 @@
                                                     "description": "Attribute ID."
                                                 },
                                                 {
-                                                    "key": "option_id",
+                                                    "key": "id",
                                                     "value": "45",
                                                     "description": "Option ID."
                                                 }
@@ -8754,24 +8754,24 @@
                                         "method": "DELETE",
                                         "header": [],
                                         "url": {
-                                            "raw": "{{baseUrl}}/carts/:id/items/:item_id",
+                                            "raw": "{{baseUrl}}/carts/:cart_id/items/:id",
                                             "host": [
                                                 "{{baseUrl}}"
                                             ],
                                             "path": [
                                                 "carts",
-                                                ":id",
+                                                ":cart_id",
                                                 "items",
-                                                ":item_id"
+                                                ":id"
                                             ],
                                             "variable": [
                                                 {
-                                                    "key": "id",
+                                                    "key": "cart_id",
                                                     "value": "1",
                                                     "description": "Cart ID"
                                                 },
                                                 {
-                                                    "key": "item_id",
+                                                    "key": "id",
                                                     "value": "41",
                                                     "description": "Cart item ID"
                                                 }
@@ -8894,8 +8894,8 @@
                                                 },
                                                 {
                                                     "key": "per_page",
-                                                    "value": "30",
-                                                    "description": "Items per page (max 50, default 30)",
+                                                    "value": "10",
+                                                    "description": "Items per page (max 50, default 10)",
                                                     "disabled": true
                                                 },
                                                 {
@@ -11277,7 +11277,7 @@
                                                 "transactions"
                                             ]
                                         },
-                                        "description": "Records a manual payment against an invoice — the admin Sales → Transactions \"Record Payment\" action. Inserts a paid `order_transactions` row; when the cumulative payments reach the invoice grand total it marks the invoice paid and advances the order to completed (if a shipment exists) or processing. Returns the created transaction. Requires the `sales.transactions.view` permission. Errors: `422` (missing/non-numeric fields), `400` (unknown invoice, invoice already paid, amount ≤ 0, or amount would exceed the invoice grand total).",
+                                        "description": "Records a manual payment against an invoice — the admin Sales → Transactions \"Record Payment\" action. Inserts a paid `order_transactions` row; when the cumulative payments reach the invoice grand total it marks the invoice paid and advances the order to completed (if a shipment exists) or processing. Returns the created transaction. Requires the `sales.transactions.view` permission. Errors: `422` (missing or non-numeric fields, amount ≤ 0, or amount would exceed the invoice grand total), `400` (unknown invoice, or invoice already paid).",
                                         "body": {
                                             "mode": "raw",
                                             "raw": "{\n    \"invoiceId\": 12,\n    \"paymentMethod\": \"cashondelivery\",\n    \"amount\": 99.99\n}",
@@ -25309,8 +25309,8 @@
                                                 "body": {
                                                     "mode": "graphql",
                                                     "graphql": {
-                                                        "query": "query AdminSettingsUserSessions($first: Int, $admin_id: Int!) {\n  adminSettingsUserSessions(first: $first, admin_id: $admin_id) {\n    edges {\n      node {\n        _id\n        adminId\n        adminName\n        clientType\n        createdAt\n        expiresAt\n        id\n        ipAddress\n        isCurrent\n        lastChannel\n        lastIpAddress\n        lastUsedAt\n        lastUserAgent\n        message\n        name\n        refreshExpiresAt\n        revokedAt\n        revokedReason\n        status\n        userAgent\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}\n",
-                                                        "variables": "{\n    \"first\": 10,\n    \"admin_id\": 1\n}"
+                                                        "query": "query AdminSettingsUserSessions($first: Int) {\n  adminSettingsUserSessions(first: $first) {\n    edges {\n      node {\n        _id\n        adminId\n        adminName\n        clientType\n        createdAt\n        expiresAt\n        id\n        ipAddress\n        isCurrent\n        lastChannel\n        lastIpAddress\n        lastUsedAt\n        lastUserAgent\n        message\n        name\n        refreshExpiresAt\n        revokedAt\n        revokedReason\n        status\n        userAgent\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}\n",
+                                                        "variables": "{\n    \"first\": 10\n}"
                                                     }
                                                 },
                                                 "description": "An admin user's active sessions (cursor pagination). Requires settings.api.sessions."

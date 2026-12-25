@@ -16,8 +16,10 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    admin_id: Int
-    client_type: String
+    adminId: Int
+    admin_id: Int @deprecated(reason: "Use `adminId`. The snake_case spelling is removed in v3.1.")
+    clientType: String
+    client_type: String @deprecated(reason: "Use `clientType`. The snake_case spelling is removed in v3.1.")
   ): AdminApiSessionCursorConnection
 
   "API token detail by id. Requires settings.api.tokens."
@@ -37,7 +39,8 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    admin_id: Int
+    adminId: Int
+    admin_id: Int @deprecated(reason: "Use `adminId`. The snake_case spelling is removed in v3.1.")
     status: String
     domain: String
   ): AdminApiTokenCursorConnection
@@ -107,13 +110,20 @@ type Query {
     id: String
     code: String
     type: String
-    admin_name: String
-    is_required: Int
-    is_unique: Int
-    is_filterable: Int
-    is_configurable: Int
-    is_visible_on_front: Int
-    is_user_defined: Int
+    adminName: String
+    admin_name: String @deprecated(reason: "Use `adminName`. The snake_case spelling is removed in v3.1.")
+    isRequired: Int
+    is_required: Int @deprecated(reason: "Use `isRequired`. The snake_case spelling is removed in v3.1.")
+    isUnique: Int
+    is_unique: Int @deprecated(reason: "Use `isUnique`. The snake_case spelling is removed in v3.1.")
+    isFilterable: Int
+    is_filterable: Int @deprecated(reason: "Use `isFilterable`. The snake_case spelling is removed in v3.1.")
+    isConfigurable: Int
+    is_configurable: Int @deprecated(reason: "Use `isConfigurable`. The snake_case spelling is removed in v3.1.")
+    isVisibleOnFront: Int
+    is_visible_on_front: Int @deprecated(reason: "Use `isVisibleOnFront`. The snake_case spelling is removed in v3.1.")
+    isUserDefined: Int
+    is_user_defined: Int @deprecated(reason: "Use `isUserDefined`. The snake_case spelling is removed in v3.1.")
     locale: String
     sort: String
     order: String
@@ -137,15 +147,23 @@ type Query {
     after: String
 
     id: String
-    order_id: String
+    orderId: String
+    order_id: String @deprecated(reason: "Use `orderId`. The snake_case spelling is removed in v3.1.")
     qty: Int
-    product_id: Int
-    from_from: String
-    from_to: String
-    to_from: String
-    to_to: String
-    created_at_from: String
-    created_at_to: String
+    productId: Int
+    product_id: Int @deprecated(reason: "Use `productId`. The snake_case spelling is removed in v3.1.")
+    fromFrom: String
+    from_from: String @deprecated(reason: "Use `fromFrom`. The snake_case spelling is removed in v3.1.")
+    fromTo: String
+    from_to: String @deprecated(reason: "Use `fromTo`. The snake_case spelling is removed in v3.1.")
+    toFrom: String
+    to_from: String @deprecated(reason: "Use `toFrom`. The snake_case spelling is removed in v3.1.")
+    toTo: String
+    to_to: String @deprecated(reason: "Use `toTo`. The snake_case spelling is removed in v3.1.")
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminBookingCursorConnection
@@ -191,16 +209,20 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    product_id: String
+    productId: String
+    product_id: String @deprecated(reason: "Use `productId`. The snake_case spelling is removed in v3.1.")
     sku: String
     name: String
     type: String
     status: Int
-    attribute_family: String
+    attributeFamily: String
+    attribute_family: String @deprecated(reason: "Use `attributeFamily`. The snake_case spelling is removed in v3.1.")
     channel: String
     locale: String
-    price_from: Float
-    price_to: Float
+    priceFrom: Float
+    price_from: Float @deprecated(reason: "Use `priceFrom`. The snake_case spelling is removed in v3.1.")
+    priceTo: Float
+    price_to: Float @deprecated(reason: "Use `priceTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminCatalogProductCursorConnection
@@ -219,12 +241,14 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    category_id: String
+    categoryId: String
+    category_id: String @deprecated(reason: "Use `categoryId`. The snake_case spelling is removed in v3.1.")
     name: String
     position: Int
     status: Int
     locale: String
-    parent_id: Int
+    parentId: Int
+    parent_id: Int @deprecated(reason: "Use `parentId`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminCategoryCursorConnection
@@ -269,8 +293,10 @@ type Query {
     after: String
 
     id: Int
-    page_title: String
-    url_key: String
+    pageTitle: String
+    page_title: String @deprecated(reason: "Use `pageTitle`. The snake_case spelling is removed in v3.1.")
+    urlKey: String
+    url_key: String @deprecated(reason: "Use `urlKey`. The snake_case spelling is removed in v3.1.")
     channel: Int
     locale: String
     sort: String
@@ -278,7 +304,7 @@ type Query {
   ): AdminCmsPageCursorConnection
 
   "Returns the configuration menu tree. Optional `slug` scope and `include_values` flag."
-  adminConfigurationMenu(slug: String, include_values: Boolean, channel: String, locale: String): AdminConfigurationMenu
+  adminConfigurationMenu(slug: String, includeValues: Boolean, include_values: Boolean @deprecated(reason: "Use `includeValues`. The snake_case spelling is removed in v3.1."), channel: String, locale: String): AdminConfigurationMenu
 
   "Lists every registered configuration slug for discovery."
   adminConfigurationSlugs: AdminConfigurationSlugs
@@ -312,9 +338,12 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    customer_id: Int
-    client_type: String
-    channel_id: Int
+    customerId: Int
+    customer_id: Int @deprecated(reason: "Use `customerId`. The snake_case spelling is removed in v3.1.")
+    clientType: String
+    client_type: String @deprecated(reason: "Use `clientType`. The snake_case spelling is removed in v3.1.")
+    channelId: Int
+    channel_id: Int @deprecated(reason: "Use `channelId`. The snake_case spelling is removed in v3.1.")
   ): AdminCustomerApiSessionCursorConnection
 
   "Top-level items in the active cart of customer `customerId`, all in one page (no pagination arguments); empty when the customer has no active cart. It needs the `customers.customers` permission, as the customer page in the admin panel does; an unknown customer is an error."
@@ -348,11 +377,15 @@ type Query {
 
     status: String
     type: String
-    customer_id: Int
+    customerId: Int
+    customer_id: Int @deprecated(reason: "Use `customerId`. The snake_case spelling is removed in v3.1.")
     email: String
-    customer_name: String
-    created_at_from: String
-    created_at_to: String
+    customerName: String
+    customer_name: String @deprecated(reason: "Use `customerName`. The snake_case spelling is removed in v3.1.")
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminCustomerGdprRequestCursorConnection
@@ -376,7 +409,8 @@ type Query {
 
     code: String
     name: String
-    is_user_defined: Int
+    isUserDefined: Int
+    is_user_defined: Int @deprecated(reason: "Use `isUserDefined`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminCustomerGroupCursorConnection
@@ -412,10 +446,14 @@ type Query {
 
     status: String
     rating: Int
-    product_id: Int
-    customer_id: Int
-    created_at_from: String
-    created_at_to: String
+    productId: Int
+    product_id: Int @deprecated(reason: "Use `productId`. The snake_case spelling is removed in v3.1.")
+    customerId: Int
+    customer_id: Int @deprecated(reason: "Use `customerId`. The snake_case spelling is removed in v3.1.")
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminCustomerReviewCursorConnection
@@ -443,13 +481,19 @@ type Query {
     name: String
     email: String
     phone: String
-    customer_group_id: Int
+    customerGroupId: Int
+    customer_group_id: Int @deprecated(reason: "Use `customerGroupId`. The snake_case spelling is removed in v3.1.")
     status: Int
-    channel_id: Int
-    date_of_birth_from: String
-    date_of_birth_to: String
-    created_at_from: String
-    created_at_to: String
+    channelId: Int
+    channel_id: Int @deprecated(reason: "Use `channelId`. The snake_case spelling is removed in v3.1.")
+    dateOfBirthFrom: String
+    date_of_birth_from: String @deprecated(reason: "Use `dateOfBirthFrom`. The snake_case spelling is removed in v3.1.")
+    dateOfBirthTo: String
+    date_of_birth_to: String @deprecated(reason: "Use `dateOfBirthTo`. The snake_case spelling is removed in v3.1.")
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminCustomerCursorConnection
@@ -458,7 +502,7 @@ type Query {
   adminEuWithdrawal(id: ID!): AdminEuWithdrawal
 
   "EU right-of-withdrawal declarations, newest first by default. Filters: `order_increment_id` and `customer_email` (partial match), `status` (received, refunded or declined), `channel_code`, and `received_at_from`/`_to` and `confirmation_sent_at_from`/`_to` dates. Sortable by id, received_at or status. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page's `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.eu_withdrawals` permission."
-  adminEuWithdrawals(order_increment_id: String, customer_email: String, status: String, channel_code: String, received_at_from: String, received_at_to: String, confirmation_sent_at_from: String, confirmation_sent_at_to: String, sort: String, order: String, first: Int, after: String): AdminEuWithdrawalCursorConnection
+  adminEuWithdrawals(orderIncrementId: String, order_increment_id: String @deprecated(reason: "Use `orderIncrementId`. The snake_case spelling is removed in v3.1."), customerEmail: String, customer_email: String @deprecated(reason: "Use `customerEmail`. The snake_case spelling is removed in v3.1."), status: String, channelCode: String, channel_code: String @deprecated(reason: "Use `channelCode`. The snake_case spelling is removed in v3.1."), receivedAtFrom: String, received_at_from: String @deprecated(reason: "Use `receivedAtFrom`. The snake_case spelling is removed in v3.1."), receivedAtTo: String, received_at_to: String @deprecated(reason: "Use `receivedAtTo`. The snake_case spelling is removed in v3.1."), confirmationSentAtFrom: String, confirmation_sent_at_from: String @deprecated(reason: "Use `confirmationSentAtFrom`. The snake_case spelling is removed in v3.1."), confirmationSentAtTo: String, confirmation_sent_at_to: String @deprecated(reason: "Use `confirmationSentAtTo`. The snake_case spelling is removed in v3.1."), sort: String, order: String, first: Int, after: String): AdminEuWithdrawalCursorConnection
 
   "Get an invoice by id."
   adminInvoice(id: ID!): AdminInvoice
@@ -478,13 +522,19 @@ type Query {
     after: String
 
     id: String
-    order_id: String
+    orderId: String
+    order_id: String @deprecated(reason: "Use `orderId`. The snake_case spelling is removed in v3.1.")
     state: String
-    base_grand_total_from: Float
-    base_grand_total_to: Float
-    created_at_from: String
-    created_at_to: String
-    date_range: String
+    baseGrandTotalFrom: Float
+    base_grand_total_from: Float @deprecated(reason: "Use `baseGrandTotalFrom`. The snake_case spelling is removed in v3.1.")
+    baseGrandTotalTo: Float
+    base_grand_total_to: Float @deprecated(reason: "Use `baseGrandTotalTo`. The snake_case spelling is removed in v3.1.")
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
+    dateRange: String
+    date_range: String @deprecated(reason: "Use `dateRange`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminInvoiceCursorConnection
@@ -508,10 +558,14 @@ type Query {
 
     name: String
     status: Int
-    marketing_template_id: Int
-    marketing_event_id: Int
-    channel_id: Int
-    customer_group_id: Int
+    marketingTemplateId: Int
+    marketing_template_id: Int @deprecated(reason: "Use `marketingTemplateId`. The snake_case spelling is removed in v3.1.")
+    marketingEventId: Int
+    marketing_event_id: Int @deprecated(reason: "Use `marketingEventId`. The snake_case spelling is removed in v3.1.")
+    channelId: Int
+    channel_id: Int @deprecated(reason: "Use `channelId`. The snake_case spelling is removed in v3.1.")
+    customerGroupId: Int
+    customer_group_id: Int @deprecated(reason: "Use `customerGroupId`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminMarketingCampaignCursorConnection
@@ -553,14 +607,21 @@ type Query {
 
     id: String
     name: String
-    coupon_code: String
+    couponCode: String
+    coupon_code: String @deprecated(reason: "Use `couponCode`. The snake_case spelling is removed in v3.1.")
     status: Int
-    coupon_type: Int
-    sort_order: Int
-    starts_from_from: String
-    starts_from_to: String
-    ends_till_from: String
-    ends_till_to: String
+    couponType: Int
+    coupon_type: Int @deprecated(reason: "Use `couponType`. The snake_case spelling is removed in v3.1.")
+    sortOrder: Int
+    sort_order: Int @deprecated(reason: "Use `sortOrder`. The snake_case spelling is removed in v3.1.")
+    startsFromFrom: String
+    starts_from_from: String @deprecated(reason: "Use `startsFromFrom`. The snake_case spelling is removed in v3.1.")
+    startsFromTo: String
+    starts_from_to: String @deprecated(reason: "Use `startsFromTo`. The snake_case spelling is removed in v3.1.")
+    endsTillFrom: String
+    ends_till_from: String @deprecated(reason: "Use `endsTillFrom`. The snake_case spelling is removed in v3.1.")
+    endsTillTo: String
+    ends_till_to: String @deprecated(reason: "Use `endsTillTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminMarketingCartRuleCursorConnection
@@ -585,11 +646,16 @@ type Query {
     id: String
     name: String
     status: Int
-    sort_order: Int
-    starts_from_from: String
-    starts_from_to: String
-    ends_till_from: String
-    ends_till_to: String
+    sortOrder: Int
+    sort_order: Int @deprecated(reason: "Use `sortOrder`. The snake_case spelling is removed in v3.1.")
+    startsFromFrom: String
+    starts_from_from: String @deprecated(reason: "Use `startsFromFrom`. The snake_case spelling is removed in v3.1.")
+    startsFromTo: String
+    starts_from_to: String @deprecated(reason: "Use `startsFromTo`. The snake_case spelling is removed in v3.1.")
+    endsTillFrom: String
+    ends_till_from: String @deprecated(reason: "Use `endsTillFrom`. The snake_case spelling is removed in v3.1.")
+    endsTillTo: String
+    ends_till_to: String @deprecated(reason: "Use `endsTillTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminMarketingCatalogRuleCursorConnection
@@ -612,8 +678,10 @@ type Query {
     after: String
 
     name: String
-    date_from: String
-    date_to: String
+    dateFrom: String
+    date_from: String @deprecated(reason: "Use `dateFrom`. The snake_case spelling is removed in v3.1.")
+    dateTo: String
+    date_to: String @deprecated(reason: "Use `dateTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminMarketingEventCursorConnection
@@ -659,7 +727,8 @@ type Query {
     after: String
 
     term: String
-    channel_id: Int
+    channelId: Int
+    channel_id: Int @deprecated(reason: "Use `channelId`. The snake_case spelling is removed in v3.1.")
     locale: String
     sort: String
     order: String
@@ -682,8 +751,10 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    file_name: String
-    channel_id: Int
+    fileName: String
+    file_name: String @deprecated(reason: "Use `fileName`. The snake_case spelling is removed in v3.1.")
+    channelId: Int
+    channel_id: Int @deprecated(reason: "Use `channelId`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminMarketingSitemapCursorConnection
@@ -706,8 +777,10 @@ type Query {
     after: String
 
     email: String
-    channel_id: Int
-    is_subscribed: Int
+    channelId: Int
+    channel_id: Int @deprecated(reason: "Use `channelId`. The snake_case spelling is removed in v3.1.")
+    isSubscribed: Int
+    is_subscribed: Int @deprecated(reason: "Use `isSubscribed`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminMarketingSubscriberCursorConnection
@@ -752,9 +825,12 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    entity_type: String
-    request_path: String
-    redirect_type: String
+    entityType: String
+    entity_type: String @deprecated(reason: "Use `entityType`. The snake_case spelling is removed in v3.1.")
+    requestPath: String
+    request_path: String @deprecated(reason: "Use `requestPath`. The snake_case spelling is removed in v3.1.")
+    redirectType: String
+    redirect_type: String @deprecated(reason: "Use `redirectType`. The snake_case spelling is removed in v3.1.")
     locale: String
     sort: String
     order: String
@@ -797,17 +873,24 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    order_id: String
+    orderId: String
+    order_id: String @deprecated(reason: "Use `orderId`. The snake_case spelling is removed in v3.1.")
     status: String
-    grand_total: Float
-    grand_total_from: Float
-    grand_total_to: Float
+    grandTotal: Float
+    grand_total: Float @deprecated(reason: "Use `grandTotal`. The snake_case spelling is removed in v3.1.")
+    grandTotalFrom: Float
+    grand_total_from: Float @deprecated(reason: "Use `grandTotalFrom`. The snake_case spelling is removed in v3.1.")
+    grandTotalTo: Float
+    grand_total_to: Float @deprecated(reason: "Use `grandTotalTo`. The snake_case spelling is removed in v3.1.")
     channel: Int
     customer: String
     email: String
-    date_range: String
-    date_from: String
-    date_to: String
+    dateRange: String
+    date_range: String @deprecated(reason: "Use `dateRange`. The snake_case spelling is removed in v3.1.")
+    dateFrom: String
+    date_from: String @deprecated(reason: "Use `dateFrom`. The snake_case spelling is removed in v3.1.")
+    dateTo: String
+    date_to: String @deprecated(reason: "Use `dateTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminOrderCursorConnection
@@ -856,13 +939,19 @@ type Query {
     after: String
 
     id: String
-    order_id: String
+    orderId: String
+    order_id: String @deprecated(reason: "Use `orderId`. The snake_case spelling is removed in v3.1.")
     state: String
-    base_grand_total_from: Float
-    base_grand_total_to: Float
-    billed_to: String
-    created_at_from: String
-    created_at_to: String
+    baseGrandTotalFrom: Float
+    base_grand_total_from: Float @deprecated(reason: "Use `baseGrandTotalFrom`. The snake_case spelling is removed in v3.1.")
+    baseGrandTotalTo: Float
+    base_grand_total_to: Float @deprecated(reason: "Use `baseGrandTotalTo`. The snake_case spelling is removed in v3.1.")
+    billedTo: String
+    billed_to: String @deprecated(reason: "Use `billedTo`. The snake_case spelling is removed in v3.1.")
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminRefundCursorConnection
@@ -889,10 +978,10 @@ type Query {
   ): [AdminReturnableItem]
 
   "The orders a return can be opened for (the order picker of the admin RMA create form): not canceled, closed, fraud or pending payment, with an item still inside its return window. Filters: `id`, `increment_id` and `customer_name` (partial match), `status`, `method_title`, `grand_total_from`/`_to`, `created_at_from`/`_to`. Sortable by id, increment_id, customer_name, created_at, grand_total, method_title or status. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page's `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.rma.requests.create` permission."
-  adminReturnableOrders(id: Int, increment_id: String, customer_name: String, status: String, method_title: String, grand_total_from: Float, grand_total_to: Float, created_at_from: String, created_at_to: String, sort: String, order: String, first: Int, after: String): AdminReturnableOrderCursorConnection
+  adminReturnableOrders(id: Int, incrementId: String, increment_id: String @deprecated(reason: "Use `incrementId`. The snake_case spelling is removed in v3.1."), customerName: String, customer_name: String @deprecated(reason: "Use `customerName`. The snake_case spelling is removed in v3.1."), status: String, methodTitle: String, method_title: String @deprecated(reason: "Use `methodTitle`. The snake_case spelling is removed in v3.1."), grandTotalFrom: Float, grand_total_from: Float @deprecated(reason: "Use `grandTotalFrom`. The snake_case spelling is removed in v3.1."), grandTotalTo: Float, grand_total_to: Float @deprecated(reason: "Use `grandTotalTo`. The snake_case spelling is removed in v3.1."), createdAtFrom: String, created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1."), createdAtTo: String, created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1."), sort: String, order: String, first: Int, after: String): AdminReturnableOrderCursorConnection
 
   "Every return (RMA) request, as in the admin RMA grid. Filters: `id`, `order_id`, `status` (partial match on the status title) and `customer_name` (partial match). Sortable by id, order_id or created_at. `sort` names a column (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default `desc`). Paginate with `first` (page size, default 10, max 50; 0 or less falls back to 10) and `after` (the previous page's `endCursor`, sent with the same `first`); `last` and `before` are not supported. Requires the `sales.rma.requests` permission."
-  adminReturns(id: Int, order_id: Int, status: String, customer_name: String, sort: String, order: String, first: Int, after: String): AdminReturnCursorConnection
+  adminReturns(id: Int, orderId: Int, order_id: Int @deprecated(reason: "Use `orderId`. The snake_case spelling is removed in v3.1."), status: String, customerName: String, customer_name: String @deprecated(reason: "Use `customerName`. The snake_case spelling is removed in v3.1."), sort: String, order: String, first: Int, after: String): AdminReturnCursorConnection
 
   "One RMA custom field with its options. Requires the `sales.rma.custom-fields` permission."
   adminRmaCustomField(id: ID!): AdminRmaCustomField
@@ -932,7 +1021,8 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    client_type: String
+    clientType: String
+    client_type: String @deprecated(reason: "Use `clientType`. The snake_case spelling is removed in v3.1.")
   ): AdminSessionCursorConnection
 
   "Admin channel detail by id."
@@ -1007,8 +1097,10 @@ type Query {
     type: String
     action: String
     state: String
-    created_at_from: String
-    created_at_to: String
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminSettingsDataTransferImportCursorConnection
@@ -1030,9 +1122,12 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    target_currency: Int
-    rate_from: Float
-    rate_to: Float
+    targetCurrency: Int
+    target_currency: Int @deprecated(reason: "Use `targetCurrency`. The snake_case spelling is removed in v3.1.")
+    rateFrom: Float
+    rate_from: Float @deprecated(reason: "Use `rateFrom`. The snake_case spelling is removed in v3.1.")
+    rateTo: Float
+    rate_to: Float @deprecated(reason: "Use `rateTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminSettingsExchangeRateCursorConnection
@@ -1105,7 +1200,8 @@ type Query {
     after: String
 
     name: String
-    permission_type: String
+    permissionType: String
+    permission_type: String @deprecated(reason: "Use `permissionType`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminSettingsRoleCursorConnection
@@ -1153,8 +1249,10 @@ type Query {
     identifier: String
     country: String
     state: String
-    tax_rate_from: Float
-    tax_rate_to: Float
+    taxRateFrom: Float
+    tax_rate_from: Float @deprecated(reason: "Use `taxRateFrom`. The snake_case spelling is removed in v3.1.")
+    taxRateTo: Float
+    tax_rate_to: Float @deprecated(reason: "Use `taxRateTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminSettingsTaxRateCursorConnection
@@ -1176,8 +1274,10 @@ type Query {
     "Returns the elements in the list that come after the specified cursor."
     after: String
 
-    admin_id: Int!
-    client_type: String
+    adminId: Int
+    admin_id: Int @deprecated(reason: "Use `adminId`. The snake_case spelling is removed in v3.1.")
+    clientType: String
+    client_type: String @deprecated(reason: "Use `clientType`. The snake_case spelling is removed in v3.1.")
   ): AdminSettingsUserSessionCursorConnection
 
   "Lists the admin users with cursor pagination."
@@ -1196,7 +1296,8 @@ type Query {
 
     name: String
     email: String
-    role_id: Int
+    roleId: Int
+    role_id: Int @deprecated(reason: "Use `roleId`. The snake_case spelling is removed in v3.1.")
     status: Int
     sort: String
     order: String
@@ -1220,14 +1321,22 @@ type Query {
     after: String
 
     id: String
-    order_id: String
-    total_qty: Int
-    inventory_source_name: String
-    shipped_to: String
-    order_date_from: String
-    order_date_to: String
-    created_at_from: String
-    created_at_to: String
+    orderId: String
+    order_id: String @deprecated(reason: "Use `orderId`. The snake_case spelling is removed in v3.1.")
+    totalQty: Int
+    total_qty: Int @deprecated(reason: "Use `totalQty`. The snake_case spelling is removed in v3.1.")
+    inventorySourceName: String
+    inventory_source_name: String @deprecated(reason: "Use `inventorySourceName`. The snake_case spelling is removed in v3.1.")
+    shippedTo: String
+    shipped_to: String @deprecated(reason: "Use `shippedTo`. The snake_case spelling is removed in v3.1.")
+    orderDateFrom: String
+    order_date_from: String @deprecated(reason: "Use `orderDateFrom`. The snake_case spelling is removed in v3.1.")
+    orderDateTo: String
+    order_date_to: String @deprecated(reason: "Use `orderDateTo`. The snake_case spelling is removed in v3.1.")
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminShipmentCursorConnection
@@ -1250,12 +1359,17 @@ type Query {
     after: String
 
     id: String
-    transaction_id: String
-    invoice_id: Int
-    order_id: String
+    transactionId: String
+    transaction_id: String @deprecated(reason: "Use `transactionId`. The snake_case spelling is removed in v3.1.")
+    invoiceId: Int
+    invoice_id: Int @deprecated(reason: "Use `invoiceId`. The snake_case spelling is removed in v3.1.")
+    orderId: String
+    order_id: String @deprecated(reason: "Use `orderId`. The snake_case spelling is removed in v3.1.")
     status: String
-    created_at_from: String
-    created_at_to: String
+    createdAtFrom: String
+    created_at_from: String @deprecated(reason: "Use `createdAtFrom`. The snake_case spelling is removed in v3.1.")
+    createdAtTo: String
+    created_at_to: String @deprecated(reason: "Use `createdAtTo`. The snake_case spelling is removed in v3.1.")
     sort: String
     order: String
   ): AdminTransactionCursorConnection

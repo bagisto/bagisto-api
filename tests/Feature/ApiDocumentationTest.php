@@ -234,6 +234,20 @@ class ApiDocumentationTest extends BagistoApiTest
     }
 
     /**
+     * A record below a parent is addressed as `{parent_id}` and `{id}`, as the customer addresses are.
+     */
+    public function test_a_record_below_a_parent_is_addressed_by_id(): void
+    {
+        foreach ($this->documents('admin') as $label => $document) {
+            $paths = array_keys($document['paths'] ?? []);
+
+            expect($paths)
+                ->toContain('/carts/{cart_id}/items/{id}', '/catalog/attributes/{attribute_id}/options/{id}')
+                ->not->toContain('/carts/{id}/items/{item_id}', '/catalog/attributes/{attribute_id}/options/{option_id}');
+        }
+    }
+
+    /**
      * Every REST operation has its own summary and a description that says more than the summary.
      */
     public function test_every_operation_has_a_summary_and_a_description(): void

@@ -20,7 +20,7 @@ class AdminAttributeOptionProvider implements ProviderInterface
         }
 
         $placeholder = new AdminAttributeOption;
-        $placeholder->id = (int) ($uriVariables['option_id'] ?? $uriVariables['id'] ?? 0);
+        $placeholder->id = (int) ($uriVariables['id'] ?? 0);
         $placeholder->attributeId = (int) ($uriVariables['attribute_id'] ?? 0);
 
         return $placeholder;

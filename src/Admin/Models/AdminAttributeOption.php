@@ -110,14 +110,14 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
             ),
         ),
         new Put(
-            uriTemplate: '/catalog/attributes/{attribute_id}/options/{option_id}',
+            uriTemplate: '/catalog/attributes/{attribute_id}/options/{id}',
             input: AdminAttributeOptionInput::class,
             output: AdminAttribute::class,
             provider: AdminAttributeOptionProvider::class,
             processor: AdminAttributeOptionProcessor::class,
             requirements: [
                 'attribute_id' => '\d+',
-                'option_id' => '\d+',
+                'id' => '\d+',
             ],
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Attributes'],
@@ -128,7 +128,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
                         'type' => 'integer',
                         'example' => 23,
                     ]),
-                    new Model\Parameter('option_id', 'path', 'Option ID.', true, schema: [
+                    new Model\Parameter('id', 'path', 'Option ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 45,
                     ]),
@@ -199,12 +199,12 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
             ),
         ),
         new Delete(
-            uriTemplate: '/catalog/attributes/{attribute_id}/options/{option_id}',
+            uriTemplate: '/catalog/attributes/{attribute_id}/options/{id}',
             provider: AdminAttributeOptionProvider::class,
             processor: AdminAttributeOptionProcessor::class,
             requirements: [
                 'attribute_id' => '\d+',
-                'option_id' => '\d+',
+                'id' => '\d+',
             ],
             status: 200,
             openapi: new Model\Operation(
@@ -216,7 +216,7 @@ use Webkul\BagistoApi\Admin\State\AdminAttributeOptionProvider;
                         'type' => 'integer',
                         'example' => 23,
                     ]),
-                    new Model\Parameter('option_id', 'path', 'Option ID.', true, schema: [
+                    new Model\Parameter('id', 'path', 'Option ID.', true, schema: [
                         'type' => 'integer',
                         'example' => 45,
                     ]),

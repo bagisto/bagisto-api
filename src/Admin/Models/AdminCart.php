@@ -98,7 +98,7 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
             ),
         ),
         new Delete(
-            uriTemplate: '/carts/{id}/items/{item_id}',
+            uriTemplate: '/carts/{cart_id}/items/{id}',
             status: 200,
             provider: AdminCartProvider::class,
             processor: AdminCartRemoveItemProcessor::class,
@@ -107,8 +107,8 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
                 summary: 'Remove a Single Cart Item',
                 description: 'Removes the cart item from the draft cart and recollects totals.',
                 parameters: [
-                    new Model\Parameter('id', 'path', 'Cart ID', true, schema: ['type' => 'integer']),
-                    new Model\Parameter('item_id', 'path', 'Cart item ID', true, schema: [
+                    new Model\Parameter('cart_id', 'path', 'Cart ID', true, schema: ['type' => 'integer']),
+                    new Model\Parameter('id', 'path', 'Cart item ID', true, schema: [
                         'type' => 'integer',
                         'example' => 41,
                     ]),

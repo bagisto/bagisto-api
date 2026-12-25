@@ -188,7 +188,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/customer/profile');
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -206,7 +206,7 @@ class CustomerTest extends RestApiTestCase
             'Authorization' => "Bearer {$forged}",
         ]));
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertUnauthorized();
         expect($response->getContent())->not->toContain($customer->email);
     }
 
@@ -285,7 +285,7 @@ class CustomerTest extends RestApiTestCase
             $this->storefrontHeaders()
         );
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -360,7 +360,7 @@ class CustomerTest extends RestApiTestCase
             ]
         );
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -407,7 +407,7 @@ class CustomerTest extends RestApiTestCase
             ]
         );
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
         expect($customer->fresh()->password)->toBe($oldHash);
     }
 
@@ -642,7 +642,7 @@ class CustomerTest extends RestApiTestCase
             'firstName' => 'Jane',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -660,7 +660,7 @@ class CustomerTest extends RestApiTestCase
             'confirmPassword' => 'WrongPassword!',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**
@@ -679,7 +679,7 @@ class CustomerTest extends RestApiTestCase
             'confirmPassword' => 'Password123!',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 409, 422, 500]);
+        $response->assertStatus(400);
     }
 
     /**

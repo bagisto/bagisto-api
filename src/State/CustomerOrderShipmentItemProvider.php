@@ -9,12 +9,12 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\ProviderInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Webkul\BagistoApi\Exception\AuthorizationException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\CustomerOrderShipment;
 use Webkul\BagistoApi\Models\CustomerOrderShipmentItem;
 use Webkul\BagistoApi\State\Concerns\ClampsPageSize;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\Customer\Models\Customer;
 
 class CustomerOrderShipmentItemProvider implements ProviderInterface
@@ -33,7 +33,7 @@ class CustomerOrderShipmentItemProvider implements ProviderInterface
     {
         $customer = CurrentCustomer::user();
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         if (
@@ -61,9 +61,7 @@ class CustomerOrderShipmentItemProvider implements ProviderInterface
             ->find($id);
 
         if (! $item) {
-            throw new ResourceNotFoundException(
-                __('bagistoapi::app.graphql.customer-order-shipment.item-not-found', ['id' => $id])
-            );
+            throw OwnedResourceRefusal::make(CustomerOrderShipmentItem::query(), $id, __('bagistoapi::app.graphql.customer-order-shipment.item-not-found', ['id' => $id]), $customer->id, 'shipment.order');
         }
 
         return $item;

@@ -90,29 +90,13 @@ class CustomizableOptionFileTest extends RestApiTestCase
     }
 
     /**
-     * The upload ceiling comes from php.ini (`upload_max_filesize`), the same central
-     * limit the rest of Bagisto uses — PHP rejects anything larger before the request.
+     * Assert the byte ceiling reflects both PHP upload and request limits.
      */
-    public function test_upload_size_limit_comes_from_php_ini(): void
+    public function test_upload_size_limit_converts_whole_kilobytes_to_bytes(): void
     {
-        $staging = app(CartOptionFileStaging::class);
+        $expected = intdiv(UploadedFile::getMaxFilesize(), 1024) * 1024;
 
-        $expected = $this->iniBytes((string) core()->getMaxUploadSize());
-
-        expect($staging->maxUploadBytes())->toBe($expected);
-
-        $oversized = new class extends CartOptionFileStaging
-        {
-            /**
-             * Cap uploads at 100 KB.
-             */
-            public function maxUploadBytes(): int
-            {
-                return 100 * 1024;
-            }
-        };
-
-        expect($oversized->maxUploadBytes())->toBeLessThan($staging->maxUploadBytes());
+        expect(app(CartOptionFileStaging::class)->maxUploadBytes())->toBe($expected);
     }
 
     /**
@@ -149,7 +133,7 @@ class CustomizableOptionFileTest extends RestApiTestCase
             'Accept' => 'application/json',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -318,20 +302,5 @@ class CustomizableOptionFileTest extends RestApiTestCase
                 'option_id' => $optionId,
                 'file' => $file,
             ], ['Accept' => 'application/json']);
-    }
-
-    /**
-     * Ini bytes.
-     */
-    private function iniBytes(string $limit): int
-    {
-        $value = (int) $limit;
-
-        return match (strtoupper(substr(trim($limit), -1))) {
-            'G' => $value * 1024 ** 3,
-            'M' => $value * 1024 ** 2,
-            'K' => $value * 1024,
-            default => $value,
-        };
     }
 }

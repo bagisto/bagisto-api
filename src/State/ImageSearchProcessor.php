@@ -42,7 +42,8 @@ class ImageSearchProcessor implements ProcessorInterface
             $this->validateImage($image);
 
             $imageUrl = $this->storeImage($image);
-            $useAi = (bool) core()->getConfigData('magic_ai.general.settings.enabled')
+            $useAi = $image->guessExtension() !== 'svg'
+                && (bool) core()->getConfigData('magic_ai.general.settings.enabled')
                 && (bool) core()->getConfigData('magic_ai.storefront_features.image_search.enabled');
             $keywords = '';
 
@@ -93,7 +94,7 @@ class ImageSearchProcessor implements ProcessorInterface
     private function validateImage(?UploadedFile $image): void
     {
         $validator = Validator::make(['image' => $image], [
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         if ($validator->fails()) {
@@ -106,9 +107,18 @@ class ImageSearchProcessor implements ProcessorInterface
      */
     private function storeImage(UploadedFile $image): string
     {
-        $path = $image->store('product-search');
+        $directory = defined(SearchRepository::class.'::SEARCH_IMAGES_DIRECTORY')
+            ? SearchRepository::SEARCH_IMAGES_DIRECTORY.'/'.now()->toDateString()
+            : 'product-search';
 
-        $this->searchRepository->sanitizeSVG($path, $image->getMimeType());
+        $path = $image->store($directory);
+
+        if (
+            ! $path
+            || $this->searchRepository->sanitizeSVG($path, $image->getMimeType()) === false
+        ) {
+            throw new InvalidInputException(__('bagistoapi::app.graphql.return.invalid-image'), 422);
+        }
 
         return Storage::url($path);
     }

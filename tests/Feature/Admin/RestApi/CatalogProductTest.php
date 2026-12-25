@@ -751,7 +751,7 @@ class CatalogProductTest extends AdminApiTestCase
      */
     public function test_mass_delete_rejects_admin_without_permission(): void
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'no-prod-delete-'.uniqid(),
             'description' => 'No prod delete',
             'permission_type' => 'custom',
@@ -872,7 +872,7 @@ class CatalogProductTest extends AdminApiTestCase
      */
     public function test_mass_update_status_rejects_admin_without_permission(): void
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'no-prod-edit-'.uniqid(),
             'description' => 'No prod edit',
             'permission_type' => 'custom',
@@ -1007,7 +1007,7 @@ class CatalogProductTest extends AdminApiTestCase
      */
     public function test_copy_rejects_admin_without_permission(): void
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'no-prod-create-'.uniqid(),
             'description' => 'No prod create',
             'permission_type' => 'custom',
@@ -1347,7 +1347,7 @@ class CatalogProductTest extends AdminApiTestCase
      */
     public function test_create_rejects_admin_without_permission(): void
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'no-prod-create-phase53-'.uniqid(),
             'description' => 'No prod create',
             'permission_type' => 'custom',
@@ -1573,7 +1573,7 @@ class CatalogProductTest extends AdminApiTestCase
      */
     public function test_update_rejects_admin_without_permission(): void
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'no-prod-edit-'.uniqid(),
             'description' => 'No prod edit',
             'permission_type' => 'custom',
@@ -1656,7 +1656,7 @@ class CatalogProductTest extends AdminApiTestCase
      */
     public function test_delete_rejects_admin_without_permission(): void
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'no-prod-delete-'.uniqid(),
             'description' => 'No prod delete',
             'permission_type' => 'custom',
@@ -1729,7 +1729,7 @@ class CatalogProductTest extends AdminApiTestCase
      */
     public function test_export_no_permission_returns_403(): void
     {
-        $role = Role::create([
+        $role = Role::query()->create([
             'name' => 'no-prod-view-'.uniqid(),
             'description' => 'No product view',
             'permission_type' => 'custom',
@@ -1872,10 +1872,6 @@ class CatalogProductTest extends AdminApiTestCase
      */
     protected function refreshFlatDerived(int $productId): void
     {
-        if (! $this->core()->hasProductFlatDerivedColumns()) {
-            return;
-        }
-
         app(Flat::class)->refreshDerivedColumns([$productId]);
     }
 

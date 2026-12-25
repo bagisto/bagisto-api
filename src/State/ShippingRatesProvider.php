@@ -6,7 +6,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Dto\ShippingRateOutput;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\Checkout\Facades\Cart;
@@ -29,13 +29,13 @@ class ShippingRatesProvider implements ProviderInterface
         $token = $request ? TokenHeaderFacade::getAuthorizationBearerToken($request) : null;
 
         if (! $token) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.authentication-required'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.cart.authentication-required'));
         }
 
         $cart = CartTokenFacade::getCartByToken($token);
 
         if (! $cart) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
+            throw CartTokenFacade::unresolvedCartException($token, __('bagistoapi::app.graphql.cart.invalid-token'));
         }
 
         if (

@@ -55,7 +55,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionMediaProcessor;
                             'application/json' => [
                                 'example' => [
                                     'sectionId' => 3,
-                                    'path' => 'storage/theme/3/banner.webp',
+                                    'path' => 'themes/default/sections/3/banner.webp',
                                     'type' => 'image',
                                     'message' => 'Media uploaded successfully.',
                                 ],

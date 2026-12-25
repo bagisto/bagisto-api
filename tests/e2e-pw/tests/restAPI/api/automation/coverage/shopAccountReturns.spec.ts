@@ -166,7 +166,7 @@ test.describe('shop account return lookups rest api', () => {
   test('should refuse the return reasons without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURN_REASONS, { params: { resolution_type: 'return' } });
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -188,7 +188,7 @@ test.describe('shop account return lookups rest api', () => {
   test('should refuse the return custom fields without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURN_CUSTOM_FIELDS);
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -217,8 +217,8 @@ test.describe('shop account return lookups rest api', () => {
     const token = await loginToken(request, fx.otherCustomer!);
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNABLE_ITEMS, { token, params: { order_id: String(fx.order!.id) } });
 
-    expect(status).toBe(404);
-    expect(body.detail).toBe(MSG.RETURN_INVALID_ORDER);
+    expect(status).toBe(403);
+    expect(body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
   });
 
   test('should require an order id for returnable items', async ({ request }) => {
@@ -233,7 +233,7 @@ test.describe('shop account return lookups rest api', () => {
   test('should refuse the returnable items without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNABLE_ITEMS, { params: { order_id: '1' } });
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -277,7 +277,7 @@ test.describe('shop account return lookups rest api', () => {
   test('should refuse the returnable orders without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNABLE_ORDERS);
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 });
@@ -286,7 +286,7 @@ test.describe('shop account returns rest api', () => {
   test('should refuse the return list without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNS);
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 
@@ -331,8 +331,8 @@ test.describe('shop account returns rest api', () => {
     const token = await loginToken(request, fx.otherCustomer!);
 
     const detail = await call(request, SHOP_ACCOUNT.RETURN(fx.rma!.id), { token });
-    expect(detail.status).toBe(404);
-    expect(detail.body.detail).toBe(MSG.RETURN_NOT_FOUND);
+    expect(detail.status).toBe(403);
+    expect(detail.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const list = await call(request, SHOP_ACCOUNT.RETURNS, { token, params: { per_page: '50' } });
     expect(list.status).toBe(200);
@@ -417,8 +417,8 @@ test.describe('shop account return create rest api', () => {
       data: { ...basePayload(), order_id: fx.order!.id, custom_attributes: await requiredCustomAnswers(request, token) },
     });
 
-    expect(status).toBe(400);
-    expect(body.detail).toBe(MSG.RETURN_INVALID_ORDER);
+    expect(status).toBe(403);
+    expect(body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const after = await call(request, SHOP_ACCOUNT.RETURNS, { token, params: { per_page: '50' } });
     expect(after.body.map((row: any) => row.id)).toEqual(before.body.map((row: any) => row.id));
@@ -427,7 +427,7 @@ test.describe('shop account return create rest api', () => {
   test('should refuse a return without a customer token', async ({ request }) => {
     const { status, body } = await call(request, SHOP_ACCOUNT.RETURNS, { method: 'POST', data: basePayload() });
 
-    expect(status).toBe(403);
+    expect(status).toBe(401);
     expect(body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 });
@@ -535,8 +535,8 @@ test.describe('shop account return actions rest api', () => {
     for (const endpoint of [SHOP_ACCOUNT.RETURN_CANCEL(fx.rma!.id), SHOP_ACCOUNT.RETURN_CLOSE(fx.rma!.id), SHOP_ACCOUNT.RETURN_REOPEN(fx.rma!.id)]) {
       const { status, body } = await call(request, endpoint, { method: 'POST', token: otherToken, data: {} });
 
-      expect(status).toBe(404);
-      expect(body.detail).toBe(MSG.RETURN_NOT_FOUND);
+      expect(status).toBe(403);
+      expect(body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
     }
 
     const after = await readReturn(request, ownerToken, fx.rma!.id);
@@ -548,7 +548,7 @@ test.describe('shop account return actions rest api', () => {
     for (const endpoint of [SHOP_ACCOUNT.RETURN_CANCEL(1), SHOP_ACCOUNT.RETURN_CLOSE(1), SHOP_ACCOUNT.RETURN_REOPEN(1)]) {
       const { status, body } = await call(request, endpoint, { method: 'POST', data: {} });
 
-      expect(status).toBe(403);
+      expect(status).toBe(401);
       expect(body.detail).toBe(MSG.UNAUTHENTICATED);
     }
   });
@@ -587,12 +587,12 @@ test.describe('shop account return messages rest api', () => {
     const message = `e2e intrusion ${uniqueSuffix()}`;
 
     const list = await call(request, SHOP_ACCOUNT.RETURN_MESSAGES, { token: otherToken, params: { return_id: String(fx.rma!.id) } });
-    expect(list.status).toBe(404);
-    expect(list.body.detail).toBe(MSG.RETURN_NOT_FOUND);
+    expect(list.status).toBe(403);
+    expect(list.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const post = await call(request, SHOP_ACCOUNT.RETURN_MESSAGES, { method: 'POST', token: otherToken, data: { return_id: fx.rma!.id, message } });
-    expect(post.status).toBe(404);
-    expect(post.body.detail).toBe(MSG.RETURN_NOT_FOUND);
+    expect(post.status).toBe(403);
+    expect(post.body.detail).toBe(MSG.RESOURCE_FORBIDDEN);
 
     const ownerToken = await loginToken(request, fx.customer!);
     const ownerList = await call(request, SHOP_ACCOUNT.RETURN_MESSAGES, { token: ownerToken, params: { return_id: String(fx.rma!.id) } });
@@ -610,11 +610,11 @@ test.describe('shop account return messages rest api', () => {
 
   test('should refuse the return conversation without a customer token', async ({ request }) => {
     const list = await call(request, SHOP_ACCOUNT.RETURN_MESSAGES, { params: { return_id: '1' } });
-    expect(list.status).toBe(403);
+    expect(list.status).toBe(401);
     expect(list.body.detail).toBe(MSG.UNAUTHENTICATED);
 
     const post = await call(request, SHOP_ACCOUNT.RETURN_MESSAGES, { method: 'POST', data: { return_id: 1, message: 'e2e' } });
-    expect(post.status).toBe(403);
+    expect(post.status).toBe(401);
     expect(post.body.detail).toBe(MSG.UNAUTHENTICATED);
   });
 });

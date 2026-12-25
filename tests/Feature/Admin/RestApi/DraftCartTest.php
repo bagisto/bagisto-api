@@ -10,25 +10,6 @@ class DraftCartTest extends AdminApiTestCase
     use AdminFixtureFactory;
 
     /**
-     * Test create draft cart requires auth.
-     */
-    public function test_create_draft_cart_requires_auth(): void
-    {
-        $resp = $this->postJson('/api/admin/customers/1/draft-carts', []);
-        expect($resp->getStatusCode())->toBeIn([401, 403]);
-    }
-
-    /**
-     * Test create draft cart returns 404 for unknown customer.
-     */
-    public function test_create_draft_cart_returns_404_for_unknown_customer(): void
-    {
-        $admin = $this->createAdmin();
-        $resp = $this->adminPost($admin, '/api/admin/customers/999999999/draft-carts', []);
-        $resp->assertStatus(404);
-    }
-
-    /**
      * Test create draft cart bootstraps for customer.
      */
     public function test_create_draft_cart_bootstraps_for_customer(): void
@@ -52,16 +33,6 @@ class DraftCartTest extends AdminApiTestCase
     }
 
     /**
-     * Test create draft cart with zero customer id returns 404.
-     */
-    public function test_create_draft_cart_with_zero_customer_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $resp = $this->adminPost($admin, '/api/admin/customers/0/draft-carts', []);
-        expect($resp->getStatusCode())->toBeIn([400, 404]);
-    }
-
-    /**
      * Test fresh draft cart then use cart keyed endpoints.
      */
     public function test_fresh_draft_cart_then_use_cart_keyed_endpoints(): void
@@ -81,5 +52,34 @@ class DraftCartTest extends AdminApiTestCase
         ]);
 
         expect($addResp->getStatusCode())->toBeIn([200, 201]);
+    }
+
+    /**
+     * Test create draft cart requires auth.
+     */
+    public function test_create_draft_cart_requires_auth(): void
+    {
+        $resp = $this->postJson('/api/admin/customers/1/draft-carts', []);
+        $resp->assertUnauthorized();
+    }
+
+    /**
+     * Test create draft cart returns 404 for unknown customer.
+     */
+    public function test_create_draft_cart_returns_404_for_unknown_customer(): void
+    {
+        $admin = $this->createAdmin();
+        $resp = $this->adminPost($admin, '/api/admin/customers/999999999/draft-carts', []);
+        $resp->assertStatus(404);
+    }
+
+    /**
+     * Test create draft cart with zero customer id returns 404.
+     */
+    public function test_create_draft_cart_with_zero_customer_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $resp = $this->adminPost($admin, '/api/admin/customers/0/draft-carts', []);
+        expect($resp->getStatusCode())->toBeIn([400, 404]);
     }
 }

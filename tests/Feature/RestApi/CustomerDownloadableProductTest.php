@@ -8,6 +8,7 @@ use Webkul\Core\Models\Channel;
 use Webkul\Product\Models\Product;
 use Webkul\Sales\Models\DownloadableLinkPurchased;
 use Webkul\Sales\Models\Invoice;
+use Webkul\Sales\Models\InvoiceItem;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderItem;
 use Webkul\Sales\Models\OrderPayment;
@@ -43,7 +44,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/customer-downloadable-products');
 
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -54,7 +55,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
         $testData = $this->createTestData();
 
         $otherCustomer = $this->createCustomer();
-        $channel = Channel::first();
+        $channel = Channel::query()->first();
 
         $otherOrder = Order::factory()->create([
             'customer_id' => $otherCustomer->id,
@@ -75,7 +76,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
             'name' => 'Other Download',
         ]);
 
-        DownloadableLinkPurchased::create([
+        DownloadableLinkPurchased::query()->create([
             'product_name' => 'Other Download',
             'name' => 'Other Link',
             'type' => 'file',
@@ -163,7 +164,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
 
         $response = $this->authenticatedGet($customer, '/api/shop/customer-downloadable-products/999999');
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertNotFound();
     }
 
     /**
@@ -180,7 +181,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
             '/api/shop/customer-downloadable-products/'.$testData['purchase1']->id
         );
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertForbidden();
     }
 
     // ============================================================================
@@ -249,7 +250,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
     /**
      * Another customer cannot download a link they did not buy, and its usage is left alone.
      */
-    public function test_download_of_another_customers_purchase_returns_404(): void
+    public function test_download_of_another_customers_purchase_is_forbidden(): void
     {
         $testData = $this->createTestData();
 
@@ -262,7 +263,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
             '/api/shop/customer-downloadable-products/'.$testData['purchase1']->id.'/download'
         );
 
-        $response->assertNotFound();
+        $response->assertForbidden();
         expect((int) $testData['purchase1']->fresh()->download_used)->toBe(1);
     }
 
@@ -292,7 +293,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
         $this->seedRequiredData();
 
         $customer = $this->createCustomer();
-        $channel = Channel::first();
+        $channel = Channel::query()->first();
         $product = Product::factory()->create();
 
         $order = Order::factory()->create([
@@ -316,7 +317,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
             'order_id' => $order->id,
         ]);
 
-        $purchase1 = DownloadableLinkPurchased::create([
+        $purchase1 = DownloadableLinkPurchased::query()->create([
             'product_name' => 'Downloadable Test Product',
             'name' => 'Download Link 1',
             'url' => null,
@@ -332,7 +333,7 @@ class CustomerDownloadableProductTest extends RestApiTestCase
             'download_canceled' => 0,
         ]);
 
-        $purchase2 = DownloadableLinkPurchased::create([
+        $purchase2 = DownloadableLinkPurchased::query()->create([
             'product_name' => 'Downloadable Test Product',
             'name' => 'Download Link 2',
             'url' => 'https://example.com/download/file.zip',
@@ -356,10 +357,24 @@ class CustomerDownloadableProductTest extends RestApiTestCase
      */
     private function invoiceOrder(Order $order): void
     {
-        Invoice::query()->forceCreate([
+        $invoice = Invoice::query()->forceCreate([
             'order_id' => $order->id,
             'state' => 'paid',
             'total_qty' => $order->total_qty_ordered,
         ]);
+
+        foreach ($order->items as $item) {
+            InvoiceItem::factory()->create([
+                'invoice_id' => $invoice->id,
+                'order_item_id' => $item->id,
+                'name' => $item->name,
+                'sku' => $item->sku,
+                'qty' => $item->qty_ordered,
+                'price' => $item->price,
+                'base_price' => $item->base_price,
+                'total' => $item->total,
+                'base_total' => $item->base_total,
+            ]);
+        }
     }
 }

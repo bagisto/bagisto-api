@@ -22,7 +22,6 @@ use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Support\CoreCapabilities;
 use Webkul\Core\Rules\Code;
 
 class AdminAttributeFamilyProcessor implements ProcessorInterface
@@ -34,7 +33,6 @@ class AdminAttributeFamilyProcessor implements ProcessorInterface
         protected AttributeFamilyRepository $attributeFamilyRepository,
         protected AttributeRepository $attributeRepository,
         protected AdminAttributeFamilyItemProvider $itemProvider,
-        protected CoreCapabilities $capabilities,
     ) {}
 
     /**
@@ -124,7 +122,7 @@ class AdminAttributeFamilyProcessor implements ProcessorInterface
      */
     protected function handleUpdate(int $id, array $input): AdminAttributeFamily
     {
-        $family = AttributeFamily::find($id);
+        $family = $this->attributeFamilyRepository->find($id);
         if (! $family) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.family.not-found'));
         }
@@ -155,21 +153,14 @@ class AdminAttributeFamilyProcessor implements ProcessorInterface
      */
     protected function handleDelete(int $id, bool $asResource = false): array|AdminAttributeFamily
     {
-        $family = AttributeFamily::with(['attribute_groups.custom_attributes'])->find($id);
+        $family = $this->attributeFamilyRepository->with(['attribute_groups.custom_attributes'])->find($id);
         if (! $family) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.family.not-found'));
         }
 
-        if ($this->capabilities->hasDefaultAttributeFamilyCode()) {
-            if ($family->code === AttributeFamily::DEFAULT_CODE) {
-                throw new InvalidInputException(
-                    __('bagistoapi::app.admin.family.default-delete-error'),
-                    400,
-                );
-            }
-        } elseif (AttributeFamily::count() <= 1) {
+        if ($family->code === AttributeFamily::DEFAULT_CODE) {
             throw new InvalidInputException(
-                __('bagistoapi::app.admin.family.last-delete-error'),
+                __('bagistoapi::app.admin.family.default-delete-error'),
                 400,
             );
         }
@@ -392,7 +383,7 @@ class AdminAttributeFamilyProcessor implements ProcessorInterface
      */
     protected function fetchAndMap(int $id): AdminAttributeFamily
     {
-        $fresh = AttributeFamily::with(['attribute_groups.custom_attributes'])->find($id);
+        $fresh = $this->attributeFamilyRepository->with(['attribute_groups.custom_attributes'])->find($id);
 
         return $this->mapFamily($fresh);
     }

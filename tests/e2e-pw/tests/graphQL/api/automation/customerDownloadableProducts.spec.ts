@@ -11,6 +11,7 @@ import { expectConnection, graphQLErrorMessages } from '../../graphql/helpers/te
 import { e2eFixtures, missingFixtureReason, E2eCustomerFixture } from '../../../fixtures/e2eFixtures';
 
 const UNAUTHENTICATED = 'Unauthenticated. Please login to perform this action';
+const RESOURCE_FORBIDDEN = 'You are not authorized to access this resource.';
 
 const LOGIN = `
   mutation createCustomerSession($email: String!, $password: String!) {
@@ -155,7 +156,7 @@ test.describe('customer downloadable products graphql api', () => {
     const body = await gql(request, GET_CUSTOMER_DOWNLOADABLE_PRODUCT, { id }, headers);
 
     expect(body.data?.customerDownloadableProduct ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toEqual([`Customer downloadable product with ID "${id}" not found`]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
   });
 
   test('should refuse the downloadable purchases without a customer token', async ({ request }) => {

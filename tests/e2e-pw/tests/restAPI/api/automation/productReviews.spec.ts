@@ -159,7 +159,7 @@ test.describe('public product reviews of a missing product rest api', () => {
   });
 
   test('should refuse the customer review listing without a customer token', async ({ request }) => {
-    await expectDetail(await sendRestRequest(request, ENDPOINTS.CUSTOMER_REVIEWS), 403, MESSAGES.UNAUTHENTICATED);
+    await expectDetail(await sendRestRequest(request, ENDPOINTS.CUSTOMER_REVIEWS), 401, MESSAGES.UNAUTHENTICATED);
   });
 });
 

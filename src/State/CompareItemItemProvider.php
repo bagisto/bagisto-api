@@ -4,11 +4,12 @@ namespace Webkul\BagistoApi\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\CompareItem;
 use Webkul\BagistoApi\Models\Product;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class CompareItemItemProvider implements ProviderInterface
 {
@@ -20,7 +21,7 @@ class CompareItemItemProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $id = $uriVariables['id'] ?? null;
@@ -34,11 +35,14 @@ class CompareItemItemProvider implements ProviderInterface
 
         $compareItem = CompareItem::where('id', (int) $id)
             ->where('customer_id', $customer->id)
-            ->with(['product' => fn ($query) => Product::withReviewSummary($query), 'customer'])
+            ->with([
+                'product' => fn ($query) => Product::withReviewSummary($query),
+                'customer',
+            ])
             ->first();
 
         if (! $compareItem) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.compare-item.not-found'));
+            throw OwnedResourceRefusal::make(CompareItem::query(), $id, __('bagistoapi::app.graphql.compare-item.not-found'), $customer->id);
         }
 
         return $compareItem;

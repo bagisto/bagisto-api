@@ -4,10 +4,11 @@ namespace Webkul\BagistoApi\Resolver;
 
 use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\Wishlist;
 use Webkul\BagistoApi\Service\GenericIdNormalizer;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class WishlistQueryResolver implements QueryItemResolverInterface
 {
@@ -19,7 +20,7 @@ class WishlistQueryResolver implements QueryItemResolverInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $id = $context['args']['id'] ?? null;
@@ -44,6 +45,10 @@ class WishlistQueryResolver implements QueryItemResolverInterface
             ->first();
 
         if (! $wishlist) {
+            if (OwnedResourceRefusal::ownedByAnother(Wishlist::query(), $numericId, $customer->id)) {
+                throw OwnedResourceRefusal::forbidden();
+            }
+
             throw new BadRequestHttpException(__('bagistoapi::app.graphql.wishlist.not-found'));
         }
 

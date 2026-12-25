@@ -20,7 +20,6 @@ use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\BagistoApi\Support\CoreCapabilities;
 use Webkul\Marketing\Repositories\TemplateRepository;
 
 class AdminMarketingTemplateProcessor implements ProcessorInterface
@@ -39,7 +38,6 @@ class AdminMarketingTemplateProcessor implements ProcessorInterface
     public function __construct(
         protected TemplateRepository $templateRepository,
         protected AdminMarketingTemplateItemProvider $itemProvider,
-        protected CoreCapabilities $capabilities,
     ) {}
 
     /**
@@ -156,10 +154,7 @@ class AdminMarketingTemplateProcessor implements ProcessorInterface
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.marketing.template.not-found'));
         }
 
-        if (
-            $this->capabilities->hasCampaignRelations()
-            && $template->campaigns()->count()
-        ) {
+        if ($template->campaigns()->count()) {
             throw new InvalidInputException(
                 __('bagistoapi::app.admin.marketing.template.campaign-associated'),
                 400,

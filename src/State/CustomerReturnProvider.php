@@ -8,11 +8,12 @@ use ApiPlatform\Metadata\GraphQl\QueryCollection;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\CustomerReturn;
 use Webkul\BagistoApi\State\Concerns\BuildsCustomerReturn;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\RMA\Repositories\RMARepository;
 
 class CustomerReturnProvider implements ProviderInterface
@@ -34,7 +35,7 @@ class CustomerReturnProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $isCollection = $operation instanceof GetCollection || $operation instanceof QueryCollection;
@@ -58,7 +59,7 @@ class CustomerReturnProvider implements ProviderInterface
         $rma = $this->scopedQuery($customer->id)->find(is_string($id) ? basename($id) : $id);
 
         if (! $rma) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.return.not-found'));
+            throw OwnedResourceRefusal::make($this->rmaRepository->getModel()->newQuery(), is_string($id) ? basename($id) : $id, __('bagistoapi::app.graphql.return.not-found'), $customer->id, 'order');
         }
 
         return $this->buildCustomerReturn($rma, true, $this->rmaRepository);

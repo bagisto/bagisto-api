@@ -6,7 +6,7 @@ use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Security\AdminReadPermissions;
 use Webkul\BagistoApi\Admin\State\AdminReportingProvider;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 
 abstract class AdminReportingQueryResolver implements QueryItemResolverInterface
 {
@@ -31,7 +31,7 @@ abstract class AdminReportingQueryResolver implements QueryItemResolverInterface
     public function __invoke(?object $item, array $context): object
     {
         if (! AdminAuthHelper::resolveAdmin()) {
-            throw new AuthorizationException(__('bagistoapi::app.admin.profile.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.admin.profile.unauthenticated'));
         }
 
         AdminReadPermissions::authorize(null, $this->resourceClass);

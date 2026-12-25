@@ -16,8 +16,8 @@ use ApiPlatform\OpenApi\Model;
 use Illuminate\Database\Eloquent\Model as EloquentModel;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Webkul\Attribute\Repositories\AttributeFamilyRepository;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductCopyInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductMassDeleteInput;
@@ -33,7 +33,8 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductExportProvider;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassDeleteProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductMassUpdateStatusProcessor;
 use Webkul\BagistoApi\Admin\State\AdminCatalogProductUpdateProcessor;
-use Webkul\Product\Models\Product;
+use Webkul\Product\Repositories\ProductAttributeValueRepository;
+use Webkul\Product\Repositories\ProductRepository;
 
 #[ApiResource(
     routePrefix: '/api/admin',
@@ -69,7 +70,7 @@ use Webkul\Product\Models\Product;
                                     'price' => '99.9900',
                                     'formattedPrice' => '$99.99',
                                     'quantity' => 42,
-                                    'baseImageUrl' => 'http://localhost:8000/storage/product/42/image.webp',
+                                    'baseImageUrl' => 'http://localhost:8000/cache/medium/products/42/image.webp',
                                     'imagesCount' => 3,
                                     'categoryId' => 5,
                                     'categoryName' => 'Accessories',
@@ -110,7 +111,7 @@ use Webkul\Product\Models\Product;
                                         [
                                             'id' => 1,
                                             'path' => 'product/42/img1.webp',
-                                            'url' => 'http://localhost/storage/product/42/img1.webp',
+                                            'url' => 'http://localhost/storage/products/42/img1.webp',
                                             'sortOrder' => 0,
                                         ],
                                     ],
@@ -902,7 +903,7 @@ use Webkul\Product\Models\Product;
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
                 summary: 'List Catalog Products',
-                description: 'A paginated, filterable and sortable list of products, as in the admin panel\'s *Catalog → Products* grid. Routes via Elasticsearch when the admin panel is configured to. Returns a `{ data, meta }` envelope.',
+                description: 'A paginated, filterable and sortable list of products, as in the admin panel\'s *Catalog → Products* grid. Returns a `{ data, meta }` envelope.',
                 parameters: [
                     new Model\Parameter('page', 'query', 'Page number (1-based).', false, schema: [
                         'type' => 'integer',
@@ -987,7 +988,7 @@ use Webkul\Product\Models\Product;
                                             'price' => '99.9900',
                                             'formattedPrice' => '$99.99',
                                             'quantity' => 42,
-                                            'baseImageUrl' => 'http://localhost:8000/cache/medium/product/142/image.webp',
+                                            'baseImageUrl' => 'http://localhost:8000/cache/medium/products/142/image.webp',
                                             'imagesCount' => 3,
                                             'categoryId' => 5,
                                             'categoryName' => 'Accessories',
@@ -1115,7 +1116,10 @@ use Webkul\Product\Models\Product;
         new Mutation(
             name: 'massDelete',
             args: [
-                'indices' => ['type' => 'Iterable', 'description' => 'Array of product IDs to delete.'],
+                'indices' => [
+                    'type' => 'Iterable',
+                    'description' => 'Array of product IDs to delete.',
+                ],
             ],
             input: AdminCatalogProductMassDeleteInput::class,
             output: AdminCatalogProductMassDelete::class,
@@ -1126,8 +1130,15 @@ use Webkul\Product\Models\Product;
         new Mutation(
             name: 'massUpdateStatus',
             args: [
-                'indices' => ['type' => 'Iterable', 'description' => 'Array of product IDs to update.'],
-                'value' => ['type' => 'Int', 'description' => 'New status value (0 = disabled, 1 = enabled).'],
+                'indices' => [
+                    'type' => 'Iterable',
+                    'description' => 'Array of product IDs to update.',
+                ],
+
+                'value' => [
+                    'type' => 'Int',
+                    'description' => 'New status value (0 = disabled, 1 = enabled).',
+                ],
             ],
             input: AdminCatalogProductMassUpdateStatusInput::class,
             output: AdminCatalogProductMassUpdateStatus::class,
@@ -1138,7 +1149,10 @@ use Webkul\Product\Models\Product;
         new Mutation(
             name: 'copy',
             args: [
-                'sourceId' => ['type' => 'Int', 'description' => 'ID of the source product to copy.'],
+                'sourceId' => [
+                    'type' => 'Int',
+                    'description' => 'ID of the source product to copy.',
+                ],
             ],
             input: AdminCatalogProductCopyInput::class,
             output: AdminCatalogProductCopy::class,
@@ -1523,7 +1537,7 @@ class AdminCatalogProduct extends EloquentModel
     #[ApiProperty(writable: false)]
     public function getQuantityAttribute(): ?int
     {
-        return $this->scalar('quantity', fn () => (int) DB::table('product_inventories')->where('product_id', $this->id)->sum('qty'));
+        return $this->scalar('quantity', fn () => (int) $this->inventories->sum('qty'));
     }
 
     /**
@@ -1532,7 +1546,7 @@ class AdminCatalogProduct extends EloquentModel
     #[ApiProperty(writable: false)]
     public function getImagesCountAttribute(): ?int
     {
-        return $this->scalar('images_count', fn () => (int) DB::table('product_images')->where('product_id', $this->id)->count());
+        return $this->scalar('images_count', fn () => $this->images->count());
     }
 
     /**
@@ -1542,9 +1556,13 @@ class AdminCatalogProduct extends EloquentModel
     public function getBaseImageUrlAttribute(): ?string
     {
         return $this->scalar('base_image_url', function () {
-            $path = DB::table('product_images')->where('product_id', $this->id)->orderBy('position')->value('path');
+            $path = $this->images->first()?->path;
 
-            return $path ? Storage::url($path) : null;
+            if (! $path) {
+                return null;
+            }
+
+            return (function_exists('image_url') ? image_url($path, 'medium') : null) ?? Storage::url($path);
         });
     }
 
@@ -1554,11 +1572,7 @@ class AdminCatalogProduct extends EloquentModel
     #[ApiProperty(writable: false)]
     public function getCategoryIdAttribute(): ?int
     {
-        return $this->scalar('category_id', function () {
-            $channelId = DB::table('product_categories')->where('product_id', $this->id)->value('category_id');
-
-            return $channelId !== null ? (int) $channelId : null;
-        });
+        return $this->scalar('category_id', fn () => $this->categories->first()?->id);
     }
 
     /**
@@ -1567,12 +1581,7 @@ class AdminCatalogProduct extends EloquentModel
     #[ApiProperty(writable: false)]
     public function getCategoryNameAttribute(): ?string
     {
-        return $this->scalar('category_name', function () {
-            $channelId = DB::table('product_categories')->where('product_id', $this->id)->value('category_id');
-
-            return $channelId ? DB::table('category_translations')->where('category_id', $channelId)
-                ->orderByRaw('locale = ? desc', [app()->getLocale()])->value('name') : null;
-        });
+        return $this->scalar('category_name', fn () => $this->categories->first()?->name);
     }
 
     /**
@@ -1600,7 +1609,7 @@ class AdminCatalogProduct extends EloquentModel
     public function getAttributeFamilyNameAttribute(): ?string
     {
         return $this->scalar('attribute_family_name', fn () => $this->attribute_family_id
-            ? DB::table('attribute_families')->where('id', $this->attribute_family_id)->value('name') : null);
+            ? app(AttributeFamilyRepository::class)->find($this->attribute_family_id)?->name : null);
     }
 
     /**
@@ -1610,7 +1619,7 @@ class AdminCatalogProduct extends EloquentModel
     public function getTaxCategoryIdAttribute(): ?int
     {
         return $this->scalar('tax_category_id', function () {
-            $value = DB::table('product_attribute_values')
+            $value = app(ProductAttributeValueRepository::class)->getModel()->newQuery()
                 ->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
                 ->where('product_attribute_values.product_id', $this->id)
                 ->where('attributes.code', 'tax_category_id')
@@ -1627,7 +1636,7 @@ class AdminCatalogProduct extends EloquentModel
     public function getManageStockAttribute(): ?bool
     {
         return $this->scalar('manage_stock', function () {
-            $value = DB::table('product_attribute_values')
+            $value = app(ProductAttributeValueRepository::class)->getModel()->newQuery()
                 ->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
                 ->where('product_attribute_values.product_id', $this->id)
                 ->where('attributes.code', 'manage_stock')
@@ -1645,7 +1654,7 @@ class AdminCatalogProduct extends EloquentModel
     {
         return $this->scalar('in_stock', function () {
             try {
-                return (bool) Product::find($this->id)?->getTypeInstance()?->isSaleable();
+                return (bool) app(ProductRepository::class)->find($this->id)?->getTypeInstance()?->isSaleable();
             } catch (\Throwable) {
                 return null;
             }
@@ -1692,14 +1701,14 @@ class AdminCatalogProduct extends EloquentModel
     }
 
     /**
-     * Flat.
+     * Select the flat product in the current locale when available.
      */
     private function flat(): object
     {
         if (! $this->flatLoaded) {
-            $this->flatRow = DB::table('product_flat')->where('product_id', $this->id)
-                ->orderByRaw('locale = ? desc', [app()->getLocale()])
-                ->first() ?? (object) [];
+            $this->flatRow = $this->translations->firstWhere('locale', app()->getLocale())
+                ?? $this->translations->first()
+                ?? (object) [];
             $this->flatLoaded = true;
         }
 

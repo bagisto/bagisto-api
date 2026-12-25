@@ -809,8 +809,6 @@ class AttributeTest extends AdminApiTestCase
      */
     public function test_create_attribute_rejects_a_pattern_the_storefront_cannot_compile(): void
     {
-        $this->skipUnlessCoreSupports($this->core()->hasAttributeRegexRule(), 'Attribute regex validation');
-
         $admin = $this->createAdmin();
 
         $response = $this->adminPost($admin, '/api/admin/catalog/attributes', [

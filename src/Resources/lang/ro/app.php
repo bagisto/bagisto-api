@@ -271,6 +271,7 @@ return [
             'token-required' => 'Tokenul de autentificare este obligatoriu. Vă rugăm să furnizați tokenul în antetul Authorization ca "Bearer <token>"',
             'unknown-resource' => 'Resursă necunoscută',
             'cannot-update-other-profile' => 'Neautorizat: nu puteți actualiza profilul altui client',
+            'resource-forbidden' => 'Nu aveți autorizația de a accesa această resursă.',
             'refresh-token-invalid' => 'Tokenul de reîmprospătare este invalid sau a expirat. Autentifică-te din nou.',
             'too-many-login-attempts' => 'Prea multe încercări de autentificare. Încercați din nou peste :seconds secunde.',
             'too-many-refresh-requests' => 'Prea multe reîmprospătări de token. Încercați din nou peste :seconds secunde.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'Nu aveți permisiunea de a gestiona termenii de căutare.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'Sesiuni API',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Autentificare administrator',

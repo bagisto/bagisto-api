@@ -4,12 +4,13 @@ namespace Webkul\BagistoApi\Admin\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use Illuminate\Support\Facades\Event;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminSettingsExchangeRateUpdateRates;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
-use Webkul\Core\Models\CurrencyExchangeRate;
+use Webkul\Core\Repositories\ExchangeRateRepository;
 
 class AdminSettingsExchangeRateUpdateRatesProcessor implements ProcessorInterface
 {
@@ -36,7 +37,11 @@ class AdminSettingsExchangeRateUpdateRatesProcessor implements ProcessorInterfac
         }
 
         try {
+            Event::dispatch('core.exchange_rate.update_rates.before');
+
             app($class)->updateRates();
+
+            Event::dispatch('core.exchange_rate.update_rates.after');
         } catch (\Throwable $exception) {
             report($exception);
 
@@ -51,7 +56,7 @@ class AdminSettingsExchangeRateUpdateRatesProcessor implements ProcessorInterfac
         $result = new AdminSettingsExchangeRateUpdateRates;
         $result->id = 1;
         $result->success = true;
-        $result->updated = CurrencyExchangeRate::count();
+        $result->updated = app(ExchangeRateRepository::class)->count();
         $result->message = __('bagistoapi::app.admin.settings.exchange-rate.update-rates-success');
 
         return $result;

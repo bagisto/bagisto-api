@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'משאב לא ידוע',
             'cannot-update-other-profile' => 'לא מורשה: לא ניתן לעדכן פרופיל לקוח אחר',
+            'resource-forbidden' => 'אינך מורשה לגשת למשאב זה.',
             'refresh-token-invalid' => 'אסימון הרענון אינו תקף או שפג תוקפו. נא להתחבר מחדש.',
             'too-many-login-attempts' => 'יותר מדי ניסיונות התחברות. נסה שוב בעוד :seconds שניות.',
             'too-many-refresh-requests' => 'יותר מדי רענוני אסימון. נסו שוב בעוד :seconds שניות.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'אין לך הרשאה לנהל מונחי חיפוש.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'הפעלות API',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'אימות מנהל',

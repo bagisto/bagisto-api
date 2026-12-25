@@ -4,12 +4,11 @@ namespace Webkul\BagistoApi\Admin\State;
 
 use ApiPlatform\Laravel\Eloquent\Paginator;
 use ApiPlatform\Metadata\Operation;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Webkul\BagistoApi\Admin\Dto\AdminCatalogProductRestDto;
 use Webkul\BagistoApi\Admin\Models\AdminCatalogProduct;
 use Webkul\BagistoApi\Admin\State\Concerns\AbstractAdminCollectionProvider;
-use Webkul\BagistoApi\Support\CoreCapabilities;
+use Webkul\Product\Repositories\ProductFlatRepository;
 
 class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvider
 {
@@ -36,17 +35,13 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
     /**
      * Create a new instance.
      */
-    public function __construct(protected CoreCapabilities $capabilities) {}
+    public function __construct(protected ProductFlatRepository $productFlatRepository) {}
 
     /**
-     * Override provide() to check the Elasticsearch branch before delegating
-     * to the DB-backed parent implementation.
+     * Select the response format for the product listing.
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): Paginator
     {
-        if ($this->shouldUseElasticsearch()) {
-        }
-
         $this->listingIsGraphQL = ! empty($context['graphql_operation_name']);
 
         return parent::provide($operation, $uriVariables, $context);
@@ -68,7 +63,7 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
      */
     protected function buildQuery(array $args)
     {
-        $tablePrefix = DB::getTablePrefix();
+        $tablePrefix = $this->productFlatRepository->getConnection()->getTablePrefix();
         $locale = $args['locale'] ?? app()->getLocale();
         $channel = $args['channel'] ?? core()->getCurrentChannel()->code;
 
@@ -76,7 +71,7 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
         $this->resolvedLocale = $locale;
         $this->resolvedChannel = $channel;
 
-        $query = DB::table('product_flat')
+        $query = $this->productFlatRepository->getModel()->newQuery()->toBase()
             ->select(
                 'product_flat.product_id',
                 'product_flat.sku',
@@ -102,10 +97,6 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
                 'product_flat.featured',
                 'product_flat.created_at',
                 'product_flat.updated_at',
-            );
-
-        if ($this->capabilities->hasProductFlatDerivedColumns()) {
-            $query->addSelect(
                 'product_flat.quantity',
                 'product_flat.images_count',
                 'product_flat.base_image',
@@ -113,15 +104,6 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
                 'product_flat.category_name',
                 'product_flat.attribute_family_name as attribute_family',
             );
-        } else {
-            $query->leftJoin('attribute_families as af', 'product_flat.attribute_family_id', '=', 'af.id')
-                ->addSelect('af.name as attribute_family')
-                ->selectRaw('(SELECT COALESCE(SUM(qty), 0) FROM '.$tablePrefix.'product_inventories WHERE '.$tablePrefix.'product_inventories.product_id = '.$tablePrefix.'product_flat.product_id) as quantity')
-                ->selectRaw('(SELECT COUNT(*) FROM '.$tablePrefix.'product_images WHERE '.$tablePrefix.'product_images.product_id = '.$tablePrefix.'product_flat.product_id) as images_count')
-                ->selectRaw('(SELECT path FROM '.$tablePrefix.'product_images WHERE '.$tablePrefix.'product_images.product_id = '.$tablePrefix.'product_flat.product_id ORDER BY position ASC, id ASC LIMIT 1) as base_image')
-                ->selectRaw('(SELECT ct.name FROM '.$tablePrefix.'category_translations ct INNER JOIN '.$tablePrefix.'product_categories pc ON pc.category_id = ct.category_id WHERE pc.product_id = '.$tablePrefix.'product_flat.product_id AND ct.locale = ? ORDER BY pc.category_id ASC LIMIT 1) as category_name', [$locale])
-                ->selectRaw('NULL as manage_stock');
-        }
 
         return $query
             ->selectRaw('(SELECT category_id FROM '.$tablePrefix.'product_categories WHERE '.$tablePrefix.'product_categories.product_id = '.$tablePrefix.'product_flat.product_id ORDER BY category_id ASC LIMIT 1) as category_id')
@@ -134,7 +116,7 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
      */
     protected function countTotal($query): int
     {
-        $count = DB::table('product_flat')
+        $count = $this->productFlatRepository->getModel()->newQuery()->toBase()
             ->where('product_flat.locale', $this->resolvedLocale)
             ->where('product_flat.channel', $this->resolvedChannel);
 
@@ -202,7 +184,7 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
             'sku' => 'product_flat.sku',
             'attribute_family' => 'product_flat.attribute_family_id',
             'price' => 'product_flat.price',
-            'quantity' => $this->capabilities->hasProductFlatDerivedColumns() ? 'product_flat.quantity' : 'quantity',
+            'quantity' => 'product_flat.quantity',
             'product_id' => 'product_flat.product_id',
             'status' => 'product_flat.status',
             'type' => 'product_flat.type',
@@ -238,7 +220,7 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
         $dto->specialPriceTo = $row->special_price_to ? (string) $row->special_price_to : null;
         $dto->quantity = $row->quantity !== null ? (int) $row->quantity : 0;
         $dto->manageStock = $row->manage_stock !== null ? (bool) $row->manage_stock : null;
-        $dto->baseImageUrl = $row->base_image ? Storage::url($row->base_image) : null;
+        $dto->baseImageUrl = $row->base_image ? ((function_exists('image_url') ? image_url($row->base_image, 'medium') : null) ?? Storage::url($row->base_image)) : null;
         $dto->imagesCount = (int) ($row->images_count ?? 0);
         $dto->categoryId = $row->category_id !== null ? (int) $row->category_id : null;
         $dto->categoryName = $row->category_name;
@@ -281,7 +263,7 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
             'special_price_from' => $row->special_price_from ? (string) $row->special_price_from : null,
             'special_price_to' => $row->special_price_to ? (string) $row->special_price_to : null,
             'quantity' => $row->quantity !== null ? (int) $row->quantity : 0,
-            'base_image_url' => $row->base_image ? Storage::url($row->base_image) : null,
+            'base_image_url' => $row->base_image ? ((function_exists('image_url') ? image_url($row->base_image, 'medium') : null) ?? Storage::url($row->base_image)) : null,
             'images_count' => (int) ($row->images_count ?? 0),
             'category_id' => $row->category_id !== null ? (int) $row->category_id : null,
             'category_name' => $row->category_name,
@@ -342,14 +324,5 @@ class AdminCatalogProductCollectionProvider extends AbstractAdminCollectionProvi
         $to = is_numeric($to) ? (float) $to : null;
 
         return [$from, $to];
-    }
-
-    /**
-     * Should use elasticsearch.
-     */
-    protected function shouldUseElasticsearch(): bool
-    {
-        return core()->getConfigData('catalog.products.search.engine') === 'elastic'
-            && core()->getConfigData('catalog.products.search.admin_mode') === 'elastic';
     }
 }

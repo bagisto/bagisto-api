@@ -63,6 +63,7 @@ export const REST_GAPS_MESSAGES = {
   SHOP_PRODUCT_NOT_FOUND: 'Product not found',
   REVIEW_TRANSLATION_FORBIDDEN: '403 Forbidden',
   DOWNLOAD_UNAUTHENTICATED: 'Unauthorized: Customer authentication required.',
+  RESOURCE_FORBIDDEN: 'You are not authorized to access this resource.',
   DOWNLOAD_NOT_FOUND: 'Downloadable product not found.',
   ADMIN_UNAUTHENTICATED: 'Unauthenticated.',
   ADMIN_PRODUCT_NOT_FOUND: 'Product not found.',

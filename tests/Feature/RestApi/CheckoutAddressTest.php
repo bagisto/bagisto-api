@@ -197,7 +197,7 @@ class CheckoutAddressTest extends RestApiTestCase
             'useForShipping' => true,
         ]);
 
-        expect(in_array($response->getStatusCode(), [400, 401, 403, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**

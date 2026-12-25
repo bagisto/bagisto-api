@@ -36,7 +36,10 @@ use Webkul\BagistoApi\State\WishlistProvider;
     operations: [
         new Get(
             provider: WishlistItemProvider::class,
-            normalizationContext: ['groups' => ['wishlist:read', 'product:list'], 'skip_null_values' => false],
+            normalizationContext: [
+                'groups' => ['wishlist:read', 'product:list'],
+                'skip_null_values' => false,
+            ],
             openapi: new Operation(
                 tags: ['Wishlist'],
                 summary: 'Get a Wishlist Item by ID',
@@ -57,13 +60,16 @@ use Webkul\BagistoApi\State\WishlistProvider;
                             ],
                         ]),
                     ),
-                    '404' => new Response(description: 'Wishlist item not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Wishlist item not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
         new GetCollection(
             provider: WishlistProvider::class,
-            normalizationContext: ['groups' => ['wishlist:read', 'product:list'], 'skip_null_values' => false],
+            normalizationContext: [
+                'groups' => ['wishlist:read', 'product:list'],
+                'skip_null_values' => false,
+            ],
             openapi: new Operation(
                 tags: ['Wishlist'],
                 summary: 'List the Customer\'s Wishlist Items',
@@ -169,7 +175,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                 description: 'Removes the wishlist item by ID. Returns `204` No Content on success.',
                 responses: [
                     '204' => new Response(description: 'Wishlist item removed. No content.'),
-                    '404' => new Response(description: 'Wishlist item not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Wishlist item not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -270,7 +276,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
                 ),
                 responses: [
                     '201' => new Response(description: 'Item moved to cart. Returns the updated cart.'),
-                    '404' => new Response(description: 'Wishlist item not found or not owned by the caller.'),
+                    '404' => new Response(description: 'Wishlist item not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -309,7 +315,7 @@ use Webkul\BagistoApi\State\WishlistProvider;
     graphQlOperations: [
         new Query(
             resolver: WishlistQueryResolver::class,
-            description: 'One wishlist item of the authenticated customer on the current channel; any other item is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One wishlist item of the authenticated customer on the current channel. Another customer\'s item is refused and any other is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: WishlistProvider::class,

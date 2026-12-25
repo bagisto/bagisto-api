@@ -27,7 +27,7 @@ class CheckoutPaymentTest extends RestApiTestCase
     {
         $this->seedRequiredData();
 
-        expect($this->publicPost('/api/shop/cart/payments/initiate')->getStatusCode())->toBeIn([401, 403]);
+        expect($this->publicPost('/api/shop/cart/payments/initiate')->getStatusCode())->toBe(401);
     }
 
     /**
@@ -59,7 +59,10 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enableStripe();
         $cartId = $this->activeCartId($this->readyCart('stripe'));
         $stripe = $this->fakeGateway(Stripe::class, [
-            'createCheckoutSession' => (object) ['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1'],
+            'createCheckoutSession' => (object) [
+                'id' => 'cs_test_1',
+                'url' => 'https://checkout.stripe.com/c/pay/cs_test_1',
+            ],
         ]);
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
@@ -82,7 +85,11 @@ class CheckoutPaymentTest extends RestApiTestCase
      */
     public function test_initiate_phonepe_returns_the_phonepe_payment_page(): void
     {
-        $this->enablePaymentMethod('phonepe', ['merchant_id' => 'M1', 'client_id' => 'phonepe_client', 'client_secret' => 'phonepe_secret']);
+        $this->enablePaymentMethod('phonepe', [
+            'merchant_id' => 'M1',
+            'client_id' => 'phonepe_client',
+            'client_secret' => 'phonepe_secret',
+        ]);
         $cartId = $this->activeCartId($this->readyCart('phonepe'));
         $this->fakeGateway(PhonePe::class, [
             'isCurrencySupported' => true,
@@ -103,7 +110,11 @@ class CheckoutPaymentTest extends RestApiTestCase
      */
     public function test_initiate_phonepe_refuses_when_phonepe_answers_without_a_payment_page(): void
     {
-        $this->enablePaymentMethod('phonepe', ['merchant_id' => 'M1', 'client_id' => 'phonepe_client', 'client_secret' => 'phonepe_secret']);
+        $this->enablePaymentMethod('phonepe', [
+            'merchant_id' => 'M1',
+            'client_id' => 'phonepe_client',
+            'client_secret' => 'phonepe_secret',
+        ]);
         $this->readyCart('phonepe');
         $this->fakeGateway(PhonePe::class, [
             'isCurrencySupported' => true,
@@ -118,7 +129,13 @@ class CheckoutPaymentTest extends RestApiTestCase
      */
     public function test_initiate_payglocal_returns_the_payglocal_payment_page(): void
     {
-        $this->enablePaymentMethod('payglocal', ['merchant_id' => 'M1', 'public_key_id' => 'pub', 'private_key_id' => 'priv', 'payglocal_public_key' => 'key', 'merchant_private_key' => 'key']);
+        $this->enablePaymentMethod('payglocal', [
+            'merchant_id' => 'M1',
+            'public_key_id' => 'pub',
+            'private_key_id' => 'priv',
+            'payglocal_public_key' => 'key',
+            'merchant_private_key' => 'key',
+        ]);
         $cartId = $this->activeCartId($this->readyCart('payglocal'));
         $payGlocal = $this->fakeGateway(PayGlocal::class, [
             'hasUsableKeys' => true,
@@ -142,7 +159,13 @@ class CheckoutPaymentTest extends RestApiTestCase
      */
     public function test_initiate_payglocal_refuses_unusable_keys(): void
     {
-        $this->enablePaymentMethod('payglocal', ['merchant_id' => 'M1', 'public_key_id' => 'pub', 'private_key_id' => 'priv', 'payglocal_public_key' => 'key', 'merchant_private_key' => 'key']);
+        $this->enablePaymentMethod('payglocal', [
+            'merchant_id' => 'M1',
+            'public_key_id' => 'pub',
+            'private_key_id' => 'priv',
+            'payglocal_public_key' => 'key',
+            'merchant_private_key' => 'key',
+        ]);
         $this->readyCart('payglocal');
         $payGlocal = $this->fakeGateway(PayGlocal::class, [
             'hasUsableKeys' => false,
@@ -222,7 +245,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enableRazorpay();
         $cartId = $this->activeCartId($this->readyCart('razorpay'));
         $this->useCartCurrency('INR');
-        $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]]);
+        $this->fakeRazorpayApi($this->razorpayOrder($cartId));
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
@@ -336,7 +359,10 @@ class CheckoutPaymentTest extends RestApiTestCase
             ->and($response->json('orderId'))->toBeNull();
 
         $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
-        $this->assertDatabaseHas('cart', ['id' => $cartId, 'is_active' => 1]);
+        $this->assertDatabaseHas('cart', [
+            'id' => $cartId,
+            'is_active' => 1,
+        ]);
     }
 
     /**
@@ -366,7 +392,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $this->readyCart('stripe');
 
-        $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertNotFound();
+        $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertForbidden();
     }
 
     /**
@@ -405,8 +431,14 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->get(PaypalStandardReturnUrl::success($cartId).'?tx=TX1&st=Completed')
             ->assertRedirect(route('shop.checkout.onepage.success'));
 
-        $this->assertDatabaseHas('orders', ['cart_id' => $cartId, 'status' => 'pending']);
-        $this->assertDatabaseHas('cart', ['id' => $cartId, 'is_active' => 0]);
+        $this->assertDatabaseHas('orders', [
+            'cart_id' => $cartId,
+            'status' => 'pending',
+        ]);
+        $this->assertDatabaseHas('cart', [
+            'id' => $cartId,
+            'is_active' => 0,
+        ]);
 
         $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
@@ -486,7 +518,10 @@ class CheckoutPaymentTest extends RestApiTestCase
             ->and($response->json('orderId'))->toBeNull();
 
         $this->assertDatabaseMissing('orders', ['cart_id' => $cartId]);
-        $this->assertDatabaseHas('cart', ['id' => $cartId, 'is_active' => 1]);
+        $this->assertDatabaseHas('cart', [
+            'id' => $cartId,
+            'is_active' => 1,
+        ]);
     }
 
     /**
@@ -514,7 +549,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enableRazorpay();
         $cartId = $this->activeCartId($this->readyCart('razorpay'));
         $this->useCartCurrency('INR');
-        $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]], $this->razorpayPayment($cartId, 'order_test_1'));
+        $this->fakeRazorpayApi($this->razorpayOrder($cartId), $this->razorpayPayment($cartId, 'order_test_1'));
 
         $response = $this->checkoutPost('/api/shop/cart/payments/confirm', [
             'razorpay_order_id' => 'order_test_1',
@@ -527,9 +562,15 @@ class CheckoutPaymentTest extends RestApiTestCase
         expect($response->json('status'))->toBe('processing')
             ->and($response->json('paymentStatus'))->toBe('success');
 
-        $this->assertDatabaseHas('order_transactions', ['order_id' => $response->json('orderId'), 'transaction_id' => 'pay_test_1']);
+        $this->assertDatabaseHas('order_transactions', [
+            'order_id' => $response->json('orderId'),
+            'transaction_id' => 'pay_test_1',
+        ]);
         $this->assertDatabaseHas('invoices', ['order_id' => $response->json('orderId')]);
-        $this->assertDatabaseHas('cart', ['id' => $cartId, 'is_active' => 0]);
+        $this->assertDatabaseHas('cart', [
+            'id' => $cartId,
+            'is_active' => 0,
+        ]);
     }
 
     /**
@@ -540,7 +581,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enableRazorpay();
         $cartId = $this->activeCartId($this->readyCart('razorpay'));
         $this->useCartCurrency('INR');
-        $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]], $this->razorpayPayment($cartId, 'order_test_1'));
+        $this->fakeRazorpayApi($this->razorpayOrder($cartId), $this->razorpayPayment($cartId, 'order_test_1'));
 
         $this->checkoutPost('/api/shop/cart/payments/confirm', [
             'razorpayOrderId' => 'order_test_1',
@@ -559,7 +600,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $this->enableRazorpay();
         $cartId = $this->activeCartId($this->readyCart('razorpay'));
         $this->useCartCurrency('INR');
-        $this->fakeRazorpayApi(['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId + 1000]], $this->razorpayPayment($cartId, 'order_test_1'));
+        $this->fakeRazorpayApi($this->razorpayOrder($cartId, $cartId + 1000), $this->razorpayPayment($cartId, 'order_test_1'));
 
         $this->checkoutPost('/api/shop/cart/payments/confirm', [
             'razorpayOrderId' => 'order_test_1',
@@ -579,7 +620,7 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->activeCartId($this->readyCart('razorpay'));
         $this->useCartCurrency('INR');
         $this->fakeRazorpayApi(
-            ['id' => 'order_test_1', 'notes' => ['cart_id' => $cartId]],
+            $this->razorpayOrder($cartId),
             ['amount' => 100] + $this->razorpayPayment($cartId, 'order_test_1')
         );
 
@@ -625,10 +666,20 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $smartButton->shouldHaveReceived('captureOrder')->once();
 
-        $this->assertDatabaseHas('orders', ['id' => $response->json('orderId'), 'cart_id' => $cartId]);
+        $this->assertDatabaseHas('orders', [
+            'id' => $response->json('orderId'),
+            'cart_id' => $cartId,
+        ]);
         $this->assertDatabaseHas('invoices', ['order_id' => $response->json('orderId')]);
-        $this->assertDatabaseHas('order_transactions', ['order_id' => $response->json('orderId'), 'transaction_id' => 'PAYPAL-ORDER-1', 'payment_method' => 'paypal_smart_button']);
-        $this->assertDatabaseHas('cart', ['id' => $cartId, 'is_active' => 0]);
+        $this->assertDatabaseHas('order_transactions', [
+            'order_id' => $response->json('orderId'),
+            'transaction_id' => 'PAYPAL-ORDER-1',
+            'payment_method' => 'paypal_smart_button',
+        ]);
+        $this->assertDatabaseHas('cart', [
+            'id' => $cartId,
+            'is_active' => 0,
+        ]);
     }
 
     /**

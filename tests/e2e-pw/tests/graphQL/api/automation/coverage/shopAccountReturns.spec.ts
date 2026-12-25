@@ -217,7 +217,7 @@ test.describe('shop account return lookups graphql api', () => {
     const token = await loginToken(request, fx.otherCustomer!);
     const body = await gql(request, Q.returnableItems, { orderId: fx.order!.id }, token);
 
-    expectError(body, 'returnableItems', MSG.RETURN_INVALID_ORDER);
+    expectError(body, 'returnableItems', MSG.RESOURCE_FORBIDDEN);
   });
 
   test('should list no returnable orders for a customer without orders', async ({ request }) => {
@@ -288,7 +288,7 @@ test.describe('shop account returns graphql api', () => {
 
     const token = await loginToken(request, fx.otherCustomer!);
 
-    expectError(await gql(request, Q.customerReturn, { id: returnIri(fx.rma!.id) }, token), 'customerReturn', MSG.RETURN_NOT_FOUND);
+    expectError(await gql(request, Q.customerReturn, { id: returnIri(fx.rma!.id) }, token), 'customerReturn', MSG.RESOURCE_FORBIDDEN);
 
     const list = await gql(request, Q.customerReturns, { first: 50 }, token);
     expect(list.errors).toBeUndefined();
@@ -327,7 +327,7 @@ test.describe('shop account returns graphql api', () => {
       },
     }, token);
 
-    expectError(body, 'createCustomerReturn', MSG.RETURN_INVALID_ORDER);
+    expectError(body, 'createCustomerReturn', MSG.RESOURCE_FORBIDDEN);
   });
 
   test('should refuse a return without a customer token', async ({ request }) => {
@@ -481,11 +481,11 @@ test.describe('shop account return messages graphql api', () => {
     const otherToken = await loginToken(request, fx.otherCustomer!);
     const message = `e2e intrusion ${uniqueSuffix()}`;
 
-    expectError(await gql(request, Q.customerReturnMessages, { returnId: fx.rma!.id }, otherToken), 'customerReturnMessages', MSG.RETURN_NOT_FOUND);
+    expectError(await gql(request, Q.customerReturnMessages, { returnId: fx.rma!.id }, otherToken), 'customerReturnMessages', MSG.RESOURCE_FORBIDDEN);
     expectError(
       await gql(request, Q.createCustomerReturnMessage, { returnId: fx.rma!.id, message }, otherToken),
       'createCustomerReturnMessage',
-      MSG.RETURN_NOT_FOUND
+      MSG.RESOURCE_FORBIDDEN
     );
 
     const ownerToken = await loginToken(request, fx.customer!);

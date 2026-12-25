@@ -5,11 +5,10 @@ namespace Webkul\BagistoApi\Admin\State;
 use ApiPlatform\Laravel\Eloquent\Paginator;
 use ApiPlatform\Metadata\Operation;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignRestDto;
 use Webkul\BagistoApi\Admin\Models\AdminMarketingCampaign;
 use Webkul\BagistoApi\Admin\State\Concerns\AbstractAdminCollectionProvider;
+use Webkul\Marketing\Repositories\CampaignRepository;
 
 class AdminMarketingCampaignCollectionProvider extends AbstractAdminCollectionProvider
 {
@@ -54,13 +53,7 @@ class AdminMarketingCampaignCollectionProvider extends AbstractAdminCollectionPr
             'marketing_campaigns.updated_at',
         ];
 
-        foreach (['type', 'mail_to'] as $legacyColumn) {
-            if (Schema::hasColumn('marketing_campaigns', $legacyColumn)) {
-                $columns[] = 'marketing_campaigns.'.$legacyColumn;
-            }
-        }
-
-        return DB::table('marketing_campaigns')->select($columns);
+        return app(CampaignRepository::class)->getModel()->newQuery()->toBase()->select($columns);
     }
 
     /**

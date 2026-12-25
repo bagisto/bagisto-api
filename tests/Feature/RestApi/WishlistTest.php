@@ -62,7 +62,7 @@ class WishlistTest extends RestApiTestCase
 
         $response = $this->publicGet($this->baseUrl);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -136,98 +136,6 @@ class WishlistTest extends RestApiTestCase
     }
 
     // ============================================================================
-    // GET Single
-    // ============================================================================
-
-    /**
-     * Test get single wishlist item.
-     */
-    public function test_get_single_wishlist_item(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            $this->baseUrl.'/'.$testData['wishlistItem1']->id
-        );
-
-        $response->assertOk();
-        $data = $response->json();
-
-        expect($data)->toHaveKey('id');
-        expect($data)->toHaveKey('product');
-        expect($data)->toHaveKey('customer');
-        expect($data)->toHaveKey('channel');
-        expect($data)->toHaveKey('createdAt');
-        expect($data)->toHaveKey('updatedAt');
-        expect($data['id'])->toBe($testData['wishlistItem1']->id);
-    }
-
-    /**
-     * Test cannot get other customers wishlist item.
-     */
-    public function test_cannot_get_other_customers_wishlist_item(): void
-    {
-        $testData = $this->createTestData();
-        $otherCustomer = $this->createCustomer(['email' => 'other.customer@example.com']);
-
-        $response = $this->authenticatedGet(
-            $otherCustomer,
-            $this->baseUrl.'/'.$testData['wishlistItem1']->id
-        );
-
-        expect(in_array($response->getStatusCode(), [403, 404]))->toBeTrue();
-    }
-
-    /**
-     * Test get non existent wishlist item returns 404.
-     */
-    public function test_get_non_existent_wishlist_item_returns_404(): void
-    {
-        $this->seedRequiredData();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedGet($customer, $this->baseUrl.'/999999');
-
-        $response->assertNotFound();
-    }
-
-    /**
-     * Test wishlist item id is integer.
-     */
-    public function test_wishlist_item_id_is_integer(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            $this->baseUrl.'/'.$testData['wishlistItem1']->id
-        );
-
-        $response->assertOk();
-
-        expect($response->json('id'))->toBeInt();
-    }
-
-    /**
-     * Test wishlist item timestamps are iso8601.
-     */
-    public function test_wishlist_item_timestamps_are_iso8601(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            $this->baseUrl.'/'.$testData['wishlistItem1']->id
-        );
-
-        $response->assertOk();
-
-        expect($response->json('createdAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
-        expect($response->json('updatedAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
-    }
-
-    // ============================================================================
     // POST Create
     // ============================================================================
 
@@ -283,7 +191,7 @@ class WishlistTest extends RestApiTestCase
 
         $response = $this->publicPost($this->baseUrl, ['productId' => $product->id]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -298,7 +206,7 @@ class WishlistTest extends RestApiTestCase
             'productId' => 999999,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404, 422, 500]);
+        $response->assertNotFound();
     }
 
     /**
@@ -316,65 +224,76 @@ class WishlistTest extends RestApiTestCase
     }
 
     // ============================================================================
-    // DELETE Single
+    // Delete All
     // ============================================================================
 
     /**
-     * Test delete wishlist item.
+     * Test delete all wishlists.
      */
-    public function test_delete_wishlist_item(): void
+    public function test_delete_all_wishlists(): void
     {
         $testData = $this->createTestData();
-        $itemId = $testData['wishlistItem1']->id;
 
         $response = $this->authenticatedDelete(
             $testData['customer'],
-            $this->baseUrl.'/'.$itemId
+            '/api/shop/wishlists'
         );
 
-        $response->assertNoContent();
-        expect(Wishlist::find($itemId))->toBeNull();
+        $response->assertOk();
+        $data = $response->json();
+
+        expect($data)->toHaveKey('message');
+        expect($data)->toHaveKey('deletedCount');
+        expect($data['deletedCount'])->toBe(2);
+        expect(
+            Wishlist::where('customer_id', $testData['customer']->id)->count()
+        )->toBe(0);
     }
 
     /**
-     * Test delete wishlist item requires auth.
+     * Test delete all wishlists requires auth.
      */
-    public function test_delete_wishlist_item_requires_auth(): void
+    public function test_delete_all_wishlists_requires_auth(): void
     {
-        $testData = $this->createTestData();
+        $response = $this->publicDelete('/api/shop/wishlists');
 
-        $response = $this->publicDelete($this->baseUrl.'/'.$testData['wishlistItem1']->id);
-
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
-     * Test delete non existent wishlist item returns 404.
+     * Test delete all wishlists when empty returns zero count.
      */
-    public function test_delete_non_existent_wishlist_item_returns_404(): void
+    public function test_delete_all_wishlists_when_empty_returns_zero_count(): void
     {
         $this->seedRequiredData();
         $customer = $this->createCustomer();
 
-        $response = $this->authenticatedDelete($customer, $this->baseUrl.'/999999');
+        $response = $this->authenticatedDelete($customer, '/api/shop/wishlists');
 
-        $response->assertNotFound();
+        $response->assertOk();
+        expect($response->json('deletedCount'))->toBe(0);
     }
 
     /**
-     * Test cannot delete other customers wishlist item.
+     * Test delete all wishlists only removes own items.
      */
-    public function test_cannot_delete_other_customers_wishlist_item(): void
+    public function test_delete_all_wishlists_only_removes_own_items(): void
     {
         $testData = $this->createTestData();
         $otherCustomer = $this->createCustomer();
+        $otherProduct = $this->createBaseProduct('simple');
 
-        $response = $this->authenticatedDelete(
-            $otherCustomer,
-            $this->baseUrl.'/'.$testData['wishlistItem1']->id
-        );
+        Wishlist::factory()->create([
+            'customer_id' => $otherCustomer->id,
+            'product_id' => $otherProduct->id,
+            'channel_id' => Channel::first()->id,
+        ]);
 
-        expect($response->getStatusCode())->toBeIn([403, 404, 500]);
+        $this->authenticatedDelete($testData['customer'], '/api/shop/wishlists');
+
+        expect(
+            Wishlist::where('customer_id', $otherCustomer->id)->count()
+        )->toBe(1);
     }
 
     // ============================================================================
@@ -439,7 +358,7 @@ class WishlistTest extends RestApiTestCase
             'productId' => $product->id,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -454,7 +373,7 @@ class WishlistTest extends RestApiTestCase
             'productId' => 999999,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404, 422, 500]);
+        $response->assertNotFound();
     }
 
     /**
@@ -481,6 +400,160 @@ class WishlistTest extends RestApiTestCase
         expect(
             Wishlist::where('customer_id', $customer->id)->where('product_id', $product->id)->exists()
         )->toBeFalse();
+    }
+
+    // ============================================================================
+    // GET Single
+    // ============================================================================
+
+    /**
+     * Test get single wishlist item.
+     */
+    public function test_get_single_wishlist_item(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            $this->baseUrl.'/'.$testData['wishlistItem1']->id
+        );
+
+        $response->assertOk();
+        $data = $response->json();
+
+        expect($data)->toHaveKey('id');
+        expect($data)->toHaveKey('product');
+        expect($data)->toHaveKey('customer');
+        expect($data)->toHaveKey('channel');
+        expect($data)->toHaveKey('createdAt');
+        expect($data)->toHaveKey('updatedAt');
+        expect($data['id'])->toBe($testData['wishlistItem1']->id);
+    }
+
+    /**
+     * Test cannot get other customers wishlist item.
+     */
+    public function test_cannot_get_other_customers_wishlist_item(): void
+    {
+        $testData = $this->createTestData();
+        $otherCustomer = $this->createCustomer(['email' => 'other.customer@example.com']);
+
+        $response = $this->authenticatedGet(
+            $otherCustomer,
+            $this->baseUrl.'/'.$testData['wishlistItem1']->id
+        );
+
+        $response->assertForbidden();
+    }
+
+    /**
+     * Test get non existent wishlist item returns 404.
+     */
+    public function test_get_non_existent_wishlist_item_returns_404(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+
+        $response = $this->authenticatedGet($customer, $this->baseUrl.'/999999');
+
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test wishlist item id is integer.
+     */
+    public function test_wishlist_item_id_is_integer(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            $this->baseUrl.'/'.$testData['wishlistItem1']->id
+        );
+
+        $response->assertOk();
+
+        expect($response->json('id'))->toBeInt();
+    }
+
+    /**
+     * Test wishlist item timestamps are iso8601.
+     */
+    public function test_wishlist_item_timestamps_are_iso8601(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            $this->baseUrl.'/'.$testData['wishlistItem1']->id
+        );
+
+        $response->assertOk();
+
+        expect($response->json('createdAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
+        expect($response->json('updatedAt'))->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/');
+    }
+
+    // ============================================================================
+    // DELETE Single
+    // ============================================================================
+
+    /**
+     * Test delete wishlist item.
+     */
+    public function test_delete_wishlist_item(): void
+    {
+        $testData = $this->createTestData();
+        $itemId = $testData['wishlistItem1']->id;
+
+        $response = $this->authenticatedDelete(
+            $testData['customer'],
+            $this->baseUrl.'/'.$itemId
+        );
+
+        $response->assertNoContent();
+        expect(Wishlist::find($itemId))->toBeNull();
+    }
+
+    /**
+     * Test delete wishlist item requires auth.
+     */
+    public function test_delete_wishlist_item_requires_auth(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->publicDelete($this->baseUrl.'/'.$testData['wishlistItem1']->id);
+
+        $response->assertUnauthorized();
+    }
+
+    /**
+     * Test delete non existent wishlist item returns 404.
+     */
+    public function test_delete_non_existent_wishlist_item_returns_404(): void
+    {
+        $this->seedRequiredData();
+        $customer = $this->createCustomer();
+
+        $response = $this->authenticatedDelete($customer, $this->baseUrl.'/999999');
+
+        $response->assertNotFound();
+    }
+
+    /**
+     * Test cannot delete other customers wishlist item.
+     */
+    public function test_cannot_delete_other_customers_wishlist_item(): void
+    {
+        $testData = $this->createTestData();
+        $otherCustomer = $this->createCustomer();
+
+        $response = $this->authenticatedDelete(
+            $otherCustomer,
+            $this->baseUrl.'/'.$testData['wishlistItem1']->id
+        );
+
+        $response->assertForbidden();
     }
 
     // ============================================================================
@@ -545,7 +618,7 @@ class WishlistTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -560,7 +633,7 @@ class WishlistTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404, 422, 500]);
+        $response->assertNotFound();
     }
 
     /**
@@ -575,80 +648,7 @@ class WishlistTest extends RestApiTestCase
             'quantity' => 1,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 403, 404, 500]);
-    }
-
-    // ============================================================================
-    // Delete All
-    // ============================================================================
-
-    /**
-     * Test delete all wishlists.
-     */
-    public function test_delete_all_wishlists(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedDelete(
-            $testData['customer'],
-            '/api/shop/wishlists'
-        );
-
-        $response->assertOk();
-        $data = $response->json();
-
-        expect($data)->toHaveKey('message');
-        expect($data)->toHaveKey('deletedCount');
-        expect($data['deletedCount'])->toBe(2);
-        expect(
-            Wishlist::where('customer_id', $testData['customer']->id)->count()
-        )->toBe(0);
-    }
-
-    /**
-     * Test delete all wishlists requires auth.
-     */
-    public function test_delete_all_wishlists_requires_auth(): void
-    {
-        $response = $this->publicDelete('/api/shop/wishlists');
-
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
-    }
-
-    /**
-     * Test delete all wishlists when empty returns zero count.
-     */
-    public function test_delete_all_wishlists_when_empty_returns_zero_count(): void
-    {
-        $this->seedRequiredData();
-        $customer = $this->createCustomer();
-
-        $response = $this->authenticatedDelete($customer, '/api/shop/wishlists');
-
-        $response->assertOk();
-        expect($response->json('deletedCount'))->toBe(0);
-    }
-
-    /**
-     * Test delete all wishlists only removes own items.
-     */
-    public function test_delete_all_wishlists_only_removes_own_items(): void
-    {
-        $testData = $this->createTestData();
-        $otherCustomer = $this->createCustomer();
-        $otherProduct = $this->createBaseProduct('simple');
-
-        Wishlist::factory()->create([
-            'customer_id' => $otherCustomer->id,
-            'product_id' => $otherProduct->id,
-            'channel_id' => Channel::first()->id,
-        ]);
-
-        $this->authenticatedDelete($testData['customer'], '/api/shop/wishlists');
-
-        expect(
-            Wishlist::where('customer_id', $otherCustomer->id)->count()
-        )->toBe(1);
+        $response->assertForbidden();
     }
 
     /**

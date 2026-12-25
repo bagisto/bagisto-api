@@ -55,14 +55,14 @@ use Webkul\Sales\Models\Order;
             openapi: new Operation(
                 tags: ['Customer Orders'],
                 summary: 'Get an Invoice of the Customer',
-                description: 'One invoice of an order placed by the authenticated customer; any other invoice or an unknown ID answers `404`.',
+                description: 'One invoice of an order placed by the authenticated customer. Answers `401` without a customer token, `403` for another customer\'s invoice and `404` for an unknown ID.',
             ),
         ),
     ],
     graphQlOperations: [
         new Query(
             resolver: BaseQueryItemResolver::class,
-            description: 'One invoice of an order placed by the authenticated customer; any other invoice is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One invoice of an order placed by the authenticated customer. Another customer\'s invoice is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerInvoiceProvider::class,

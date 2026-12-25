@@ -4,11 +4,12 @@ namespace Webkul\BagistoApi\Resolver;
 
 use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Models\GdprRequest;
 use Webkul\BagistoApi\Service\GenericIdNormalizer;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 
 class GdprRequestQueryResolver implements QueryItemResolverInterface
 {
@@ -24,7 +25,7 @@ class GdprRequestQueryResolver implements QueryItemResolverInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.gdpr.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.gdpr.unauthenticated'));
         }
 
         $id = $context['args']['id'] ?? null;
@@ -47,6 +48,10 @@ class GdprRequestQueryResolver implements QueryItemResolverInterface
             ->first();
 
         if (! $gdprRequest) {
+            if (OwnedResourceRefusal::ownedByAnother(GdprRequest::query(), $numericId, $customer->id)) {
+                throw OwnedResourceRefusal::forbidden();
+            }
+
             throw new BadRequestHttpException(__('bagistoapi::app.graphql.gdpr.not-found'));
         }
 

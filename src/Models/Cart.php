@@ -87,7 +87,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                         ]),
                     ),
                     '401' => new Model\Response(description: 'No bearer token was sent.'),
-                    '404' => new Model\Response(description: 'The bearer token names no cart.'),
+                    '404' => new Model\Response(description: 'The signed-in customer has no cart. A missing or unknown token answers `401`.'),
                 ],
             ),
         ),
@@ -117,6 +117,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                                 'type' => 'object',
                                 'properties' => new \ArrayObject,
                             ],
+
                             'example' => new \ArrayObject,
                         ],
                     ]),
@@ -833,28 +834,115 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                                 ],
 
                                 'properties' => [
-                                    'billingFirstName' => ['type' => 'string', 'example' => 'John'],
-                                    'billingLastName' => ['type' => 'string', 'example' => 'Doe'],
-                                    'billingEmail' => ['type' => 'string', 'example' => 'john@example.com'],
-                                    'billingCompanyName' => ['type' => 'string', 'example' => 'Example Inc.'],
-                                    'billingVatId' => ['type' => 'string', 'description' => 'Validated against the billing country.'],
-                                    'billingAddress' => ['type' => 'string', 'example' => '123 Main St'],
-                                    'billingCity' => ['type' => 'string', 'example' => 'New York'],
-                                    'billingCountry' => ['type' => 'string', 'example' => 'US'],
-                                    'billingState' => ['type' => 'string', 'example' => 'NY'],
-                                    'billingPostcode' => ['type' => 'string', 'example' => '10001'],
-                                    'billingPhoneNumber' => ['type' => 'string', 'example' => '1234567890'],
-                                    'useForShipping' => ['type' => 'boolean', 'example' => true],
-                                    'shippingFirstName' => ['type' => 'string', 'example' => 'John'],
-                                    'shippingLastName' => ['type' => 'string', 'example' => 'Doe'],
-                                    'shippingEmail' => ['type' => 'string', 'example' => 'john@example.com'],
-                                    'shippingCompanyName' => ['type' => 'string', 'example' => 'Example Inc.'],
-                                    'shippingAddress' => ['type' => 'string', 'example' => '123 Main St'],
-                                    'shippingCity' => ['type' => 'string', 'example' => 'New York'],
-                                    'shippingCountry' => ['type' => 'string', 'example' => 'US'],
-                                    'shippingState' => ['type' => 'string', 'example' => 'NY'],
-                                    'shippingPostcode' => ['type' => 'string', 'example' => '10001'],
-                                    'shippingPhoneNumber' => ['type' => 'string', 'example' => '1234567890'],
+                                    'billingFirstName' => [
+                                        'type' => 'string',
+                                        'example' => 'John',
+                                    ],
+
+                                    'billingLastName' => [
+                                        'type' => 'string',
+                                        'example' => 'Doe',
+                                    ],
+
+                                    'billingEmail' => [
+                                        'type' => 'string',
+                                        'example' => 'john@example.com',
+                                    ],
+
+                                    'billingCompanyName' => [
+                                        'type' => 'string',
+                                        'example' => 'Example Inc.',
+                                    ],
+
+                                    'billingVatId' => [
+                                        'type' => 'string',
+                                        'description' => 'Validated against the billing country.',
+                                    ],
+
+                                    'billingAddress' => [
+                                        'type' => 'string',
+                                        'example' => '123 Main St',
+                                    ],
+
+                                    'billingCity' => [
+                                        'type' => 'string',
+                                        'example' => 'New York',
+                                    ],
+
+                                    'billingCountry' => [
+                                        'type' => 'string',
+                                        'example' => 'US',
+                                    ],
+
+                                    'billingState' => [
+                                        'type' => 'string',
+                                        'example' => 'NY',
+                                    ],
+
+                                    'billingPostcode' => [
+                                        'type' => 'string',
+                                        'example' => '10001',
+                                    ],
+
+                                    'billingPhoneNumber' => [
+                                        'type' => 'string',
+                                        'example' => '1234567890',
+                                    ],
+
+                                    'useForShipping' => [
+                                        'type' => 'boolean',
+                                        'example' => true,
+                                    ],
+
+                                    'shippingFirstName' => [
+                                        'type' => 'string',
+                                        'example' => 'John',
+                                    ],
+
+                                    'shippingLastName' => [
+                                        'type' => 'string',
+                                        'example' => 'Doe',
+                                    ],
+
+                                    'shippingEmail' => [
+                                        'type' => 'string',
+                                        'example' => 'john@example.com',
+                                    ],
+
+                                    'shippingCompanyName' => [
+                                        'type' => 'string',
+                                        'example' => 'Example Inc.',
+                                    ],
+
+                                    'shippingAddress' => [
+                                        'type' => 'string',
+                                        'example' => '123 Main St',
+                                    ],
+
+                                    'shippingCity' => [
+                                        'type' => 'string',
+                                        'example' => 'New York',
+                                    ],
+
+                                    'shippingCountry' => [
+                                        'type' => 'string',
+                                        'example' => 'US',
+                                    ],
+
+                                    'shippingState' => [
+                                        'type' => 'string',
+                                        'example' => 'NY',
+                                    ],
+
+                                    'shippingPostcode' => [
+                                        'type' => 'string',
+                                        'example' => '10001',
+                                    ],
+
+                                    'shippingPhoneNumber' => [
+                                        'type' => 'string',
+                                        'example' => '1234567890',
+                                    ],
                                 ],
                             ],
 
@@ -1068,6 +1156,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                                 'type' => 'object',
                                 'properties' => new \ArrayObject,
                             ],
+
                             'example' => new \ArrayObject,
                         ],
                     ]),
@@ -1089,6 +1178,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                                             'message' => 'Order placed successfully',
                                         ],
                                     ],
+
                                     'Payment redirect required (stripe, razorpay, payu, phonepe, paypal_standard)' => [
                                         'value' => [
                                             'id' => 6887,
@@ -1140,6 +1230,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                                     ],
                                 ],
                             ],
+
                             'example' => new \ArrayObject,
                         ],
                     ]),
@@ -1285,12 +1376,35 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                                 'type' => 'object',
 
                                 'properties' => [
-                                    'reference' => ['type' => 'string', 'example' => '12'],
-                                    'sessionId' => ['type' => 'string', 'example' => 'cs_test_123'],
-                                    'razorpayOrderId' => ['type' => 'string', 'example' => 'order_P9xYz'],
-                                    'razorpayPaymentId' => ['type' => 'string', 'example' => 'pay_P9xZa'],
-                                    'razorpaySignature' => ['type' => 'string', 'example' => '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'],
-                                    'paypalOrderId' => ['type' => 'string', 'example' => '5O190127TN364715T'],
+                                    'reference' => [
+                                        'type' => 'string',
+                                        'example' => '12',
+                                    ],
+
+                                    'sessionId' => [
+                                        'type' => 'string',
+                                        'example' => 'cs_test_123',
+                                    ],
+
+                                    'razorpayOrderId' => [
+                                        'type' => 'string',
+                                        'example' => 'order_P9xYz',
+                                    ],
+
+                                    'razorpayPaymentId' => [
+                                        'type' => 'string',
+                                        'example' => 'pay_P9xZa',
+                                    ],
+
+                                    'razorpaySignature' => [
+                                        'type' => 'string',
+                                        'example' => '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+                                    ],
+
+                                    'paypalOrderId' => [
+                                        'type' => 'string',
+                                        'example' => '5O190127TN364715T',
+                                    ],
                                 ],
                             ],
 
@@ -1356,7 +1470,7 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
                         ]),
                     ),
                     '401' => new Model\Response(description: 'A bearer cart token is required.'),
-                    '404' => new Model\Response(description: 'The reference is not a cart of the bearer token, or the bearer has no active cart.'),
+                    '404' => new Model\Response(description: 'The reference is not a cart of the bearer token, or the bearer has no active cart. A signed-in customer naming another customer\'s cart gets `403`.'),
                     '422' => new Model\Response(description: 'The payment method needs no confirmation, a required value is missing, or the payment could not be verified.'),
                 ],
             ),
@@ -1388,22 +1502,85 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'addItem',
             args: [
-                'productId' => ['type' => 'Int', 'description' => 'Product ID.'],
-                'quantity' => ['type' => 'Int', 'description' => 'Quantity, 1 when omitted.'],
-                'selectedConfigurableOption' => ['type' => 'Int', 'description' => 'Selected configurable option (child product ID).'],
-                'superAttribute' => ['type' => 'Iterable', 'description' => 'Super attributes for configurable products.'],
-                'qty' => ['type' => 'Iterable', 'description' => 'Quantities for grouped product associated products.'],
-                'groupedQty' => ['type' => 'String', 'description' => 'Grouped product quantities as JSON string. For example, `{"101":2,"102":1}`.'],
-                'bundleOptions' => ['type' => 'String', 'description' => 'Bundle options JSON string. For example, `{"1":[1],"2":[2]}`.'],
-                'bundleOptionQty' => ['type' => 'String', 'description' => 'Bundle option quantities JSON string. For example, `{"1":1,"2":2}`.'],
-                'links' => ['type' => 'Iterable', 'description' => 'Downloadable product link IDs.'],
-                'customizableOptions' => ['type' => 'Iterable', 'description' => 'Customizable options.'],
-                'booking' => ['type' => 'String', 'description' => 'Booking options as JSON string.'],
-                'specialNote' => ['type' => 'String', 'description' => 'Booking note / special request.'],
-                'bookingNote' => ['type' => 'String', 'description' => 'Deprecated: use specialNote.'],
-                'isBuyNow' => ['type' => 'Int', 'description' => 'Is buy now (0 = cart, 1 = buy now).'],
-                'options' => ['type' => 'Iterable', 'description' => 'Product options.'],
-                'additional' => ['type' => 'Iterable', 'description' => 'Additional product data.'],
+                'productId' => [
+                    'type' => 'Int',
+                    'description' => 'Product ID.',
+                ],
+
+                'quantity' => [
+                    'type' => 'Int',
+                    'description' => 'Quantity, 1 when omitted.',
+                ],
+
+                'selectedConfigurableOption' => [
+                    'type' => 'Int',
+                    'description' => 'Selected configurable option (child product ID).',
+                ],
+
+                'superAttribute' => [
+                    'type' => 'Iterable',
+                    'description' => 'Super attributes for configurable products.',
+                ],
+
+                'qty' => [
+                    'type' => 'Iterable',
+                    'description' => 'Quantities for grouped product associated products.',
+                ],
+
+                'groupedQty' => [
+                    'type' => 'String',
+                    'description' => 'Grouped product quantities as JSON string. For example, `{"101":2,"102":1}`.',
+                ],
+
+                'bundleOptions' => [
+                    'type' => 'String',
+                    'description' => 'Bundle options JSON string. For example, `{"1":[1],"2":[2]}`.',
+                ],
+
+                'bundleOptionQty' => [
+                    'type' => 'String',
+                    'description' => 'Bundle option quantities JSON string. For example, `{"1":1,"2":2}`.',
+                ],
+
+                'links' => [
+                    'type' => 'Iterable',
+                    'description' => 'Downloadable product link IDs.',
+                ],
+
+                'customizableOptions' => [
+                    'type' => 'Iterable',
+                    'description' => 'Customizable options.',
+                ],
+
+                'booking' => [
+                    'type' => 'String',
+                    'description' => 'Booking options as JSON string.',
+                ],
+
+                'specialNote' => [
+                    'type' => 'String',
+                    'description' => 'Booking note / special request.',
+                ],
+
+                'bookingNote' => [
+                    'type' => 'String',
+                    'description' => 'Deprecated: use specialNote.',
+                ],
+
+                'isBuyNow' => [
+                    'type' => 'Int',
+                    'description' => 'Is buy now (0 = cart, 1 = buy now).',
+                ],
+
+                'options' => [
+                    'type' => 'Iterable',
+                    'description' => 'Product options.',
+                ],
+
+                'additional' => [
+                    'type' => 'Iterable',
+                    'description' => 'Additional product data.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1421,8 +1598,15 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'updateItem',
             args: [
-                'cartItemId' => ['type' => 'Int', 'description' => 'Cart item ID.'],
-                'quantity' => ['type' => 'Int', 'description' => 'New quantity.'],
+                'cartItemId' => [
+                    'type' => 'Int',
+                    'description' => 'Cart item ID.',
+                ],
+
+                'quantity' => [
+                    'type' => 'Int',
+                    'description' => 'New quantity.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1440,7 +1624,10 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'removeItem',
             args: [
-                'cartItemId' => ['type' => 'Int', 'description' => 'Cart item ID.'],
+                'cartItemId' => [
+                    'type' => 'Int',
+                    'description' => 'Cart item ID.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1458,7 +1645,10 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'removeItems',
             args: [
-                'itemIds' => ['type' => 'Iterable', 'description' => 'Cart item IDs to remove.'],
+                'itemIds' => [
+                    'type' => 'Iterable',
+                    'description' => 'Cart item IDs to remove.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1476,8 +1666,15 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'moveItemsToWishlist',
             args: [
-                'itemIds' => ['type' => 'Iterable', 'description' => 'Cart item IDs to move.'],
-                'quantities' => ['type' => 'Iterable', 'description' => 'Quantity to move for each item, in the order of itemIds.'],
+                'itemIds' => [
+                    'type' => 'Iterable',
+                    'description' => 'Cart item IDs to move.',
+                ],
+
+                'quantities' => [
+                    'type' => 'Iterable',
+                    'description' => 'Quantity to move for each item, in the order of itemIds.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1495,7 +1692,10 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'applyCoupon',
             args: [
-                'couponCode' => ['type' => 'String', 'description' => 'Coupon code to apply.'],
+                'couponCode' => [
+                    'type' => 'String',
+                    'description' => 'Coupon code to apply.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1529,8 +1729,15 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'merge',
             args: [
-                'guestCartToken' => ['type' => 'String', 'description' => 'Guest cart token of the cart being merged.'],
-                'cartId' => ['type' => 'Int', 'description' => 'Optional. The ID of the guest cart; must match the token.'],
+                'guestCartToken' => [
+                    'type' => 'String',
+                    'description' => 'Guest cart token of the cart being merged.',
+                ],
+
+                'cartId' => [
+                    'type' => 'Int',
+                    'description' => 'Optional. The ID of the guest cart; must match the token.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1548,10 +1755,25 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'estimateShipping',
             args: [
-                'country' => ['type' => 'String', 'description' => 'Country code.'],
-                'state' => ['type' => 'String', 'description' => 'State code.'],
-                'postcode' => ['type' => 'String', 'description' => 'Postcode.'],
-                'shippingMethod' => ['type' => 'String', 'description' => 'Optional shipping method code to estimate with.'],
+                'country' => [
+                    'type' => 'String',
+                    'description' => 'Country code.',
+                ],
+
+                'state' => [
+                    'type' => 'String',
+                    'description' => 'State code.',
+                ],
+
+                'postcode' => [
+                    'type' => 'String',
+                    'description' => 'Postcode.',
+                ],
+
+                'shippingMethod' => [
+                    'type' => 'String',
+                    'description' => 'Optional shipping method code to estimate with.',
+                ],
             ],
             input: CartInput::class,
             output: CartData::class,
@@ -1569,28 +1791,115 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'saveAddress',
             args: [
-                'billingFirstName' => ['type' => 'String', 'description' => 'Billing first name.'],
-                'billingLastName' => ['type' => 'String', 'description' => 'Billing last name.'],
-                'billingEmail' => ['type' => 'String', 'description' => 'Billing email.'],
-                'billingCompanyName' => ['type' => 'String', 'description' => 'Billing company name.'],
-                'billingVatId' => ['type' => 'String', 'description' => 'Billing VAT id, validated against the billing country.'],
-                'billingAddress' => ['type' => 'String', 'description' => 'Billing address.'],
-                'billingCountry' => ['type' => 'String', 'description' => 'Billing country.'],
-                'billingState' => ['type' => 'String', 'description' => 'Billing state.'],
-                'billingCity' => ['type' => 'String', 'description' => 'Billing city.'],
-                'billingPostcode' => ['type' => 'String', 'description' => 'Billing postcode.'],
-                'billingPhoneNumber' => ['type' => 'String', 'description' => 'Billing phone number.'],
-                'useForShipping' => ['type' => 'Boolean', 'description' => 'Use address for shipping.'],
-                'shippingFirstName' => ['type' => 'String', 'description' => 'Shipping first name.'],
-                'shippingLastName' => ['type' => 'String', 'description' => 'Shipping last name.'],
-                'shippingEmail' => ['type' => 'String', 'description' => 'Shipping email.'],
-                'shippingCompanyName' => ['type' => 'String', 'description' => 'Shipping company name.'],
-                'shippingAddress' => ['type' => 'String', 'description' => 'Shipping address.'],
-                'shippingCountry' => ['type' => 'String', 'description' => 'Shipping country.'],
-                'shippingState' => ['type' => 'String', 'description' => 'Shipping state.'],
-                'shippingCity' => ['type' => 'String', 'description' => 'Shipping city.'],
-                'shippingPostcode' => ['type' => 'String', 'description' => 'Shipping postcode.'],
-                'shippingPhoneNumber' => ['type' => 'String', 'description' => 'Shipping phone number.'],
+                'billingFirstName' => [
+                    'type' => 'String',
+                    'description' => 'Billing first name.',
+                ],
+
+                'billingLastName' => [
+                    'type' => 'String',
+                    'description' => 'Billing last name.',
+                ],
+
+                'billingEmail' => [
+                    'type' => 'String',
+                    'description' => 'Billing email.',
+                ],
+
+                'billingCompanyName' => [
+                    'type' => 'String',
+                    'description' => 'Billing company name.',
+                ],
+
+                'billingVatId' => [
+                    'type' => 'String',
+                    'description' => 'Billing VAT id, validated against the billing country.',
+                ],
+
+                'billingAddress' => [
+                    'type' => 'String',
+                    'description' => 'Billing address.',
+                ],
+
+                'billingCountry' => [
+                    'type' => 'String',
+                    'description' => 'Billing country.',
+                ],
+
+                'billingState' => [
+                    'type' => 'String',
+                    'description' => 'Billing state.',
+                ],
+
+                'billingCity' => [
+                    'type' => 'String',
+                    'description' => 'Billing city.',
+                ],
+
+                'billingPostcode' => [
+                    'type' => 'String',
+                    'description' => 'Billing postcode.',
+                ],
+
+                'billingPhoneNumber' => [
+                    'type' => 'String',
+                    'description' => 'Billing phone number.',
+                ],
+
+                'useForShipping' => [
+                    'type' => 'Boolean',
+                    'description' => 'Use address for shipping.',
+                ],
+
+                'shippingFirstName' => [
+                    'type' => 'String',
+                    'description' => 'Shipping first name.',
+                ],
+
+                'shippingLastName' => [
+                    'type' => 'String',
+                    'description' => 'Shipping last name.',
+                ],
+
+                'shippingEmail' => [
+                    'type' => 'String',
+                    'description' => 'Shipping email.',
+                ],
+
+                'shippingCompanyName' => [
+                    'type' => 'String',
+                    'description' => 'Shipping company name.',
+                ],
+
+                'shippingAddress' => [
+                    'type' => 'String',
+                    'description' => 'Shipping address.',
+                ],
+
+                'shippingCountry' => [
+                    'type' => 'String',
+                    'description' => 'Shipping country.',
+                ],
+
+                'shippingState' => [
+                    'type' => 'String',
+                    'description' => 'Shipping state.',
+                ],
+
+                'shippingCity' => [
+                    'type' => 'String',
+                    'description' => 'Shipping city.',
+                ],
+
+                'shippingPostcode' => [
+                    'type' => 'String',
+                    'description' => 'Shipping postcode.',
+                ],
+
+                'shippingPhoneNumber' => [
+                    'type' => 'String',
+                    'description' => 'Shipping phone number.',
+                ],
             ],
             input: CheckoutAddressInput::class,
             output: CheckoutAddressOutput::class,
@@ -1607,7 +1916,10 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'setShippingMethod',
             args: [
-                'shippingMethod' => ['type' => 'String', 'description' => 'Shipping method code.'],
+                'shippingMethod' => [
+                    'type' => 'String',
+                    'description' => 'Shipping method code.',
+                ],
             ],
             input: CheckoutAddressInput::class,
             output: CheckoutShippingMethodOutput::class,
@@ -1624,10 +1936,25 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'setPaymentMethod',
             args: [
-                'paymentMethod' => ['type' => 'String', 'description' => 'Payment method code.'],
-                'paymentSuccessUrl' => ['type' => 'String', 'description' => 'Payment success callback URL.'],
-                'paymentFailureUrl' => ['type' => 'String', 'description' => 'Payment failure callback URL.'],
-                'paymentCancelUrl' => ['type' => 'String', 'description' => 'Payment cancel callback URL.'],
+                'paymentMethod' => [
+                    'type' => 'String',
+                    'description' => 'Payment method code.',
+                ],
+
+                'paymentSuccessUrl' => [
+                    'type' => 'String',
+                    'description' => 'Payment success callback URL.',
+                ],
+
+                'paymentFailureUrl' => [
+                    'type' => 'String',
+                    'description' => 'Payment failure callback URL.',
+                ],
+
+                'paymentCancelUrl' => [
+                    'type' => 'String',
+                    'description' => 'Payment cancel callback URL.',
+                ],
             ],
             input: CheckoutAddressInput::class,
             output: CheckoutPaymentMethodOutput::class,
@@ -1659,7 +1986,10 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'initiatePayment',
             args: [
-                'paymentMethod' => ['type' => 'String', 'description' => 'Optional. When sent, it must match the payment method saved on the cart.'],
+                'paymentMethod' => [
+                    'type' => 'String',
+                    'description' => 'Optional. When sent, it must match the payment method saved on the cart.',
+                ],
             ],
             input: CheckoutPaymentSessionInput::class,
             output: CheckoutPaymentSessionOutput::class,
@@ -1676,12 +2006,35 @@ use Webkul\BagistoApi\State\CheckoutProcessor;
         new Mutation(
             name: 'confirmPayment',
             args: [
-                'reference' => ['type' => 'String', 'description' => 'The reference initiatePaymentCart returned.'],
-                'sessionId' => ['type' => 'String', 'description' => 'Stripe only: the Stripe Checkout Session ID returned when the payment was started.'],
-                'razorpayOrderId' => ['type' => 'String', 'description' => 'Razorpay only: razorpay_order_id from the Razorpay checkout response.'],
-                'razorpayPaymentId' => ['type' => 'String', 'description' => 'Razorpay only: razorpay_payment_id from the Razorpay checkout response.'],
-                'razorpaySignature' => ['type' => 'String', 'description' => 'Razorpay only: razorpay_signature from the Razorpay checkout response.'],
-                'paypalOrderId' => ['type' => 'String', 'description' => 'PayPal Smart Button only: the PayPal order id the customer approved.'],
+                'reference' => [
+                    'type' => 'String',
+                    'description' => 'The reference initiatePaymentCart returned.',
+                ],
+
+                'sessionId' => [
+                    'type' => 'String',
+                    'description' => 'Stripe only: the Stripe Checkout Session ID returned when the payment was started.',
+                ],
+
+                'razorpayOrderId' => [
+                    'type' => 'String',
+                    'description' => 'Razorpay only: razorpay_order_id from the Razorpay checkout response.',
+                ],
+
+                'razorpayPaymentId' => [
+                    'type' => 'String',
+                    'description' => 'Razorpay only: razorpay_payment_id from the Razorpay checkout response.',
+                ],
+
+                'razorpaySignature' => [
+                    'type' => 'String',
+                    'description' => 'Razorpay only: razorpay_signature from the Razorpay checkout response.',
+                ],
+
+                'paypalOrderId' => [
+                    'type' => 'String',
+                    'description' => 'PayPal Smart Button only: the PayPal order id the customer approved.',
+                ],
             ],
             input: CheckoutPaymentConfirmationInput::class,
             output: CheckoutPaymentConfirmationOutput::class,

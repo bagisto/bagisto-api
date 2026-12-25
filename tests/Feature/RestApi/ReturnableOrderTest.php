@@ -203,7 +203,7 @@ class ReturnableOrderTest extends RestApiTestCase
 
         $response = $this->publicGet($this->url);
 
-        expect($response->getStatusCode())->toBeIn([401, 403]);
+        $response->assertUnauthorized();
     }
 
     /**

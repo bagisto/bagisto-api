@@ -1,19 +1,85 @@
-# Upgrading to Bagisto API 2.5
+# Upgrading to Bagisto API 3.0
 
-This guide moves a store from the 2.4 line of `bagisto/bagisto-api` (up to `v2.4.4`) to the 2.5 release. Everything below was checked against the code difference between `v2.4.4` and this release.
+This guide moves a store from the 2.4 line of `bagisto/bagisto-api` (up to `v2.4.4`) to the 3.0 line. Everything below was checked against the code difference between `v2.4.4` and this release.
+
+## Supported Bagisto versions
+
+This release supports **Bagisto v2.5.0, v2.5.1, v2.5.2 and v2.5.3**. Coming from 2.4, upgrade Bagisto to one of these versions first, then follow the numbered sections below.
+
+The API has the same operations and fields on all four versions. These behaviours follow the Bagisto version underneath:
+
+| Behaviour | v2.5.0 | v2.5.1 | v2.5.2 | v2.5.3 |
+|---|---|---|---|---|
+| Buy now | Replaces the basket | Separate cart | Separate cart | Separate cart |
+| `storeConfig.addressAllowedCountries` | `[]` | `[]` | Channel's list | Channel's list |
+| Purchased download limit counts | The order's invoiced quantity | The order item's | The order item's | The order item's |
+| Image search uploads are stored in | `product-search/` | Dated folders in `search-images/` | Dated folders in `search-images/` | Dated folders in `search-images/` |
+
+**Buy now on v2.5.0 cannot work as it does on later versions.** Bagisto v2.5.0 has no separate buy-now cart. The API deactivates the shopper's basket and puts the product in a new cart, so the basket is not kept for later. A guest receives a new `cartToken` in the response and has to use it from then on. On v2.5.1 and later the basket stays active, a guest receives a second `cartToken` for the buy-now checkout, and the original token still opens the basket.
+
+On v2.5.3 the order note that Bagisto adds to orders is not part of the API. Bagisto v2.5.3 also places Razorpay orders from a webhook; API payment confirmation takes the same lock, so a payment places one order.
+
+On every version, a product attribute with the code `family` is left out of the product's serialized attributes.
+
+On every version, the storefront and admin APIs answer `422` when an address's street lines taken together, or its name, company, email, city, state, country, postcode or phone, are longer than 255 characters. Bagisto v2.5.0's own admin panel does not check these lengths, so on v2.5.0 the admin API is stricter than the panel.
+
+The admin configuration schema endpoints (`/api/admin/configuration`, `/api/admin/configuration/slugs` and `/api/admin/configuration/menu`) report the configuration tree of the installed Bagisto, so their slugs, fields and menu entries differ between versions. A slug that only a newer version has answers `404` on an older one: `about.system_health` does so on v2.5.0 and v2.5.1. Read the slugs from the store you are connected to instead of hard-coding them.
+
+## Status codes for missing and foreign access
+
+This release changes how the storefront and admin APIs refuse a request. A client that reacts to `403` for a missing token, or to `404` for another customer's record, needs to be updated.
+
+| The request | Status |
+|---|---|
+| Has no token, an unknown, expired or spent one, or no signed-in customer or admin where one is needed | `401` |
+| Is signed in, and asks for a record that belongs to another customer or admin | `403` |
+| Asks for a record that does not exist or has no owner, or carries only a guest cart token and asks for a record that token does not hold | `404` |
+
+GraphQL answers `200` with an `errors` entry, as before. A request for another account's record now carries the message `You are not authorized to access this resource.` instead of a not-found message.
+
+### A guest cart token is answered `404`, not `403`
+
+This is deliberate. Anyone can obtain a guest cart token, so answering `403` to one would tell them which order and cart ids exist, one request at a time. Only a signed-in customer or admin is told that a record belongs to someone else.
+
+### Adding to a cart with an unknown or spent guest token
+
+`POST /api/shop/cart/items` and the `addItemCart` mutation now answer `401` when the guest token is unknown or spent, for example after its order was placed. Until now they created a new cart and returned a new `cartToken` without reporting anything, so a storefront that kept an old token carried on working.
+
+Treat a `401` on a guest cart call as the end of that cart: discard the stored token, create a cart with `POST /api/shop/cart` or the `createCart` mutation, save its `cartToken`, and repeat the request.
+
+### What changed
+
+| Request | Before | Now |
+|---|---|---|
+| Orders, invoices, shipments, returns, reviews, wishlist, compare, purchased downloads, GDPR requests and withdrawals without a signed-in customer | `403` | `401` |
+| `GET /api/shop/cart/shipping-methods` and `GET /api/shop/cart/payment-methods` without a token | `404` | `401` |
+| A cart or checkout call with an unknown or spent guest token | `404` | `401` |
+| Another customer's order, invoice, shipment, return, review, wishlist or compare item, download, GDPR request, withdrawal, session or payment reference | `404` | `403` |
+| Another admin's API token or session, without the permission to manage it | `404` | `403` |
+| A saved address that does not exist | `403` | `404` |
+| An item of another customer's cart, named by a signed-in customer | `400` or ignored | `403` |
+| A return for another customer's order | `400` | `403` |
+| A Stripe payment confirmation for another customer's cart | `422` | `403` |
+| Updating a profile other than your own | `401` | `403` |
+
+The purchased download route adds `forbidden` to the values of `error`.
+
+Two requests answer `403` although no other account is known to own the record, as they did before: a signed-in customer deleting a guest's review, and adding a product to a cart with a customisable-option file token that belongs to another shopper.
+
+**The numbered sections below (1–9) cover the upgrade to Bagisto API v3.0.0.**
 
 ## 1. Before you start
 
-- Upgrade Bagisto itself to **v2.5.0** first and run its migrations (`php artisan migrate`). This release supports Bagisto v2.5.0 only.
+- Upgrade Bagisto itself to **v2.5.0, v2.5.1, v2.5.2 or v2.5.3** first and run its migrations (`php artisan migrate`). See [Supported Bagisto versions](#supported-bagisto-versions).
 - If you changed the published `config/api-platform.php`, keep a copy of it. The install command in step 3 writes a fresh one.
 
 ## 2. Update the package
 
 ```bash
-composer require bagisto/bagisto-api:^2.5
+composer require bagisto/bagisto-api:3.0.0
 ```
 
-The package now declares `php: ^8.4` and `illuminate/support: ^13.0`, as Bagisto v2.5.0 does. Its API Platform and Symfony requirements are the same as in 2.4.4, so Composer installs them for you. If you upgrade Bagisto core in the same Composer run, add `-W` so Composer can move the shared dependencies.
+The package now declares `php: ^8.4` and `illuminate/support: ^13.0`, as Bagisto 2.5 does. Its API Platform and Symfony requirements are the same as in 2.4.4, so Composer installs them for you. If you upgrade Bagisto core in the same Composer run, add `-W` so Composer can move the shared dependencies.
 
 ## 3. Run the installer
 
@@ -28,6 +94,7 @@ You can run it on a store that already has the API. On an existing install it do
 - Re-applies the API Platform wiring in `bootstrap/app.php` when a Bagisto upgrade replaced that file. The root `composer.json` is no longer edited: the package's own `composer.json` now turns off the package discovery of `api-platform/laravel`.
 - Runs `migrate`. It creates the `admin_api_sessions`, `admin_api_refresh_tokens`, `admin_api_tokens` and `admin_api_two_factor_challenges` tables, adds `token_kind` and `channel` to `admin_api_audits` (existing rows that carry a token get `token_kind = integration`), and **drops `admin_personal_access_tokens`**, the Integration token table (see [Admin API authentication](#admin-api-authentication)).
 - Creates the ES256 key pair that signs admin access tokens and API tokens (`php artisan bagisto-api:jwt-keys`), unless one exists or the keys come from the environment, and prints the admin login endpoint and the *Settings → API Tokens* screen.
+- The same `migrate` adds `buy_now_cart_id` to `customer_api_sessions` and `basket_id` to `guest_cart_tokens`, which keep a buy-now checkout separate from the shopper's basket. Rolling that migration back removes both columns without deleting carts or sessions.
 - Keeps an existing storefront key and the `STOREFRONT_*` values in `.env`.
 - Clears the caches at the end and caches the configuration and routes again (`php artisan optimize`). After a later `.env` change, run `php artisan optimize` again.
 
@@ -102,7 +169,7 @@ These `?type=` values were removed: dashboard `total-visitors`, customer report 
 
 ### Storefront authentication and cart
 
-- A customer is identified by the access token from login only (see [§7b](#7b-storefront-customer-tokens-unreleased)). The `customers.token` and `api_token` values are no longer accepted as a bearer token. `customers.token` is core's email-verification token.
+- A customer is identified by the access token from login only (see [§7b](#7b-storefront-customer-tokens)). The `customers.token` and `api_token` values are no longer accepted as a bearer token. `customers.token` is core's email-verification token.
 - Merging a guest cart needs the guest's `guestCartToken`. A bare `cartId` is not enough.
 - Reading a cart uses the cart of the bearer token. A `cartId` without a matching token returns no other cart.
 - When email verification is on, registration returns `token: null` and a `message` asking the customer to verify the email.
@@ -117,7 +184,12 @@ These `?type=` values were removed: dashboard `total-visitors`, customer report 
 
 ### Checkout
 
+- The 255-character street limit counts all lines of an address and the separators between them.
 - The payment method has to be one the cart is offered. `paypal_smart_button` is refused, because it captures the payment in its own client-side flow.
+
+### Input validation
+
+Some invalid inputs that previously reached the database now return client errors. The API checks registration, profile and address fields against their storage limits before a write can truncate a value or fail. Admin search terms must fit within 255 characters and be unique within a channel and locale. Admin product and configuration uploads that fail core validation return HTTP `422` over REST.
 
 ### Removed fields
 
@@ -135,22 +207,30 @@ These `?type=` values were removed: dashboard `total-visitors`, customer report 
 
 On Bagisto 2.5, flag fields such as customer `status`, `isVerified` and `isSuspended` keep their `0`/`1` values and `String` type, and `dateOfBirth` keeps the `Y-m-d` format. Clients written for 2.4.4 read the same shapes.
 
+`storeConfig` adds `addressAllowedCountries`, the channel's allowed country codes on v2.5.2 and v2.5.3, with `[]` meaning all countries are allowed. It is always `[]` on v2.5.0 and v2.5.1.
+
 ## 6. Theme endpoints
 
-On Bagisto v2.5.0 the theme endpoints are `/api/admin/appearance/themes`, the admin section operations under `/api/admin/appearance/sections/`, `/api/shop/sections` and `/api/shop/theme`, and they need the `appearance.*` permissions. The installer in step 3 clears the caches, so this set is picked up.
+On Bagisto 2.5 the theme endpoints are `/api/admin/appearance/themes`, the admin section operations under `/api/admin/appearance/sections/`, `/api/shop/sections` and `/api/shop/theme`, and they need the `appearance.*` permissions. The installer in step 3 clears the caches, so this set is picked up.
 
-## 7. Admin uploads and rich text (unreleased)
+<a id="7-admin-uploads-and-rich-text-unreleased"></a>
+
+## 7. Admin uploads and rich text
 
 - HTML sent to the admin API for CMS pages, email templates, category descriptions and WYSIWYG product attributes is now cleaned with core's `clean_content()` before it is saved. Content that was saved through the API before this change keeps its markup until it is next saved; open and save it again, through the API or the admin panel, to clean it.
 - Product images uploaded through the admin API are stored as webp under a generated name in `products/{id}/`, as the admin panel stores them. Images uploaded earlier stay where they are.
 
-## 7a. Configuration clean-up (unreleased)
+<a id="7a-configuration-clean-up-unreleased"></a>
+
+## 7a. Configuration clean-up
 
 - The `rate_limit` block of `config/api-platform.php` and the `RATE_LIMIT_*` environment variables are gone. They were read only by a middleware that no route used, so removing them changes no limit. If you set them, delete them from `.env`; the published `config/api-platform.php` may keep the block, which is now ignored.
 - The `security_headers` values of `config/api-platform.php` now apply. Check `csp_header` in your published copy: a custom value replaces the default Content-Security-Policy, and `enabled => false` stops the API's own headers (Bagisto core still sends its `X-Frame-Options`, `Referrer-Policy` and `Strict-Transport-Security`).
 - The audit retention moved to *Configuration → API → Admin Authentication → Data Retention*. `BAGISTO_API_AUDIT_RETENTION_DAYS` is still used while that field is empty, and `bagisto-api:prune-audits` now runs daily through the scheduler.
 
-## 7b. Storefront customer tokens (unreleased)
+<a id="7b-storefront-customer-tokens-unreleased"></a>
+
+## 7b. Storefront customer tokens
 
 Customers no longer authenticate with Laravel Sanctum tokens. The installer's `migrate` deletes the customers' rows from `personal_access_tokens`, so every signed-in customer has to log in again.
 
@@ -179,8 +259,9 @@ On a store whose disks are not local (for example S3), copy the `rma-conversatio
 
 The same folder also holds the files customers attached through the storefront API (`POST /api/shop/return-messages`), which this release still stores publicly. Their `attachmentUrl` in the storefront return messages is a `/storage/...` link, so a moved customer file stops opening from that link. Move the folder only if the storefront clients do not rely on those links.
 
+<a id="9-renamed-endpoints-and-operations-unreleased"></a>
 
-## 9. Renamed endpoints and operations (unreleased)
+## 9. Renamed endpoints and operations
 
 This release renames REST paths and GraphQL operations so that both surfaces follow one convention. It is a clean break: the old names stop working, so update every client before you upgrade.
 
@@ -487,3 +568,70 @@ Every operation in this table is implemented:
 - Every operation title is in Title Case and starts with what it does, such as *Get a Channel* or *Export the Sales Report*. Descriptions no longer repeat what the **security** section shows.
 - The OpenAPI tags, which are also the Postman folders, are plural and consistent. On the storefront, `Attribute` and `AttributeTranslation` become `Attributes`, `CategoryTree` joins `Categories`, `CountryState` joins `Countries`, `Customer` becomes `Customer Profile`, `GDPR Requests` joins `GDPR`, `Catalog` becomes `URL Resolver`, and the other singular tags become plural. In the admin API, `Admin: Customer Order creation` and `Admin Products` become `Admin Sales: Order Creation`, and the customer tags move under `Admin Customers:` (`Groups`, `Reviews`, `GDPR Requests`).
 - Opening `/api/graphql` in a browser shows the storefront playground, which ships with the package, instead of API Platform's GraphiQL, which loaded its scripts from a CDN that the Content-Security-Policy blocked and stayed on *Loading*.
+
+## 10. Everything breaking in v3.0.0, in one place
+
+This section gathers every v3.0.0 change that can break a client, starting from the endpoint rename. The earlier
+sections hold the per-operation tables; this one says what to act on and where to look.
+
+### The endpoint rename is the large one
+
+Every REST path and GraphQL operation was renamed to one convention. **Section 9** carries the full tables; the scale is:
+
+| Surface | Renamed |
+|---|---:|
+| Storefront REST paths | 33 |
+| Admin REST paths | 5 |
+| Storefront GraphQL operations | 39 |
+| Admin GraphQL operations | 43 |
+| Storefront GraphQL duplicates folded into one operation | 8 |
+
+Every path segment is now lowercase kebab-case, and no exceptions remain. There is **no alias and no deprecation
+window**: the old names are gone, so a client pinned to v2.4 names stops working the moment the package is updated.
+Re-generate your client from `schema/generated/` or re-import the Postman collections rather than renaming by hand.
+
+### Refusals now answer 401, 403 or 404 by who is asking
+
+A missing or unusable token answers `401`, a signed-in caller asking for another account's record `403`, and a record that does not exist, or one a guest cart token does not hold, `404`. See [Status codes for missing and foreign access](#status-codes-for-missing-and-foreign-access).
+
+### An unknown or spent guest cart token is refused
+
+Adding to a cart with such a token answers `401` instead of creating a new cart. See [Adding to a cart with an unknown or spent guest token](#adding-to-a-cart-with-an-unknown-or-spent-guest-token).
+
+### Buy now differs on Bagisto v2.5.0
+
+On v2.5.0 buy now replaces the basket and gives a guest a new `cartToken`. See [Supported Bagisto versions](#supported-bagisto-versions).
+
+### Deleting a customer address returns a typed payload
+
+`deleteCustomerAddress` (GraphQL) now declares `CustomerAddressInput` as its output, the same payload its create and
+update siblings return. Before this, the mutation declared the whole Eloquent resource while the processor returned the
+smaller input shape, so a selection set could ask for fields the answer never carried. Check any selection set on this
+mutation against `schema/generated/shop.graphql`.
+
+### Removing a draft-cart item takes the item in the path
+
+See **Draft cart item removal** in section 4. `DELETE /api/admin/carts/{id}/items` became
+`DELETE /api/admin/carts/{id}/items/{item_id}`, and the body is no longer read.
+
+### Private downloadable files no longer advertise a storage URL
+
+The admin API returns an empty string for a private downloadable file's URL, and the storefront returns `null`. The old
+value was a `/storage/...` URL that served nothing — the file lives on the `private` disk, which defines no public URL —
+and it disclosed the private storage path. Fetch a sample through `GET /api/downloadable/download-sample/{type}/{id}`.
+A client that rendered the URL as a link must stop doing so; nothing was ever downloadable there.
+Paid files without a public URL answer the same way, and existing files stay where they are.
+
+### Some invalid input is now refused instead of reaching the database
+
+Customer and address fields longer than their column are refused with `422` naming the field. They previously reached a
+`varchar(255)` column and produced a database error or a silently truncated value. A client that relied on truncation
+needs to shorten the value itself.
+
+A street address is limited to 255 characters across all its lines. Admin search terms must fit within 255 characters and be unique within a channel and locale, and admin product and configuration uploads that fail core validation answer `422` over REST.
+
+### The Bagisto 2.4 compatibility path is gone
+
+The package requires **Bagisto 2.5**. The 2.4-only admin theme resources were removed; the 2.5 theme endpoints described
+in section 6 are unchanged. If a store is still on 2.4, keep the package at its 2.4-compatible release.
+

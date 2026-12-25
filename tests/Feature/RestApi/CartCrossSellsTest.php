@@ -38,7 +38,7 @@ class CartCrossSellsTest extends RestApiTestCase
             'Authorization' => 'Bearer invalid-cart-token',
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 404]);
+        $response->assertUnauthorized();
     }
 
     /**

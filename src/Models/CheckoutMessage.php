@@ -30,7 +30,7 @@ use Webkul\BagistoApi\State\CheckoutMessageProvider;
                 responses: [
                     200 => new Model\Response(description: 'The checkout success message, or null.'),
                     401 => new Model\Response(description: 'A bearer token is required.'),
-                    404 => new Model\Response(description: 'No order with this ID was placed with the bearer token.'),
+                    404 => new Model\Response(description: 'No order with this ID was placed with the bearer token. A signed-in customer asking for another customer\'s order gets `403`, a missing or unknown token `401`.'),
                     429 => new Model\Response(description: 'Too many requests.'),
                 ],
             ),

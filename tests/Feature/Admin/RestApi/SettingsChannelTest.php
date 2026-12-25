@@ -149,50 +149,6 @@ class SettingsChannelTest extends AdminApiTestCase
     }
 
     /**
-     * Test detail returns full payload.
-     */
-    public function test_detail_returns_full_payload(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertChannel([
-            'code' => 'detail'.uniqid(),
-            'name' => 'Detail Chan',
-        ]);
-
-        $response = $this->adminGet($admin, '/api/admin/settings/channels/'.$id);
-
-        $response->assertOk();
-        expect($response->json('id'))->toBe($id);
-        expect($response->json('locales'))->toBeArray();
-        expect($response->json('currencies'))->toBeArray();
-        expect($response->json('inventorySources'))->toBeArray();
-        expect($response->json('translations'))->toBeArray();
-        expect($response->json('locales.0'))->toHaveKeys(['id', 'code', 'name', 'direction']);
-        expect($response->json('currencies.0'))->toHaveKeys(['id', 'code', 'name', 'symbol']);
-        expect($response->json('inventorySources.0'))->toHaveKeys(['id', 'code', 'name', 'status']);
-    }
-
-    /**
-     * Test detail unknown id returns 404.
-     */
-    public function test_detail_unknown_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/settings/channels/999999');
-        $response->assertStatus(404);
-    }
-
-    /**
-     * Test detail requires admin token.
-     */
-    public function test_detail_requires_admin_token(): void
-    {
-        $id = $this->insertChannel();
-        $response = $this->publicGet('/api/admin/settings/channels/'.$id);
-        $response->assertStatus(401);
-    }
-
-    /**
      * Test create happy path.
      */
     public function test_create_happy_path(): void
@@ -335,7 +291,7 @@ class SettingsChannelTest extends AdminApiTestCase
     {
         $this->seedRequiredData();
         $response = $this->publicPost('/api/admin/settings/channels', ['code' => 'X']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -346,6 +302,50 @@ class SettingsChannelTest extends AdminApiTestCase
         $admin = $this->createAdminWithoutPermissions();
         $response = $this->adminPost($admin, '/api/admin/settings/channels', $this->validPayload(['code' => 'nopcre']));
         $response->assertStatus(403);
+    }
+
+    /**
+     * Test detail returns full payload.
+     */
+    public function test_detail_returns_full_payload(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertChannel([
+            'code' => 'detail'.uniqid(),
+            'name' => 'Detail Chan',
+        ]);
+
+        $response = $this->adminGet($admin, '/api/admin/settings/channels/'.$id);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($id);
+        expect($response->json('locales'))->toBeArray();
+        expect($response->json('currencies'))->toBeArray();
+        expect($response->json('inventorySources'))->toBeArray();
+        expect($response->json('translations'))->toBeArray();
+        expect($response->json('locales.0'))->toHaveKeys(['id', 'code', 'name', 'direction']);
+        expect($response->json('currencies.0'))->toHaveKeys(['id', 'code', 'name', 'symbol']);
+        expect($response->json('inventorySources.0'))->toHaveKeys(['id', 'code', 'name', 'status']);
+    }
+
+    /**
+     * Test detail unknown id returns 404.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/settings/channels/999999');
+        $response->assertStatus(404);
+    }
+
+    /**
+     * Test detail requires admin token.
+     */
+    public function test_detail_requires_admin_token(): void
+    {
+        $id = $this->insertChannel();
+        $response = $this->publicGet('/api/admin/settings/channels/'.$id);
+        $response->assertStatus(401);
     }
 
     /**
@@ -459,7 +459,7 @@ class SettingsChannelTest extends AdminApiTestCase
     {
         $id = $this->insertChannel();
         $response = $this->putJson('/api/admin/settings/channels/'.$id, ['code' => 'x']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -538,7 +538,7 @@ class SettingsChannelTest extends AdminApiTestCase
     {
         $id = $this->insertChannel();
         $response = $this->deleteJson('/api/admin/settings/channels/'.$id);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**

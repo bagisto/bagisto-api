@@ -1,8 +1,44 @@
-# CHANGELOG for v2.5
+# CHANGELOG for v3.0
 
 This changelog consists of the bug & security fixes and new features being included in the releases listed below.
 
-## Unreleased
+## **v3.0.0 (28th of December 2026)** - *Release*
+
+- **Breaking.** `DELETE /api/admin/carts/{id}/items` now takes the item in the path, as `DELETE /api/admin/carts/{id}/items/{item_id}`, and no longer reads `cartItemId` from the request body. RFC 9110 gives a DELETE body no defined semantics, so proxies and clients are free to drop it. The GraphQL `removeItemAdminCart` mutation is unchanged and still takes `cartItemId`.
+
+- **Breaking.** A request without a usable token now answers `401`, over REST and GraphQL, on every storefront and admin operation that needs one. Orders, invoices, shipments, returns, reviews, wishlist, compare, purchased downloads, GDPR requests and withdrawals answered `403` before; the cart's shipping methods, its payment methods and an unknown cart token answered `404`.
+
+- **Breaking.** A signed-in customer asking for another customer's record, and an admin asking for another admin's API token or session without the permission for it, now receives `403` where the API answered `404`. A record that does not exist stays `404`, and so does a saved address that does not exist, which answered `403` before.
+
+- A guest cart token asking for an order or a payment it does not hold still receives `404`, not `403`. A guest token is free to obtain, so a `403` would tell anyone which ids exist.
+
+- **Breaking.** Adding to a cart with an unknown or spent guest token now answers `401`. It used to create a new cart without saying so. Create a cart with `POST /api/shop/cart` or the `createCart` mutation and use its `cartToken`.
+
+- A signed-in customer naming an item of another customer's cart now receives `403`, where the request was refused with `400` or did nothing. Returns and Stripe payment confirmations that name another customer's order or cart also answer `403`.
+
+- Updating a profile other than your own answers `403` instead of `401`.
+
+- The purchased download refusal has a new `error` value, `forbidden`, for another customer's purchase.
+
+- LinkedIn social login can now be switched on. The token verifier read `enable_linkedin-openid`, a setting that does not exist, so `linkedin` always answered `PROVIDER_DISABLED`; it now reads `enable_linkedin`, the field the admin panel writes.
+
+- A downloadable product's private file and sample no longer report a `/storage/...` URL that serves nothing and discloses the private storage path. The admin `fileUrl` is empty and the shop one is `null`; a sample is fetched through `GET /api/downloadable/download-sample/{type}/{id}`.
+
+- A downloadable file uploaded through the admin API is now stored where the panel reads it, `products/{id}/downloadable-links` and `downloadable-samples`, instead of a directory of its own that the panel never looks in.
+
+- A review attachment uploaded through the API is now stored in `reviews/{id}`, the directory the admin panel reads, instead of `review/{id}`.
+
+- Updating a review that does not exist now answers through the API error envelope instead of a bare 404, and a review and its attachments are saved in one transaction, so a failed attachment no longer leaves the review saved.
+
+- Checkout, the coupon paths and the shipping estimate now answer 422 when collecting the totals empties the cart, instead of failing on a cart that is no longer there. The estimate response again carries the address it was quoted for.
+
+- Attribute values written through the API are stored against the store's default channel. They were written against the literal code `default`, read from a setting that does not exist, so a store whose default channel is named anything else read them back empty.
+
+- Customer and address fields are refused with 422 when they are longer than the column, instead of reaching the database and failing there.
+
+- A configuration file uploaded through the admin API is stored once, in `configurations`, instead of being stored twice and leaving the first copy behind.
+
+- An external downloadable sample no longer leaves a temporary file behind after every download, and a sample with no URL answers 404 instead of failing.
 
 - `createCustomerReturn` (GraphQL) and a JSON `POST /api/shop/returns` now accept `images`, a list of base64 data URIs, as evidence for the return. The file types allowed in the return settings apply.
 
@@ -13,6 +49,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 - `storeConfig` now also returns every other setting the 2.4 API exposed: admin reorder, backorders, order number generator and retries, search query lengths, category view, breadcrumbs, footer copyright, weight unit, custom CSS and JavaScript, speculation rules, sitemap, contact details, rich snippets, Magic AI switches, captcha site key, sign up newsletter, address requirements, tax calculation and default destination, store information, GDPR agreement and cookie consent, and the return settings. `productsPerPage` now returns the store's default page size instead of `null`, and `listingMode` and `defaultSortBy` fall back to `grid` and `price-desc`.
 
 - `storeConfig` now returns these settings the 2.4 API exposed: `cartSummary`, `cartPageEnabled`, `miniCartEnabled`, `miniCartOfferInfo`, `buyNowButtonEnabled`, `relatedProductsLimit`, `upSellProductsLimit`, `crossSellProductsLimit`, `socialShareProviders`, `socialShareMessage`, `loginRedirectTo`, `headerOfferTitle`, `headerOfferLinkTitle`, `headerOfferLink`, `orderNumberPrefix`, `orderNumberLength` and `orderNumberSuffix`. `buyNowEnabled` stays and carries the same value as `buyNowButtonEnabled`.
+
+- `storeConfig` now returns `addressAllowedCountries`, the channel's allowed country codes on v2.5.2 and v2.5.3 and an empty list on v2.5.0 and v2.5.1.
 
 - Added `GET /api/shop/url-resolver?path=` (GraphQL `urlResolver(path:)`), which tells a headless storefront what a path is, as the storefront's catch-all route decides it: a category slug, a product URL key, the last segment of a nested category path (a 301) or a URL rewrite with its 301 or 302 target. `type` is `category`, `product`, `redirect` or `home`; a path nothing matches answers `404`, and a category or product outside the channel is not resolved.
 
@@ -84,6 +122,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - Added storage for storefront customer login sessions, the groundwork for customer access and refresh tokens: the `customer_api_sessions` and `customer_api_refresh_tokens` tables (sessions belong to one customer and one channel and are deleted with either), ES256 customer access tokens (`typ: customer_access`, `aud: bagisto-shop-api`) signed with the same keys as the admin API's and refused on the admin surface, as admin tokens are refused on the storefront, and rotating refresh tokens with reuse detection. `php artisan bagisto-api:prune-customer-tokens`, scheduled hourly, deletes expired refresh tokens and long-ended sessions. *Configuration → API → Customer Authentication* sets the access token (5–60 minutes, default 15), refresh token (1–90 days, default 30) and absolute session (1–365 days, default 90) lifetimes, the most live sessions per customer (0–100, default 0 for no limit), the login attempts and lockout, the token refreshes per session, the requests per signed-in customer, whether a password change ends the other sessions, and how long ended sessions are kept. Customer login, registration and social login issue these tokens (see below).
 
+- A new migration adds `buy_now_cart_id` to `customer_api_sessions` and `basket_id` to `guest_cart_tokens` so buy-now checkout preserves the shopper's basket on v2.5.1 and later.
+
 - Added storefront customer sessions over REST and GraphQL: `POST /api/shop/customer/refresh` (`refreshCustomerSession`) exchanges a refresh token for a new pair, and a refresh token presented twice ends its whole session; `POST /api/shop/customer/logout-all` (`deleteAllCustomerSession`) ends every session; `GET /api/shop/customer/sessions` (`customerSessions`) lists the customer's live sessions with `isCurrent`, and `DELETE /api/shop/customer/sessions/{id}` (`deleteCustomerSession`) ends one. Login takes an optional `device_name` and `client_type`. Failed logins are limited per email and address, refreshes per session and requests per signed-in customer, each answered with `429` and `Retry-After`. A customer's sessions end when their password changes (unless *Revoke Sessions on Password Change* is off), when it is reset, and when the customer is deactivated or deleted, from any screen.
 
 - Added *Customers → API Sessions* to the admin panel, which lists every customer's storefront login sessions with the customer, device name, client type, channel, login and last address and user agent, last use, refresh and absolute expiry and status, filterable by each, and ends one session or every session of a customer; the customer page shows a card with that customer's live sessions and a button to end them all. Over the API, `GET /api/admin/customers/api-sessions` (GraphQL `adminCustomerApiSessions`, filters `customer_id`, `client_type`, `channel_id`), `GET /api/admin/customers/{id}/api-sessions`, `DELETE /api/admin/customers/api-sessions/{id}` (`deleteAdminCustomerApiSession`) and `DELETE /api/admin/customers/{id}/api-sessions` (`revokeSessionsAdminCustomer`, answering with `revoked`). New ACL keys `customers.api_sessions` and `customers.api_sessions.delete`.
@@ -132,13 +172,25 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - Added store settings for storefronts and apps: `GET /api/shop/store-config` and the GraphQL query `storeConfig` return the public settings of the current channel — guest checkout, minimum order amount and message, review rules, compare, wishlist, buy now and image search switches, listing defaults, email verification, newsletter, enabled social login providers, tax display, and the GDPR and EU withdrawal switches. Only a fixed list of non-secret settings is returned.
 
-- Added Bagisto 2.5.0 support (Laravel 13, PHP 8.4). This release requires Bagisto v2.5.0: the package now declares `php: ^8.4` and `illuminate/support: ^13.0`.
+- Added Bagisto 2.5.0 support (Laravel 13, PHP 8.4): the package now declares `php: ^8.4` and `illuminate/support: ^13.0`.
+
+- Bagisto API now supports Bagisto v2.5.0, v2.5.1, v2.5.2 and v2.5.3 from one release.
+
+- On v2.5.0, which has no separate buy-now cart, buy now deactivates the basket and starts a new cart, and a guest receives a new `cartToken` for it.
+
+- Razorpay payment confirmation now takes the same lock as the webhook Bagisto v2.5.3 added, so the two cannot both place an order for one cart.
+
+- The order note Bagisto v2.5.3 added to orders is not part of the API.
+
+- A product attribute with the code `family` is no longer included in the product's serialized attributes.
 
 - Added PostgreSQL support. Every list, search, sort and export that relied on MySQL-only SQL now works on PostgreSQL 16 as well, and the full suite passes on both databases with identical results.
 
 - Added attribute translations through GraphQL `attributeTranslations` and `attributeTranslation`, mirroring the REST `/api/shop/attribute-translations` collection and item endpoints.
 
 - Added Romanian (`ro`) translations, and the new admin and installer messages in every shipped locale.
+
+- Added a Swahili (`sw`) translation catalogue to match the 23rd locale introduced in Bagisto v2.5.1.
 
 - API Tokens, API Sessions and API Audit sit under a *Settings → API* menu in the admin panel, with the permission keys `settings.api.tokens*`, `settings.api.sessions*` and `settings.api.audit*`.
 
@@ -294,8 +346,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - REST `GET /api/shop/products/{id}`: `configurableConfig` now indexes each variant by its option id for `color`, `size` and `brand` super attributes, and lists the variants under each of those options. It carried the option label instead, so the option picker matched no variant. `color`, `size` and `brand` on the detail now carry the option label, as GraphQL `product` does; they were always `null`.
 
-- Fixed the *Absolute Session Lifetime* help text on *Configuration → API* naming the wrong user: the English admin screen said "customer", and every other locale said "admin" on the customer screen.
-
 - A token refresh (admin and customer) now claims the refresh token and issues the new pair in one database transaction. A failure part way used to leave the token used with no replacement, so the client's retry was treated as reuse and ended the whole session; the retry now succeeds.
 
 - Merging a guest cart, at login (`guest_cart_token`) or through the merge-cart operation, now locks the guest cart first, so two concurrent requests cannot merge it twice; the second finds it merged. Each guest cart item is added in its own savepoint and skipped when it cannot be added, as core does, so a failed item no longer aborts the login transaction on PostgreSQL.
@@ -412,8 +462,6 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - A request with a method a route does not accept, or to an API path no route matches, now gets 405 (with the `Allow` header) or 404 and a JSON body when debug is off, instead of 500. Errors raised by an API operation are rendered as before.
 
-- REST `GET /api/shop/checkout-messages/{order_id}` now returns `{"message": null}` when no message is generated, instead of an empty body.
-
 - The customizable options of a product (REST `GET /api/shop/products/{product_id}/customizable-options`, GraphQL `product.customizableOptions`) now return the option `label` in the current locale; REST returned `null` and GraphQL had no `label` field.
 
 - GraphQL `createAdminAppearanceSection` and `updateAdminAppearanceSection` now return the section as the section queries do, so `hasDraft` and `isPinned` come back with the same `0`/`1` values a read returns. The mutations used to serialise the REST body instead, so `isPinned` came back as `""` and the flags did not match a read.
@@ -454,7 +502,7 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The installer no longer stops `migrate` after 60 seconds, so a long pending core migration is not cut off.
 
-- The OpenAPI documents now report the package version `2.5.0`.
+- The OpenAPI documents now report the package version `3.0.0`.
 
 - Forgot password now sends the reset link for the account on the current channel, as core does, so an email registered on two channels resets the right account.
 
@@ -471,6 +519,24 @@ This changelog consists of the bug & security fixes and new features being inclu
 - The root GraphQL queries `productBundleOptionProducts`, `productDownloadableLinks`, `productDownloadableSamples` and `productGroupedProducts` failed; they now return a cursor-paginated list like `productImages`. The fields nested under a product or bundle option are unchanged.
 
 - Fixed GraphQL `defaultChannel`, which replaces `collectionDefaultChannels`, returning null for every multi-word field (`isMaintenanceOn`, `rootCategoryId`, `logoUrl`, `defaultLocale` and the rest).
+
+- A cart option file upload is limited to the lower of PHP's `upload_max_filesize` and `post_max_size`.
+
+- Saved addresses and checkout count the street lines together against the 255-character limit.
+
+- Purchased download limits use the quantity invoiced for the specific order item on v2.5.1 and later, and for the whole order on v2.5.0. Requesting a link leaves the allowance intact.
+
+- Image searches store uploads in dated folders under `search-images/` on v2.5.1 and later, so Bagisto can prune them, and in `product-search/` on v2.5.0.
+
+- Admin order balances due account for cancelled items on v2.5.1 and later, in both the order currency and the base currency.
+
+- Admin shipments now skip inventory source stock checks for products with stock management turned off.
+
+- The admin API now rejects search terms longer than 255 characters and duplicate terms within the same channel and locale.
+
+- The admin REST API now returns HTTP `422` when a product or configuration upload fails Bagisto's file validation.
+
+- Admin exchange rate updates now trigger Bagisto's update events, with the completion event sent only on success.
 
 - Raised `api-platform/laravel` and `api-platform/graphql` from `~4.3.8` to `~4.4.11`. Composer 2.9 and newer blocked every 4.3.x release because of four advisories: PATCH/PUT policy authorization checked on the modified object, a JSON body building an `UploadedFile` that points at any server file, a denied GraphQL mutation saved by a later mutation in the same request, and dotted keys in an input DTO bypassing `#[Ignore]`.
 

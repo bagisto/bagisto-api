@@ -105,6 +105,8 @@ trait HandlesCartCouponsAndExtras
      */
     private function handleMoveToWishlist(?CartModel $cart, ?Customer $customer, CartInput $data): array
     {
+        $this->assertItemsNotOfAnotherCustomer($customer, (array) $data->itemIds);
+
         if (! $cart) {
             throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.cart-not-found'));
         }
@@ -131,20 +133,10 @@ trait HandlesCartCouponsAndExtras
         CartFacade::collectTotals();
 
         $cartId = $cart->id;
-        $cart = CartModel::find($cartId);
+        $cart = $this->cartRepository->find($cartId);
 
         if (! $cart) {
-            $cartData = new CartData;
-            $cartData->id = $cartId;
-            $cartData->itemsCount = 0;
-            $cartData->subtotal = 0;
-            $cartData->grandTotal = 0;
-            $cartData->taxAmount = 0;
-            $cartData->discountAmount = 0;
-            $cartData->shippingAmount = 0;
-            $cartData->items = [];
-
-            return (array) $cartData;
+            return $this->emptyCartData($cartId);
         }
 
         return (array) CartData::fromModel($cart);
@@ -188,9 +180,36 @@ trait HandlesCartCouponsAndExtras
 
             CartFacade::collectTotals();
 
-            return (array) CartData::fromModel(CartFacade::getCart());
+            $estimated = CartFacade::getCart();
+
+            if (! $estimated) {
+                return $this->emptyCartData($cart->id);
+            }
+
+            $estimated->setRelation('billing_address', $address);
+            $estimated->setRelation('shipping_address', $address);
+
+            return (array) CartData::fromModel($estimated);
         } catch (\Exception $exception) {
             throw new OperationFailedException($exception->getMessage(), 0, $exception);
         }
+    }
+
+    /**
+     * Build the response when collecting totals removed the empty cart.
+     */
+    private function emptyCartData(int $cartId): array
+    {
+        $cartData = new CartData;
+        $cartData->id = $cartId;
+        $cartData->itemsCount = 0;
+        $cartData->subtotal = 0;
+        $cartData->grandTotal = 0;
+        $cartData->taxAmount = 0;
+        $cartData->discountAmount = 0;
+        $cartData->shippingAmount = 0;
+        $cartData->items = [];
+
+        return (array) $cartData;
     }
 }

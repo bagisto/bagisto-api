@@ -6,7 +6,7 @@ use ApiPlatform\Laravel\Eloquent\Paginator;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\Pagination\Pagination;
 use ApiPlatform\State\ProviderInterface;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\CompareItem;
 use Webkul\BagistoApi\Models\Product;
 use Webkul\BagistoApi\State\Concerns\ClampsPageSize;
@@ -33,7 +33,7 @@ class CompareItemProvider implements ProviderInterface
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $args = $context['args'] ?? [];
@@ -41,7 +41,10 @@ class CompareItemProvider implements ProviderInterface
         $limit = $requested > 0 ? $this->clampPageSize($requested) : 0;
 
         $query = CompareItem::where('customer_id', $customer->id)
-            ->with(['product' => fn ($query) => Product::withReviewSummary($query), 'customer'])
+            ->with([
+                'product' => fn ($query) => Product::withReviewSummary($query),
+                'customer',
+            ])
             ->orderBy('id', 'asc');
 
         return new Paginator($this->paginateCursorWindow($query, $args, $limit));

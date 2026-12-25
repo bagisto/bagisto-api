@@ -22,6 +22,11 @@ const INVALID_FILE_MESSAGE = 'The file is missing, has an unsupported extension,
 
 const INVALID_IMAGE_MESSAGE = 'One or more of the uploaded files has an unsupported file type.';
 
+const SEARCH_IMAGE_URL =
+  env.bagistoVersion === '2.5.0'
+    ? /product-search\/[A-Za-z0-9]+\.png$/
+    : /search-images\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9]+\.png$/;
+
 function pdfBase64(): string {
   return Buffer.from('%PDF-1.4 e2e upload').toString('base64');
 }
@@ -193,7 +198,7 @@ test.describe('shop image search graphql', () => {
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
 
     const result = body.data.createImageSearch.imageSearch;
-    expect(result.imageUrl).toMatch(/product-search\/[A-Za-z0-9]+\.png$/);
+    expect(result.imageUrl).toMatch(SEARCH_IMAGE_URL);
     expect(['tensorflow', 'ai']).toContain(result.engine);
     expect(typeof result.keywords).toBe('string');
 

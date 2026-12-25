@@ -2,9 +2,7 @@
 
 namespace Webkul\BagistoApi\Tests\Feature\Admin\Web;
 
-use Illuminate\Cache\TaggableStore;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -13,8 +11,10 @@ use Webkul\BagistoApi\Admin\Models\AdminApiToken;
 use Webkul\BagistoApi\Admin\Services\AdminApiTokenIssuer;
 use Webkul\BagistoApi\Admin\Services\IssuedAdminApiToken;
 use Webkul\BagistoApi\Tests\Concerns\CraftsAdminJwts;
+use Webkul\Core\Helpers\CacheGeneration;
 use Webkul\Core\Models\CoreConfig;
 use Webkul\Core\Repositories\CoreConfigRepository;
+use Webkul\Core\SystemConfig;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
@@ -406,13 +406,13 @@ class ApiTokenUiTest extends TestCase
     }
 
     /**
-     * Flush the core config cache tag when the store supports tags, never the whole store.
+     * Drop every cached read of the store settings, after a test writes core_config directly.
      */
     protected function forgetCoreConfigCache(): void
     {
-        if (Cache::getStore() instanceof TaggableStore) {
-            Cache::tags(CoreConfigRepository::class)->flush();
-        }
+        CacheGeneration::bump(CoreConfigRepository::class);
+
+        app()->forgetInstance(SystemConfig::class);
     }
 
     /**

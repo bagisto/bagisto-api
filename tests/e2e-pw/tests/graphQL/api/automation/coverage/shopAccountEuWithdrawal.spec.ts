@@ -166,7 +166,7 @@ test.describe('shop account eu withdrawals graphql api', () => {
     expectError(
       await gql(request, Q.createEuWithdrawal, { orderId: fx.order!.id, reasonText: 'e2e withdrawal' }, token),
       'createEuWithdrawal',
-      MSG.EU_ORDER_NOT_FOUND
+      MSG.RESOURCE_FORBIDDEN
     );
   });
 
@@ -183,7 +183,7 @@ test.describe('shop account eu withdrawals graphql api', () => {
     const withdrawalId = owned.data.euWithdrawals.edges[0].node._id;
     const otherToken = await loginToken(request, fx.otherCustomer!);
 
-    expectError(await gql(request, Q.euWithdrawal, { id: withdrawalIri(withdrawalId) }, otherToken), 'euWithdrawal', MSG.EU_NOT_FOUND);
+    expectError(await gql(request, Q.euWithdrawal, { id: withdrawalIri(withdrawalId) }, otherToken), 'euWithdrawal', MSG.RESOURCE_FORBIDDEN);
   });
 
   test('should reject a withdrawal reason longer than 5000 characters', async ({ request }) => {

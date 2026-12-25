@@ -8,7 +8,7 @@ use Webkul\BagistoApi\Admin\Models\AdminConfigurationMenu;
 use Webkul\BagistoApi\Admin\Security\AdminReadPermissions;
 use Webkul\BagistoApi\Admin\State\AdminConfigurationMenuProvider;
 use Webkul\BagistoApi\Admin\State\AdminConfigurationSchemaResolver;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 
 class AdminConfigurationMenuQueryResolver implements QueryItemResolverInterface
 {
@@ -23,7 +23,7 @@ class AdminConfigurationMenuQueryResolver implements QueryItemResolverInterface
     public function __invoke(?object $item, array $context): AdminConfigurationMenu
     {
         if (! AdminAuthHelper::resolveAdmin()) {
-            throw new AuthorizationException(__('bagistoapi::app.admin.configuration.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.admin.configuration.unauthenticated'));
         }
 
         AdminReadPermissions::authorize(null, AdminConfigurationMenu::class);

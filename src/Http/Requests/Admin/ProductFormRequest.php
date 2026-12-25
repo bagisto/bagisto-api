@@ -56,43 +56,14 @@ class ProductFormRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'type.required' => trans('api-resources.rest-api.admin.catalog.products.error.type-required'),
-            'type.in' => trans('api-resources.rest-api.admin.catalog.products.error.type-invalid'),
-            'attributeFamily.required' => trans('api-resources.rest-api.admin.catalog.products.error.attribute-family-required'),
-            'attributeFamily.exists' => trans('api-resources.rest-api.admin.catalog.products.error.attribute-family-exists'),
-            'sku.required' => trans('api-resources.rest-api.admin.catalog.products.error.sku-required'),
-            'sku.unique' => trans('api-resources.rest-api.admin.catalog.products.error.sku-unique'),
-            'super_attributes.array' => trans('api-resources.rest-api.admin.catalog.products.error.super-attributes-array'),
-            'super_attributes.min' => trans('api-resources.rest-api.admin.catalog.products.error.super-attributes-min'),
-            'super_attributes.*.array' => trans('api-resources.rest-api.admin.catalog.products.error.super-attributes-array'),
-            'super_attributes.*.min' => trans('api-resources.rest-api.admin.catalog.products.error.super-attributes-min'),
-        ];
-    }
-
-    /**
-     * Attributes.
-     */
-    public function attributes(): array
-    {
-        return [
-            'type' => trans('api-resources.rest-api.admin.catalog.products.type'),
-            'attributeFamily' => 'attributeFamily',
-            'sku' => 'sku',
-            'name' => 'name',
-            'description' => 'description',
-            'shortDescription' => 'shortDescription',
-            'new' => 'new',
-            'featured' => 'featured',
-            'price' => 'price',
-            'weight' => 'weight',
-            'cost' => 'cost',
-            'length' => 'length',
-            'width' => 'width',
-            'height' => 'height',
-            'color' => 'color',
-            'size' => 'size',
-            'brand' => 'brand',
-            'super_attributes' => 'super_attributes',
+            'attributeFamily.required' => trans('bagistoapi::app.admin.product.create.attribute-family-required'),
+            'attributeFamily.exists' => trans('bagistoapi::app.admin.product.create.attribute-family-not-found'),
+            'sku.required' => trans('bagistoapi::app.admin.product.create.sku-required'),
+            'sku.unique' => trans('bagistoapi::app.admin.product.create.sku-unique'),
+            'super_attributes.array' => trans('bagistoapi::app.admin.product.create.super-attributes-invalid'),
+            'super_attributes.min' => trans('bagistoapi::app.admin.product.create.super-attributes-invalid'),
+            'super_attributes.*.array' => trans('bagistoapi::app.admin.product.create.super-attributes-invalid'),
+            'super_attributes.*.min' => trans('bagistoapi::app.admin.product.create.super-attributes-invalid'),
         ];
     }
 
@@ -111,7 +82,7 @@ class ProductFormRequest extends FormRequest
                 \Illuminate\Support\Facades\Validator::make(
                     $this->all(),
                     ['super_attributes' => 'required'],
-                    ['super_attributes.required' => trans('api-resources.rest-api.admin.catalog.products.error.configurable-error')]
+                    ['super_attributes.required' => trans('bagistoapi::app.admin.product.create.super-attributes-required')]
                 )
             );
         }

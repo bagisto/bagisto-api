@@ -2,9 +2,7 @@
 
 namespace Webkul\BagistoApi\Tests;
 
-use Illuminate\Cache\TaggableStore;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -17,8 +15,10 @@ use Webkul\BagistoApi\Services\CustomerAuth\CustomerApiTokenPair;
 use Webkul\BagistoApi\Services\CustomerAuth\CustomerApiTokenService;
 use Webkul\BagistoApi\Tests\Concerns\CraftsAdminJwts;
 use Webkul\Category\Models\Category;
+use Webkul\Core\Helpers\CacheGeneration;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Repositories\CoreConfigRepository;
+use Webkul\Core\SystemConfig;
 use Webkul\Customer\Models\Customer;
 use Webkul\Customer\Models\CustomerGroup;
 use Webkul\Product\Models\Product;
@@ -95,13 +95,13 @@ abstract class BagistoApiTestCase extends BagistoApiTest
     }
 
     /**
-     * Flush the core config cache tag when the store supports tags, never the whole store.
+     * Drop every cached read of the store settings, after a test writes core_config directly.
      */
     protected function forgetCoreConfigCache(): void
     {
-        if (Cache::getStore() instanceof TaggableStore) {
-            Cache::tags(CoreConfigRepository::class)->flush();
-        }
+        CacheGeneration::bump(CoreConfigRepository::class);
+
+        app()->forgetInstance(SystemConfig::class);
     }
 
     /**

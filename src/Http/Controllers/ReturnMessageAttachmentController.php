@@ -5,9 +5,10 @@ namespace Webkul\BagistoApi\Http\Controllers;
 use Illuminate\Routing\Controller;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Support\CurrentCustomer;
+use Webkul\BagistoApi\Support\OwnedResourceRefusal;
 use Webkul\RMA\Helpers\Attachment;
 use Webkul\RMA\Repositories\RMAMessageRepository;
 
@@ -29,12 +30,19 @@ class ReturnMessageAttachmentController extends Controller
         $customer = CurrentCustomer::user();
 
         if (! $customer) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         $message = $this->rmaMessageRepository
             ->whereHas('rma.order', fn ($query) => $query->where('customer_id', $customer->id))
             ->find($id);
+
+        if (
+            ! $message
+            && OwnedResourceRefusal::ownedByAnother($this->rmaMessageRepository->getModel()->newQuery(), $id, $customer->id, 'rma.order')
+        ) {
+            throw OwnedResourceRefusal::forbidden();
+        }
 
         if (empty($message?->attachment_path)) {
             throw new ResourceNotFoundException(__('bagistoapi::app.graphql.return.attachment-not-found'));

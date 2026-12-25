@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Bilinmeyen kaynak',
             'cannot-update-other-profile' => 'Yetkisiz: Başka bir müşteri profili güncellenemez',
+            'resource-forbidden' => 'Bu kaynağa erişim yetkiniz yok.',
             'refresh-token-invalid' => 'Yenileme belirteci geçersiz veya süresi dolmuş. Lütfen yeniden giriş yapın.',
             'too-many-login-attempts' => 'Çok fazla giriş denemesi. Lütfen :seconds saniye sonra tekrar deneyin.',
             'too-many-refresh-requests' => 'Çok fazla belirteç yenilemesi. Lütfen :seconds saniye sonra tekrar deneyin.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'Arama terimlerini yönetme izniniz yok.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API Oturumları',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Yönetici Kimlik Doğrulaması',

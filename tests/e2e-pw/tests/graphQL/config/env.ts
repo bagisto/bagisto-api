@@ -9,6 +9,7 @@ function readEnv(name: string, required = false): string | undefined {
 }
 
 export const env = {
+  bagistoVersion: readEnv('BAGISTO_VERSION')?.replace(/^v/, ''),
   baseUrl: readEnv('BAGISTO_URL', true)!,
   graphqlEndpoint: '/api/graphql',
   adminGraphqlEndpoint: '/api/admin/graphql',

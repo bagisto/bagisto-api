@@ -242,7 +242,7 @@ test.describe('shop account read customer address graphql api', () => {
     const body = await gql(request, Q.customerAddress, { id: String(addressId) }, intruder.token);
 
     expect(body.data?.customerAddress ?? null).toBeNull();
-    expect(graphQLErrorMessages(body)).toContain(MSG.ADDRESS_NOT_FOUND);
+    expect(graphQLErrorMessages(body)).toContain(MSG.RESOURCE_FORBIDDEN);
   });
 
   test('should refuse an address read without a customer token', async ({ request }) => {

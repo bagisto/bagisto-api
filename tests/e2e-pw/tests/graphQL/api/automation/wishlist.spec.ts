@@ -13,6 +13,7 @@ import {
 import { graphQLErrorMessages } from '../../graphql/helpers/testSupport';
 import { findSaleableSimpleProducts } from '../../../restAPI/rest/helpers/coverage/shopCart.helpers';
 
+const RESOURCE_FORBIDDEN = 'You are not authorized to access this resource.';
 const MESSAGES = {
   UNAUTHENTICATED: 'Unauthenticated. Please login to perform this action',
   NOT_FOUND: 'Wishlist item not found',
@@ -156,7 +157,7 @@ test.describe('wishlist graphql api tests', () => {
 
     const body = await runGraphQL(request, GET_WISHLIST, { id: wishlistIri(itemId) }, other);
 
-    expect(graphQLErrorMessages(body)).toEqual([MESSAGES.NOT_FOUND]);
+    expect(graphQLErrorMessages(body)).toEqual([RESOURCE_FORBIDDEN]);
     expect(body.data?.wishlist ?? null).toBeNull();
   });
 

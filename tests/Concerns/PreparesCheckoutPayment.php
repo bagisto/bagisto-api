@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Mockery;
 use Mockery\MockInterface;
+use Razorpay\Api\Order as RazorpayOrder;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Customer\Models\Customer;
@@ -32,7 +33,10 @@ trait PreparesCheckoutPayment
      */
     protected function enablePaymentMethod(string $method, array $settings = []): void
     {
-        foreach (['active' => '1', ...$settings] as $field => $value) {
+        foreach ([
+            'active' => '1',
+            ...$settings,
+        ] as $field => $value) {
             $code = "sales.payment_methods.{$method}.{$field}";
 
             DB::table('core_config')->where('code', $code)->delete();
@@ -220,17 +224,29 @@ trait PreparesCheckoutPayment
                     /**
                      * The Razorpay order.
                      */
-                    public function fetch(string $id): array
+                    public function fetch(string $id): RazorpayOrder
                     {
-                        return $this->razorpayOrder;
+                        return $this->entity();
                     }
 
                     /**
                      * Create the Razorpay order.
                      */
-                    public function create(array $data): array
+                    public function create(array $data): RazorpayOrder
                     {
-                        return $this->razorpayOrder;
+                        return $this->entity();
+                    }
+
+                    /**
+                     * The order as the SDK's own entity, read by property and by key.
+                     */
+                    private function entity(): RazorpayOrder
+                    {
+                        $order = new RazorpayOrder;
+
+                        $order->fill($this->razorpayOrder);
+
+                        return $order;
                     }
                 };
 
@@ -259,6 +275,21 @@ trait PreparesCheckoutPayment
     }
 
     /**
+     * The Razorpay order for the cart's full base total; pass another cart id to fake an order made for it.
+     */
+    protected function razorpayOrder(int $cartId, ?int $notedCartId = null): array
+    {
+        $cart = DB::table('cart')->where('id', $cartId)->first();
+
+        return [
+            'id' => 'order_test_1',
+            'amount' => (int) round($cart->base_grand_total * 100),
+            'currency' => $cart->base_currency_code,
+            'notes' => ['cart_id' => $notedCartId ?? $cartId],
+        ];
+    }
+
+    /**
      * The captured Razorpay payment of the cart's full base total.
      */
     protected function razorpayPayment(int $cartId, string $razorpayOrderId): array
@@ -280,7 +311,11 @@ trait PreparesCheckoutPayment
     {
         $gateway = Mockery::mock($class)->makePartial();
 
-        foreach (['isAvailable' => true, 'hasValidCredentials' => true, ...$answers] as $method => $answer) {
+        foreach ([
+            'isAvailable' => true,
+            'hasValidCredentials' => true,
+            ...$answers,
+        ] as $method => $answer) {
             $gateway->shouldReceive($method)->andReturn($answer);
         }
 
@@ -310,6 +345,7 @@ trait PreparesCheckoutPayment
             'status' => $status,
             'purchase_units' => [[
                 'custom_id' => (string) ($customId ?? $cartId),
+
                 'amount' => [
                     'currency_code' => $cart->cart_currency_code,
                     'value' => number_format((float) $cart->grand_total, 2, '.', ''),
@@ -324,10 +360,19 @@ trait PreparesCheckoutPayment
      */
     protected function fakeSmartButton(array $paypalOrder, string $captureStatus = 'COMPLETED'): MockInterface
     {
+        $captured = ['status' => 'COMPLETED'] + $paypalOrder;
+        $captured['purchase_units'][0]['payments']['captures'][0]['amount'] = $paypalOrder['purchase_units'][0]['amount'];
+
         $smartButton = Mockery::mock(SmartButton::class)->makePartial();
-        $smartButton->shouldReceive('createOrder')->andReturn(['id' => $paypalOrder['id'], 'status' => 'CREATED']);
-        $smartButton->shouldReceive('getOrder')->andReturn($paypalOrder, ['status' => 'COMPLETED'] + $paypalOrder);
-        $smartButton->shouldReceive('captureOrder')->andReturn(['id' => $paypalOrder['id'], 'status' => $captureStatus]);
+        $smartButton->shouldReceive('createOrder')->andReturn([
+            'id' => $paypalOrder['id'],
+            'status' => 'CREATED',
+        ]);
+        $smartButton->shouldReceive('getOrder')->andReturn($paypalOrder, $captured);
+        $smartButton->shouldReceive('captureOrder')->andReturn([
+            'id' => $paypalOrder['id'],
+            'status' => $captureStatus,
+        ]);
 
         $this->app->instance(SmartButton::class, $smartButton);
 

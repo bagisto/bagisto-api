@@ -9,18 +9,17 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignCreateInput;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignRestDto;
 use Webkul\BagistoApi\Admin\Dto\AdminMarketingCampaignUpdateInput;
 use Webkul\BagistoApi\Admin\Helper\AdminAuthHelper;
 use Webkul\BagistoApi\Admin\Models\AdminMarketingCampaign;
+use Webkul\BagistoApi\Admin\Repositories\AdminResourceRepository;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\AuthorizationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
 use Webkul\BagistoApi\Exception\ResourceNotFoundException;
-use Webkul\Marketing\Models\Campaign;
 use Webkul\Marketing\Repositories\CampaignRepository;
 
 class AdminMarketingCampaignProcessor implements ProcessorInterface
@@ -98,19 +97,11 @@ class AdminMarketingCampaignProcessor implements ProcessorInterface
     {
         $this->validatePayload($input);
 
-        if (Schema::hasColumn('marketing_campaigns', 'type')) {
-            $input['type'] = $input['type'] ?? 'email';
-        }
-
-        if (Schema::hasColumn('marketing_campaigns', 'mail_to')) {
-            $input['mail_to'] = $input['mail_to'] ?? '';
-        }
-
         Event::dispatch('marketing.campaigns.create.before');
 
         $campaign = $this->campaignRepository->create($input);
 
-        $campaign = Campaign::with(['email_template', 'event', 'channel', 'customer_group'])->find($campaign->id);
+        $campaign = $this->campaignRepository->with(['email_template', 'event', 'channel', 'customer_group'])->find($campaign->id);
 
         Event::dispatch('marketing.campaigns.create.after', $campaign);
 
@@ -122,7 +113,7 @@ class AdminMarketingCampaignProcessor implements ProcessorInterface
      */
     protected function handleUpdate(int $id, array $input, bool $isGraphQL = false): AdminMarketingCampaign|AdminMarketingCampaignRestDto
     {
-        $campaign = Campaign::find($id);
+        $campaign = $this->campaignRepository->find($id);
         if (! $campaign) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.marketing.campaign.not-found'));
         }
@@ -147,7 +138,7 @@ class AdminMarketingCampaignProcessor implements ProcessorInterface
 
         $this->campaignRepository->update($input, $id);
 
-        $campaign = Campaign::with(['email_template', 'event', 'channel', 'customer_group'])->find($id);
+        $campaign = $this->campaignRepository->with(['email_template', 'event', 'channel', 'customer_group'])->find($id);
 
         Event::dispatch('marketing.campaigns.update.after', $campaign);
 
@@ -160,11 +151,11 @@ class AdminMarketingCampaignProcessor implements ProcessorInterface
     protected function buildResult(int $id, bool $isGraphQL): AdminMarketingCampaign|AdminMarketingCampaignRestDto
     {
         if ($isGraphQL) {
-            return AdminMarketingCampaign::with(['channel', 'customer_group', 'marketing_template'])->find($id);
+            return app(AdminResourceRepository::class)->campaign($id);
         }
 
         return $this->itemProvider->buildRestDtoPublic(
-            Campaign::with(['email_template', 'event', 'channel', 'customer_group'])->find($id)
+            $this->campaignRepository->with(['email_template', 'event', 'channel', 'customer_group'])->find($id)
         );
     }
 
@@ -173,7 +164,7 @@ class AdminMarketingCampaignProcessor implements ProcessorInterface
      */
     protected function handleDelete(int $id, bool $asResource = false): array|AdminMarketingCampaign
     {
-        $campaign = Campaign::find($id);
+        $campaign = $this->campaignRepository->find($id);
         if (! $campaign) {
             throw new ResourceNotFoundException(__('bagistoapi::app.admin.marketing.campaign.not-found'));
         }

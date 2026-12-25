@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Unbekannte Ressource',
             'cannot-update-other-profile' => 'Nicht autorisiert: Das Profil eines anderen Kunden kann nicht aktualisiert werden',
+            'resource-forbidden' => 'Sie sind nicht berechtigt, auf diese Ressource zuzugreifen.',
             'refresh-token-invalid' => 'Das Aktualisierungstoken ist ungültig oder abgelaufen. Bitte melden Sie sich erneut an.',
             'too-many-login-attempts' => 'Zu viele Anmeldeversuche. Bitte versuchen Sie es in :seconds Sekunden erneut.',
             'too-many-refresh-requests' => 'Zu viele Token-Aktualisierungen. Bitte versuchen Sie es in :seconds Sekunden erneut.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'Sie haben keine Berechtigung, Suchbegriffe zu verwalten.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'API-Sitzungen',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Admin-Authentifizierung',

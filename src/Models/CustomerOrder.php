@@ -52,7 +52,7 @@ use Webkul\Sales\Repositories\OrderRepository;
             openapi: new Operation(
                 tags: ['Customer Orders'],
                 summary: 'Get an Order of the Customer',
-                description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments; another customer\'s order or an unknown ID answers `404`.',
+                description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments. Answers `401` without a customer token, `403` for another customer\'s order and `404` for an unknown ID.',
             ),
         ),
         new Post(
@@ -87,7 +87,7 @@ use Webkul\Sales\Repositories\OrderRepository;
                             ],
                         ]),
                     ),
-                    '404' => new Response(description: 'The order is not one of the customer\'s.'),
+                    '404' => new Response(description: 'Order not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -123,7 +123,7 @@ use Webkul\Sales\Repositories\OrderRepository;
                             ],
                         ]),
                     ),
-                    '404' => new Response(description: 'The order is not one of the customer\'s.'),
+                    '404' => new Response(description: 'Order not found. Another customer\'s answers `403`; a request without a customer token, `401`.'),
                 ],
             ),
         ),
@@ -131,7 +131,7 @@ use Webkul\Sales\Repositories\OrderRepository;
     graphQlOperations: [
         new Query(
             provider: CustomerOrderProvider::class,
-            description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments; any other order is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One order placed by the authenticated customer, with its items, addresses, payment and shipments. Another customer\'s order is refused. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: CustomerOrderProvider::class,
@@ -206,6 +206,15 @@ class CustomerOrder extends Model
      * @var string
      */
     protected $table = 'orders';
+
+    /**
+     * The order note stays out of the API so the schema matches on every supported core.
+     *
+     * @var array
+     */
+    protected $hidden = [
+        'order_note',
+    ];
 
     /**
      * The attributes cast to native types.

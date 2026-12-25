@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => '不明なリソースです',
             'cannot-update-other-profile' => '権限がありません: 他の顧客のプロフィールは更新できません',
+            'resource-forbidden' => 'このリソースにアクセスする権限がありません。',
             'refresh-token-invalid' => 'リフレッシュトークンが無効か期限切れです。再度ログインしてください。',
             'too-many-login-attempts' => 'ログイン試行回数が多すぎます。:seconds 秒後にもう一度お試しください。',
             'too-many-refresh-requests' => 'トークンの更新が多すぎます。:seconds 秒後にもう一度お試しください。',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => '検索語を管理する権限がありません。',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'APIセッション',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => '管理者認証',

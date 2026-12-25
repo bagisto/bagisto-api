@@ -8,7 +8,7 @@ use Webkul\BagistoApi\Admin\Models\AdminConfigurationSlug;
 use Webkul\BagistoApi\Admin\Security\AdminReadPermissions;
 use Webkul\BagistoApi\Admin\State\AdminConfigurationSchemaResolver;
 use Webkul\BagistoApi\Admin\State\AdminConfigurationSlugProvider;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 
 class AdminConfigurationSlugQueryResolver implements QueryItemResolverInterface
 {
@@ -23,7 +23,7 @@ class AdminConfigurationSlugQueryResolver implements QueryItemResolverInterface
     public function __invoke(?object $item, array $context): AdminConfigurationSlug
     {
         if (! AdminAuthHelper::resolveAdmin()) {
-            throw new AuthorizationException(__('bagistoapi::app.admin.configuration.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.admin.configuration.unauthenticated'));
         }
 
         AdminReadPermissions::authorize(null, AdminConfigurationSlug::class);

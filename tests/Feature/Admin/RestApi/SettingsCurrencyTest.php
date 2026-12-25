@@ -163,46 +163,6 @@ class SettingsCurrencyTest extends AdminApiTestCase
     }
 
     /**
-     * Test detail returns full payload.
-     */
-    public function test_detail_returns_full_payload(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertCurrency([
-            'code' => 'DET',
-            'name' => 'Detail',
-        ]);
-
-        $response = $this->adminGet($admin, '/api/admin/settings/currencies/'.$id);
-
-        $response->assertOk();
-        expect($response->json('id'))->toBe($id);
-        expect($response->json('code'))->toBe('DET');
-        expect($response->json('name'))->toBe('Detail');
-    }
-
-    /**
-     * Test detail unknown id returns 404.
-     */
-    public function test_detail_unknown_id_returns_404(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminGet($admin, '/api/admin/settings/currencies/999999');
-        $response->assertStatus(404);
-    }
-
-    /**
-     * Test detail requires admin token.
-     */
-    public function test_detail_requires_admin_token(): void
-    {
-        $this->seedRequiredData();
-        $id = $this->insertCurrency();
-        $response = $this->publicGet('/api/admin/settings/currencies/'.$id);
-        $response->assertStatus(401);
-    }
-
-    /**
      * Test create happy path.
      */
     public function test_create_happy_path(): void
@@ -313,7 +273,7 @@ class SettingsCurrencyTest extends AdminApiTestCase
             'code' => 'AUT',
             'name' => 'X',
         ]);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -327,6 +287,119 @@ class SettingsCurrencyTest extends AdminApiTestCase
             'name' => 'X',
         ]);
         $response->assertStatus(403);
+    }
+
+    /**
+     * Test mass delete happy path.
+     */
+    public function test_mass_delete_happy_path(): void
+    {
+        $admin = $this->createAdmin();
+        $keep = $this->insertCurrency(['code' => 'KP3']);
+        $id1 = $this->insertCurrency(['code' => 'M1A']);
+        $id2 = $this->insertCurrency(['code' => 'M2B']);
+
+        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', [
+            'indices' => [$id1, $id2],
+        ]);
+
+        $response->assertStatus(200);
+        $deleted = $response->json('deleted');
+        expect($deleted)->toContain($id1);
+        expect($deleted)->toContain($id2);
+        $this->assertDatabaseMissing('currencies', ['id' => $id1]);
+        $this->assertDatabaseMissing('currencies', ['id' => $id2]);
+        $this->assertDatabaseHas('currencies', ['id' => $keep]);
+    }
+
+    /**
+     * Test mass delete empty indices returns 422.
+     */
+    public function test_mass_delete_empty_indices_returns_422(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', ['indices' => []]);
+        $response->assertStatus(422);
+    }
+
+    /**
+     * Test mass delete would empty table returns 400.
+     */
+    public function test_mass_delete_would_empty_table_returns_400(): void
+    {
+        $admin = $this->createAdmin();
+        $id1 = $this->insertCurrency(['code' => 'EE1']);
+        $id2 = $this->insertCurrency(['code' => 'EE2']);
+        \DB::table('channels')->update(['base_currency_id' => $id1]);
+        \DB::table('currencies')->whereNotIn('id', [$id1, $id2])->delete();
+        Core::clearResolvedInstances();
+
+        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', [
+            'indices' => [$id1, $id2],
+        ]);
+
+        $response->assertStatus(400);
+        $this->assertDatabaseHas('currencies', ['id' => $id1]);
+        $this->assertDatabaseHas('currencies', ['id' => $id2]);
+    }
+
+    /**
+     * Test mass delete channel base returns 400.
+     */
+    public function test_mass_delete_channel_base_returns_400(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertCurrency(['code' => 'CBB']);
+        \DB::table('channels')->limit(1)->update(['base_currency_id' => $id]);
+        $other = $this->insertCurrency(['code' => 'OTH']);
+
+        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', [
+            'indices' => [$id, $other],
+        ]);
+
+        $response->assertStatus(400);
+        $this->assertDatabaseHas('currencies', ['id' => $id]);
+        $this->assertDatabaseHas('currencies', ['id' => $other]);
+    }
+
+    /**
+     * Test detail returns full payload.
+     */
+    public function test_detail_returns_full_payload(): void
+    {
+        $admin = $this->createAdmin();
+        $id = $this->insertCurrency([
+            'code' => 'DET',
+            'name' => 'Detail',
+        ]);
+
+        $response = $this->adminGet($admin, '/api/admin/settings/currencies/'.$id);
+
+        $response->assertOk();
+        expect($response->json('id'))->toBe($id);
+        expect($response->json('code'))->toBe('DET');
+        expect($response->json('name'))->toBe('Detail');
+    }
+
+    /**
+     * Test detail unknown id returns 404.
+     */
+    public function test_detail_unknown_id_returns_404(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->adminGet($admin, '/api/admin/settings/currencies/999999');
+        $response->assertStatus(404);
+    }
+
+    /**
+     * Test detail requires admin token.
+     */
+    public function test_detail_requires_admin_token(): void
+    {
+        $this->seedRequiredData();
+        $id = $this->insertCurrency();
+        $response = $this->publicGet('/api/admin/settings/currencies/'.$id);
+        $response->assertStatus(401);
     }
 
     /**
@@ -402,7 +475,7 @@ class SettingsCurrencyTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertCurrency();
         $response = $this->putJson('/api/admin/settings/currencies/'.$id, ['name' => 'X']);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -482,7 +555,7 @@ class SettingsCurrencyTest extends AdminApiTestCase
         $this->seedRequiredData();
         $id = $this->insertCurrency();
         $response = $this->deleteJson('/api/admin/settings/currencies/'.$id);
-        expect(in_array($response->getStatusCode(), [401, 403]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -495,79 +568,6 @@ class SettingsCurrencyTest extends AdminApiTestCase
         $id = $this->insertCurrency(['code' => 'NOD']);
         $response = $this->adminDelete($admin, '/api/admin/settings/currencies/'.$id);
         $response->assertStatus(403);
-    }
-
-    /**
-     * Test mass delete happy path.
-     */
-    public function test_mass_delete_happy_path(): void
-    {
-        $admin = $this->createAdmin();
-        $keep = $this->insertCurrency(['code' => 'KP3']);
-        $id1 = $this->insertCurrency(['code' => 'M1A']);
-        $id2 = $this->insertCurrency(['code' => 'M2B']);
-
-        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', [
-            'indices' => [$id1, $id2],
-        ]);
-
-        $response->assertStatus(200);
-        $deleted = $response->json('deleted');
-        expect($deleted)->toContain($id1);
-        expect($deleted)->toContain($id2);
-        $this->assertDatabaseMissing('currencies', ['id' => $id1]);
-        $this->assertDatabaseMissing('currencies', ['id' => $id2]);
-        $this->assertDatabaseHas('currencies', ['id' => $keep]);
-    }
-
-    /**
-     * Test mass delete empty indices returns 422.
-     */
-    public function test_mass_delete_empty_indices_returns_422(): void
-    {
-        $admin = $this->createAdmin();
-        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', ['indices' => []]);
-        $response->assertStatus(422);
-    }
-
-    /**
-     * Test mass delete would empty table returns 400.
-     */
-    public function test_mass_delete_would_empty_table_returns_400(): void
-    {
-        $admin = $this->createAdmin();
-        $id1 = $this->insertCurrency(['code' => 'EE1']);
-        $id2 = $this->insertCurrency(['code' => 'EE2']);
-        \DB::table('channels')->update(['base_currency_id' => $id1]);
-        \DB::table('currencies')->whereNotIn('id', [$id1, $id2])->delete();
-        Core::clearResolvedInstances();
-
-        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', [
-            'indices' => [$id1, $id2],
-        ]);
-
-        $response->assertStatus(400);
-        $this->assertDatabaseHas('currencies', ['id' => $id1]);
-        $this->assertDatabaseHas('currencies', ['id' => $id2]);
-    }
-
-    /**
-     * Test mass delete channel base returns 400.
-     */
-    public function test_mass_delete_channel_base_returns_400(): void
-    {
-        $admin = $this->createAdmin();
-        $id = $this->insertCurrency(['code' => 'CBB']);
-        \DB::table('channels')->limit(1)->update(['base_currency_id' => $id]);
-        $other = $this->insertCurrency(['code' => 'OTH']);
-
-        $response = $this->adminPost($admin, '/api/admin/settings/currencies/mass-delete', [
-            'indices' => [$id, $other],
-        ]);
-
-        $response->assertStatus(400);
-        $this->assertDatabaseHas('currencies', ['id' => $id]);
-        $this->assertDatabaseHas('currencies', ['id' => $other]);
     }
 
     /**

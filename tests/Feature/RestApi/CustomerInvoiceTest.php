@@ -42,7 +42,7 @@ class CustomerInvoiceTest extends RestApiTestCase
 
         $response = $this->publicGet('/api/shop/customer-invoices');
 
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -97,6 +97,52 @@ class CustomerInvoiceTest extends RestApiTestCase
     }
 
     // ============================================================================
+    // Response Shape
+    // ============================================================================
+
+    /**
+     * Test: Collection returns invoices with correct states.
+     */
+    public function test_collection_returns_invoices_with_correct_states(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet($testData['customer'], '/api/shop/customer-invoices');
+
+        $response->assertOk();
+        $json = $response->json();
+
+        $states = array_column($json, 'state');
+
+        expect($states)->toContain('paid');
+        expect($states)->toContain('pending');
+    }
+
+    /**
+     * Test: Invoice response includes financial fields.
+     */
+    public function test_invoice_response_includes_financial_fields(): void
+    {
+        $testData = $this->createTestData();
+
+        $response = $this->authenticatedGet(
+            $testData['customer'],
+            '/api/shop/customer-invoices/'.$testData['invoice1']->id
+        );
+
+        $response->assertOk();
+        $json = $response->json();
+
+        expect($json)->toHaveKey('grandTotal');
+        expect($json)->toHaveKey('baseGrandTotal');
+        expect($json)->toHaveKey('subTotal');
+        expect($json)->toHaveKey('baseSubTotal');
+        expect($json)->toHaveKey('taxAmount');
+        expect($json)->toHaveKey('shippingAmount');
+        expect($json)->toHaveKey('discountAmount');
+    }
+
+    // ============================================================================
     // Single Item
     // ============================================================================
 
@@ -141,7 +187,7 @@ class CustomerInvoiceTest extends RestApiTestCase
 
         $response = $this->authenticatedGet($customer, '/api/shop/customer-invoices/999999');
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertNotFound();
     }
 
     /**
@@ -157,7 +203,7 @@ class CustomerInvoiceTest extends RestApiTestCase
             '/api/shop/customer-invoices/'.$testData['invoice1']->id
         );
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertForbidden();
     }
 
     /**
@@ -171,53 +217,7 @@ class CustomerInvoiceTest extends RestApiTestCase
             '/api/shop/customer-invoices/'.$testData['invoice1']->id
         );
 
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
-    }
-
-    // ============================================================================
-    // Response Shape
-    // ============================================================================
-
-    /**
-     * Test: Invoice response includes financial fields.
-     */
-    public function test_invoice_response_includes_financial_fields(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet(
-            $testData['customer'],
-            '/api/shop/customer-invoices/'.$testData['invoice1']->id
-        );
-
-        $response->assertOk();
-        $json = $response->json();
-
-        expect($json)->toHaveKey('grandTotal');
-        expect($json)->toHaveKey('baseGrandTotal');
-        expect($json)->toHaveKey('subTotal');
-        expect($json)->toHaveKey('baseSubTotal');
-        expect($json)->toHaveKey('taxAmount');
-        expect($json)->toHaveKey('shippingAmount');
-        expect($json)->toHaveKey('discountAmount');
-    }
-
-    /**
-     * Test: Collection returns invoices with correct states.
-     */
-    public function test_collection_returns_invoices_with_correct_states(): void
-    {
-        $testData = $this->createTestData();
-
-        $response = $this->authenticatedGet($testData['customer'], '/api/shop/customer-invoices');
-
-        $response->assertOk();
-        $json = $response->json();
-
-        $states = array_column($json, 'state');
-
-        expect($states)->toContain('paid');
-        expect($states)->toContain('pending');
+        $response->assertUnauthorized();
     }
 
     // ============================================================================
@@ -253,7 +253,7 @@ class CustomerInvoiceTest extends RestApiTestCase
             '/api/shop/customer-invoices/'.$testData['invoice1']->id.'/pdf'
         );
 
-        expect(in_array($response->getStatusCode(), [401, 403, 500]))->toBeTrue();
+        $response->assertUnauthorized();
     }
 
     /**
@@ -266,7 +266,7 @@ class CustomerInvoiceTest extends RestApiTestCase
 
         $response = $this->authenticatedGet($customer, '/api/shop/customer-invoices/999999/pdf');
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertNotFound();
     }
 
     /**
@@ -282,7 +282,7 @@ class CustomerInvoiceTest extends RestApiTestCase
             '/api/shop/customer-invoices/'.$testData['invoice1']->id.'/pdf'
         );
 
-        expect(in_array($response->getStatusCode(), [404, 500]))->toBeTrue();
+        $response->assertForbidden();
     }
 
     /**

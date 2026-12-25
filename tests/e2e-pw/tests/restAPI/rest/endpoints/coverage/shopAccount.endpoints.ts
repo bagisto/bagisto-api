@@ -54,6 +54,7 @@ export const SHOP_ACCOUNT = {
 
 export const SHOP_ACCOUNT_MESSAGES = {
   UNAUTHENTICATED: 'Unauthenticated. Please login to perform this action',
+  RESOURCE_FORBIDDEN: 'You are not authorized to access this resource.',
   TOKEN_REQUIRED: 'Authentication token is required. Please provide the token in the Authorization header as "Bearer <token>"',
   PROFILE_INVALID_TOKEN: 'Invalid or expired token',
   LOGGED_OUT: 'Logged out successfully',

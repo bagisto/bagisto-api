@@ -9,6 +9,7 @@ function readEnv(name: string, required = false): string | undefined {
 }
 
 export const env = {
+  bagistoVersion: readEnv('BAGISTO_VERSION')?.replace(/^v/, ''),
   baseUrl: readEnv('BAGISTO_URL', true)!,
   storefrontAccessKey: readEnv('STOREFRONT_ACCESS_KEY', true)!,
   adminEmail: readEnv('ADMIN_EMAIL', true)!,

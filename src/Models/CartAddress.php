@@ -65,7 +65,7 @@ use Webkul\BagistoApi\State\CheckoutAddressProvider;
                         ]),
                     ),
                     '401' => new Model\Response(description: 'No bearer token was sent.'),
-                    '404' => new Model\Response(description: 'The bearer token names no cart.'),
+                    '404' => new Model\Response(description: 'The signed-in customer has no cart. A missing or unknown token answers `401`.'),
                 ],
             ),
         ),

@@ -66,7 +66,7 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
             openapi: new Model\Operation(
                 tags: ['EU Withdrawals'],
                 summary: 'Get One of the Customer\'s Withdrawal Declarations',
-                description: 'Full detail of a single withdrawal owned by the authenticated customer (ownership via the underlying order). `404` if it is not the customer\'s.',
+                description: 'Full detail of a single withdrawal owned by the authenticated customer (ownership via the underlying order). Answers `401` without a customer token, `403` for another customer\'s withdrawal and `404` for an unknown ID.',
                 responses: [
                     '200' => new Model\Response(
                         description: 'The withdrawal declaration detail.',
@@ -102,7 +102,7 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
             openapi: new Model\Operation(
                 tags: ['EU Withdrawals'],
                 summary: 'File a Withdrawal Declaration as a Customer',
-                description: 'Records a withdrawal for one of the customer\'s own orders and triggers the durable-medium confirmation email. Idempotent — a second call for the same order returns the existing declaration. `404` if the order is not the customer\'s or the channel does not have EU withdrawal enabled.',
+                description: 'Records a withdrawal for one of the customer\'s own orders and triggers the durable-medium confirmation email. Idempotent — a second call for the same order returns the existing declaration. `401` without a customer token, `403` for another customer\'s order, `404` if there is no such order or the channel does not have EU withdrawal enabled.',
                 requestBody: new Model\RequestBody(
                     required: true,
                     content: new \ArrayObject([
@@ -159,7 +159,7 @@ use Webkul\BagistoApi\State\EuWithdrawalProvider;
     graphQlOperations: [
         new Query(
             provider: EuWithdrawalProvider::class,
-            description: 'One EU withdrawal declaration on an order of the authenticated customer; any other declaration is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
+            description: 'One EU withdrawal declaration on an order of the authenticated customer. Another customer\'s declaration is refused and any other is not found. Pass the IRI or the numeric ID as `id`; an unknown ID is an error.',
         ),
         new QueryCollection(
             provider: EuWithdrawalProvider::class,

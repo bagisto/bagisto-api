@@ -8,7 +8,6 @@ use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\Request;
 use Webkul\BagistoApi\Dto\CheckoutAddressOutput;
 use Webkul\BagistoApi\Exception\AuthenticationException;
-use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Facades\CartTokenFacade;
 use Webkul\BagistoApi\Facades\TokenHeaderFacade;
 use Webkul\BagistoApi\State\Concerns\ResolvesCartToken;
@@ -49,7 +48,7 @@ class CheckoutAddressProvider implements ProviderInterface
         $cart = CartTokenFacade::getCartByToken($token);
 
         if (! $cart) {
-            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.cart.invalid-token'));
+            throw CartTokenFacade::unresolvedCartException($token, __('bagistoapi::app.graphql.cart.invalid-token'));
         }
 
         return $this->buildAddressOutput($cart);

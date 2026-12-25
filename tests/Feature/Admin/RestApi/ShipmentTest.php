@@ -81,7 +81,8 @@ class ShipmentTest extends AdminApiTestCase
     {
         $admin = $this->createAdmin();
         $customer = $this->findOrCreateCustomer();
-        $childProduct = $this->findOrCreateSimpleProduct();
+        $childProduct = $this->createBaseProduct('simple');
+        $this->upsertProductAttributeValue($childProduct->id, 'manage_stock', 1, null, 'default');
 
         $order = Order::factory()->create([
             'customer_id' => $customer->id,
@@ -135,6 +136,33 @@ class ShipmentTest extends AdminApiTestCase
     }
 
     /**
+     * Ship an unmanaged product with no inventory row at the selected source.
+     */
+    public function test_unmanaged_product_needs_no_source_stock(): void
+    {
+        $order = $this->bootstrapShippableOrder();
+        $item = $order->items->first();
+        $source = (int) DB::table('inventory_sources')->value('id');
+
+        $this->upsertProductAttributeValue($item->product_id, 'manage_stock', 0, null, 'default');
+
+        DB::table('product_inventories')->where('product_id', $item->product_id)->delete();
+
+        $this->adminPost($this->createAdmin(), '/api/admin/orders/'.$order->id.'/shipments', [
+            'source' => $source,
+            'carrierTitle' => 'Standard',
+            'trackNumber' => 'UNMANAGED-1',
+            'items' => [[
+                'orderItemId' => $item->id,
+                'inventorySourceId' => $source,
+                'quantity' => 1,
+            ]],
+        ])->assertCreated();
+
+        expect((int) $item->fresh()->qty_shipped)->toBe(1);
+    }
+
+    /**
      * Test view returns shipment detail.
      */
     public function test_view_returns_shipment_detail(): void
@@ -159,7 +187,7 @@ class ShipmentTest extends AdminApiTestCase
      */
     protected function aShippableOrder(): Order
     {
-        $existing = Order::with(['items.product'])
+        $existing = Order::query()->with(['items.product'])
             ->whereNotIn('status', [Order::STATUS_CLOSED, Order::STATUS_FRAUD])
             ->whereHas('items', function ($q) {
                 $q->whereRaw('(qty_ordered - qty_shipped - qty_refunded - qty_canceled) > 0');

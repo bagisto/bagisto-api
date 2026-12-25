@@ -161,7 +161,7 @@ test.describe('shop merge cart rest api', () => {
     expect(merged, JSON.stringify(body)).toBeTruthy();
     expect(Number(merged.quantity)).toBe(2);
 
-    await expectProblem(await readCart(request, guest.token), 404, SHOP_CART_MESSAGES.CART_NOT_FOUND);
+    await expectProblem(await readCart(request, guest.token), 401, SHOP_CART_MESSAGES.INVALID_CART_TOKEN);
   });
 
   test('should add the guest quantities to the customer cart', async ({ request }) => {

@@ -96,7 +96,7 @@ class MergeCartTest extends RestApiTestCase
             'cart_id' => $guest['cartId'],
         ]);
 
-        expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+        $response->assertUnauthorized();
     }
 
     /**
@@ -111,7 +111,7 @@ class MergeCartTest extends RestApiTestCase
             'cart_id' => 999999,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([400, 404, 422, 500]);
+        $response->assertNotFound();
     }
 
     /**

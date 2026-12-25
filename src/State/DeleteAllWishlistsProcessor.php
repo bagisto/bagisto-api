@@ -6,7 +6,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Support\Facades\Event;
 use Webkul\BagistoApi\Dto\DeleteAllOutput;
-use Webkul\BagistoApi\Exception\AuthorizationException;
+use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Models\Wishlist;
 use Webkul\BagistoApi\Support\CurrentCustomer;
 
@@ -28,7 +28,7 @@ class DeleteAllWishlistsProcessor implements ProcessorInterface
         $user = CurrentCustomer::user();
 
         if (! $user) {
-            throw new AuthorizationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
+            throw new AuthenticationException(__('bagistoapi::app.graphql.logout.unauthenticated'));
         }
 
         Event::dispatch('customer.wishlist.delete-all.before', $user->id);

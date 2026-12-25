@@ -3,6 +3,7 @@
 namespace Webkul\BagistoApi\Tests\Feature\GraphQL;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Webkul\BagistoApi\Tests\GraphQLTestCase;
 use Webkul\Customer\Models\Customer;
 use Webkul\MagicAI\Facades\MagicAI;
@@ -57,6 +58,8 @@ class ProductReviewTest extends GraphQLTestCase
 
         $product = $this->createBaseProduct('simple');
 
+        Event::fake(['customer.review.create.before', 'customer.review.create.after']);
+
         $mutation = <<<'GQL'
             mutation createProductReview($input: createProductReviewInput!) {
               createProductReview(input: $input) {
@@ -78,11 +81,14 @@ class ProductReviewTest extends GraphQLTestCase
             ],
         ])->assertOk();
 
-        $review = ProductReview::where('title', 'Self-approved review')->firstOrFail();
+        $review = ProductReview::query()->where('title', 'Self-approved review')->firstOrFail();
 
         expect($review->status)->toBe('pending');
         expect((int) $review->customer_id)->toBe((int) $customer->id);
         expect($review->name)->toBe($customer->name);
+
+        Event::assertDispatchedTimes('customer.review.create.before');
+        Event::assertDispatchedTimes('customer.review.create.after');
     }
 
     /**

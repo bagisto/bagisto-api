@@ -31,6 +31,7 @@ function createRestTestOrder($test, $customer, $status = 'pending')
     OrderItem::factory()->create([
         'order_id' => $order->id,
         'product_id' => $product->id,
+        'type' => 'simple',
         'qty_ordered' => 1,
     ]);
 
@@ -46,7 +47,7 @@ test('REST: order cancel endpoint reachable for authenticated customer', functio
 
     $response = $this->authenticatedPost($customer, '/api/shop/customer-orders/'.$order->id.'/cancel');
 
-    expect($response->getStatusCode())->toBeIn([200, 201, 400, 422, 500]);
+    expect($response->getStatusCode())->toBeIn([200, 201, 400, 422]);
 });
 
 test('REST: order cancel requires authentication', function () {
@@ -54,7 +55,7 @@ test('REST: order cancel requires authentication', function () {
 
     $response = $this->publicPost('/api/shop/customer-orders/1/cancel');
 
-    expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+    $response->assertUnauthorized();
 });
 
 test('REST: customer can reorder from a previous order', function () {
@@ -64,7 +65,7 @@ test('REST: customer can reorder from a previous order', function () {
 
     $response = $this->authenticatedPost($customer, '/api/shop/customer-orders/'.$order->id.'/reorder');
 
-    expect($response->getStatusCode())->toBeIn([200, 201, 400, 422, 500]);
+    expect($response->getStatusCode())->toBeIn([200, 201, 400, 422]);
 });
 
 test('REST: reorder requires authentication', function () {
@@ -72,5 +73,5 @@ test('REST: reorder requires authentication', function () {
 
     $response = $this->publicPost('/api/shop/customer-orders/1/reorder');
 
-    expect($response->getStatusCode())->toBeIn([401, 403, 500]);
+    $response->assertUnauthorized();
 });

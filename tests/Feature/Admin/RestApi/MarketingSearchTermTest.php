@@ -210,6 +210,24 @@ class MarketingSearchTermTest extends AdminApiTestCase
     }
 
     /**
+     * Reject duplicates in the same channel and locale while allowing a term to keep its name.
+     */
+    public function test_search_term_unique_scope_on_create_and_update(): void
+    {
+        $admin = $this->createAdmin();
+        $scope = ['channel_id' => core()->getCurrentChannel()->id, 'locale' => app()->getLocale()];
+        $payload = ['term' => uniqid('search-'), ...$scope];
+        $term = $this->seedSearchTerm($payload);
+        $other = $this->seedSearchTerm(['term' => uniqid('other-'), ...$scope]);
+        $url = '/api/admin/marketing/search-terms';
+
+        $this->adminPost($admin, $url, $payload)->assertStatus(422);
+        $this->adminPut($admin, $url.'/'.$other->id, ['term' => $term->term])->assertStatus(422);
+        $this->adminPut($admin, $url.'/'.$term->id, ['term' => $term->term])->assertOk();
+        $this->adminPut($admin, $url.'/'.$term->id, ['term' => str_repeat('x', 256)])->assertStatus(422);
+    }
+
+    /**
      * Test update term happy.
      */
     public function test_update_term_happy(): void
@@ -220,7 +238,7 @@ class MarketingSearchTermTest extends AdminApiTestCase
         $resp = $this->adminPut($admin, '/api/admin/marketing/search-terms/'.$s->id, ['term' => 'new-term']);
         $resp->assertOk();
         expect($resp->json('term'))->toBe('new-term');
-        expect(SearchTerm::find($s->id)->term)->toBe('new-term');
+        expect(SearchTerm::query()->find($s->id)->term)->toBe('new-term');
     }
 
     /**
@@ -286,7 +304,7 @@ class MarketingSearchTermTest extends AdminApiTestCase
 
         $resp = $this->adminDelete($admin, '/api/admin/marketing/search-terms/'.$s->id);
         expect(in_array($resp->getStatusCode(), [200, 204]))->toBeTrue();
-        expect(SearchTerm::find($s->id))->toBeNull();
+        expect(SearchTerm::query()->find($s->id))->toBeNull();
     }
 
     /**
@@ -313,8 +331,8 @@ class MarketingSearchTermTest extends AdminApiTestCase
         ], $this->adminHeaders($admin));
 
         $resp->assertOk();
-        expect(SearchTerm::find($a->id))->toBeNull();
-        expect(SearchTerm::find($b->id))->toBeNull();
+        expect(SearchTerm::query()->find($a->id))->toBeNull();
+        expect(SearchTerm::query()->find($b->id))->toBeNull();
     }
 
     /**
@@ -330,7 +348,7 @@ class MarketingSearchTermTest extends AdminApiTestCase
         ], $this->adminHeaders($admin));
 
         $resp->assertOk();
-        expect(SearchTerm::find($a->id))->toBeNull();
+        expect(SearchTerm::query()->find($a->id))->toBeNull();
         expect($resp->json('deleted'))->toEqual([$a->id]);
     }
 

@@ -218,6 +218,7 @@ class LocaleTest extends GraphQLTestCase
         $secondResponse = $this->graphQL($secondQuery);
 
         $secondResponse->assertOk();
+        expect($secondResponse->json('errors'))->toBeNull();
     }
 
     /**

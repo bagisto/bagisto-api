@@ -18,7 +18,7 @@ class AdminCartRemoveItemProcessor implements ProcessorInterface
     {
         $cart = AdminCartGuard::resolve(AdminCartGuard::resolveId($uriVariables, $context));
 
-        $itemId = $this->resolveCartItemId($data, $context);
+        $itemId = $this->resolveCartItemId($data, $context, $uriVariables);
 
         if (! $itemId) {
             throw new InvalidInputException(__('bagistoapi::app.admin.cart.cart-item-required'));
@@ -43,10 +43,14 @@ class AdminCartRemoveItemProcessor implements ProcessorInterface
     }
 
     /**
-     * Resolve cart item id.
+     * Resolve cart item id, from the REST path first and then from the GraphQL input.
      */
-    protected function resolveCartItemId(mixed $data, array $context): ?int
+    protected function resolveCartItemId(mixed $data, array $context, array $uriVariables = []): ?int
     {
+        if (! empty($uriVariables['item_id'])) {
+            return (int) $uriVariables['item_id'];
+        }
+
         if (
             is_object($data)
             && ! empty($data->cartItemId)

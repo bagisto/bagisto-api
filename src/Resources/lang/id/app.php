@@ -271,6 +271,7 @@ return [
             'token-required' => 'Authentication token is required. Please provide the token either in the GraphQL mutation input field or in the Authorization header as "Bearer <token>"',
             'unknown-resource' => 'Sumber daya tidak dikenal',
             'cannot-update-other-profile' => 'Tidak sah: Tidak dapat memperbarui profil pelanggan lain',
+            'resource-forbidden' => 'Anda tidak berwenang mengakses sumber daya ini.',
             'refresh-token-invalid' => 'Token penyegaran tidak valid atau telah kedaluwarsa. Silakan login kembali.',
             'too-many-login-attempts' => 'Terlalu banyak percobaan login. Silakan coba lagi dalam :seconds detik.',
             'too-many-refresh-requests' => 'Terlalu banyak penyegaran token. Silakan coba lagi dalam :seconds detik.',
@@ -1652,6 +1653,7 @@ return [
                 'no-permission' => 'Anda tidak memiliki izin untuk mengelola istilah pencarian.',
             ],
         ],
+
         'customer-api-sessions' => [
             'menu' => [
                 'title' => 'Sesi API',
@@ -1737,6 +1739,7 @@ return [
                 ],
             ],
         ],
+
         'auth' => [
             'configuration' => [
                 'title' => 'Autentikasi Admin',

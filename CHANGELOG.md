@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- The action paths named by a noun, `/cart/coupon`, `/cart/addresses`, `/cart/shipping-methods`, `/cart/payment-methods` and the sign-in family on both surfaces, stay as they are in v3.0.0. `UPGRADE.md` section 9 lists them as settled exceptions to the verb rule.
+
 - **Breaking.** Four storefront paths are renamed so that a kind of record has a path of its own: `GET /api/shop/categories/tree` is `/category-tree`, `GET /api/shop/categories/attributes` is `/category-attributes`, and `POST /api/shop/eu-withdrawals/guest` and `GET /api/shop/eu-withdrawals/guest/{uuid}` are `/guest-eu-withdrawals` and `/guest-eu-withdrawals/{uuid}`. The old paths are gone. The admin paths and the GraphQL operations are unchanged.
 
 - **Breaking.** `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver` and `/search-redirect` now answer the record as a JSON object. They answered a list that held one record, so a client had to read `[0]` on these six reads and on no other single record. The GraphQL queries are unchanged.

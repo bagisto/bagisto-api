@@ -861,3 +861,34 @@ A write that core refused, or that failed while the totals were collected, was t
 | GraphQL `toggleWishlist` on a product already listed | The item is removed and reported as an error | `operation_failed` | `invalid_input` |
 
 `Webkul\BagistoApi\Exception\OperationFailedException` stays in the package and still answers `500`, for a package that throws it for a failure of the server's own.
+
+**Results that carried `success: false`**
+
+Thirteen results answered `200` (or `201`) with `success: false` and a message, so a client had to check a field as well as the status. They are HTTP errors now, as a refused login became in section 7b, and over GraphQL they are entries in `errors[]` with `data` null instead of a payload. A successful answer is unchanged and still carries `success: true`.
+
+| Operation | Refusal | beta1 | beta2 |
+|---|---|---|---|
+| `POST /api/shop/customer/logout`, `deleteCurrentCustomerSession` | No customer token, or its session has ended | `201`, `success: false` | `401` |
+| `POST /api/shop/customer/logout`, `deleteCurrentCustomerSession` | The logout itself failed | `201`, `success: false` | `500` |
+| `POST /api/shop/customer/reset-password`, `resetCustomerPassword` | A field is missing or invalid, the passwords differ | `201`, `success: false` | `422` |
+| `POST /api/shop/customer/reset-password`, `resetCustomerPassword` | The token is invalid or expired, or no customer has the email | `201`, `success: false` | `422` |
+| `POST /api/shop/customer/reset-password`, `resetCustomerPassword` | The reset itself failed | `201`, `success: false` | `500` |
+| `POST /api/shop/customer/verify-account`, `confirmCustomerVerification` | The token is missing, unknown or already used | `201`, `success: false` | `422` |
+| `POST /api/shop/customer/verification-email`, `resendCustomerVerification` | The email is missing or invalid | `201`, `success: false` | `422` |
+| `POST /api/shop/customer/verification-email`, `resendCustomerVerification` | The email could not be sent | `201`, `success: false` | `500` |
+| `POST /api/shop/customer/social-login`, `createSocialCustomerSession` | See the codes below | `201`, `success: false`, `code` | `401`, `403` or `422` with `error` |
+
+A refused social login carried an upper-case `code` in the payload. The code is now lowercase, in `error` over REST and in `errors[].extensions.code` over GraphQL:
+
+| beta1 `code` | beta2 `error` | beta2 status |
+|---|---|---|
+| `SOCIAL_TOKEN_REQUIRED` | `social_token_required` | `422` |
+| `PROVIDER_NOT_SUPPORTED` | `provider_not_supported` | `422` |
+| `PROVIDER_DISABLED` | `provider_disabled` | `403` |
+| `SOCIAL_PROVIDER_NOT_CONFIGURED` | `social_provider_not_configured` | `403` |
+| `ACCOUNT_INACTIVE` | `account_inactive` | `403` |
+| `SOCIAL_TOKEN_INVALID` | `social_token_invalid` | `401` |
+| `SOCIAL_TOKEN_AUDIENCE` | `social_token_audience` | `401` |
+| `SOCIAL_EMAIL_REQUIRED` | `social_email_required` | `401` |
+
+Two results keep `success: false`, because they are an answer and not a refusal: `POST /api/shop/cart/payments/confirm` while the payment is still pending (`paymentStatus: pending`, no order yet), which a client polls, and `POST /api/shop/customer-orders/{id}/cancel` when core declines to cancel the order.

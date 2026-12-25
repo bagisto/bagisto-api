@@ -56,7 +56,8 @@ class ResetPasswordTest extends RestApiTestCase
             'password_confirmation' => 'new-password-123',
         ]);
 
-        $this->assertFalse($response->json('success'));
+        $response->assertStatus(422);
+        $this->assertNotEmpty($response->json('detail'));
     }
 
     /**
@@ -80,7 +81,8 @@ class ResetPasswordTest extends RestApiTestCase
             'password_confirmation' => 'different-password',
         ]);
 
-        $this->assertFalse($response->json('success'));
+        $response->assertStatus(422);
+        $this->assertNotEmpty($response->json('detail'));
     }
 
     /**

@@ -56,6 +56,7 @@ use Webkul\BagistoApi\State\LogoutProcessor;
                             ],
                         ]),
                     ),
+                    '401' => new Model\Response(description: 'No customer access token was sent, or its session has ended.'),
                 ],
             ),
         ),

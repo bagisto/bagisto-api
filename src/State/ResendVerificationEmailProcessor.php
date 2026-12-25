@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Webkul\BagistoApi\Dto\ResendVerificationEmailInput;
 use Webkul\BagistoApi\Exception\InvalidInputException;
+use Webkul\BagistoApi\Exception\OperationFailedException;
 use Webkul\BagistoApi\Models\ResendVerificationEmail;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Shop\Mail\Customer\EmailVerificationNotification;
@@ -42,11 +43,6 @@ class ResendVerificationEmailProcessor implements ProcessorInterface
 
         RateLimiter::hit($key, 60);
 
-        $defaultResponse = [
-            'success' => false,
-            'message' => '',
-        ];
-
         $isRestPost = $operation instanceof Post;
         $isGraphQlMutation = $operation->getName() === 'resend';
 
@@ -54,9 +50,7 @@ class ResendVerificationEmailProcessor implements ProcessorInterface
             ! $isRestPost
             && ! $isGraphQlMutation
         ) {
-            $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-operation');
-
-            return $this->output($defaultResponse);
+            throw new InvalidInputException(__('bagistoapi::app.graphql.forgot-password.invalid-operation'));
         }
 
         if (
@@ -69,9 +63,7 @@ class ResendVerificationEmailProcessor implements ProcessorInterface
         }
 
         if (! ($data instanceof ResendVerificationEmailInput)) {
-            $defaultResponse['message'] = __('bagistoapi::app.graphql.forgot-password.invalid-input-data');
-
-            return $this->output($defaultResponse);
+            throw new InvalidInputException(__('bagistoapi::app.graphql.forgot-password.invalid-input-data'));
         }
 
         $validator = Validator::make(['email' => $data->email ?? ''], [
@@ -79,10 +71,7 @@ class ResendVerificationEmailProcessor implements ProcessorInterface
         ]);
 
         if ($validator->fails()) {
-            return $this->output([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-            ]);
+            throw new InvalidInputException($validator->errors()->first(), 422);
         }
 
         $customer = $this->customerRepository->findOneByField('email', $data->email);
@@ -103,10 +92,7 @@ class ResendVerificationEmailProcessor implements ProcessorInterface
         } catch (\Throwable $exception) {
             report($exception);
 
-            return $this->output([
-                'success' => false,
-                'message' => trans('shop::app.customers.signup-form.verification-not-sent'),
-            ]);
+            throw new OperationFailedException(trans('shop::app.customers.signup-form.verification-not-sent'), 0, $exception);
         }
 
         return $this->output([

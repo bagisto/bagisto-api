@@ -91,10 +91,7 @@ class CustomerTest extends RestApiTestCase
 
         $response = $this->publicPost('/api/shop/customer/login', []);
 
-        expect($response->getStatusCode())->toBeIn([200, 400, 422]);
-        if ($response->getStatusCode() === 200) {
-            expect($response->json('success'))->toBeFalse();
-        }
+        $response->assertStatus(422);
     }
 
     /**
@@ -133,16 +130,16 @@ class CustomerTest extends RestApiTestCase
     }
 
     /**
-     * Test logout without bearer token returns failure.
+     * Test logout without bearer token answers 401.
      */
-    public function test_logout_without_bearer_token_returns_failure(): void
+    public function test_logout_without_bearer_token_answers_401(): void
     {
         $this->seedRequiredData();
 
         $response = $this->publicPost('/api/shop/customer/logout');
 
-        $response->assertOk();
-        expect($response->json('success'))->toBeFalse();
+        $response->assertStatus(401);
+        expect($response->json('detail'))->toBe(__('bagistoapi::app.graphql.logout.unauthenticated'));
     }
 
     /**

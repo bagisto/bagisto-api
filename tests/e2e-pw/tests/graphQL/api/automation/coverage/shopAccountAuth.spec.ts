@@ -90,29 +90,24 @@ test.describe('shop account social login graphql api', () => {
   test('should refuse a provider the store does not support', async ({ request }) => {
     const body = await gql(request, Q.socialLogin, { input: { provider: 'github', idToken: `e2e-${uniqueSuffix()}` } });
 
-    expect(body.errors).toBeUndefined();
-    const result = body.data.createSocialCustomerSession.customerSession;
-    expect(result.success).toBe(false);
-    expect(result.code).toBe('PROVIDER_NOT_SUPPORTED');
-    expect(result.message).toBe(MSG.SOCIAL_PROVIDER_NOT_SUPPORTED);
-    expect(result.token).toBeNull();
+    expect(body.errors?.[0]?.extensions?.code).toBe('provider_not_supported');
+    expect(graphQLErrorMessages(body)).toContain(MSG.SOCIAL_PROVIDER_NOT_SUPPORTED);
+    expect(body.data?.createSocialCustomerSession ?? null).toBeNull();
   });
 
   test('should refuse a google sign in that carries no token', async ({ request }) => {
     const body = await gql(request, Q.socialLogin, { input: { provider: 'google' } });
 
-    expect(body.errors).toBeUndefined();
-    const result = body.data.createSocialCustomerSession.customerSession;
-    expect(result.success).toBe(false);
+    const code = body.errors?.[0]?.extensions?.code;
 
     const expectedMessages: Record<string, string> = {
-      PROVIDER_DISABLED: MSG.SOCIAL_PROVIDER_DISABLED,
-      SOCIAL_TOKEN_REQUIRED: MSG.SOCIAL_TOKEN_REQUIRED,
+      provider_disabled: MSG.SOCIAL_PROVIDER_DISABLED,
+      social_token_required: MSG.SOCIAL_TOKEN_REQUIRED,
     };
 
-    expect(Object.keys(expectedMessages)).toContain(result.code);
-    expect(result.message).toBe(expectedMessages[result.code]);
-    expect(result.token).toBeNull();
+    expect(Object.keys(expectedMessages)).toContain(code);
+    expect(graphQLErrorMessages(body)).toContain(expectedMessages[code]);
+    expect(body.data?.createSocialCustomerSession ?? null).toBeNull();
   });
 });
 
@@ -129,10 +124,8 @@ test.describe('shop account reset password graphql api', () => {
       },
     });
 
-    expect(body.errors).toBeUndefined();
-    const result = body.data.resetCustomerPassword.customerPassword;
-    expect(result.success).toBe(false);
-    expect(result.message).toBe(MSG.RESET_TOKEN_INVALID);
+    expect(graphQLErrorMessages(body)).toContain(MSG.RESET_TOKEN_INVALID);
+    expect(body.data?.resetCustomerPassword ?? null).toBeNull();
 
     const loginResult = await login(request, customer.email, customer.password);
     expect(loginResult.success).toBe(true);
@@ -150,10 +143,8 @@ test.describe('shop account reset password graphql api', () => {
       },
     });
 
-    expect(body.errors).toBeUndefined();
-    const result = body.data.resetCustomerPassword.customerPassword;
-    expect(result.success).toBe(false);
-    expect(result.message).toBe(MSG.PASSWORD_CONFIRMATION_MISMATCH);
+    expect(graphQLErrorMessages(body)).toContain(MSG.PASSWORD_CONFIRMATION_MISMATCH);
+    expect(body.data?.resetCustomerPassword ?? null).toBeNull();
   });
 });
 
@@ -161,19 +152,15 @@ test.describe('shop account verify account graphql api', () => {
   test('should refuse a verification token that was never issued', async ({ request }) => {
     const body = await gql(request, Q.verifyAccount, { token: `not-issued-${uniqueSuffix()}` });
 
-    expect(body.errors).toBeUndefined();
-    const result = body.data.confirmCustomerVerification.customerVerification;
-    expect(result.success).toBe(false);
-    expect(result.message).toBe(MSG.VERIFY_FAILED);
+    expect(graphQLErrorMessages(body)).toContain(MSG.VERIFY_FAILED);
+    expect(body.data?.confirmCustomerVerification ?? null).toBeNull();
   });
 
   test('should require a verification token', async ({ request }) => {
     const body = await gql(request, Q.verifyAccount, { token: '' });
 
-    expect(body.errors).toBeUndefined();
-    const result = body.data.confirmCustomerVerification.customerVerification;
-    expect(result.success).toBe(false);
-    expect(result.message).toBe(MSG.TOKEN_FIELD_REQUIRED);
+    expect(graphQLErrorMessages(body)).toContain(MSG.TOKEN_FIELD_REQUIRED);
+    expect(body.data?.confirmCustomerVerification ?? null).toBeNull();
   });
 });
 
@@ -190,10 +177,8 @@ test.describe('shop account resend verification email graphql api', () => {
   test('should reject an address that is not an email', async ({ request }) => {
     const body = await gql(request, Q.resendVerificationEmail, { email: 'not-an-email' });
 
-    expect(body.errors).toBeUndefined();
-    const result = body.data.resendCustomerVerification.customerVerification;
-    expect(result.success).toBe(false);
-    expect(result.message).toBe(MSG.EMAIL_INVALID);
+    expect(graphQLErrorMessages(body)).toContain(MSG.EMAIL_INVALID);
+    expect(body.data?.resendCustomerVerification ?? null).toBeNull();
   });
 });
 

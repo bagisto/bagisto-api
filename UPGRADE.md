@@ -292,7 +292,8 @@ This release renames REST paths and GraphQL operations so that both surfaces fol
 - Paths are kebab-case nouns, and collections are plural: `/cart/items`.
 - Create, read, update and delete use the HTTP method on the resource path. Any other action is a kebab-case verb after the resource it acts on, as the admin API already does: `POST /customer-orders/{id}/cancel`.
 - Bulk actions are `POST /{collection}/mass-delete` and `POST /{collection}/mass-update-status`.
-- Path parameters are snake_case: `{product_id}`.
+- Path parameters are snake_case: `{product_id}`. A record below a parent is `{parent_id}` and `{id}`.
+- A `POST` answers `201` only when it creates a record, and `200` otherwise. A read of one record answers an object, a list answers 10 records by default, and a missing or invalid field answers `422`.
 - The bearer's cart is `/cart`, and the signed-in customer's own account is `/customer/...`.
 
 **GraphQL**

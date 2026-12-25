@@ -13,6 +13,7 @@ class GraphQlArgumentAliases
 
     /**
      * Declare a camelCase argument beside every snake_case one, and mark the snake_case spelling deprecated.
+     * A required argument becomes optional in both spellings, since GraphQL cannot require either of two.
      *
      * @param  array<string, array<string, mixed>>  $args
      * @return array<string, array<string, mixed>>
@@ -33,11 +34,13 @@ class GraphQlArgumentAliases
                 continue;
             }
 
+            $definition = self::optional($definition);
+
             $declared[$alias] = $definition;
 
             $declared[$name] = [
                 ...$definition,
-                'description' => self::deprecation($definition['description'] ?? null, $alias),
+                'deprecationReason' => self::notice($alias),
             ];
         }
 
@@ -46,7 +49,7 @@ class GraphQlArgumentAliases
 
     /**
      * Move every camelCase value to the snake_case argument the state classes read, when that one was not sent.
-     * Only a pair made by declare() is treated as one argument; it is known by the notice in the description.
+     * Only a pair made by declare() is treated as one argument; it is known by its deprecation reason.
      *
      * @param  array<string, mixed>  $declared
      * @param  array<string, mixed>  $given
@@ -60,7 +63,7 @@ class GraphQlArgumentAliases
             if (
                 $alias === null
                 || ! array_key_exists($alias, $given)
-                || ! str_contains((string) ($definition['description'] ?? ''), self::notice($alias))
+                || ($definition['deprecationReason'] ?? null) !== self::notice($alias)
             ) {
                 continue;
             }
@@ -84,18 +87,25 @@ class GraphQlArgumentAliases
     }
 
     /**
-     * The description of a deprecated snake_case argument, naming the spelling that replaces it.
+     * The definition with a required type made optional.
+     *
+     * @param  array<string, mixed>  $definition
+     * @return array<string, mixed>
      */
-    protected static function deprecation(?string $description, string $alias): string
+    protected static function optional(array $definition): array
     {
-        return $description ? rtrim($description).' '.self::notice($alias) : self::notice($alias);
+        if (is_string($definition['type'] ?? null)) {
+            $definition['type'] = rtrim($definition['type'], '!');
+        }
+
+        return $definition;
     }
 
     /**
-     * The notice that marks a snake_case argument as the deprecated spelling of a camelCase one.
+     * The deprecation reason that marks a snake_case argument as the old spelling of a camelCase one.
      */
     protected static function notice(string $alias): string
     {
-        return 'Deprecated: use `'.$alias.'`. The snake_case spelling is removed in v3.1.';
+        return 'Use `'.$alias.'`. The snake_case spelling is removed in v3.1.';
     }
 }

@@ -7,6 +7,11 @@ use Illuminate\Support\Str;
 class GraphQlArgumentAliases
 {
     /**
+     * The shape of a snake_case argument name: lowercase words joined by single underscores.
+     */
+    protected const SNAKE_CASE = '/^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/';
+
+    /**
      * Declare a camelCase argument beside every snake_case one, and mark the snake_case spelling deprecated.
      *
      * @param  array<string, array<string, mixed>>  $args
@@ -71,17 +76,11 @@ class GraphQlArgumentAliases
     }
 
     /**
-     * The camelCase spelling of a snake_case argument, or null when the argument has no underscore.
+     * The camelCase spelling of a snake_case argument, or null for any other name, `_id` included.
      */
     public static function aliasOf(string $name): ?string
     {
-        if (! str_contains($name, '_')) {
-            return null;
-        }
-
-        $alias = Str::camel($name);
-
-        return $alias === $name ? null : $alias;
+        return preg_match(self::SNAKE_CASE, $name) ? Str::camel($name) : null;
     }
 
     /**

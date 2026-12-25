@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking.** Every list returns 10 records when `per_page`, `first` and `last` are left out. The product and product review lists over REST and GraphQL, the admin product picker (`GET /api/admin/products`), the EU withdrawal list and the GraphQL lists `compareItems`, `wishlists`, `gdprRequests`, `customerOrderShipmentItems`, `attributes`, `categoryAttributeFilters` and a product's related products returned 30. Send `per_page=30` or `first: 30` to keep the old page; the cap of 50 is unchanged.
+
 - **Breaking for generated clients and saved Postman folders.** The storefront OpenAPI tag `Wishlist` is `Wishlists`. The rule for tags now reads "plural where the noun names records", which the other tags already satisfy, so `Cart`, `Checkout`, `Search` and the rest keep their names.
 
 - **Breaking.** Three resource short names follow their neighbours: `Logout` is `CustomerLogout`, `ProductImages` is `ProductImage` and `ProductVideos` is `ProductVideo`. The GraphQL types `ProductImages`, `ProductVideos` and their `CursorConnection`, `Edge` and `PageInfo` types are renamed with them, as are the three OpenAPI schemas. The REST paths and the `productImages` and `productVideos` queries keep their names.

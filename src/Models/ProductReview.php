@@ -58,9 +58,9 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                         'default' => 1,
                         'example' => 1,
                     ]),
-                    new Parameter(name: 'per_page', in: 'query', description: 'Items per page (alias: `limit`). Default 30, max 50.', required: false, schema: [
+                    new Parameter(name: 'per_page', in: 'query', description: 'Items per page (alias: `limit`). Default 10, max 50.', required: false, schema: [
                         'type' => 'integer',
-                        'default' => 30,
+                        'default' => 10,
                         'maximum' => 50,
                         'example' => 10,
                     ]),
@@ -305,7 +305,7 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
     graphQlOperations: [
         new QueryCollection(
             provider: ProductReviewProvider::class,
-            description: 'Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page.',
+            description: 'Approved product reviews, oldest first. Filters: `product_id` and `rating`; `status` is accepted but ignored, as only approved reviews are public. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             args: [
                 'product_id' => [
                     'type' => 'Int',
@@ -403,9 +403,9 @@ use Webkul\BagistoApi\Support\CurrentCustomer;
                         'default' => 1,
                         'example' => 1,
                     ]),
-                    new Parameter(name: 'per_page', in: 'query', description: 'Items per page (alias: `limit`). Default 30, max 50.', required: false, schema: [
+                    new Parameter(name: 'per_page', in: 'query', description: 'Items per page (alias: `limit`). Default 10, max 50.', required: false, schema: [
                         'type' => 'integer',
-                        'default' => 30,
+                        'default' => 10,
                         'maximum' => 50,
                         'example' => 10,
                     ]),

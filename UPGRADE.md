@@ -309,7 +309,7 @@ The conventions above describe most operations, not all of them. The exceptions 
 - **An action named by a noun.** The sign-in family keeps noun paths on both surfaces: `POST /customer/login`, `/logout`, `/logout-all`, `/refresh`, `/social-login`, `/forgot-password`, `/reset-password` and `/verification-email`, and `POST /api/admin/auth/login`, `/logout`, `/logout-all`, `/refresh`, `/two-factor`, `/forgot-password` and `/reset-password`. In the cart, `POST /cart/coupon` applies a coupon and `DELETE /cart/coupon` removes it, and `POST /cart/addresses`, `/cart/shipping-methods` and `/cart/payment-methods` save the shopper's choice; the admin cart (`/api/admin/carts/{id}/...`) has the same four. These names are settled for v3.0.0 and will not be renamed: a coupon, an address and a chosen method are sub-resources of the cart, and the sign-in names are the ones every client expects.
 - **A path variable that is not `{id}` for the record itself.** `DELETE /api/admin/carts/{id}/items/{item_id}` and `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{option_id}` name the record `{item_id}` and `{option_id}`; a theme is addressed by `{code}` and a guest withdrawal by `{uuid}`. `GET` and `DELETE /api/admin/settings/users/{id}/sessions` use `{id}` for the admin user, the parent of the sessions, and `GET /api/admin/rma/messages/{id}/attachment` and `GET /api/shop/return-messages/{id}/attachment` use it for the message the file belongs to.
 - **GraphQL query arguments.** Fields are camelCase on both surfaces. Filter arguments are camelCase on the storefront, except `product_id` on the product image, review and video queries, and mostly snake_case in the admin API (`admin_id`, `channel_code`, `base_grand_total_from`), which names them after the REST query parameters; a few admin arguments are camelCase (`cartId`, `customerId`, `orderId`, `productId`).
-- **Page size.** A list returns 10 records when `per_page` or `first` is left out, and never more than 50. The exceptions return 30: the product and product review lists over REST and GraphQL, and the GraphQL lists `compareItems`, `wishlists`, `gdprRequests`, `euWithdrawals` and `customerOrderShipmentItems`, as their descriptions say.
+- **Page size.** A list returns 10 records when `per_page`, `first` and `last` are left out, and never more than 50. There is no exception.
 - **Validation status.** A missing or invalid field answers `422`. `400` remains for a request a rule of the store refuses (an item that is not in the cart, a product that is not saleable, a record that cannot be deleted, a feature that is switched off), and for a missing or malformed query parameter on `GET /api/shop/booking-slots`, the attribute option and country state lists and the id of a GraphQL item query, which are refused before the operation's own validation runs.
 
 ### From v3.0.0-beta1 to v3.0.0-beta2
@@ -832,3 +832,16 @@ A `POST` answers `201` only when it creates a record, and `200` otherwise. beta1
 | `POST /api/admin/catalog/products/{id}/copy`, `/marketing/cart-rules/{id}/copy` | `200` | `201` |
 
 Unchanged at `201`, because the answer is a new record: every `POST` to a collection (`/customers`, `/cart`, `/cart/items`, `/reviews`, `/returns`, `/return-messages`, `/gdpr-requests`, `/newsletters`, `/eu-withdrawals`, `/guest-eu-withdrawals`, `/customizable-option-files` and the admin collections), `POST /cart/place-order`, and in the admin API `/carts/{id}/items`, `/carts/{id}/place-order`, `/orders/{id}/reorder`, `/customers/{customer_id}/draft-carts`, `/appearance/sections/{id}/duplicate`, `/appearance/sections/{id}/media`, the downloadable uploads and coupon `generate`. Unchanged at `200`: the admin `/auth/*` calls (`/auth/login` answers `202` with a two-factor challenge), the other mass actions, `send`, `send-duplicate`, sitemap `generate`, `set-default`, `process`, `gdpr-download-data`, `update-rates`, `POST /configuration`, the data transfer actions, and on the storefront `/customer/logout-all`, `/customer/refresh`, `/gdpr-requests/{id}/revoke` and `/image-searches`.
+
+**Default page size**
+
+Every list returns 10 records when the page size is left out. The lists below returned 30. A client that relied on the first 30 has to send `per_page=30` or `first: 30`; the cap stays 50.
+
+| List | beta1 default | beta2 default |
+|---|---|---|
+| `GET /api/shop/products`, GraphQL `products` | 30 | 10 |
+| `GET /api/shop/reviews`, `GET /api/shop/products/{product_id}/reviews`, GraphQL `productReviews` and the reviews of a product | 30 | 10 |
+| `GET /api/admin/products` (the product picker), GraphQL `adminProducts` | 30 | 10 |
+| `GET /api/shop/eu-withdrawals`, GraphQL `euWithdrawals` | 30 | 10 |
+| GraphQL `compareItems`, `wishlists`, `gdprRequests`, `customerOrderShipmentItems` | 30 | 10 |
+| GraphQL `attributes`, `categoryAttributeFilters` and the related, up-sell and cross-sell products of a product | 30 | 10 |

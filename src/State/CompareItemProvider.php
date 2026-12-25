@@ -37,7 +37,7 @@ class CompareItemProvider implements ProviderInterface
         }
 
         $args = $context['args'] ?? [];
-        $requested = $this->requestedCursorLimit($args, 30);
+        $requested = $this->requestedCursorLimit($args, 10);
         $limit = $requested > 0 ? $this->clampPageSize($requested) : 0;
 
         $query = CompareItem::where('customer_id', $customer->id)

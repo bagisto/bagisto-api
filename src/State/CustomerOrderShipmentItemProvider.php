@@ -73,7 +73,7 @@ class CustomerOrderShipmentItemProvider implements ProviderInterface
     private function provideCollection(object $customer, array $context, array $uriVariables = []): Paginator
     {
         $args = $context['args'] ?? [];
-        $perPage = $this->clampPageSize((int) ($args['first'] ?? 30));
+        $perPage = $this->clampPageSize((int) ($args['first'] ?? 10));
         $offset = 0;
 
         if ($after = $args['after'] ?? null) {

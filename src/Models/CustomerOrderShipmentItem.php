@@ -45,7 +45,7 @@ use Webkul\Sales\Models\OrderItem;
         ),
         new QueryCollection(
             provider: CustomerOrderShipmentItemProvider::class,
-            description: 'Shipped items across the authenticated customer\'s shipments, newest first. Paginate forward only: `first` (default 30, between 1 and 50) and `after`; `last` and `before` are ignored.',
+            description: 'Shipped items across the authenticated customer\'s shipments, newest first. Paginate forward only: `first` (default 10, between 1 and 50) and `after`; `last` and `before` are ignored.',
         ),
     ],
 )]

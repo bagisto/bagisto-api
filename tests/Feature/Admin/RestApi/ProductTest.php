@@ -36,16 +36,16 @@ class ProductTest extends AdminApiTestCase
     }
 
     /**
-     * Test default per page is 30.
+     * Test default per page is 10.
      */
-    public function test_default_per_page_is_30(): void
+    public function test_default_per_page_is_10(): void
     {
         $admin = $this->createAdmin();
 
         $response = $this->adminGet($admin, '/api/admin/products');
 
         $response->assertOk();
-        expect($response->json('meta.perPage'))->toBe(30);
+        expect($response->json('meta.perPage'))->toBe(10);
     }
 
     /**

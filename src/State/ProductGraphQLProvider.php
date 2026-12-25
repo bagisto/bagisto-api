@@ -557,7 +557,7 @@ class ProductGraphQLProvider implements ProviderInterface
     {
         $first = isset($args['first']) ? (int) $args['first'] : null;
         $last = isset($args['last']) ? (int) $args['last'] : null;
-        $requested = $first ?? $last ?? 30;
+        $requested = $first ?? $last ?? 10;
 
         return $requested > 0 ? $this->clampPageSize($requested) : 0;
     }

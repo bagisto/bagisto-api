@@ -240,7 +240,7 @@ use Webkul\GDPR\Models\GDPRDataRequest;
         ),
         new QueryCollection(
             provider: GdprRequestProvider::class,
-            description: 'The authenticated customer\'s GDPR data requests. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default). Fails while GDPR is switched off. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page.',
+            description: 'The authenticated customer\'s GDPR data requests. `sort` is `id` or `created_at` (or `column-asc`/`column-desc`) and `order` is `asc` or `desc` (default). Fails while GDPR is switched off. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             paginationType: 'cursor',
             extraArgs: [
                 'sort' => ['type' => 'String'],

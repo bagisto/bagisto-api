@@ -197,7 +197,7 @@ use Webkul\BagistoApi\State\DeleteAllCompareItemsProcessor;
         ),
         new QueryCollection(
             provider: CompareItemProvider::class,
-            description: 'The authenticated customer\'s compare list, oldest first. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 30 and is capped at 50, and `first: 0` returns an empty page.',
+            description: 'The authenticated customer\'s compare list, oldest first. Cursor pagination: `first` takes the first N rows (after `after` when given), `last` without `before` takes the last N, and `before` takes the N rows before that cursor; N defaults to 10 and is capped at 50, and `first: 0` returns an empty page.',
             paginationType: 'cursor',
         ),
         new Mutation(

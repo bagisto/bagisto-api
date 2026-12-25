@@ -59,7 +59,7 @@ class ProductRelationProvider implements ProviderInterface
             $relationBuilder->where('status', 'approved');
         }
 
-        $laravelPaginator = $this->paginateCursorWindow($relationBuilder, $args, $this->requestedCursorLimit($args, 30));
+        $laravelPaginator = $this->paginateCursorWindow($relationBuilder, $args, $this->requestedCursorLimit($args, 10));
 
         if (
             isset($source->locale)

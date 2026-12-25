@@ -49,7 +49,7 @@ class FilterableAttributesProvider implements ProviderInterface
             return $this->withPrices($query->get(), $minPrice, $maxPrice)->all();
         }
 
-        $requested = $this->requestedCursorLimit($args, 30);
+        $requested = $this->requestedCursorLimit($args, 10);
 
         $limit = $requested > 0 ? $this->clampPageSize($requested) : 0;
 

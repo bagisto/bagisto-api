@@ -166,7 +166,7 @@ test.describe('admin catalog products export and picker rest api', () => {
     const body = await safeJson(resp);
     expect(Object.keys(body.meta).sort()).toEqual(PICKER_META_KEYS);
     expect(body.meta.total).toBe(1);
-    expect(body.meta.perPage).toBe(30);
+    expect(body.meta.perPage).toBe(10);
     expect(body.meta.currentPage).toBe(1);
     expect(body.data).toHaveLength(1);
 

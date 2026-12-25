@@ -21,7 +21,7 @@ class ProductReviewProvider implements ProviderInterface
     /**
      * The default per page constant.
      */
-    private const DEFAULT_PER_PAGE = 30;
+    private const DEFAULT_PER_PAGE = 10;
 
     /**
      * The max per page constant.
@@ -90,7 +90,7 @@ class ProductReviewProvider implements ProviderInterface
 
     /**
      * REST offset pagination — honours ?page, ?per_page (and ?limit alias),
-     * default 30, capped at 50. Mirrors the storefront pagination convention.
+     * default 10, capped at 50. Mirrors the storefront pagination convention.
      */
     private function restPaginate($query, array $args): Paginator
     {

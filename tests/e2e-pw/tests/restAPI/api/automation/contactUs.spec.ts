@@ -32,7 +32,7 @@ test.describe('contact us rest api', () => {
     });
     const body = await response.json();
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(Object.keys(body).sort()).toEqual(['message', 'success']);
     expect(body.message).toBe(body.success ? MSG.SUCCESS : MSG.FAILED);
 

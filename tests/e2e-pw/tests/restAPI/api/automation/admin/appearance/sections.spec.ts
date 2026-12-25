@@ -296,7 +296,7 @@ test.describe('admin appearance sections rest api', () => {
     });
     const draftBody = await jsonOf(draft);
 
-    expect(draft.status(), JSON.stringify(draftBody)).toBe(201);
+    expect(draft.status(), JSON.stringify(draftBody)).toBe(200);
     expect(draftBody.sectionId).toBe(created.id);
     expect(draftBody.locale).toBe('en');
     expect(draftBody.hasDraft).toBe(true);
@@ -308,7 +308,7 @@ test.describe('admin appearance sections rest api', () => {
     });
     const statusBody = await jsonOf(status);
 
-    expect(status.status(), JSON.stringify(statusBody)).toBe(201);
+    expect(status.status(), JSON.stringify(statusBody)).toBe(200);
     expect(statusBody.sectionId).toBe(created.id);
     expect(statusBody.draftStatus).toBe(true);
     expect(statusBody.message).toBe(MSG.STATUS_STAGED);
@@ -324,7 +324,7 @@ test.describe('admin appearance sections rest api', () => {
     });
     const discardBody = await jsonOf(discard);
 
-    expect(discard.status(), JSON.stringify(discardBody)).toBe(201);
+    expect(discard.status(), JSON.stringify(discardBody)).toBe(200);
     expect(discardBody.themeCode).toBe(themeCode);
     expect(discardBody.channelId).toBe(scope.channelId);
     expect(discardBody.sectionIds).toEqual([created.id]);
@@ -351,7 +351,7 @@ test.describe('admin appearance sections rest api', () => {
     });
     const body = await jsonOf(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.sectionIds).toEqual([second.id, first.id, footer.id]);
     expect(body.message).toBe(MSG.ORDER_STAGED);
 

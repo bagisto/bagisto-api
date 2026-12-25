@@ -87,7 +87,7 @@ class RefundTest extends AdminApiTestCase
             'adjustmentRefund' => 0,
             'adjustmentFee' => 0,
         ]);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json())->toHaveKeys(['subtotal', 'tax', 'shipping', 'grandTotal']);
     }
 

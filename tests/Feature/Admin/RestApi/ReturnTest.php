@@ -177,7 +177,7 @@ class ReturnTest extends AdminApiTestCase
             'rma_status_id' => 2,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect((int) $response->json('statusId'))->toBe(2);
         $this->assertDatabaseHas('rma', [
             'id' => $data['rma']->id,
@@ -238,7 +238,7 @@ class ReturnTest extends AdminApiTestCase
 
         $response = $this->adminPost($admin, '/api/admin/rma/requests/'.$data['rma']->id.'/reopen', []);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect((int) $response->json('statusId'))->toBe(1);
     }
 

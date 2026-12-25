@@ -24,7 +24,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCopyProcessor;
             read: false,
             input: AdminCatalogProductCopyInput::class,
             processor: AdminCatalogProductCopyProcessor::class,
-            status: 200,
+            status: 201,
             openapi: new Model\Operation(
                 tags: ['Admin Catalog: Products'],
                 summary: 'Copy a Catalog Product',
@@ -42,7 +42,7 @@ use Webkul\BagistoApi\Admin\State\AdminCatalogProductCopyProcessor;
                     ]),
                 ),
                 responses: [
-                    '200' => new Model\Response(
+                    '201' => new Model\Response(
                         description: 'Product copied successfully.',
                         content: new \ArrayObject([
                             'application/json' => [

@@ -47,7 +47,7 @@ test('REST: order cancel endpoint reachable for authenticated customer', functio
 
     $response = $this->authenticatedPost($customer, '/api/shop/customer-orders/'.$order->id.'/cancel');
 
-    expect($response->getStatusCode())->toBeIn([200, 201, 400, 422]);
+    expect($response->getStatusCode())->toBeIn([200, 400, 422]);
 });
 
 test('REST: order cancel requires authentication', function () {
@@ -65,7 +65,7 @@ test('REST: customer can reorder from a previous order', function () {
 
     $response = $this->authenticatedPost($customer, '/api/shop/customer-orders/'.$order->id.'/reorder');
 
-    expect($response->getStatusCode())->toBeIn([200, 201, 400, 422]);
+    expect($response->getStatusCode())->toBeIn([200, 400, 422]);
 });
 
 test('REST: reorder requires authentication', function () {

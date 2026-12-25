@@ -32,7 +32,7 @@ async function signedInCustomer(request: APIRequestContext, sessions = 1): Promi
     });
     const body = await login.json();
 
-    expect(login.status(), JSON.stringify(body)).toBe(201);
+    expect(login.status(), JSON.stringify(body)).toBe(200);
 
     signedIn.push({ id: Number(body.customer.id), accessToken: body.accessToken, sessionId: Number(body.session.id) });
   }

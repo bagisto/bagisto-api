@@ -16,6 +16,7 @@ use Webkul\BagistoApi\State\ForgotPasswordProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/forgot-password',
+            status: 200,
             processor: ForgotPasswordProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -49,7 +50,7 @@ use Webkul\BagistoApi\State\ForgotPasswordProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Reset link sent.',
                         content: new \ArrayObject([
                             'application/json' => [

@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionReorderProcessor;
     operations: [
         new Post(
             uriTemplate: '/appearance/sections/reorder',
+            status: 200,
             input: AdminAppearanceSectionReorderInput::class,
             processor: AdminAppearanceSectionReorderProcessor::class,
             openapi: new Model\Operation(
@@ -46,7 +47,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionReorderProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Order staged.',
                         content: new \ArrayObject([
                             'application/json' => [

@@ -200,7 +200,7 @@ class CustomerSessionAuthTest extends RestApiTestCase
             'password' => self::PASSWORD,
         ], array_merge($this->storefrontHeaders(), ['X-Channel' => $channel->code]));
 
-        $login->assertCreated();
+        $login->assertOk();
 
         $this->forgetCurrentChannel();
 

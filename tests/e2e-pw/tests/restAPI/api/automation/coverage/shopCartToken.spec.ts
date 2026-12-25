@@ -96,7 +96,7 @@ test.describe('shop verify token rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.isValid).toBe(true);
     expect(body.id).toBe(customer.id);
     expect(body.email).toBe(customer.email);
@@ -112,7 +112,7 @@ test.describe('shop verify token rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.isValid).toBe(false);
     expect(body.id).toBe(0);
     expect(body.email).toBe('');
@@ -129,7 +129,7 @@ test.describe('shop verify token rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.isValid).toBe(false);
     expect(body.id).toBe(0);
     expect(body.message).toBe(SHOP_CART_MESSAGES.UNAUTHENTICATED);
@@ -150,7 +150,7 @@ test.describe('shop merge cart rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.message).toBe(SHOP_CART_MESSAGES.GUEST_CART_MERGED);
     expect(body.isGuest).toBe(false);
@@ -179,7 +179,7 @@ test.describe('shop merge cart rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
 
     const merged = (body.items ?? []).find((item: any) => Number(item.productId) === productId);

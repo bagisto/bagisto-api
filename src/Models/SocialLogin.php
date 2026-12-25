@@ -17,6 +17,7 @@ use Webkul\BagistoApi\State\SocialLoginProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/social-login',
+            status: 200,
             description: 'Sign in (or sign up) with a Google, Facebook or LinkedIn token the client already holds.',
             input: SocialLoginInput::class,
             output: self::class,
@@ -71,7 +72,7 @@ use Webkul\BagistoApi\State\SocialLoginProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Signed in. Store `token` as the bearer token. `isNewCustomer` marks a first-time sign-up.',
                         content: new \ArrayObject([
                             'application/json' => [

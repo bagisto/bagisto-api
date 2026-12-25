@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassDeleteProcessor;
     operations: [
         new Post(
             uriTemplate: '/rma/reasons/mass-delete',
+            status: 200,
             input: AdminRmaReasonMassDeleteInput::class,
             processor: AdminRmaReasonMassDeleteProcessor::class,
             openapi: new Model\Operation(
@@ -43,7 +44,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassDeleteProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The deleted reason ids.',
                         content: new \ArrayObject([
                             'application/json' => [

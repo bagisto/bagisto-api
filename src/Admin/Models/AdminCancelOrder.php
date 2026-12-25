@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminCancelOrderProcessor;
     operations: [
         new Post(
             uriTemplate: '/orders/{id}/cancel',
+            status: 200,
             output: OrderDetailRestDto::class,
             processor: AdminCancelOrderProcessor::class,
             openapi: new Model\Operation(
@@ -36,7 +37,7 @@ use Webkul\BagistoApi\Admin\State\AdminCancelOrderProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(description: 'The updated order detail.'),
+                    '200' => new Model\Response(description: 'The updated order detail.'),
                     '404' => new Model\Response(description: 'Order not found.'),
                     '422' => new Model\Response(description: 'Order is closed / fraud / has nothing to cancel, or admin lacks `sales.orders.cancel`.'),
                 ],

@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceThemeActivateProcessor;
     operations: [
         new Post(
             uriTemplate: '/appearance/themes/{code}/activate',
+            status: 200,
             input: AdminAppearanceThemeActivateInput::class,
             processor: AdminAppearanceThemeActivateProcessor::class,
             openapi: new Model\Operation(
@@ -49,7 +50,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceThemeActivateProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Theme activated.',
                         content: new \ArrayObject([
                             'application/json' => [

@@ -89,7 +89,7 @@ test.describe('admin eu withdrawals rest api', () => {
     });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.id).toBe(withdrawalId);
     expect(body.status).toBe('declined');
     expect(body.declinedReason).toBe(declinedReason);
@@ -140,7 +140,7 @@ test.describe('admin eu withdrawals rest api', () => {
       method: 'POST',
       data: { declined_reason: 'first declined' },
     });
-    expect(declined.status(), await declined.text()).toBe(201);
+    expect(declined.status(), await declined.text()).toBe(200);
 
     const refundNote = `refund ref ${uniqueStamp()}`;
     const response = await sendAdminRequest(request, API.EU_WITHDRAWAL_MARK_REFUNDED(withdrawalId), {
@@ -149,7 +149,7 @@ test.describe('admin eu withdrawals rest api', () => {
     });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.id).toBe(withdrawalId);
     expect(body.status).toBe('refunded');
     expect(body.refundNote).toBe(refundNote);

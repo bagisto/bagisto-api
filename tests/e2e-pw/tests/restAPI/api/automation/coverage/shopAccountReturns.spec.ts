@@ -26,7 +26,7 @@ async function loginToken(request: APIRequestContext, customer: E2eCustomerFixtu
     data: { email: customer.email, password: customer.password },
   });
 
-  expect(response.status()).toBe(201);
+  expect(response.status()).toBe(200);
   const body = await response.json();
   expect(body.success).toBe(true);
 
@@ -452,7 +452,7 @@ test.describe('shop account return actions rest api', () => {
     expect(listed.statusId).toBe(STATUS_PENDING);
 
     const cancel = await call(request, SHOP_ACCOUNT.RETURN_CANCEL(created.id), { method: 'POST', token, data: {} });
-    expect(cancel.status).toBe(201);
+    expect(cancel.status).toBe(200);
     expect(cancel.body.id).toBe(created.id);
     expect(cancel.body.statusId).toBe(STATUS_CANCELED);
     expect(cancel.body.canClose).toBe(false);
@@ -476,19 +476,19 @@ test.describe('shop account return actions rest api', () => {
     const created = await createReturn(request, token, payload!);
 
     const cancel = await call(request, SHOP_ACCOUNT.RETURN_CANCEL(created.id), { method: 'POST', token, data: {} });
-    expect(cancel.status).toBe(201);
+    expect(cancel.status).toBe(200);
     expect(cancel.body.statusId).toBe(STATUS_CANCELED);
 
     const reopen = await call(request, SHOP_ACCOUNT.RETURN_REOPEN(created.id), { method: 'POST', token, data: {} });
 
     if (cancel.body.canReopen) {
-      expect(reopen.status).toBe(201);
+      expect(reopen.status).toBe(200);
       expect(reopen.body.id).toBe(created.id);
       expect(reopen.body.statusId).toBe(STATUS_PENDING);
       expect(reopen.body.canClose).toBe(true);
 
       const release = await call(request, SHOP_ACCOUNT.RETURN_CANCEL(created.id), { method: 'POST', token, data: {} });
-      expect(release.status).toBe(201);
+      expect(release.status).toBe(200);
       expect(release.body.statusId).toBe(STATUS_CANCELED);
     } else {
       expect(reopen.status).toBe(400);
@@ -510,7 +510,7 @@ test.describe('shop account return actions rest api', () => {
     expect(created.canClose).toBe(true);
 
     const close = await call(request, SHOP_ACCOUNT.RETURN_CLOSE(created.id), { method: 'POST', token, data: {} });
-    expect(close.status).toBe(201);
+    expect(close.status).toBe(200);
     expect(close.body.id).toBe(created.id);
     expect(close.body.statusId).toBe(STATUS_SOLVED);
     expect(close.body.canClose).toBe(false);

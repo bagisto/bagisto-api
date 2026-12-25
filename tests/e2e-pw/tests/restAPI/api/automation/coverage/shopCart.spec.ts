@@ -108,7 +108,7 @@ test.describe('shop remove cart items rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.id).toBe(first.cartId);
     expect(body.itemsCount).toBe(1);
     expect(body.items.map((item: any) => Number(item.productId))).toEqual([secondProductId]);
@@ -126,7 +126,7 @@ test.describe('shop remove cart items rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.itemsCount).toBe(0);
     expect(body.items).toEqual([]);
   });
@@ -207,7 +207,7 @@ test.describe('shop move cart items to wishlist rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.id).toBe(line.cartId);
     expect(body.itemsCount).toBe(0);
     expect(await listWishlistProductIds(request, customer)).toContain(productId);

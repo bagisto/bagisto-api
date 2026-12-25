@@ -43,7 +43,7 @@ class CheckoutAddressTest extends RestApiTestCase
             'useForShipping' => true,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('cartToken'))->toBe($cartToken);
     }
@@ -72,7 +72,7 @@ class CheckoutAddressTest extends RestApiTestCase
             'useForShipping' => true,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('cartToken'))->toBeNull();
         expect($response->json('cartToken'))->not->toBe((string) $customer->id);
@@ -102,7 +102,7 @@ class CheckoutAddressTest extends RestApiTestCase
             'useForShipping' => true,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         $json = $response->json();
         expect($json)->toHaveKey('billingFirstName');
@@ -166,7 +166,7 @@ class CheckoutAddressTest extends RestApiTestCase
             'useForShipping' => false,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         $json = $response->json();
         expect($json['shippingFirstName'])->toBe('Jane');
@@ -211,7 +211,7 @@ class CheckoutAddressTest extends RestApiTestCase
 
         $response = $this->authenticatedPost($customer, '/api/shop/cart/addresses', $this->germanAddress('DE123456789'));
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('billingVatId'))->toBe('DE123456789');
 
         expect(CartAddress::where('address_type', CartAddress::ADDRESS_TYPE_BILLING)

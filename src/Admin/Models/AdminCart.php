@@ -117,6 +117,7 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
         ),
         new Post(
             uriTemplate: '/carts/{id}/addresses',
+            status: 200,
             input: AdminCartSaveAddressInput::class,
             processor: AdminCartSaveAddressProcessor::class,
             openapi: new Model\Operation(
@@ -144,6 +145,7 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
         ),
         new Post(
             uriTemplate: '/carts/{id}/coupon',
+            status: 200,
             input: AdminCartCouponInput::class,
             processor: AdminCartApplyCouponProcessor::class,
             openapi: new Model\Operation(
@@ -174,6 +176,7 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
         ),
         new Post(
             uriTemplate: '/carts/{id}/shipping-methods',
+            status: 200,
             input: AdminCartSetShippingMethodInput::class,
             processor: AdminCartSetShippingMethodProcessor::class,
             openapi: new Model\Operation(
@@ -192,6 +195,7 @@ use Webkul\BagistoApi\Admin\State\AdminPlaceOrderProcessor;
         ),
         new Post(
             uriTemplate: '/carts/{id}/payment-methods',
+            status: 200,
             input: AdminCartSetPaymentMethodInput::class,
             processor: AdminCartSetPaymentMethodProcessor::class,
             openapi: new Model\Operation(

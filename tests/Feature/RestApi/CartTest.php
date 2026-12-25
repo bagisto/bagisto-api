@@ -283,7 +283,7 @@ class CartTest extends RestApiTestCase
             'couponCode' => $code,
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('success'))->toBeTrue();
         expect($response->json('message'))->toBeString()->not->toBeEmpty();
     }
@@ -298,7 +298,7 @@ class CartTest extends RestApiTestCase
         $cart = $this->createGuestCartWithProduct();
 
         $apply = $this->postWithToken($this->applyCouponUrl, $cart['token'], ['couponCode' => $code]);
-        expect($apply->getStatusCode())->toBeIn([200, 201]);
+        expect($apply->getStatusCode())->toBeIn([200]);
 
         $read = $this->getWithToken('/api/shop/cart', $cart['token']);
         expect($read->getStatusCode())->toBeIn([200, 201]);

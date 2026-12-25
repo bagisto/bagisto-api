@@ -15,7 +15,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldMassDeleteProcessor;
     shortName: 'AdminRmaCustomFieldMassDelete',
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new Post(uriTemplate: '/rma/custom-fields/mass-delete', input: AdminRmaCustomFieldMassDeleteInput::class, processor: AdminRmaCustomFieldMassDeleteProcessor::class, openapi: new Model\Operation(
+        new Post(uriTemplate: '/rma/custom-fields/mass-delete', status: 200, input: AdminRmaCustomFieldMassDeleteInput::class, processor: AdminRmaCustomFieldMassDeleteProcessor::class, openapi: new Model\Operation(
             tags: ['Admin Sales: RMA'],
             summary: 'Mass Delete RMA Custom Fields',
             description: 'Requires the `sales.rma.custom-fields.delete` permission.',

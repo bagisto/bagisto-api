@@ -47,7 +47,7 @@ class MergeCartTest extends RestApiTestCase
             'guest_cart_token' => $guest['token'],
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('success'))->toBeTrue();
         expect((int) $response->json('itemsCount'))->toBeGreaterThanOrEqual(1);
         expect($response->json('isGuest'))->toBeFalse();
@@ -74,7 +74,7 @@ class MergeCartTest extends RestApiTestCase
             'guest_cart_token' => $guest['token'],
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('success'))->toBeTrue();
 
         $items = $response->json('items') ?? [];
@@ -152,7 +152,7 @@ class MergeCartTest extends RestApiTestCase
             'guest_cart_token' => $guest['token'],
         ]);
 
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
 
         $row = DB::table('cart')->where('id', $guest['cartId'])->first();
         $this->assertTrue(

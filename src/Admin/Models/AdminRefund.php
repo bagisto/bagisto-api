@@ -206,6 +206,7 @@ use Webkul\BagistoApi\Admin\State\AdminRefundProvider;
         ),
         new Post(
             uriTemplate: '/orders/{order_id}/refunds/preview',
+            status: 200,
             input: AdminRefundCreateInput::class,
             output: RefundTotalsSummary::class,
             processor: AdminRefundPreviewProcessor::class,

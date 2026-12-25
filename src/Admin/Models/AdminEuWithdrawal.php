@@ -138,6 +138,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
         ),
         new Post(
             uriTemplate: '/eu-withdrawals/{id}/decline',
+            status: 200,
             requirements: ['id' => '\d+'],
             input: AdminEuWithdrawalDeclineInput::class,
             provider: AdminEuWithdrawalWriteProvider::class,
@@ -165,7 +166,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The declined withdrawal declaration.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -192,6 +193,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
         ),
         new Post(
             uriTemplate: '/eu-withdrawals/{id}/mark-refunded',
+            status: 200,
             requirements: ['id' => '\d+'],
             input: AdminEuWithdrawalMarkRefundedInput::class,
             provider: AdminEuWithdrawalWriteProvider::class,
@@ -218,7 +220,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The refunded withdrawal declaration.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -245,6 +247,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
         ),
         new Post(
             uriTemplate: '/eu-withdrawals/{id}/resend-confirmation',
+            status: 200,
             requirements: ['id' => '\d+'],
             input: false,
             deserialize: false,
@@ -255,7 +258,7 @@ use Webkul\BagistoApi\Admin\State\AdminEuWithdrawalWriteProvider;
                 summary: 'Resend the Durable-Medium Confirmation Email',
                 description: 'Empty body. Re-sends the confirmation email in the declaration\'s locale. Requires the `sales.eu_withdrawals.resend_confirmation` permission.',
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The declaration after the confirmation email was re-sent (confirmationSentAt refreshed).',
                         content: new \ArrayObject([
                             'application/json' => [

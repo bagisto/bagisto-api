@@ -15,7 +15,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaRuleMassDeleteProcessor;
     shortName: 'AdminRmaRuleMassDelete',
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new Post(uriTemplate: '/rma/rules/mass-delete', input: AdminRmaRuleMassDeleteInput::class, processor: AdminRmaRuleMassDeleteProcessor::class, openapi: new Model\Operation(
+        new Post(uriTemplate: '/rma/rules/mass-delete', status: 200, input: AdminRmaRuleMassDeleteInput::class, processor: AdminRmaRuleMassDeleteProcessor::class, openapi: new Model\Operation(
             tags: ['Admin Sales: RMA'],
             summary: 'Mass Delete RMA Rules',
             description: 'Requires the `sales.rma.rules.delete` permission.',

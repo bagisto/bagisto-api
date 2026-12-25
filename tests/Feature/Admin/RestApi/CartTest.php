@@ -597,7 +597,7 @@ class CartTest extends AdminApiTestCase
                 'useForShipping' => true,
             ],
         ]);
-        expect($resp->getStatusCode())->toBeIn([200, 201, 400, 422]);
+        expect($resp->getStatusCode())->toBeIn([200, 400, 422]);
     }
 
     /**
@@ -634,7 +634,7 @@ class CartTest extends AdminApiTestCase
                 'useForShipping' => false,
             ],
         ]);
-        expect($resp->getStatusCode())->toBeIn([200, 201, 400, 422]);
+        expect($resp->getStatusCode())->toBeIn([200, 400, 422]);
         if ($resp->getStatusCode() === 200) {
             expect($resp->json('success'))->not->toBeTrue();
         }
@@ -787,7 +787,7 @@ class CartTest extends AdminApiTestCase
             'billing' => ['phone' => str_repeat('1', 256)] + $billing,
         ])->assertStatus(422);
 
-        $this->adminPost($admin, $url, ['billing' => $billing])->assertCreated();
+        $this->adminPost($admin, $url, ['billing' => $billing])->assertOk();
     }
 
     /**

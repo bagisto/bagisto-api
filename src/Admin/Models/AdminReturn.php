@@ -317,6 +317,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
         ),
         new Post(
             uriTemplate: '/rma/requests/{id}/update-status',
+            status: 200,
             processor: AdminReturnProcessor::class,
             read: false,
             openapi: new Model\Operation(
@@ -347,7 +348,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The updated return request after the status change.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -381,6 +382,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
         ),
         new Post(
             uriTemplate: '/rma/requests/{id}/reopen',
+            status: 200,
             processor: AdminReturnProcessor::class,
             read: false,
             openapi: new Model\Operation(
@@ -397,7 +399,7 @@ use Webkul\BagistoApi\Admin\State\AdminReturnProcessor;
                 summary: 'Reopen an RMA Request',
                 description: 'Reopens a declined/canceled RMA back to pending when store settings allow it (otherwise `422`). Empty body. Returns the updated RMA. Requires the `sales.rma.requests` permission.',
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The reopened return request.',
                         content: new \ArrayObject([
                             'application/json' => [

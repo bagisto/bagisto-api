@@ -54,7 +54,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
             'paymentCancelUrl' => 'https://example.com/cancel',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         $json = $response->json();
         expect($json)->toHaveKey('success');
@@ -94,7 +94,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
                 'paymentMethod' => $method,
             ]);
 
-            $response->assertCreated();
+            $response->assertOk();
 
             expect($response->json('paymentGatewayUrl'))->toContain($path);
         }
@@ -117,7 +117,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
             'paymentMethod' => 'cashondelivery',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('paymentGatewayUrl'))->toBeNull();
     }
@@ -178,7 +178,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
             'shippingMethod' => 'flatrate_flatrate',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         $json = $response->json();
         expect($json)->toHaveKey('success');
@@ -235,7 +235,7 @@ class CheckoutShippingPaymentTest extends RestApiTestCase
             'useForShipping' => true,
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
     }
 
     /**

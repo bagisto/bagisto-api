@@ -82,6 +82,7 @@ use Webkul\BagistoApi\State\Processor\NewsletterUnsubscriptionProcessor;
         new Post(
             name: 'unsubscribeNewsletter',
             uriTemplate: '/newsletters/unsubscribe',
+            status: 200,
             input: UnsubscribeFromNewsletterInput::class,
             output: SubscribeToNewsletterOutput::class,
             processor: NewsletterUnsubscriptionProcessor::class,

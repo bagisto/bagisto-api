@@ -34,7 +34,7 @@ async function login(request: APIRequestContext, credentials: Credentials, extra
   });
   const body = await readJson(response);
 
-  expect(response.status(), JSON.stringify(body)).toBe(201);
+  expect(response.status(), JSON.stringify(body)).toBe(200);
 
   return body;
 }

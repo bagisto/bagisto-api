@@ -61,7 +61,7 @@ test.describe('admin marketing cart rule copy rest api', () => {
     const response = await sendAdminRequest(request, REST_GAPS.CART_RULE_COPY(source.id), { method: 'POST', data: {} });
     const body = await safeJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(200);
+    expect(response.status(), JSON.stringify(body)).toBe(201);
     expect(typeof body.id).toBe('number');
     createdIds.push(body.id);
 

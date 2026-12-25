@@ -67,7 +67,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('method'))->toBe('stripe')
             ->and($response->json('type'))->toBe('redirect')
@@ -98,7 +98,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('type'))->toBe('redirect')
             ->and($response->json('reference'))->toBe((string) $cartId)
@@ -145,7 +145,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('type'))->toBe('redirect')
             ->and($response->json('reference'))->toBe((string) $cartId)
@@ -187,7 +187,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('method'))->toBe('paypal_standard')
             ->and($response->json('type'))->toBe('form')
@@ -213,7 +213,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('type'))->toBe('form')
             ->and($response->json('reference'))->toBe((string) $cartId)
@@ -249,7 +249,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('type'))->toBe('sdk')
             ->and($response->json('sdkData.order_id'))->toBe('order_test_1')
@@ -267,7 +267,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/initiate');
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('method'))->toBe('paypal_smart_button')
             ->and($response->json('type'))->toBe('sdk')
@@ -333,7 +333,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('paymentStatus'))->toBe('success')
             ->and($response->json('success'))->toBeTrue()
@@ -352,7 +352,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('paymentStatus'))->toBe('pending')
             ->and($response->json('success'))->toBeFalse()
@@ -374,8 +374,8 @@ class CheckoutPaymentTest extends RestApiTestCase
         $cartId = $this->activeCartId($this->readyCart('stripe'));
         $this->placeOrderAsGatewayCallback($cartId);
 
-        $first = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertCreated();
-        $again = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertCreated();
+        $first = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertOk();
+        $again = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId])->assertOk();
 
         expect($again->json('orderId'))->toBe($first->json('orderId'))
             ->and(DB::table('orders')->where('cart_id', $cartId)->count())->toBe(1);
@@ -442,7 +442,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('paymentStatus'))->toBe('pending')
             ->and($response->json('success'))->toBeFalse()
@@ -481,7 +481,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['reference' => (string) $cartId]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('paymentStatus'))->toBe('success')
             ->and($response->json('success'))->toBeTrue()
@@ -557,7 +557,7 @@ class CheckoutPaymentTest extends RestApiTestCase
             'razorpay_signature' => $this->razorpaySignature('order_test_1', 'pay_test_1'),
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('status'))->toBe('processing')
             ->and($response->json('paymentStatus'))->toBe('success');
@@ -659,7 +659,7 @@ class CheckoutPaymentTest extends RestApiTestCase
 
         $response = $this->checkoutPost('/api/shop/cart/payments/confirm', ['paypalOrderId' => 'PAYPAL-ORDER-1']);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect($response->json('status'))->toBe('processing')
             ->and($response->json('success'))->toBeTrue();

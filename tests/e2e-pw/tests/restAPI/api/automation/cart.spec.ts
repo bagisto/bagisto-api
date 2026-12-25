@@ -235,7 +235,7 @@ test.describe('regression coupon flow returns coupon code success and message', 
 
     const body = await expectCartPayload(
       await cartRequest(request, 'POST', ENDPOINTS.CART_COUPON, cart.token, { couponCode: rule.code }),
-      201
+      200
     );
 
     expect(body.success).toBe(true);
@@ -253,7 +253,7 @@ test.describe('regression coupon flow returns coupon code success and message', 
 
     const applied = await expectCartPayload(
       await cartRequest(request, 'POST', ENDPOINTS.CART_COUPON, cart.token, { couponCode: rule.code }),
-      201
+      200
     );
     expect(applied.couponCode).toBe(rule.code);
 

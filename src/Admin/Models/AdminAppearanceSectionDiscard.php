@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDiscardProcessor;
     operations: [
         new Post(
             uriTemplate: '/appearance/themes/{code}/sections/discard',
+            status: 200,
             input: AdminAppearanceSectionDiscardInput::class,
             processor: AdminAppearanceSectionDiscardProcessor::class,
             openapi: new Model\Operation(
@@ -54,7 +55,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDiscardProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Staged edits discarded.',
                         content: new \ArrayObject([
                             'application/json' => [

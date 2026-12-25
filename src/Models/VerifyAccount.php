@@ -16,6 +16,7 @@ use Webkul\BagistoApi\State\VerifyAccountProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/verify-account',
+            status: 200,
             processor: VerifyAccountProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -49,7 +50,7 @@ use Webkul\BagistoApi\State\VerifyAccountProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Verification result.',
                         content: new \ArrayObject([
                             'application/json' => [

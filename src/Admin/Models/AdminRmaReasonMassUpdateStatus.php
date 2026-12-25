@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassUpdateStatusProcessor;
     operations: [
         new Post(
             uriTemplate: '/rma/reasons/mass-update-status',
+            status: 200,
             input: AdminRmaReasonMassUpdateStatusInput::class,
             processor: AdminRmaReasonMassUpdateStatusProcessor::class,
             openapi: new Model\Operation(
@@ -49,7 +50,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaReasonMassUpdateStatusProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'The updated reason ids.',
                         content: new \ArrayObject([
                             'application/json' => [

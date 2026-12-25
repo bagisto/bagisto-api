@@ -307,7 +307,6 @@ The conventions above describe most operations, not all of them. The exceptions 
 
 - **A qualifier after a collection.** Most kinds of record have a path of their own (`/customer-orders`, `/returnable-orders`). That holds for the whole storefront. A few admin records are served below another collection instead, because the admin paths follow the admin menu: `GET /api/admin/catalog/categories/tree`, `/configuration/menu`, `/configuration/slugs`, `/dashboard/stats` and the `/reporting/{sales,customers,products}/view` and `/export` pairs.
 - **An action named by a noun.** The sign-in family keeps noun paths on both surfaces: `POST /customer/login`, `/logout`, `/logout-all`, `/refresh`, `/social-login`, `/forgot-password`, `/reset-password` and `/verification-email`, and `POST /api/admin/auth/login`, `/logout`, `/logout-all`, `/refresh`, `/two-factor`, `/forgot-password` and `/reset-password`. In the cart, `POST /cart/coupon` applies a coupon and `DELETE /cart/coupon` removes it, and `POST /cart/addresses`, `/cart/shipping-methods` and `/cart/payment-methods` save the shopper's choice; the admin cart (`/api/admin/carts/{id}/...`) has the same four. These names are settled for v3.0.0 and will not be renamed: a coupon, an address and a chosen method are sub-resources of the cart, and the sign-in names are the ones every client expects.
-- **An action that answers `200`.** A `POST` that creates a record answers `201`, and so do the storefront actions, with four exceptions that answer `200`: `POST /api/shop/customer/logout-all`, `/customer/refresh`, `/gdpr-requests/{id}/revoke` and `/image-searches`. In the admin API the split runs the other way: the `/auth/*` calls (`/auth/login` answers `200`, or `202` with a two-factor challenge), every `mass-delete` and `mass-update-status` outside `/rma`, `copy`, `send`, `send-duplicate`, `generate` on a sitemap, `set-default`, `process`, `gdpr-download-data`, `update-rates`, `POST /configuration` and the data transfer actions answer `200`, while the order, EU withdrawal, appearance and RMA actions, `/rma/*/mass-delete` among them, answer `201`. Read the success status of an action from the OpenAPI document instead of assuming one.
 - **A path variable that is not `{id}` for the record itself.** `DELETE /api/admin/carts/{id}/items/{item_id}` and `PUT`, `DELETE /api/admin/catalog/attributes/{attribute_id}/options/{option_id}` name the record `{item_id}` and `{option_id}`; a theme is addressed by `{code}` and a guest withdrawal by `{uuid}`. `GET` and `DELETE /api/admin/settings/users/{id}/sessions` use `{id}` for the admin user, the parent of the sessions, and `GET /api/admin/rma/messages/{id}/attachment` and `GET /api/shop/return-messages/{id}/attachment` use it for the message the file belongs to.
 - **GraphQL query arguments.** Fields are camelCase on both surfaces. Filter arguments are camelCase on the storefront, except `product_id` on the product image, review and video queries, and mostly snake_case in the admin API (`admin_id`, `channel_code`, `base_grand_total_from`), which names them after the REST query parameters; a few admin arguments are camelCase (`cartId`, `customerId`, `orderId`, `productId`).
 - **Page size.** A list returns 10 records when `per_page` or `first` is left out, and never more than 50. The exceptions return 30: the product and product review lists over REST and GraphQL, and the GraphQL lists `compareItems`, `wishlists`, `gdprRequests`, `euWithdrawals` and `customerOrderShipmentItems`, as their descriptions say.
@@ -428,7 +427,7 @@ The cart and checkout mirror the admin cart (`/api/admin/carts/{id}/...`). They 
 
 Within the cart:
 
-- `GET /api/shop/cart` answers `200`. Every other cart call answers `201`, except `PUT /cart/items/{id}` and the two `DELETE` calls, which answer `200` with the cart.
+- `GET /api/shop/cart` answers `200`. `POST /cart`, `POST /cart/items` and `POST /cart/place-order` answer `201`, because they create a cart, an item and an order. Every other cart call answers `200` with the cart or the result. (v3.0.0-beta1 answered `201` for every cart `POST`.)
 - `PUT` and `DELETE /api/shop/cart/items/{id}` take the cart item id in the path, so the body of `PUT` carries only `quantity`.
 - Moving items to the wishlist still takes `itemIds` and `quantities` in the body, so several items move in one call, as on the storefront.
 - `GET /api/shop/cart/addresses` returns the saved billing and shipping addresses as one object, in the shape `POST /api/shop/cart/addresses` returns, instead of the list of cart address rows.
@@ -456,7 +455,7 @@ The rest of the storefront moves onto the resource each call acts on. It is impl
 
 Within these:
 
-- The wishlist item and the order are the `{id}` in the path. `POST /wishlists/{id}/move-to-cart` takes only `quantity` in the body, `1` when it is left out, and `POST /customer-orders/{id}/cancel` and `/reorder` take no body. All three answer `201`.
+- The wishlist item and the order are the `{id}` in the path. `POST /wishlists/{id}/move-to-cart` takes only `quantity` in the body, `1` when it is left out, and `POST /customer-orders/{id}/cancel` and `/reorder` take no body. All three answer `200`. (v3.0.0-beta1 answered `201`.)
 - `DELETE /api/shop/wishlists` and `DELETE /api/shop/compare-items` empty the bearer's list and answer `200` with `message` and `deletedCount`.
 - `GET /api/shop/customer/profile` returns the profile as one object instead of a list holding it. `PUT` takes the same fields as before, and `DELETE` takes `password` in the body and answers `200`.
 - A refused social login answers `id: 0`, as a refused token check does.
@@ -790,3 +789,28 @@ An invalid key answered `403` over REST and `401` over GraphQL. Both transports 
 | Key used from an address outside its allowed list | GraphQL | `401 invalid_key` | `401 invalid_key` |
 
 The last two rows are unchanged and still differ between the transports.
+
+**Success status of an action `POST`**
+
+A `POST` answers `201` only when it creates a record, and `200` otherwise. beta1 had no rule: the storefront answered `201` for almost every action and the admin API `200` for most. A client that checks for `201` exactly has to follow the table; one that accepts any `2xx` needs no change. Bodies are unchanged.
+
+| Operation | beta1 | beta2 |
+|---|---|---|
+| `POST /api/shop/customer/login`, `/logout`, `/social-login`, `/forgot-password`, `/reset-password`, `/verification-email`, `/verify-account`, `/verify-token` | `201` | `200` |
+| `POST /api/shop/cart/addresses`, `/cart/shipping-methods`, `/cart/payment-methods`, `/cart/coupon`, `/cart/estimate-shipping`, `/cart/merge` | `201` | `200` |
+| `POST /api/shop/cart/items/mass-delete`, `/cart/items/move-to-wishlist` | `201` | `200` |
+| `POST /api/shop/cart/payments/initiate`, `/cart/payments/confirm` | `201` | `200` |
+| `POST /api/shop/customer-orders/{id}/cancel`, `/customer-orders/{id}/reorder` | `201` | `200` |
+| `POST /api/shop/returns/{id}/cancel`, `/close`, `/reopen` | `201` | `200` |
+| `POST /api/shop/wishlists/toggle`, `/wishlists/{id}/move-to-cart` | `201` | `200` |
+| `POST /api/shop/contact-us`, `/newsletters/unsubscribe` | `201` | `200` |
+| `POST /api/admin/carts/{id}/addresses`, `/shipping-methods`, `/payment-methods`, `/coupon` | `201` | `200` |
+| `POST /api/admin/orders/{id}/cancel`, `/orders/{order_id}/refunds/preview` | `201` | `200` |
+| `POST /api/admin/eu-withdrawals/{id}/decline`, `/mark-refunded`, `/resend-confirmation` | `201` | `200` |
+| `POST /api/admin/rma/requests/{id}/reopen`, `/update-status` | `201` | `200` |
+| `POST /api/admin/rma/{reasons,statuses,rules,custom-fields}/mass-delete`, `/mass-update-status` | `201` | `200` |
+| `POST /api/admin/appearance/sections/reorder`, `/sections/{id}/draft`, `/sections/{id}/status` | `201` | `200` |
+| `POST /api/admin/appearance/themes/{code}/activate`, `/sections/publish`, `/sections/discard` | `201` | `200` |
+| `POST /api/admin/catalog/products/{id}/copy`, `/marketing/cart-rules/{id}/copy` | `200` | `201` |
+
+Unchanged at `201`, because the answer is a new record: every `POST` to a collection (`/customers`, `/cart`, `/cart/items`, `/reviews`, `/returns`, `/return-messages`, `/gdpr-requests`, `/newsletters`, `/eu-withdrawals`, `/guest-eu-withdrawals`, `/customizable-option-files` and the admin collections), `POST /cart/place-order`, and in the admin API `/carts/{id}/items`, `/carts/{id}/place-order`, `/orders/{id}/reorder`, `/customers/{customer_id}/draft-carts`, `/appearance/sections/{id}/duplicate`, `/appearance/sections/{id}/media`, the downloadable uploads and coupon `generate`. Unchanged at `200`: the admin `/auth/*` calls (`/auth/login` answers `202` with a two-factor challenge), the other mass actions, `send`, `send-duplicate`, sitemap `generate`, `set-default`, `process`, `gdpr-download-data`, `update-rates`, `POST /configuration`, the data transfer actions, and on the storefront `/customer/logout-all`, `/customer/refresh`, `/gdpr-requests/{id}/revoke` and `/image-searches`.

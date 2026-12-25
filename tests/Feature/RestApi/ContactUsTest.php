@@ -27,7 +27,7 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $this->validPayload());
 
-        $response->assertCreated();
+        $response->assertOk();
     }
 
     /**
@@ -40,7 +40,7 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $this->validPayload());
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('success'))->toBeTrue();
     }
 
@@ -54,7 +54,7 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $this->validPayload());
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('message'))->toBeString()->not()->toBeEmpty();
     }
 
@@ -84,7 +84,7 @@ class ContactUsTest extends RestApiTestCase
 
         $response = $this->publicPost($this->url, $payload);
 
-        $response->assertCreated();
+        $response->assertOk();
         expect($response->json('success'))->toBeTrue();
     }
 

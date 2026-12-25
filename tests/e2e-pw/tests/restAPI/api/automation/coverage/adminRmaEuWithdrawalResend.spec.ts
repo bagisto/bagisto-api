@@ -80,7 +80,7 @@ test.describe('admin eu withdrawal resend confirmation rest api', () => {
       return;
     }
 
-    expect(resp.status()).toBe(201);
+    expect(resp.status()).toBe(200);
     expect(body).toEqual(expect.objectContaining({ id: withdrawalId, orderId: fx.order!.id, message: RESENT }));
     expect(body.confirmationError).toBeNull();
     expect(detail.confirmationError).toBeNull();

@@ -88,7 +88,7 @@ test.describe('customer order cancel rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.message).toBe(MSG.CANCEL_SUCCESS);
     expect(body.orderId).toBe(order.orderId);
@@ -140,7 +140,7 @@ test.describe('customer reorder rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.orderId).toBe(order.orderId);
     expect(body.itemsAddedCount).toBe(1);

@@ -16,6 +16,7 @@ use Webkul\BagistoApi\State\ResetPasswordProcessor;
     operations: [
         new Post(
             uriTemplate: '/customer/reset-password',
+            status: 200,
             processor: ResetPasswordProcessor::class,
             normalizationContext: ['skip_null_values' => false],
             denormalizationContext: [
@@ -67,7 +68,7 @@ use Webkul\BagistoApi\State\ResetPasswordProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'Password reset result.',
                         content: new \ArrayObject([
                             'application/json' => [

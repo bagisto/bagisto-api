@@ -250,7 +250,7 @@ class CheckoutOrderTest extends RestApiTestCase
             'billingPostcode' => '201301',
             'billingPhoneNumber' => '2125551234',
             'useForShipping' => true,
-        ])->assertCreated();
+        ])->assertOk();
     }
 
     /**
@@ -260,7 +260,7 @@ class CheckoutOrderTest extends RestApiTestCase
     {
         $this->authenticatedPost($customer, '/api/shop/cart/shipping-methods', [
             'shippingMethod' => 'flatrate_flatrate',
-        ])->assertCreated();
+        ])->assertOk();
     }
 
     /**
@@ -296,6 +296,6 @@ class CheckoutOrderTest extends RestApiTestCase
     {
         $this->authenticatedPost($customer, '/api/shop/cart/payment-methods', [
             'paymentMethod' => $method,
-        ])->assertCreated();
+        ])->assertOk();
     }
 }

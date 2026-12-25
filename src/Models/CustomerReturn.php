@@ -329,6 +329,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
         ),
         new Post(
             uriTemplate: '/returns/{id}/cancel',
+            status: 200,
             processor: CustomerReturnProcessor::class,
             read: false,
             openapi: new Operation(
@@ -345,7 +346,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                 summary: 'Cancel a Return Request',
                 description: 'Cancels the customer\'s own RMA (unless it is already canceled). Empty body. Returns the updated RMA.',
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'The canceled return request.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -370,6 +371,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
         ),
         new Post(
             uriTemplate: '/returns/{id}/reopen',
+            status: 200,
             processor: CustomerReturnProcessor::class,
             read: false,
             openapi: new Operation(
@@ -386,7 +388,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                 summary: 'Reopen a Return Request',
                 description: 'Reopens a canceled/declined RMA back to pending — only when store settings allow it (otherwise `400`). Empty body. Returns the updated RMA.',
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'The reopened return request.',
                         content: new \ArrayObject([
                             'application/json' => [
@@ -411,6 +413,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
         ),
         new Post(
             uriTemplate: '/returns/{id}/close',
+            status: 200,
             processor: CustomerReturnProcessor::class,
             read: false,
             openapi: new Operation(
@@ -427,7 +430,7 @@ use Webkul\BagistoApi\State\CustomerReturnProvider;
                 summary: 'Close a Return Request',
                 description: 'Marks the customer\'s own RMA as solved and adds a conversation note. Empty body. Returns the updated RMA.',
                 responses: [
-                    '201' => new Response(
+                    '200' => new Response(
                         description: 'The closed (solved) return request.',
                         content: new \ArrayObject([
                             'application/json' => [

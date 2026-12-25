@@ -71,7 +71,7 @@ class EuWithdrawalTest extends AdminApiTestCase
         $response = $this->adminPost($admin, '/api/admin/eu-withdrawals/'.$w['id'].'/decline', [
             'declined_reason' => 'Outside cooling-off period.',
         ]);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('status'))->toBe('declined');
         expect($response->json('declinedReason'))->toBe('Outside cooling-off period.');
         $this->assertDatabaseHas('eu_withdrawals', [
@@ -101,7 +101,7 @@ class EuWithdrawalTest extends AdminApiTestCase
         $response = $this->adminPost($admin, '/api/admin/eu-withdrawals/'.$w['id'].'/mark-refunded', [
             'refund_note' => 'refund #555',
         ]);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('status'))->toBe('refunded');
         expect($response->json('refundNote'))->toBe('refund #555');
         $this->assertDatabaseHas('eu_withdrawals', [
@@ -120,12 +120,12 @@ class EuWithdrawalTest extends AdminApiTestCase
         $admin = $this->createAdmin();
         $w = $this->createWithdrawal();
         $response = $this->adminPost($admin, '/api/admin/eu-withdrawals/'.$w['id'].'/resend-confirmation', []);
-        expect($response->getStatusCode())->toBeIn([200, 201]);
+        expect($response->getStatusCode())->toBeIn([200]);
         expect($response->json('message'))->not->toBeNull();
         $this->assertDatabaseHas('eu_withdrawals', ['id' => $w['id']]);
 
         $withJunkObject = $this->adminPost($admin, '/api/admin/eu-withdrawals/'.$w['id'].'/resend-confirmation', ['unexpected' => 'value']);
-        expect($withJunkObject->getStatusCode())->toBeIn([200, 201]);
+        expect($withJunkObject->getStatusCode())->toBeIn([200]);
 
         $withRawString = $this->call(
             'POST',
@@ -134,7 +134,7 @@ class EuWithdrawalTest extends AdminApiTestCase
             $this->transformHeadersToServerVars($this->adminHeaders($admin)) + ['CONTENT_TYPE' => 'application/json'],
             '"string"'
         );
-        expect($withRawString->getStatusCode())->toBeIn([200, 201]);
+        expect($withRawString->getStatusCode())->toBeIn([200]);
     }
 
     /**

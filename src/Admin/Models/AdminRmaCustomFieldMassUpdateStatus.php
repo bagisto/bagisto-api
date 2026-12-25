@@ -15,7 +15,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaCustomFieldMassUpdateStatusProcessor;
     shortName: 'AdminRmaCustomFieldMassUpdateStatus',
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new Post(uriTemplate: '/rma/custom-fields/mass-update-status', input: AdminRmaCustomFieldMassUpdateStatusInput::class, processor: AdminRmaCustomFieldMassUpdateStatusProcessor::class, openapi: new Model\Operation(
+        new Post(uriTemplate: '/rma/custom-fields/mass-update-status', status: 200, input: AdminRmaCustomFieldMassUpdateStatusInput::class, processor: AdminRmaCustomFieldMassUpdateStatusProcessor::class, openapi: new Model\Operation(
             tags: ['Admin Sales: RMA'],
             summary: 'Mass Update RMA Custom Field Status',
             description: 'Requires the `sales.rma.custom-fields.edit` permission.',

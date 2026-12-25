@@ -360,7 +360,7 @@ export async function saveAddresses(request: APIRequestContext, cart: CoverageCa
   });
   const body = await safeJson(response);
 
-  expect(response.status(), JSON.stringify(body)).toBe(201);
+  expect(response.status(), JSON.stringify(body)).toBe(200);
   expect(body?.success).toBe(true);
 }
 
@@ -386,7 +386,7 @@ export async function selectShipping(request: APIRequestContext, cartId: number)
   });
   const body = await safeJson(response);
 
-  expect(response.status(), JSON.stringify(body)).toBe(201);
+  expect(response.status(), JSON.stringify(body)).toBe(200);
   expect(body?.shippingMethod).toBe(rate.method);
 
   return rate.method;
@@ -415,7 +415,7 @@ export async function selectPayment(request: APIRequestContext, cartId: number):
   });
   const body = await safeJson(response);
 
-  expect(response.status(), JSON.stringify(body)).toBe(201);
+  expect(response.status(), JSON.stringify(body)).toBe(200);
   expect(body?.paymentMethod).toBe(method);
 
   return method;

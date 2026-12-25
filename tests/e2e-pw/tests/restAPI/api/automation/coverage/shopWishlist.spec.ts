@@ -72,7 +72,7 @@ test.describe('shop move wishlist to cart rest api', () => {
     });
     const body = await readJson(response);
 
-    expect(response.status(), JSON.stringify(body)).toBe(201);
+    expect(response.status(), JSON.stringify(body)).toBe(200);
     expect(body.success).toBe(true);
     expect(body.message).toBe(SHOP_CART_MESSAGES.WISHLIST_MOVED_TO_CART);
     expect(body.customerId).toBe(customer.id);

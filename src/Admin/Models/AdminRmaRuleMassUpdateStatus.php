@@ -15,7 +15,7 @@ use Webkul\BagistoApi\Admin\State\AdminRmaRuleMassUpdateStatusProcessor;
     shortName: 'AdminRmaRuleMassUpdateStatus',
     normalizationContext: ['skip_null_values' => false],
     operations: [
-        new Post(uriTemplate: '/rma/rules/mass-update-status', input: AdminRmaRuleMassUpdateStatusInput::class, processor: AdminRmaRuleMassUpdateStatusProcessor::class, openapi: new Model\Operation(
+        new Post(uriTemplate: '/rma/rules/mass-update-status', status: 200, input: AdminRmaRuleMassUpdateStatusInput::class, processor: AdminRmaRuleMassUpdateStatusProcessor::class, openapi: new Model\Operation(
             tags: ['Admin Sales: RMA'],
             summary: 'Mass Update RMA Rule Status',
             description: 'Requires the `sales.rma.rules.edit` permission.',

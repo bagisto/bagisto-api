@@ -21,7 +21,7 @@ class CheckoutShippingEstimateTest extends RestApiTestCase
             'postcode' => '90001',
         ]);
 
-        $response->assertCreated();
+        $response->assertOk();
 
         expect((int) $response->json('id'))->toBeGreaterThan(0)
             ->and((int) $response->json('itemsCount'))->toBe(1)

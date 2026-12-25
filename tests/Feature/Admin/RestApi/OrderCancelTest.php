@@ -93,7 +93,7 @@ class OrderCancelTest extends AdminApiTestCase
 
         $admin = $this->createAdmin();
         $response = $this->adminPost($admin, '/api/admin/orders/'.$id.'/cancel');
-        $response->assertStatus(201);
+        $response->assertStatus(200);
         expect($response->json('id'))->toBe($id);
         expect($response->json('status'))->toBeIn(['canceled', 'closed']);
     }

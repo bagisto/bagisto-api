@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionStatusProcessor;
     operations: [
         new Post(
             uriTemplate: '/appearance/sections/{id}/status',
+            status: 200,
             input: AdminAppearanceSectionStatusInput::class,
             processor: AdminAppearanceSectionStatusProcessor::class,
             openapi: new Model\Operation(
@@ -43,7 +44,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionStatusProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Status staged.',
                         content: new \ArrayObject([
                             'application/json' => ['example' => [

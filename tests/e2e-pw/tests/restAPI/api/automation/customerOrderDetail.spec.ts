@@ -18,7 +18,7 @@ async function loginToken(request: APIRequestContext, customer: E2eCustomerFixtu
   });
   const body = await readJson(response);
 
-  expect(response.status(), JSON.stringify(body)).toBe(201);
+  expect(response.status(), JSON.stringify(body)).toBe(200);
   expect(body.success).toBe(true);
 
   return body.accessToken;

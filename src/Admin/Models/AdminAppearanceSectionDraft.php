@@ -17,6 +17,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDraftProcessor;
     operations: [
         new Post(
             uriTemplate: '/appearance/sections/{id}/draft',
+            status: 200,
             input: AdminAppearanceSectionDraftInput::class,
             processor: AdminAppearanceSectionDraftProcessor::class,
             openapi: new Model\Operation(
@@ -49,7 +50,7 @@ use Webkul\BagistoApi\Admin\State\AdminAppearanceSectionDraftProcessor;
                     ]),
                 ),
                 responses: [
-                    '201' => new Model\Response(
+                    '200' => new Model\Response(
                         description: 'Draft saved.',
                         content: new \ArrayObject([
                             'application/json' => ['example' => [

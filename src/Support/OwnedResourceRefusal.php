@@ -25,6 +25,19 @@ class OwnedResourceRefusal
     }
 
     /**
+     * Refuse a record by the owner a repository returned for it: 403 when another account owns it, else 404.
+     */
+    public static function forOwner(
+        mixed $ownerId,
+        string $notFoundMessage,
+        ?int $callerId
+    ): AuthorizationException|ResourceNotFoundException {
+        return self::ownerIsAnother($ownerId, $callerId)
+            ? self::forbidden()
+            : new ResourceNotFoundException($notFoundMessage);
+    }
+
+    /**
      * The 403 for a resource that belongs to someone else.
      */
     public static function forbidden(): AuthorizationException
@@ -58,5 +71,20 @@ class OwnedResourceRefusal
         return $ownerRelation
             ? $query->whereHas($ownerRelation, $ownedByAnother)->exists()
             : $ownedByAnother($query)->exists();
+    }
+
+    /**
+     * Whether an identified caller asks for a record whose known owner is another account; never true for a guest.
+     */
+    public static function ownerIsAnother(mixed $ownerId, ?int $callerId): bool
+    {
+        if (
+            $callerId === null
+            || ! ctype_digit((string) $ownerId)
+        ) {
+            return false;
+        }
+
+        return (int) $ownerId !== $callerId;
     }
 }

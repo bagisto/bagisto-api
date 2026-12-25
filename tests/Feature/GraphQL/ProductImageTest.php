@@ -25,6 +25,7 @@ class ProductImageTest extends GraphQLTestCase
                 totalCount
                 edges {
                   node {
+                    __typename
                     _id
                     path
                     productId
@@ -41,6 +42,7 @@ class ProductImageTest extends GraphQLTestCase
 
         expect($response->json('errors'))->toBeNull()
             ->and($response->json('data.productImages.totalCount'))->toBe(1)
+            ->and($node['__typename'])->toBe('ProductImage')
             ->and($node['_id'])->toBe($image->id)
             ->and($node['path'])->toBe($image->path)
             ->and((int) $node['productId'])->toBe($product->id)

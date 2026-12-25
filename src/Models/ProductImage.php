@@ -19,7 +19,7 @@ use Webkul\Product\Models\ProductImageTranslation;
 
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'ProductImages',
+    shortName: 'ProductImage',
     uriTemplate: '/product-images',
     operations: [
         new GetCollection(
@@ -67,7 +67,7 @@ use Webkul\Product\Models\ProductImageTranslation;
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'ProductImages',
+    shortName: 'ProductImage',
     uriTemplate: '/product-images/{id}',
     operations: [
         new Get(
@@ -110,7 +110,7 @@ use Webkul\Product\Models\ProductImageTranslation;
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'ProductImages',
+    shortName: 'ProductImage',
     uriTemplate: '/products/{product_id}/images',
     uriVariables: [
         'product_id' => new Link(

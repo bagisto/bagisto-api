@@ -17,7 +17,7 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
 
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'ProductVideos',
+    shortName: 'ProductVideo',
     uriTemplate: '/product-videos',
     operations: [
         new GetCollection(
@@ -62,7 +62,7 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'ProductVideos',
+    shortName: 'ProductVideo',
     uriTemplate: '/product-videos/{id}',
     operations: [
         new Get(
@@ -102,7 +102,7 @@ use Webkul\Product\Models\ProductVideo as BaseProductVideo;
 )]
 #[ApiResource(
     routePrefix: '/api/shop',
-    shortName: 'ProductVideos',
+    shortName: 'ProductVideo',
     uriTemplate: '/products/{product_id}/videos',
     uriVariables: [
         'product_id' => new Link(

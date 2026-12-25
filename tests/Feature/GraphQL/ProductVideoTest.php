@@ -25,6 +25,7 @@ class ProductVideoTest extends GraphQLTestCase
                 totalCount
                 edges {
                   node {
+                    __typename
                     _id
                     path
                     productId
@@ -41,6 +42,7 @@ class ProductVideoTest extends GraphQLTestCase
 
         expect($response->json('errors'))->toBeNull()
             ->and($response->json('data.productVideos.totalCount'))->toBe(1)
+            ->and($node['__typename'])->toBe('ProductVideo')
             ->and($node['_id'])->toBe($video->id)
             ->and($node['path'])->toBe($video->path)
             ->and((int) $node['productId'])->toBe($product->id)

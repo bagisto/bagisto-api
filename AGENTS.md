@@ -177,10 +177,7 @@ One shape reaches a REST client: a problem document, `{ type, title, status, det
 - **An exception from the table above** answers those four fields. The `title` is the reason phrase of the status (`Unprocessable Content` for `422`, `Conflict` for `409`).
 - **The middleware that refuses a request before any operation runs** answers the same four fields and adds `message` (equal to `detail`) and a machine-readable `error`: the storefront key (`VerifyStorefrontKey`: `missing_key` with `headerName` and `keyType`, `invalid_key`, `rate_limit_exceeded` with `retryAfter`), the admin and customer token checks, the throttles and the `X-Channel` check (`invalid_channel` with `headerName`). An `ApiAuthException` raised inside an operation answers the same six fields. Build such a body with `Support\ProblemBody::make()` or `ApiAuthException::toProblemBody()`, and give any extra key a camelCase name.
 
-The codes in `error` are lowercase snake_case, as `ApiAuthException::CODE_*` defines them. Over
-GraphQL the same code is in `errors[].extensions.code`, except for the storefront key middleware
-(`VerifyGraphQLStorefrontKey`), which sends `UNAUTHENTICATED` and `RATE_LIMITED` there and the
-lowercase code in the top-level `error`. Give new codes the lowercase form.
+The codes in `error` are lowercase snake_case, as `ApiAuthException::CODE_*` defines them. Over GraphQL the same code is in `errors[].extensions.code`, on every middleware and exception. Give new codes the lowercase form.
 
 ### Response conventions
 

@@ -209,7 +209,7 @@ test.describe('shop cms pages graphql without a storefront key', () => {
 
       const body = await response.json();
       expect(body.message).toBe(MISSING_KEY_MESSAGE);
-      expect(body.errors[0].extensions.code).toBe('UNAUTHENTICATED');
+      expect(body.errors[0].extensions.code).toBe('missing_key');
       expect(body.data).toBeUndefined();
     });
   }

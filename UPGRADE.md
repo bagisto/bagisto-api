@@ -765,3 +765,13 @@ These refusals are answered by middleware, before any operation runs. They carri
 | Problem fields on a middleware refusal | absent | `type`, `title`, `status`, `detail` |
 
 The `Retry-After` header is unchanged; read the wait from it and no body key is needed.
+
+**GraphQL codes of the storefront key check**
+
+`errors[].extensions.code` on `POST /api/graphql` now carries the same lowercase code as the top-level `error`, as every other error of the API does. The top-level `error` is unchanged.
+
+| Refusal | beta1 `extensions.code` | beta2 `extensions.code` |
+|---|---|---|
+| The `X-STOREFRONT-KEY` header is missing | `UNAUTHENTICATED` | `missing_key` |
+| The key is unknown, inactive, expired or not allowed from the address | `UNAUTHENTICATED` | `invalid_key` |
+| The key's rate limit is exceeded | `RATE_LIMITED` | `rate_limit_exceeded` |

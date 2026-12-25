@@ -389,7 +389,7 @@ class VerifyGraphQLStorefrontKey
                     'message' => $message,
 
                     'extensions' => [
-                        'code' => 'UNAUTHENTICATED',
+                        'code' => $error,
                     ],
                 ],
             ],
@@ -415,7 +415,7 @@ class VerifyGraphQLStorefrontKey
                     'message' => $message,
 
                     'extensions' => [
-                        'code' => 'RATE_LIMITED',
+                        'code' => 'rate_limit_exceeded',
                     ],
                 ],
             ],

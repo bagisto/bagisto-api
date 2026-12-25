@@ -332,7 +332,7 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
     }
 
     /**
-     * Test the graphql refusals keep their body, codes and English messages.
+     * Test the graphql refusals carry the lowercase code of the top-level error in extensions.
      */
     public function test_graphql_refusals_keep_their_body(): void
     {
@@ -352,10 +352,11 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
         expect($missing['keyType'])->toBe('shop');
         expect($missing)->not->toHaveKeys(['header_name', 'key_type']);
         expect($missing['errors'][0]['message'])->toBe($missing['message']);
-        expect($missing['errors'][0]['extensions']['code'])->toBe('UNAUTHENTICATED');
+        expect($missing['errors'][0]['extensions']['code'])->toBe('missing_key');
 
         expect($unknown['message'])->toBe('Invalid API key');
         expect($unknown['error'])->toBe('invalid_key');
+        expect($unknown['errors'][0]['extensions']['code'])->toBe('invalid_key');
     }
 
     /**
@@ -378,7 +379,7 @@ class StorefrontKeyMiddlewareTest extends BagistoApiTestCase
         expect($refused['detail'])->toBe($refused['message']);
         expect($refused['retryAfter'])->toBeInt();
         expect($refused)->not->toHaveKey('retry_after');
-        expect($refused['errors'][0]['extensions']['code'])->toBe('RATE_LIMITED');
+        expect($refused['errors'][0]['extensions']['code'])->toBe('rate_limit_exceeded');
     }
 
     /**

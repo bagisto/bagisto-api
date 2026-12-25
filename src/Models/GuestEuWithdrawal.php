@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\Models;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GraphQl\Mutation;
+use ApiPlatform\Metadata\NotExposed;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use Webkul\BagistoApi\Contracts\SnakeCaseFieldsResource;
@@ -16,6 +17,9 @@ use Webkul\BagistoApi\State\EuWithdrawalProcessor;
     shortName: 'GuestEuWithdrawal',
     normalizationContext: ['skip_null_values' => false],
     operations: [
+        new NotExposed(
+            uriTemplate: '/guest-eu-withdrawal-records/{id}',
+        ),
         new Post(
             uriTemplate: '/guest-eu-withdrawals',
             processor: EuWithdrawalProcessor::class,

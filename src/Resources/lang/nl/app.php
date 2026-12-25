@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count verouderde sleutels ongeldig gemaakt',
             'notify-success-message' => '   ✅ :count meldingen over verloop verzonden',
             'notify-failed-message' => '   ⚠️ Melding over :key mislukt: :error',
+            'process-exit-code' => 'Het proces is geëindigd met exitcode :code (:text).',
             'publish-assets-warning' => 'Waarschuwing: kan pakketassets niet publiceren. :error',
             'env-file-not-found' => 'Het .env-bestand is niet gevonden. Maak het aan vóór de installatie.',
             'env-permission-denied' => 'Het .env-bestand is niet beschrijfbaar. Controleer de rechten.',

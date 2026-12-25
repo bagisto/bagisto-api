@@ -502,6 +502,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 - The installer no longer stops `migrate` after 60 seconds, so a long pending core migration is not cut off.
 
+- The installer now runs its Artisan sub-processes with the memory limit it was started with, so `php -d memory_limit=-1 artisan bagisto-api-platform:install` works on a server limited to 128 MB. A plain run keeps the server's limit. Every step that fails, the second asset publish included, now reports what the sub-process printed on either stream, or its exit code when it printed nothing.
+
 - The four on/off security fields of *Configuration → API* (revoke sessions on password change for admins and customers, revoke API tokens on password change, and allow non-expiring API tokens) now declare their defaults as the integers `1` and `0`, as core's configuration convention requires. The settings behave as before.
 
 - The OpenAPI documents now report the package version `3.0.0`.

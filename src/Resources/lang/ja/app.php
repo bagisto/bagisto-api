@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ 非推奨のキーを :count 件無効化しました',
             'notify-success-message' => '   ✅ 有効期限の通知を :count 件送信しました',
             'notify-failed-message' => '   ⚠️ :key に関する通知に失敗しました: :error',
+            'process-exit-code' => 'プロセスは終了コード :code (:text) で終了しました。',
             'publish-assets-warning' => '警告: パッケージのアセットを公開できませんでした。:error',
             'env-file-not-found' => '.env ファイルが見つかりません。インストールの前に作成してください。',
             'env-permission-denied' => '.env ファイルに書き込めません。権限を確認してください。',

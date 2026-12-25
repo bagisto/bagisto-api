@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count clés obsolètes invalidées',
             'notify-success-message' => '   ✅ :count notifications d\'expiration envoyées',
             'notify-failed-message' => '   ⚠️ Échec de la notification pour :key : :error',
+            'process-exit-code' => 'Le processus s\'est terminé avec le code de sortie :code (:text).',
             'publish-assets-warning' => 'Avertissement : impossible de publier les ressources du package. :error',
             'env-file-not-found' => 'Le fichier .env est introuvable. Créez-le avant l\'installation.',
             'env-permission-denied' => 'Le fichier .env n\'est pas accessible en écriture. Vérifiez ses permissions.',

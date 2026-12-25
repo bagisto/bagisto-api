@@ -201,18 +201,26 @@ class InstallApiPlatformCommand extends Command
             $process->run();
 
             if (! $process->isSuccessful()) {
-                $this->warn(__('bagistoapi::app.graphql.install.publish-assets-warning', ['error' => $process->getErrorOutput()]));
+                $this->warn(__('bagistoapi::app.graphql.install.publish-assets-warning', ['error' => $this->processError($process)]));
 
                 return;
             }
 
-            $this->artisanProcess([
+            $process = $this->artisanProcess([
                 'vendor:publish',
                 '--tag=bagistoapi-assets',
                 '--tag=bagistoapi-graphiql-assets',
                 '--force',
                 '--no-interaction',
-            ])->run();
+            ]);
+
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                $this->warn(__('bagistoapi::app.graphql.install.publish-assets-warning', ['error' => $this->processError($process)]));
+
+                return;
+            }
 
             $this->line(__('bagistoapi::app.graphql.install.assets-published'));
         } catch (\Exception $exception) {
@@ -348,7 +356,7 @@ class InstallApiPlatformCommand extends Command
             $process->run();
 
             if (! $process->isSuccessful()) {
-                throw new \Exception(__('bagistoapi::app.graphql.install.migrations-error').' '.$process->getErrorOutput());
+                throw new \Exception(__('bagistoapi::app.graphql.install.migrations-error').' '.$this->processError($process));
             }
 
             $this->line(__('bagistoapi::app.graphql.install.migrations-completed'));
@@ -372,7 +380,7 @@ class InstallApiPlatformCommand extends Command
 
         if (! $process->isSuccessful()) {
             throw new \Exception(__('bagistoapi::app.graphql.install.cache-error', [
-                'error' => __('bagistoapi::app.graphql.install.cache-clear-error').' '.trim($process->getErrorOutput().' '.$process->getOutput()),
+                'error' => __('bagistoapi::app.graphql.install.cache-clear-error').' '.$this->processError($process),
             ]));
         }
     }
@@ -389,7 +397,7 @@ class InstallApiPlatformCommand extends Command
         $process->run();
 
         if (! $process->isSuccessful()) {
-            $this->warn(__('bagistoapi::app.graphql.install.cache-optimize-error').' '.trim($process->getErrorOutput().' '.$process->getOutput()));
+            $this->warn(__('bagistoapi::app.graphql.install.cache-optimize-error').' '.$this->processError($process));
 
             return;
         }
@@ -398,11 +406,41 @@ class InstallApiPlatformCommand extends Command
     }
 
     /**
-     * Build an Artisan sub-process on the PHP binary running this command, from the application root.
+     * Build an Artisan sub-process from the application root, on the PHP binary and settings of this command.
      */
     protected function artisanProcess(array $arguments): Process
     {
-        return new Process([PHP_BINARY, base_path('artisan'), ...$arguments], base_path());
+        return new Process([...$this->phpCommand(), base_path('artisan'), ...$arguments], base_path());
+    }
+
+    /**
+     * The PHP binary with the memory limit this command runs with, logging errors because Laravel hides them.
+     * Errors reach stderr unless the server sets its own error log, which is left in place.
+     */
+    protected function phpCommand(): array
+    {
+        return [
+            PHP_BINARY,
+            '-d', 'memory_limit='.ini_get('memory_limit'),
+            '-d', 'log_errors=1',
+        ];
+    }
+
+    /**
+     * Everything a failed sub-process printed on either stream, or its exit code when it printed nothing.
+     */
+    protected function processError(Process $process): string
+    {
+        $output = trim($process->getErrorOutput().' '.$process->getOutput());
+
+        if ($output !== '') {
+            return $output;
+        }
+
+        return __('bagistoapi::app.graphql.install.process-exit-code', [
+            'code' => $process->getExitCode(),
+            'text' => $process->getExitCodeText(),
+        ]);
     }
 
     /**
@@ -429,7 +467,7 @@ class InstallApiPlatformCommand extends Command
             }
 
             if (! $process->isSuccessful()) {
-                throw new \Exception(__('bagistoapi::app.graphql.install.api-key-generation-error').' '.$process->getErrorOutput());
+                throw new \Exception(__('bagistoapi::app.graphql.install.api-key-generation-error').' '.$this->processError($process));
             }
 
             $this->line(__('bagistoapi::app.graphql.install.api-key-generated'));
@@ -454,7 +492,7 @@ class InstallApiPlatformCommand extends Command
 
         if (! $process->isSuccessful()) {
             $this->warn(__('bagistoapi::app.graphql.install.jwt-keys-warning', [
-                'error' => trim($process->getErrorOutput().' '.$process->getOutput()),
+                'error' => $this->processError($process),
             ]));
 
             return;

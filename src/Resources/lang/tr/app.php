@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Kullanımdan kaldırılmış :count anahtar geçersiz kılındı',
             'notify-success-message' => '   ✅ :count süre dolumu bildirimi gönderildi',
             'notify-failed-message' => '   ⚠️ :key hakkında bildirim gönderilemedi: :error',
+            'process-exit-code' => 'İşlem :code (:text) çıkış koduyla sona erdi.',
             'publish-assets-warning' => 'Uyarı: Paket varlıkları yayımlanamadı. :error',
             'env-file-not-found' => '.env dosyası bulunamadı. Kurulumdan önce oluşturun.',
             'env-permission-denied' => '.env dosyasına yazılamıyor. İzinlerini kontrol edin.',

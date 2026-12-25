@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ בוטל התוקף של :count מפתחות שהוצאו משימוש',
             'notify-success-message' => '   ✅ נשלחו :count התראות על פקיעת תוקף',
             'notify-failed-message' => '   ⚠️ שליחת התראה עבור :key נכשלה: :error',
+            'process-exit-code' => 'התהליך הסתיים עם קוד יציאה :code (:text).',
             'publish-assets-warning' => 'אזהרה: לא ניתן היה לפרסם את נכסי החבילה. :error',
             'env-file-not-found' => 'קובץ ה-.env לא נמצא. צרו אותו לפני ההתקנה.',
             'env-permission-denied' => 'לא ניתן לכתוב לקובץ ה-.env. בדקו את ההרשאות שלו.',

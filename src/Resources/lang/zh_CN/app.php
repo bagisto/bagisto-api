@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ 已使 :count 个已弃用密钥失效',
             'notify-success-message' => '   ✅ 已发送 :count 条到期通知',
             'notify-failed-message' => '   ⚠️ 未能发送关于 :key 的通知：:error',
+            'process-exit-code' => '进程以退出代码 :code (:text) 结束。',
             'publish-assets-warning' => '警告：无法发布扩展包资源。:error',
             'env-file-not-found' => '未找到 .env 文件。请在安装前创建它。',
             'env-permission-denied' => '.env 文件不可写。请检查其权限。',

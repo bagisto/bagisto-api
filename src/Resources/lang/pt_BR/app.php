@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count chaves obsoletas foram invalidadas',
             'notify-success-message' => '   ✅ :count notificações de expiração enviadas',
             'notify-failed-message' => '   ⚠️ Falha ao notificar sobre :key: :error',
+            'process-exit-code' => 'O processo terminou com o código de saída :code (:text).',
             'publish-assets-warning' => 'Aviso: não foi possível publicar os assets do pacote. :error',
             'env-file-not-found' => 'O arquivo .env não foi encontrado. Crie-o antes de instalar.',
             'env-permission-denied' => 'O arquivo .env não pode ser gravado. Verifique as permissões.',

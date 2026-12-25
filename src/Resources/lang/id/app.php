@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Membatalkan :count kunci yang usang',
             'notify-success-message' => '   ✅ Mengirim :count notifikasi kedaluwarsa',
             'notify-failed-message' => '   ⚠️ Gagal memberi notifikasi tentang :key: :error',
+            'process-exit-code' => 'Proses berakhir dengan kode keluar :code (:text).',
             'publish-assets-warning' => 'Peringatan: Tidak dapat memublikasikan aset paket. :error',
             'env-file-not-found' => 'File .env tidak ditemukan. Buat file tersebut sebelum menginstal.',
             'env-permission-denied' => 'File .env tidak dapat ditulis. Periksa izinnya.',

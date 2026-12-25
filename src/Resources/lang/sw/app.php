@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Funguo :count zilizoachwa kutumika zimebatilishwa',
             'notify-success-message' => '   ✅ Arifa :count za kuisha muda zimetumwa',
             'notify-failed-message' => '   ⚠️ Imeshindwa kuarifu kuhusu :key: :error',
+            'process-exit-code' => 'Mchakato uliisha kwa msimbo wa kutoka :code (:text).',
             'publish-assets-warning' => 'Onyo: Haikuweza kuchapisha rasilimali za kifurushi. :error',
             'env-file-not-found' => 'Faili ya .env haijapatikana. Iunde kabla ya kusakinisha.',
             'env-permission-denied' => 'Faili ya .env haiwezi kuandikwa. Kagua ruhusa zake.',

@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count अप्रचलित कुंजियाँ अमान्य की गईं',
             'notify-success-message' => '   ✅ :count समाप्ति सूचनाएँ भेजी गईं',
             'notify-failed-message' => '   ⚠️ :key के बारे में सूचित करने में विफल: :error',
+            'process-exit-code' => 'प्रक्रिया एग्ज़िट कोड :code (:text) के साथ समाप्त हुई।',
             'publish-assets-warning' => 'चेतावनी: पैकेज एसेट्स प्रकाशित नहीं किए जा सके। :error',
             'env-file-not-found' => '.env फ़ाइल नहीं मिली। इंस्टॉल करने से पहले इसे बनाएँ।',
             'env-permission-denied' => '.env फ़ाइल में लिखा नहीं जा सकता। इसकी अनुमतियाँ जाँचें।',

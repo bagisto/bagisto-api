@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count টি অপ্রচলিত কী অবৈধ করা হয়েছে',
             'notify-success-message' => '   ✅ মেয়াদোত্তীর্ণের :count টি বিজ্ঞপ্তি পাঠানো হয়েছে',
             'notify-failed-message' => '   ⚠️ :key সম্পর্কে বিজ্ঞপ্তি পাঠাতে ব্যর্থ: :error',
+            'process-exit-code' => 'প্রক্রিয়াটি এক্সিট কোড :code (:text) দিয়ে শেষ হয়েছে।',
             'publish-assets-warning' => 'সতর্কতা: প্যাকেজ অ্যাসেট প্রকাশ করা যায়নি। :error',
             'env-file-not-found' => '.env ফাইল পাওয়া যায়নি। ইনস্টল করার আগে এটি তৈরি করুন।',
             'env-permission-denied' => '.env ফাইলে লেখা যাচ্ছে না। এর অনুমতি পরীক্ষা করুন।',

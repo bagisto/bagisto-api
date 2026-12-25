@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ تم إبطال :count من المفاتيح المهملة',
             'notify-success-message' => '   ✅ تم إرسال :count من إشعارات انتهاء الصلاحية',
             'notify-failed-message' => '   ⚠️ فشل الإشعار بشأن :key: :error',
+            'process-exit-code' => 'انتهت العملية برمز الخروج :code (:text).',
             'publish-assets-warning' => 'تحذير: تعذر نشر أصول الحزمة. :error',
             'env-file-not-found' => 'لم يتم العثور على ملف .env. أنشئه قبل التثبيت.',
             'env-permission-denied' => 'ملف .env غير قابل للكتابة. تحقق من أذوناته.',

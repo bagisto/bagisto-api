@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Se invalidaron :count claves obsoletas',
             'notify-success-message' => '   ✅ Se enviaron :count notificaciones de caducidad',
             'notify-failed-message' => '   ⚠️ No se pudo notificar sobre :key: :error',
+            'process-exit-code' => 'El proceso terminó con el código de salida :code (:text).',
             'publish-assets-warning' => 'Advertencia: no se pudieron publicar los recursos del paquete. :error',
             'env-file-not-found' => 'No se encontró el archivo .env. Créelo antes de instalar.',
             'env-permission-denied' => 'No se puede escribir en el archivo .env. Compruebe sus permisos.',

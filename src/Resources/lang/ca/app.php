@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ S\'han invalidat :count claus obsoletes',
             'notify-success-message' => '   ✅ S\'han enviat :count notificacions de caducitat',
             'notify-failed-message' => '   ⚠️ No s\'ha pogut notificar sobre :key: :error',
+            'process-exit-code' => 'El procés ha acabat amb el codi de sortida :code (:text).',
             'publish-assets-warning' => 'Avís: no s\'han pogut publicar els recursos del paquet. :error',
             'env-file-not-found' => 'No s\'ha trobat el fitxer .env. Creeu-lo abans d\'instal·lar.',
             'env-permission-denied' => 'No es pot escriure al fitxer .env. Comproveu-ne els permisos.',

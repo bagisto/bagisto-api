@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Invalidated :count deprecated keys',
             'notify-success-message' => '   ✅ Sent :count expiration notifications',
             'notify-failed-message' => '   ⚠️ Failed to notify about :key: :error',
+            'process-exit-code' => 'The process ended with exit code :code (:text).',
             'publish-assets-warning' => 'Warning: Could not publish package assets. :error',
             'env-file-not-found' => 'The .env file was not found. Create it before installing.',
             'env-permission-denied' => 'The .env file is not writable. Check its permissions.',

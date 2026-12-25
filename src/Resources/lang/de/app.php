@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count veraltete Schlüssel ungültig gemacht',
             'notify-success-message' => '   ✅ :count Ablaufbenachrichtigungen gesendet',
             'notify-failed-message' => '   ⚠️ Benachrichtigung zu :key fehlgeschlagen: :error',
+            'process-exit-code' => 'Der Prozess wurde mit dem Exit-Code :code (:text) beendet.',
             'publish-assets-warning' => 'Warnung: Paket-Assets konnten nicht veröffentlicht werden. :error',
             'env-file-not-found' => 'Die .env-Datei wurde nicht gefunden. Legen Sie sie vor der Installation an.',
             'env-permission-denied' => 'Die .env-Datei ist nicht beschreibbar. Prüfen Sie ihre Berechtigungen.',

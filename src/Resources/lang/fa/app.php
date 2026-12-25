@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ :count کلید منسوخ باطل شد',
             'notify-success-message' => '   ✅ :count اعلان انقضا ارسال شد',
             'notify-failed-message' => '   ⚠️ ارسال اعلان درباره :key ناموفق بود: :error',
+            'process-exit-code' => 'فرایند با کد خروج :code (:text) پایان یافت.',
             'publish-assets-warning' => 'هشدار: انتشار دارایی‌های بسته ممکن نبود. :error',
             'env-file-not-found' => 'فایل .env پیدا نشد. پیش از نصب آن را بسازید.',
             'env-permission-denied' => 'فایل .env قابل نوشتن نیست. مجوزهای آن را بررسی کنید.',

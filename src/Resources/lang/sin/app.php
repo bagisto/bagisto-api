@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ අත්හැර දැමූ යතුරු :count ක් අවලංගු කරන ලදී',
             'notify-success-message' => '   ✅ කල් ඉකුත්වීමේ දැනුම්දීම් :count ක් යවන ලදී',
             'notify-failed-message' => '   ⚠️ :key පිළිබඳව දැනුම් දීමට අසමත් විය: :error',
+            'process-exit-code' => 'ක්‍රියාවලිය පිටවීමේ කේතය :code (:text) සමඟ අවසන් විය.',
             'publish-assets-warning' => 'අවවාදයයි: පැකේජ වත්කම් ප්‍රකාශයට පත් කළ නොහැකි විය. :error',
             'env-file-not-found' => '.env ගොනුව හමු නොවීය. ස්ථාපනය කිරීමට පෙර එය සාදන්න.',
             'env-permission-denied' => '.env ගොනුවට ලිවිය නොහැක. එහි අවසර පරීක්ෂා කරන්න.',

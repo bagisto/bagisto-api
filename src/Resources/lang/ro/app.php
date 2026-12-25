@@ -671,6 +671,7 @@ return [
             'invalidate-success-message' => '   ✅ Au fost invalidate :count chei depreciate',
             'notify-success-message' => '   ✅ Au fost trimise :count notificări de expirare',
             'notify-failed-message' => '   ⚠️ Notificarea despre :key a eșuat: :error',
+            'process-exit-code' => 'Procesul s-a încheiat cu codul de ieșire :code (:text).',
             'publish-assets-warning' => 'Avertisment: resursele pachetului nu au putut fi publicate. :error',
             'env-file-not-found' => 'Fișierul .env nu a fost găsit. Creați-l înainte de instalare.',
             'env-permission-denied' => 'Fișierul .env nu poate fi scris. Verificați-i permisiunile.',

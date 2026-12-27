@@ -30,6 +30,7 @@ use Illuminate\Support\ServiceProvider;
 use Negotiation\Negotiator;
 use Symfony\Component\Serializer\SerializerInterface;
 use Webkul\Attribute\Contracts\Attribute as AttributeContract;
+use Webkul\Attribute\Models\Attribute as BaseAttribute;
 use Webkul\BagistoApi\Admin\Audit\AdminApiAuditRecorder;
 use Webkul\BagistoApi\Admin\Auth\AdminApiAuthenticator;
 use Webkul\BagistoApi\Admin\Auth\AdminApiGuard;
@@ -260,7 +261,7 @@ class BagistoApiServiceProvider extends ServiceProvider
     }
 
     /**
-     * Substitute the API attribute model for the core attribute contract and register the admin auth models.
+     * Register the auth models, and the API attribute model unless another package substituted its own.
      * Runs once every provider has booted, so core's own Concord registrations cannot override it.
      */
     protected function registerModelSubstitutions(): void
@@ -269,7 +270,11 @@ class BagistoApiServiceProvider extends ServiceProvider
             return;
         }
 
-        $models = [AttributeContract::class => CoreAttribute::class] + self::AUTH_MODELS;
+        $models = self::AUTH_MODELS;
+
+        if ($this->attributeModelIsCoreModel()) {
+            $models = [AttributeContract::class => CoreAttribute::class] + $models;
+        }
 
         foreach ($models as $contract => $model) {
             try {
@@ -278,6 +283,14 @@ class BagistoApiServiceProvider extends ServiceProvider
                 report($exception);
             }
         }
+    }
+
+    /**
+     * Whether the attribute contract still resolves to core's model, so no package has substituted its own.
+     */
+    protected function attributeModelIsCoreModel(): bool
+    {
+        return in_array($this->app->make('concord')->model(AttributeContract::class), [null, BaseAttribute::class], true);
     }
 
     /**

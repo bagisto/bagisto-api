@@ -76,7 +76,7 @@ Two requests answer `403` although no other account is known to own the record, 
 ## 2. Update the package
 
 ```bash
-composer require bagisto/bagisto-api:3.0.0-beta1
+composer require bagisto/bagisto-api:3.0.0-beta2
 ```
 
 v3.0.0 is in beta. Composer installs a beta only when its version is named, as above.
@@ -316,6 +316,32 @@ The conventions above describe most operations, not all of them. The exceptions 
 ### From v3.0.0-beta1 to v3.0.0-beta2
 
 v3.0.0-beta2 settles the exceptions that v3.0.0-beta1 shipped, so a client written against beta1 has to follow the tables below. There is no alias for a renamed path, operation or type. The older tables further down still give the names as v3.0.0-beta1 had them, so a client coming from 2.4 applies those first and this section after. The status and body changes of the same release are in [section 10](#from-beta1-to-beta2-statuses-and-bodies).
+
+**Every breaking change in one table.** The rows below are all the changes of v3.0.0-beta2 that can break a client or a package written against v3.0.0-beta1. The paragraphs after the table, and [section 10](#from-beta1-to-beta2-statuses-and-bodies), list the operations each row covers.
+
+| Change | beta1 | beta2 | What a client must change |
+|---|---|---|---|
+| Six single-record storefront reads: `GET /api/shop/gdpr-status`, `/eu-withdrawal-status`, `/store-config`, `/theme`, `/url-resolver`, `/search-redirect` | A JSON list holding one record | The record as a JSON object | Read the object; remove the `[0]` |
+| Four storefront paths | `/categories/tree`, `/categories/attributes`, `/eu-withdrawals/guest`, `/eu-withdrawals/guest/{uuid}` | `/category-tree`, `/category-attributes`, `/guest-eu-withdrawals`, `/guest-eu-withdrawals/{uuid}` | Call the new paths; the old ones answer `404` |
+| Three short names and their GraphQL types | `Logout`, `ProductImages`, `ProductVideos` and the `ProductImages…` and `ProductVideos…` connection types | `CustomerLogout`, `ProductImage`, `ProductVideo` and the `ProductImage…` and `ProductVideo…` connection types | Rename the types in fragments and generated GraphQL clients |
+| Storefront OpenAPI tag | `Wishlist` | `Wishlists` | Regenerate SDKs and Postman folders grouped by tag |
+| Path variables of two admin paths | `/carts/{id}/items/{item_id}`, `/catalog/attributes/{attribute_id}/options/{option_id}` | `/carts/{cart_id}/items/{id}`, `/catalog/attributes/{attribute_id}/options/{id}` | Nothing in the URL; rename the parameters where a client fills paths by name |
+| A missing or invalid field | `400` (`404` on `GET /api/shop/return-messages` without `return_id`) | `422` | Treat `422` as the validation refusal on every operation |
+| A coupon already applied to an admin draft cart | `400` | `409` | Treat `409` as "already applied" |
+| `title` of a problem document thrown as `InvalidInputException` | `Bad Request` for every status | The reason phrase of the status | Do not match on `title`; read `status` |
+| `Exception\ValidationException` | A class answering `400` | Removed | In a package, throw `InvalidInputException` with the status |
+| Body of a refusal by the key, token, throttle and channel checks | `message` and `error`; extras `header_name`, `key_type`, `retry_after` | The same plus `type`, `title`, `status`, `detail`; extras `headerName`, `keyType`, `retryAfter` | Read the camelCase extras; the problem fields need no change |
+| GraphQL `extensions.code` of the storefront key check | `UNAUTHENTICATED`, `RATE_LIMITED` | `missing_key`, `invalid_key`, `rate_limit_exceeded` | Compare against the lowercase codes |
+| Unknown, inactive, deleted or expired storefront key over REST | `403 invalid_key` | `401 invalid_key` | Treat `401` as "send a usable key" |
+| Storefront key lookup that failed | `403` (REST) or `401` (GraphQL) `invalid_key` | `503 key_unverifiable` with `Retry-After` | Retry later; do not discard the key |
+| Success status of an action `POST` | `201` on 52 actions that create no record; `200` on the two `copy` actions | `200`; `201` on the two `copy` actions | Accept any `2xx`, or follow the table in section 10 |
+| Default page size of the product, review, product picker and EU withdrawal lists and seven GraphQL lists | 30 | 10 | Send `per_page=30` or `first: 30` to keep the old page |
+| A cart, checkout or wishlist write that core refuses | `500` | `422` with a translated message | Treat `422` as a refusal; stop retrying it as a server error |
+| A refused logout, password reset, account verification, verification email and social login | `2xx` with `success: false`; social login `code` in upper case | `401`, `403`, `422` or `500`; social login code in lower case in `error` (`extensions.code` over GraphQL) | Read the status, or `errors[]` over GraphQL, instead of `success` |
+| GraphQL error of a missing record, a record of another account or a refused permission | No `extensions.code`; `extensions.status` `400` on the storefront item queries, absent elsewhere | `extensions.code` `not_found` or `forbidden`; `extensions.status` `404` or `403` | Read `extensions.code`; do not expect `status: 400` for a missing record |
+| Schema served by `POST /api/graphql` | The storefront and the admin schema: admin types answered introspection, and an admin operation was validated and then refused | The storefront schema only; an admin type or operation is unknown there | Introspect and call `POST /api/admin/graphql` for the admin schema; a client generated from `/api/graphql` loses its admin types |
+
+Not breaking in this release: the admin GraphQL filter arguments gained a camelCase spelling and keep the snake_case one until v3.1.
 
 **Single records answer an object.** Six storefront reads answered a JSON list that held one record, and now answer the record itself, as `GET /api/shop/cart` and `/customer/profile` do. Remove the `[0]`. Their GraphQL queries always returned the record and are unchanged.
 

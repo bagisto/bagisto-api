@@ -93,7 +93,7 @@ If your harness has no skill loader and the skills are not present, this file is
 The package is one Composer package, `bagisto/bagisto-api`, namespace `Webkul\BagistoApi` → `src/`.
 It installs into a Bagisto app one of two ways:
 
-- **Composer** — `composer require bagisto/bagisto-api:3.0.0-beta1`, so the code lives at
+- **Composer** — `composer require bagisto/bagisto-api:3.0.0-beta2`, so the code lives at
   `vendor/bagisto/bagisto-api/`. While 3.0 is in beta the version has to be named: Composer does not
   install a beta on its own.
 - **Path / manual (newest)** — the package sits at `packages/Webkul/BagistoApi/`, registered by the
@@ -303,7 +303,7 @@ A package that adds operations to either surface relies on these rules, so treat
 ### Install and configure
 
 ```bash
-composer require bagisto/bagisto-api:3.0.0-beta1   # name the version while 3.0 is in beta; or install at packages/Webkul/BagistoApi
+composer require bagisto/bagisto-api:3.0.0-beta2   # name the version while 3.0 is in beta; or install at packages/Webkul/BagistoApi
 php artisan bagisto-api-platform:install # publish config/assets, migrate, create storefront key, cache
 php artisan bagisto-api:generate-key     # issue a storefront key (X-STOREFRONT-KEY)
 php artisan bagisto-api:key:manage       # rotate / expire / manage storefront keys

@@ -338,16 +338,27 @@ Without `settings.api.tokens.manage_others` an admin sees and manages only their
 
 Authentication errors carry a machine-readable code next to a translated message.
 
-A request refused **before the operation runs** — a missing, invalid, expired or revoked bearer, or an API token from the wrong domain — gets a short body:
+A request refused **before the operation runs** — a missing, invalid, expired or revoked bearer, or an API token from the wrong domain — gets a problem document with `message` (equal to `detail`) and the code in `error`:
 
 ```json
-{ "message": "The access token has expired. Refresh it to continue.", "error": "access_token_expired" }
+{
+  "type": "/errors/401",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "The access token has expired. Refresh it to continue.",
+  "message": "The access token has expired. Refresh it to continue.",
+  "error": "access_token_expired"
+}
 ```
 
 On `/api/admin/graphql` the same body also carries a GraphQL `errors` array, with the HTTP status still `401` or `403`:
 
 ```json
 {
+  "type": "/errors/401",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "The access token has expired. Refresh it to continue.",
   "message": "The access token has expired. Refresh it to continue.",
   "error": "access_token_expired",
   "errors": [
@@ -356,7 +367,7 @@ On `/api/admin/graphql` the same body also carries a GraphQL `errors` array, wit
 }
 ```
 
-An error raised **by an auth operation** (login, two-factor, refresh, password reset, account update, sessions) is a problem document with the code added:
+An error raised **by an auth operation** (login, two-factor, refresh, password reset, account update, sessions) has the same six fields:
 
 ```json
 {
@@ -369,7 +380,7 @@ An error raised **by an auth operation** (login, two-factor, refresh, password r
 }
 ```
 
-Over GraphQL these come back as `errors[]` entries with `extensions.code`, `extensions.status` and, for a `429`, `extensions.retryAfter`.
+Over GraphQL these come back as `errors[]` entries with `extensions.code`, `extensions.status` and, for a `429`, `extensions.retryAfter`. A missing record and a refused permission carry `extensions.code` `not_found` and `forbidden` with `extensions.status` `404` and `403`.
 
 | Status | `error` | Meaning | What to do |
 |---|---|---|---|
@@ -400,7 +411,7 @@ Admin API requests are counted per minute:
 - per **API token** — *Requests per Minute per API Token*, 60 by default;
 - per **client address** for requests without a valid token, the public sign-in operations included — *Requests per Minute without a Token, per IP Address*, 60 by default.
 
-Over the limit, a request answers `429` with `{ "message": "Too Many Attempts.", "error": "rate_limit_exceeded" }` and a `Retry-After` header.
+Over the limit, a request answers `429` with a problem document (`"title": "Too Many Requests"`, `"message": "Too Many Attempts."`, `"error": "rate_limit_exceeded"`) and a `Retry-After` header.
 
 ### Configuration
 
@@ -704,10 +715,17 @@ Every customer login, failed login, lockout, refresh, refresh token reuse, logou
 
 ### Customer errors
 
-A request whose customer access token is refused **before the operation runs** gets a short body, on every storefront operation:
+A request whose customer access token is refused **before the operation runs** gets the same problem document as every other refusal, with `message` and the code in `error`, on every storefront operation:
 
 ```json
-{ "message": "The access token has expired. Refresh it to continue.", "error": "access_token_expired" }
+{
+  "type": "/errors/401",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "The access token has expired. Refresh it to continue.",
+  "message": "The access token has expired. Refresh it to continue.",
+  "error": "access_token_expired"
+}
 ```
 
 On `POST /api/graphql` the same body also carries `errors[0].extensions.code`, with the HTTP status still `401`. The login, registration, social login, refresh and password operations never refuse a request for a stale bearer, so a client can always sign in again.

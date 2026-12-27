@@ -57,13 +57,19 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
     public function __construct(private OpenApiFactoryInterface $decorated) {}
 
     /**
-     * Handle the invoke magic method.
+     * Build the document of one surface: the storefront, the admin API or a surface another package registered.
      */
     public function __invoke(array $context = []): OpenApi
     {
         $openApi = ($this->decorated)($context);
 
         $endpoint = $context['endpoint'] ?? $this->detectEndpoint();
+
+        $registered = ApiSurfaces::find($endpoint);
+
+        if ($registered !== null) {
+            return $this->registeredSurfaceDocument($openApi, $endpoint, $registered);
+        }
 
         $endpointType = str_contains($endpoint, 'shop') ? 'shop' : 'admin';
 
@@ -95,6 +101,42 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
 
         $openApi = (new AccessDocumenter)($openApi, $endpointType);
 
+        return $this->withUsedTagsAndSchemas($openApi);
+    }
+
+    /**
+     * Build the document of a surface another package registered: its own paths, tags and schemas only.
+     *
+     * @param  array{prefix: string, title: string, description: string}  $surface
+     */
+    private function registeredSurfaceDocument(OpenApi $openApi, string $name, array $surface): OpenApi
+    {
+        $openApi = $this->withServers($openApi, [
+            new Server(url: request()->getBasePath().$surface['prefix'], description: $surface['title']),
+        ]);
+
+        $paths = new Paths;
+
+        foreach ($openApi->getPaths()->getPaths() as $path => $pathItem) {
+            if (ApiSurfaces::nameForPath($path) === $name) {
+                $paths->addPath(substr($path, strlen($surface['prefix'])) ?: '/', $pathItem);
+            }
+        }
+
+        $openApi = $this->cleanPathParameters($openApi->withPaths($paths));
+
+        if ($surface['description'] !== '') {
+            $openApi = $this->withDescription($openApi, $surface['description']);
+        }
+
+        return $this->withUsedTagsAndSchemas($openApi);
+    }
+
+    /**
+     * Keep only the tags and the component schemas the paths of the document use.
+     */
+    private function withUsedTagsAndSchemas(OpenApi $openApi): OpenApi
+    {
         $usedTags = [];
         $usedSchemas = [];
 
@@ -185,15 +227,23 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
     }
 
     /**
-     * Detect which endpoint is being accessed (/api/shop/docs vs /api/admin/docs).
+     * Detect the surface of the documentation page being requested, the storefront when the path names none.
      */
     private function detectEndpoint(): string
     {
         $requestUri = $_SERVER['REQUEST_URI'] ?? '';
 
-        if (strpos($requestUri, '/api/shop') !== false) {
+        foreach (ApiSurfaces::registered() as $name => $surface) {
+            if (str_contains($requestUri, $surface['prefix'])) {
+                return $name;
+            }
+        }
+
+        if (str_contains($requestUri, '/api/shop')) {
             return 'shop';
-        } elseif (strpos($requestUri, '/api/admin') !== false) {
+        }
+
+        if (str_contains($requestUri, '/api/admin')) {
             return 'admin';
         }
 
@@ -201,7 +251,7 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
     }
 
     /**
-     * Filter shop paths.
+     * Keep the storefront paths: every path outside the admin API and outside a surface another package registered.
      */
     private function filterShopPaths(OpenApi $openApi): OpenApi
     {
@@ -209,7 +259,10 @@ class SplitOpenApiFactory implements OpenApiFactoryInterface
         $filteredPaths = new Paths;
 
         foreach ($paths->getPaths() as $path => $pathItem) {
-            if (strpos($path, '/api/admin') !== 0) {
+            if (
+                ! str_starts_with($path, '/api/admin')
+                && ApiSurfaces::nameForPath($path) === null
+            ) {
                 $normalizedPath = $this->normalizePath($path, 'shop');
                 $filteredPaths->addPath($normalizedPath, $pathItem);
             }

@@ -69,6 +69,23 @@ class ApiDocumentationTest extends BagistoApiTest
     ];
 
     /**
+     * The storefront tags that name one thing or an activity, and so stay singular.
+     */
+    private const SINGULAR_SHOP_TAGS = [
+        'Cart',
+        'Checkout',
+        'Contact Us',
+        'Customer Authentication',
+        'Customer Profile',
+        'GDPR',
+        'Newsletter',
+        'Search',
+        'Store Configuration',
+        'Theme',
+        'URL Resolver',
+    ];
+
+    /**
      * Route paths under a surface prefix that are not API operations: docs, GraphQL and API Platform internals.
      */
     private const UNDOCUMENTED_ROUTE_PATTERN = '#^(/(docs|graphql|graphiql|\.well-known|contexts|validation_errors|errors)([/.{].*)?)?$#';
@@ -123,6 +140,43 @@ class ApiDocumentationTest extends BagistoApiTest
 
             expect($document['components']['schemas'] ?? [])
                 ->toHaveKeys(['AdminTokenPair', 'AuthError'], "{$label} lacks the shared auth schemas");
+        }
+    }
+
+    /**
+     * The customer login and the admin login both answer 200, since neither creates a record a client can read back.
+     */
+    public function test_customer_and_admin_login_document_the_same_success_status(): void
+    {
+        foreach ([
+            'shop' => '/customer/login',
+            'admin' => '/auth/login',
+        ] as $surface => $path) {
+            foreach ($this->documents($surface) as $label => $document) {
+                $statuses = array_map('strval', array_keys($document['paths'][$path]['post']['responses'] ?? []));
+
+                expect(in_array('200', $statuses, true))->toBeTrue("{$label} POST {$path} documents no 200");
+                expect(in_array('201', $statuses, true))->toBeFalse("{$label} POST {$path} documents a 201");
+            }
+        }
+    }
+
+    /**
+     * A storefront tag is plural when its noun names records; only the listed tags stay singular.
+     */
+    public function test_a_storefront_tag_that_names_records_is_plural(): void
+    {
+        foreach ($this->documents('shop') as $label => $document) {
+            $tags = array_column($document['tags'] ?? [], 'name');
+
+            expect(in_array('Wishlists', $tags, true))->toBeTrue("{$label} has no Wishlists tag");
+
+            $singular = array_values(array_filter(
+                array_diff($tags, self::SINGULAR_SHOP_TAGS),
+                fn (string $tag) => ! str_ends_with($tag, 's'),
+            ));
+
+            expect($singular)->toBe([], "{$label} names records in the singular: ".implode(', ', $singular));
         }
     }
 

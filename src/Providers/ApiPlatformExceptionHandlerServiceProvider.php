@@ -30,10 +30,14 @@ class ApiPlatformExceptionHandlerServiceProvider extends ServiceProvider
                     public function __construct(private $wrapped) {}
 
                     /**
-                     * Report the exception through the wrapped handler.
+                     * Report the exception through the wrapped handler, unless it is a refusal the client is answered with.
                      */
                     public function report(\Throwable $exception)
                     {
+                        if ($this->isExpectedRefusal($exception)) {
+                            return;
+                        }
+
                         return $this->wrapped->report($exception);
                     }
 
@@ -95,11 +99,21 @@ class ApiPlatformExceptionHandlerServiceProvider extends ServiceProvider
                     }
 
                     /**
-                     * Determine through the wrapped handler whether the exception is reported.
+                     * Determine whether the exception is reported: never an expected refusal, else as the wrapped handler decides.
                      */
                     public function shouldReport(\Throwable $exception)
                     {
-                        return $this->wrapped->shouldReport($exception);
+                        return ! $this->isExpectedRefusal($exception)
+                            && $this->wrapped->shouldReport($exception);
+                    }
+
+                    /**
+                     * Determine whether the exception is a refusal below 500 that the API answers and need not log.
+                     */
+                    private function isExpectedRefusal(\Throwable $exception): bool
+                    {
+                        return $exception instanceof HttpExceptionInterface
+                            && $exception->getStatusCode() < 500;
                     }
 
                     /**

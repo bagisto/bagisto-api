@@ -127,7 +127,7 @@ class BagistoApiServiceProvider extends ServiceProvider
     /**
      * Package version, surfaced as the OpenAPI `info.version`.
      */
-    const BAGISTO_API_VERSION = '3.0.0-beta1';
+    const BAGISTO_API_VERSION = '3.0.0-beta2';
 
     /**
      * Register the service provider bindings.

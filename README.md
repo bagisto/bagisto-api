@@ -11,7 +11,7 @@ Comprehensive REST and GraphQL APIs for seamless e-commerce integration and exte
 ## Installation
 
 ```bash
-composer require bagisto/bagisto-api:3.0.0-beta1
+composer require bagisto/bagisto-api:3.0.0-beta2
 php artisan bagisto-api-platform:install
 ```
 

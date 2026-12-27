@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- `php artisan bagisto-api-platform:optimize` no longer stops with a stack trace when one of Laravel's caches cannot be built. On a store whose configuration holds a closure, as Bagisto SaaS v2.5.1 and later does, `config:cache` threw and the command ended before the routes and the API metadata were cached. Each cache is now built on its own: one that fails is named with the reason and the command to run for the full error, the others are built, and the command ends successfully once the route cache exists and the metadata is warm. A missing route cache still fails the command.
+
 - **Breaking for a GraphQL client that reads `extensions.status`.** A GraphQL error for a missing record, a record of another account, a read the admin role does not allow or a missing token now carries `extensions.code` and `extensions.status`: `not_found` and `404`, `forbidden` and `403`, `unauthenticated` and `401`. They carried neither, so a client had to match the message. The storefront item queries (`product`, `category`, `country`, `wishlist`, `gdprRequest` and the others resolved by id) reported a missing record with `extensions.status` `400`; it is `404` now. Messages are unchanged.
 
 - A refusal the API answers with a status below `500` is no longer written to the log. `AuthenticationException`, `AuthorizationException`, `ResourceNotFoundException` and `InvalidInputException` implement API Platform's HTTP exception interface, which Laravel's handler does not know, so every `401`, `403`, `404`, `409` and `422` was logged at `ERROR` level with a stack trace. A `500` and any exception that is not an HTTP refusal are reported as before.

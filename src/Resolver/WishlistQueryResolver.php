@@ -5,6 +5,7 @@ namespace Webkul\BagistoApi\Resolver;
 use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Webkul\BagistoApi\Exception\AuthenticationException;
+use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\Wishlist;
 use Webkul\BagistoApi\Service\GenericIdNormalizer;
 use Webkul\BagistoApi\Support\CurrentCustomer;
@@ -35,7 +36,7 @@ class WishlistQueryResolver implements QueryItemResolverInterface
         $numericId = GenericIdNormalizer::extractNumericId($id);
 
         if ($numericId === null) {
-            throw new BadRequestHttpException(__('bagistoapi::app.graphql.wishlist.not-found'));
+            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.wishlist.not-found'));
         }
 
         $wishlist = Wishlist::where('id', (int) $numericId)
@@ -49,7 +50,7 @@ class WishlistQueryResolver implements QueryItemResolverInterface
                 throw OwnedResourceRefusal::forbidden();
             }
 
-            throw new BadRequestHttpException(__('bagistoapi::app.graphql.wishlist.not-found'));
+            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.wishlist.not-found'));
         }
 
         return $wishlist;

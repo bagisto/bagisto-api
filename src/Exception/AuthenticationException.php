@@ -5,9 +5,15 @@ namespace Webkul\BagistoApi\Exception;
 use ApiPlatform\Metadata\Exception\HttpExceptionInterface;
 use ApiPlatform\Metadata\Exception\ProblemExceptionInterface;
 use GraphQL\Error\ClientAware;
+use GraphQL\Error\ProvidesExtensions;
 
-class AuthenticationException extends \Exception implements ClientAware, HttpExceptionInterface, ProblemExceptionInterface
+class AuthenticationException extends \Exception implements ClientAware, HttpExceptionInterface, ProblemExceptionInterface, ProvidesExtensions
 {
+    /**
+     * The machine-readable code of a request without valid credentials.
+     */
+    public const CODE = 'unauthenticated';
+
     /**
      * The status.
      */
@@ -32,6 +38,17 @@ class AuthenticationException extends \Exception implements ClientAware, HttpExc
     public function getCategory(): string
     {
         return 'authentication';
+    }
+
+    /**
+     * The GraphQL error extensions: the error code and the HTTP status.
+     */
+    public function getExtensions(): ?array
+    {
+        return [
+            'code' => self::CODE,
+            'status' => $this->status,
+        ];
     }
 
     /**

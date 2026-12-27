@@ -5,9 +5,15 @@ namespace Webkul\BagistoApi\Exception;
 use ApiPlatform\Metadata\Exception\HttpExceptionInterface;
 use ApiPlatform\Metadata\Exception\ProblemExceptionInterface;
 use GraphQL\Error\ClientAware;
+use GraphQL\Error\ProvidesExtensions;
 
-class AuthorizationException extends \Exception implements ClientAware, HttpExceptionInterface, ProblemExceptionInterface
+class AuthorizationException extends \Exception implements ClientAware, HttpExceptionInterface, ProblemExceptionInterface, ProvidesExtensions
 {
+    /**
+     * The machine-readable code of a request the caller is not allowed to make.
+     */
+    public const CODE = 'forbidden';
+
     /**
      * The status.
      */
@@ -32,6 +38,17 @@ class AuthorizationException extends \Exception implements ClientAware, HttpExce
     public function getCategory(): string
     {
         return 'authorization';
+    }
+
+    /**
+     * The GraphQL error extensions: the error code and the HTTP status.
+     */
+    public function getExtensions(): ?array
+    {
+        return [
+            'code' => self::CODE,
+            'status' => $this->status,
+        ];
     }
 
     /**

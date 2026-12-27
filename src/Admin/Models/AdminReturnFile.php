@@ -16,11 +16,15 @@ use Webkul\BagistoApi\Admin\State\AdminReturnFileProvider;
             uriTemplate: '/rma/requests/images/{id}',
             requirements: ['id' => '\d+'],
             provider: AdminReturnFileProvider::class,
-            outputFormats: ['binary' => ['application/octet-stream']],
+            outputFormats: [
+                'binary' => ['application/octet-stream'],
+                'image' => ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp'],
+                'json' => ['application/json'],
+            ],
             openapi: new Model\Operation(
                 tags: ['Admin Sales: RMA'],
                 summary: 'Show an Image Attached to an RMA Request',
-                description: 'Streams one image of a return request for display (inline, with the stored file\'s content type), as the admin panel does. The id is an `images[].id` from `GET /api/admin/rma/requests/{id}`. Send `Accept: application/octet-stream`. Binary response, not JSON. Requires the `sales.rma.requests` permission.',
+                description: 'Streams one image of a return request for display (inline, with the stored file\'s content type), as the admin panel does. The id is an `images[].id` from `GET /api/admin/rma/requests/{id}`. The image is sent whatever the `Accept` header asks for: an image type, `image/*`, `*/*`, `application/octet-stream` or `application/json`. Binary response, not JSON; a refusal is a JSON problem document. Requires the `sales.rma.requests` permission.',
                 parameters: [
                     new Model\Parameter('id', 'path', 'RMA image id.', true, schema: [
                         'type' => 'integer',

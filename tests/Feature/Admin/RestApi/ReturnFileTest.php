@@ -170,6 +170,39 @@ class ReturnFileTest extends AdminApiTestCase
     }
 
     /**
+     * Test a return image is served to a client that asks for an image, for anything or for JSON.
+     */
+    public function test_return_image_is_served_for_the_accept_headers_clients_send(): void
+    {
+        $admin = $this->createAdmin();
+        $data = $this->createReturn();
+        $image = $this->createImage($data['rma']);
+
+        foreach (['image/png', 'image/*', 'image/avif,image/webp,image/*,*/*;q=0.8', '*/*', 'application/json'] as $accept) {
+            $response = $this->get(
+                '/api/admin/rma/requests/images/'.$image->id,
+                array_merge($this->adminHeaders($admin), ['Accept' => $accept]),
+            );
+
+            $response->assertOk();
+            expect($response->streamedContent())->toBe(base64_decode(self::PNG), $accept);
+        }
+    }
+
+    /**
+     * Test a refusal on the image route is a problem document whatever the client accepts.
+     */
+    public function test_unknown_image_is_a_problem_document_for_an_image_client(): void
+    {
+        $response = $this->get(
+            '/api/admin/rma/requests/images/999999',
+            array_merge($this->adminHeaders($this->createAdmin()), ['Accept' => 'image/*']),
+        );
+
+        $response->assertStatus(404)->assertJsonPath('status', 404);
+    }
+
+    /**
      * Test the request detail points each image url at the image endpoint.
      */
     public function test_request_detail_points_image_urls_at_the_image_endpoint(): void

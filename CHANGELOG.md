@@ -4,6 +4,8 @@ This changelog consists of the bug & security fixes and new features being inclu
 
 ## Unreleased
 
+- **Breaking for a GraphQL client that reads `extensions.status`.** A GraphQL error for a missing record, a record of another account, a read the admin role does not allow or a missing token now carries `extensions.code` and `extensions.status`: `not_found` and `404`, `forbidden` and `403`, `unauthenticated` and `401`. They carried neither, so a client had to match the message. The storefront item queries (`product`, `category`, `country`, `wishlist`, `gdprRequest` and the others resolved by id) reported a missing record with `extensions.status` `400`; it is `404` now. Messages are unchanged.
+
 - A refusal the API answers with a status below `500` is no longer written to the log. `AuthenticationException`, `AuthorizationException`, `ResourceNotFoundException` and `InvalidInputException` implement API Platform's HTTP exception interface, which Laravel's handler does not know, so every `401`, `403`, `404`, `409` and `422` was logged at `ERROR` level with a stack trace. A `500` and any exception that is not an HTTP refusal are reported as before.
 
 - A package can substitute its own attribute model again. The API registered `Models\CoreAttribute` for the attribute contract once every provider had booted, whatever was registered before, so the tenant-aware model of a multi-tenant layer such as Bagisto SaaS was replaced and every tenant read every attribute. The API model is now registered only while the contract still resolves to core's `Webkul\Attribute\Models\Attribute`; a model registered through Concord (`registerModel()` or a module's `$models`) is kept. Extend `CoreAttribute` in such a model to keep the API's locale memo.

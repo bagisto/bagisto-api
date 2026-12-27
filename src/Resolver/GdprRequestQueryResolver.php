@@ -3,9 +3,9 @@
 namespace Webkul\BagistoApi\Resolver;
 
 use ApiPlatform\GraphQl\Resolver\QueryItemResolverInterface;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Webkul\BagistoApi\Exception\AuthenticationException;
 use Webkul\BagistoApi\Exception\InvalidInputException;
+use Webkul\BagistoApi\Exception\ResourceNotFoundException;
 use Webkul\BagistoApi\Models\GdprRequest;
 use Webkul\BagistoApi\Service\GenericIdNormalizer;
 use Webkul\BagistoApi\Support\CurrentCustomer;
@@ -34,13 +34,13 @@ class GdprRequestQueryResolver implements QueryItemResolverInterface
             $id === null
             || $id === ''
         ) {
-            throw new BadRequestHttpException(__('bagistoapi::app.graphql.gdpr.not-found'));
+            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.gdpr.not-found'));
         }
 
         $numericId = GenericIdNormalizer::extractNumericId($id);
 
         if ($numericId === null) {
-            throw new BadRequestHttpException(__('bagistoapi::app.graphql.gdpr.not-found'));
+            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.gdpr.not-found'));
         }
 
         $gdprRequest = GdprRequest::where('id', (int) $numericId)
@@ -52,7 +52,7 @@ class GdprRequestQueryResolver implements QueryItemResolverInterface
                 throw OwnedResourceRefusal::forbidden();
             }
 
-            throw new BadRequestHttpException(__('bagistoapi::app.graphql.gdpr.not-found'));
+            throw new ResourceNotFoundException(__('bagistoapi::app.graphql.gdpr.not-found'));
         }
 
         return $gdprRequest;

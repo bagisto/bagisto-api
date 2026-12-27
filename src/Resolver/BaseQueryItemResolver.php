@@ -65,7 +65,7 @@ class BaseQueryItemResolver implements QueryItemResolverInterface
         $resource = $this->publicQuery($modelClass)->find($numericId);
 
         if (! $resource) {
-            throw new BadRequestHttpException(
+            throw new ResourceNotFoundException(
                 __($this->getErrorMessagePrefix().'.not-found', [
                     'id' => $id,
                     'resource' => $this->currentResourceClass,

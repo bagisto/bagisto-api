@@ -810,6 +810,17 @@ The `Retry-After` header is unchanged; read the wait from it and no body key is 
 | The key is unknown, inactive, expired or not allowed from the address | `UNAUTHENTICATED` | `invalid_key` |
 | The key's rate limit is exceeded | `RATE_LIMITED` | `rate_limit_exceeded` |
 
+**GraphQL codes of a missing or forbidden record**
+
+A GraphQL answer is `200` whatever went wrong, so the status is in `errors[].extensions.status` and a machine-readable code in `errors[].extensions.code`. beta1 sent both for a token or key refusal only. A missing record, a record of another account and a read the admin role does not allow now carry them too, with the lowercase codes below. The storefront item queries resolved by id (`product`, `category`, `country`, `channel`, `currency`, `locale`, `attribute`, `wishlist`, `gdprRequest` and the others) reported a missing record with `extensions.status` `400`; read `404`, or better the code. Messages and `data` are unchanged.
+
+| Refusal | Where | beta1 `extensions` | beta2 `extensions` |
+|---|---|---|---|
+| The record does not exist | Storefront item queries resolved by id | `status: 400`, no `code` | `code: not_found`, `status: 404` |
+| The record does not exist | Every other storefront and admin operation | no `code`, no `status` | `code: not_found`, `status: 404` |
+| The record belongs to another account, or the admin role lacks the permission | Both surfaces | no `code`, no `status` | `code: forbidden`, `status: 403` |
+| The operation needs a customer or cart token and none was sent | Storefront operations that check the caller themselves | no `code`, no `status` | `code: unauthenticated`, `status: 401` |
+
 **Status of a refused storefront key**
 
 An invalid key answered `403` over REST and `401` over GraphQL. Both transports answer `401` now, so `401` means "send a usable key" on either. A key that could not be checked because the lookup itself failed, during a database outage for example, was refused as invalid; it now answers `503` with `Retry-After`, because the key may be perfectly valid. Do not discard a key on `503`.

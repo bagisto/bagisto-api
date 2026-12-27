@@ -63,7 +63,8 @@ class ApiSurfaceExportTest extends BagistoApiTest
         $shop = $this->document('shop');
         $kiosk = $this->document('kiosk');
 
-        expect(array_keys($shop['paths']))->toContain('/widgets')->not->toContain('/kiosk/tills', '/tills');
+        expect(array_keys($shop['paths']))->toContain('/widgets');
+        expect(array_filter(array_keys($shop['paths']), fn (string $path) => str_contains($path, 'tills')))->toBe([]);
         expect(array_keys($shop['components']['schemas']))->not->toContain('KioskTill');
 
         expect(array_keys($kiosk['paths']))->toBe(['/tills']);

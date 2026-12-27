@@ -24,12 +24,13 @@ use RuntimeException;
 use Symfony\Component\Serializer\Serializer;
 use Webkul\BagistoApi\GraphQl\QueryScopedSchemaBuilder;
 use Webkul\BagistoApi\GraphQl\ScopedSchemaBuilder;
+use Webkul\BagistoApi\OpenApi\ApiSurfaces;
 
 class ExportSchemaCommand extends Command
 {
     /**
-     * Singletons rebuilt between the two surfaces so neither carries the other's
-     * resources. `TypesContainerInterface` is deliberately NOT in here — it is shared by.
+     * Singletons rebuilt between the two surfaces so neither carries the other's resources.
+     * `TypesContainerInterface` is deliberately not among them, because both schemas share it.
      */
     private const DEPS = [
         ResourceNameCollectionFactoryInterface::class,
@@ -39,19 +40,18 @@ class ExportSchemaCommand extends Command
     ];
 
     /**
-     * The surfaces constant.
+     * The surfaces of the package itself, each with the prefix of its paths and the title of its document.
      */
     private const SURFACES = [
-        'shop' => '/api/shop',
-        'admin' => '/api/admin',
-    ];
+        'shop' => [
+            'prefix' => '/api/shop',
+            'title' => 'Bagisto Shop API',
+        ],
 
-    /**
-     * The titles constant.
-     */
-    private const TITLES = [
-        'shop' => 'Bagisto Shop API',
-        'admin' => 'Bagisto Admin API',
+        'admin' => [
+            'prefix' => '/api/admin',
+            'title' => 'Bagisto Admin API',
+        ],
     ];
 
     /**
@@ -79,7 +79,7 @@ class ExportSchemaCommand extends Command
     /**
      * The description.
      */
-    protected $description = 'Export the shop and admin API schemas — OpenAPI JSON (REST) and SDL (GraphQL) — split per surface, for Postman, tooling, and codegen.';
+    protected $description = 'Export the shop and admin API schemas — OpenAPI JSON (REST) and SDL (GraphQL) — split per surface, for Postman, tooling, and codegen. A surface another package registered is exported as OpenAPI JSON too.';
 
     /**
      * Handle the request.
@@ -110,7 +110,7 @@ class ExportSchemaCommand extends Command
     }
 
     /**
-     * Export rest.
+     * Export the OpenAPI document of the storefront, the admin API and every surface another package registered.
      */
     private function exportRest(string $path): void
     {
@@ -118,7 +118,7 @@ class ExportSchemaCommand extends Command
 
         $normalizer = $this->laravel->make(Serializer::class);
 
-        foreach (self::SURFACES as $surface => $prefix) {
+        foreach (self::SURFACES + ApiSurfaces::registered() as $surface => $definition) {
             $spec = $normalizer->normalize(
                 $factory([
                     'endpoint' => $surface,
@@ -130,7 +130,7 @@ class ExportSchemaCommand extends Command
 
             $spec = json_decode(json_encode($spec, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true);
 
-            $spec = $this->harden($spec, $surface, $prefix);
+            $spec = $this->harden($spec, $definition['prefix'], $definition['title']);
 
             $this->guard($spec, $surface);
 
@@ -154,13 +154,13 @@ class ExportSchemaCommand extends Command
      * @param  array<string, mixed>  $spec
      * @return array<string, mixed>
      */
-    private function harden(array $spec, string $surface, string $prefix): array
+    private function harden(array $spec, string $prefix, string $title): array
     {
-        $spec['info']['title'] = self::TITLES[$surface];
+        $spec['info']['title'] = $title;
 
         $spec['servers'] = [[
             'url' => '{url}'.$prefix,
-            'description' => self::TITLES[$surface],
+            'description' => $title,
 
             'variables' => [
                 'url' => [

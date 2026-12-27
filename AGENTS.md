@@ -284,6 +284,14 @@ A package that adds operations to either surface relies on these rules, so treat
   wins over a path. This documents the operation; it enforces nothing. The package's state classes
   still authenticate the caller, as the API's own do.
 
+- **A package registers a surface of its own.** Every path outside `/api/admin` belongs to the storefront document, so a package whose operations live below a prefix of their own (`/api/pos/*`, `/api/seller/*`) registers that prefix in the `boot()` of its service provider:
+
+  ```php
+  ApiSurfaces::register('pos', '/api/pos', 'Bagisto POS API', 'The till API.');
+  ```
+
+  `OpenApi/ApiSurfaces` then keeps those paths out of the storefront document, `SplitOpenApiFactory` builds the surface's own document for the context `['endpoint' => 'pos']` (paths without the prefix, only the tags and schemas they use, security as the operations declare it), and `bagisto-api-platform:export-schema` writes `openapi-pos.json`. Do not remove the paths from the storefront document in a decorator of your own: the export refuses a document whose schemas no path uses. The names `shop` and `admin` and a prefix below `/api/shop` or `/api/admin` cannot be registered. GraphQL has two schemas only; the namespace rule above decides which one a resource joins.
+
 - **A package refuses a foreign record the way the API does.** `Support/OwnedResourceRefusal::make()`
   takes an Eloquent builder; a package that reads through a repository passes the owner id its lookup
   returned to `OwnedResourceRefusal::forOwner($ownerId, $notFoundMessage, $callerId)` instead, and
@@ -336,7 +344,7 @@ php artisan bagisto-api-platform:export-schema   # writes schema/generated/{open
 php schema/tools/build-collection.php            # rebuild the Postman collections from the schema
 ```
 
-`export-schema` scopes each spec to its own surface and refuses to write one that leaks the other.
+`export-schema` scopes each spec to its own surface and refuses to write one that leaks the other. A surface another package registered with `ApiSurfaces::register()` is exported as `openapi-<name>.json`.
 The `Validate Collections` workflow rebuilds the collections and fails a push whose committed copies
 no longer match, so regenerate and commit both after any API change.
 

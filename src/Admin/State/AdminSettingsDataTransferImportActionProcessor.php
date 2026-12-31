@@ -76,7 +76,8 @@ class AdminSettingsDataTransferImportActionProcessor implements ProcessorInterfa
     }
 
     /**
-     * Start.
+     * Start. Images given as links are fetched before the rows are written, one wave per call: the import stays
+     * validated until the last wave, so the client repeats the call as it does for the batches.
      */
     protected function start(Import $import): AdminSettingsDataTransferImport
     {
@@ -95,7 +96,15 @@ class AdminSettingsDataTransferImportActionProcessor implements ProcessorInterfa
             throw new InvalidInputException(__('bagistoapi::app.admin.settings.data-transfer.import.setup-queue-error'), 400);
         }
 
+        $images = null;
+
         if ($import->state == ImportHelper::STATE_VALIDATED) {
+            $images = $this->importHelper->downloadImages();
+
+            if (! $images['done']) {
+                return $this->statsResult(ImportHelper::STATE_PROCESSED, $images);
+            }
+
             $this->importHelper->started();
         }
 
@@ -121,7 +130,7 @@ class AdminSettingsDataTransferImportActionProcessor implements ProcessorInterfa
             }
         }
 
-        return $this->statsResult(ImportHelper::STATE_PROCESSED);
+        return $this->statsResult(ImportHelper::STATE_PROCESSED, $images);
     }
 
     /**
@@ -194,12 +203,18 @@ class AdminSettingsDataTransferImportActionProcessor implements ProcessorInterfa
 
     /**
      * Build the action result, reloading the batches so the stats count the batch the action just moved.
+     *
+     * @param  array<string, bool|int>|null  $images
      */
-    protected function statsResult(string $state): AdminSettingsDataTransferImport
+    protected function statsResult(string $state, ?array $images = null): AdminSettingsDataTransferImport
     {
         $this->importHelper->getImport()->load('batches');
 
         $stats = $this->importHelper->stats($state);
+
+        if ($images) {
+            $stats['images'] = $images;
+        }
 
         $result = $this->itemProvider->mapToDtoPublic($this->importHelper->getImport());
         $result->stats = $stats;

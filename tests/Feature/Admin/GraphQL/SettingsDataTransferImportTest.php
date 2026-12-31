@@ -2,6 +2,8 @@
 
 namespace Webkul\BagistoApi\Tests\Feature\Admin\GraphQL;
 
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Webkul\BagistoApi\Tests\AdminApiTestCase;
 use Webkul\User\Models\Admin;
@@ -208,6 +210,55 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
         $response->assertOk();
         expect($response->json('errors.0.message'))->toBe(trans('bagistoapi::app.admin.settings.data-transfer.import.nothing-to-import'));
         expect(\DB::table('imports')->where('id', $id)->value('state'))->toBe('pending');
+    }
+
+    /**
+     * The start mutation downloads the linked images and reports them in the stats, leaving the rows for a later call.
+     */
+    public function test_start_mutation_downloads_linked_images_before_the_rows(): void
+    {
+        Storage::fake('private');
+
+        Http::fake(['*' => Http::response('', 404)]);
+
+        $admin = $this->createAdmin();
+
+        $id = $this->insertImport([
+            'type' => 'products',
+            'state' => 'validated',
+            'process_in_queue' => 0,
+            'image_source' => 'url',
+            'processed_rows_count' => 1,
+        ]);
+
+        $images = array_map(fn (int $number): string => 'https://93.184.215.14/'.$number.'.png', range(1, 26));
+
+        \DB::table('import_batches')->insert([
+            'import_id' => $id,
+            'state' => 'pending',
+            'data' => json_encode([['sku' => 'IMAGES-BY-LINK', 'images' => implode(',', $images)]]),
+        ]);
+
+        $mutation = <<<'GQL'
+            mutation S($input: startAdminSettingsDataTransferImportInput!) {
+              startAdminSettingsDataTransferImport(input: $input) {
+                adminSettingsDataTransferImport { state stats }
+              }
+            }
+        GQL;
+
+        $response = $this->adminGraphQL($mutation, ['input' => [
+            'importId' => $id,
+        ]], $admin);
+
+        $response->assertOk();
+
+        $import = $response->json('data.startAdminSettingsDataTransferImport.adminSettingsDataTransferImport');
+
+        expect($import['state'])->toBe('validated');
+        expect($import['stats']['images']['processed'])->toBe(25);
+        expect($import['stats']['images']['failed'])->toBe(25);
+        expect($import['stats']['images']['done'])->toBeFalse();
     }
 
     /**

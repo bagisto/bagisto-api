@@ -4,6 +4,7 @@ namespace Webkul\BagistoApi\Tests\Feature\Admin\RestApi;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Webkul\BagistoApi\Tests\AdminApiTestCase;
@@ -750,6 +751,47 @@ class SettingsDataTransferImportTest extends AdminApiTestCase
 
         $response = $this->adminPost($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/start');
         $response->assertStatus(400);
+    }
+
+    /**
+     * Test start downloads the linked images, a wave per call, before it writes any row.
+     */
+    public function test_start_downloads_linked_images_before_the_rows(): void
+    {
+        Storage::fake('private');
+
+        Http::fake(['*' => Http::response(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='))]);
+
+        $admin = $this->createAdmin();
+
+        $id = $this->insertImport([
+            'type' => 'products',
+            'state' => 'validated',
+            'process_in_queue' => 0,
+            'image_source' => 'url',
+            'processed_rows_count' => 1,
+        ]);
+
+        $images = array_map(fn (int $number): string => 'https://93.184.215.14/'.$number.'.png', range(1, 26));
+
+        DB::table('import_batches')->insert([
+            'import_id' => $id,
+            'state' => 'pending',
+            'data' => json_encode([['sku' => 'IMAGES-BY-LINK', 'images' => implode(',', $images)]]),
+        ]);
+
+        $response = $this->adminPost($admin, '/api/admin/settings/data-transfer/imports/'.$id.'/start');
+
+        $response->assertOk();
+
+        expect($response->json('stats.images.total'))->toBe(26);
+        expect($response->json('stats.images.processed'))->toBe(25);
+        expect($response->json('stats.images.done'))->toBeFalse();
+        expect($response->json('state'))->toBe('validated');
+
+        Http::assertSentCount(25);
+
+        expect(DB::table('import_batches')->where('import_id', $id)->value('state'))->toBe('pending');
     }
 
     /**
